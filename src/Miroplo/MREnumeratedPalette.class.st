@@ -66,6 +66,12 @@ MREnumeratedPalette class >> schemes [
 	^ #(  )
 ]
 
+{ #category : 'comparing' }
+MREnumeratedPalette >> = anObject [
+
+	^ super = anObject and: [ colors = anObject colors ]
+]
+
 { #category : 'accessing' }
 MREnumeratedPalette >> colorAt: anIndex [
 	"Answer my color at anIndex, counted from 1. Past my last color, I start again from the first one."
@@ -83,6 +89,12 @@ MREnumeratedPalette >> colors [
 MREnumeratedPalette >> colors: someColors [
 
 	colors := someColors asArray
+]
+
+{ #category : 'comparing' }
+MREnumeratedPalette >> hash [
+
+	^ super hash bitXor: colors hash
 ]
 
 { #category : 'accessing' }

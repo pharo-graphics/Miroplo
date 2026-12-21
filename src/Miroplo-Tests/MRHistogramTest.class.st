@@ -8,6 +8,20 @@ Class {
 	#package : 'Miroplo-Tests'
 }
 
+{ #category : 'private' }
+MRHistogramTest >> stackedBarsWithBottom: aNumberOrCollection [
+	"Answer the bounds of the bars of two stacked datasets: three values, then one, in a single bin."
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( #( 0.5 0.5 0.5 ) #( 0.5 ) );
+		             bins: #( 0 1 );
+		             stacked: true;
+		             bottom: aNumberOrCollection;
+		             yourself.
+	^ histogram patches collect: [ :each | each first dataBounds ] as: Array
+]
+
 { #category : 'tests - bars' }
 MRHistogramTest >> testAlignLeftCentersBarsOnLeftEdges [
 
@@ -73,6 +87,21 @@ MRHistogramTest >> testBarsUseTheFirstCycleColor [
 ]
 
 { #category : 'tests - bars' }
+MRHistogramTest >> testBottomDoesNotChangeTheAmountsOfTheStackedBars [
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( #( 1 1 1 3 ) #( 1 3 3 ) );
+		             bins: #( 0 2 4 );
+		             stacked: true;
+		             bottom: #( 5 2 );
+		             yourself.
+	self
+		assert: (histogram patches collect: [ :bars | bars collect: [ :each | each amount ] as: Array ] as: Array)
+		equals: #( #( 3 1 ) #( 1 2 ) )
+]
+
+{ #category : 'tests - bars' }
 MRHistogramTest >> testBottomShiftsTheBars [
 
 	| bar |
@@ -82,6 +111,14 @@ MRHistogramTest >> testBottomShiftsTheBars [
 		        bottom: 5;
 		        yourself) patches first.
 	self assert: bar dataBounds equals: (0 @ 5 corner: 2 @ 6)
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBottomShiftsTheStackedBars [
+
+	self assert: (self stackedBarsWithBottom: 1) equals: {
+		(0 @ 1 corner: 1 @ 4).
+		(0 @ 4 corner: 1 @ 5) }
 ]
 
 { #category : 'tests - styles' }
@@ -346,6 +383,14 @@ MRHistogramTest >> testReverseCumulative [
 			 cumulative: -1;
 			 yourself) counts
 		equals: #( 6 5 3 )
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testStackedBarsStartAtZeroBottom [
+
+	self assert: (self stackedBarsWithBottom: 0) equals: {
+		(0 @ 0 corner: 1 @ 3).
+		(0 @ 3 corner: 1 @ 4) }
 ]
 
 { #category : 'tests - bars' }

@@ -82,6 +82,12 @@ MRInterpolatedPalette class >> viridis [
 			      #( 122 209 81 ) #( 189 223 38 ) #( 253 231 37 ) ) collect: [ :each | self colorFromTriplet: each ])
 ]
 
+{ #category : 'comparing' }
+MRInterpolatedPalette >> = anObject [
+
+	^ super = anObject and: [ anchors = anObject anchors ]
+]
+
 { #category : 'accessing' }
 MRInterpolatedPalette >> anchors [
 
@@ -102,6 +108,12 @@ MRInterpolatedPalette >> colorAt: aFraction [
 	position := (aFraction min: 1 max: 0) * (anchors size - 1).
 	index := position floor + 1 min: anchors size - 1.
 	^ (anchors at: index) mixed: 1 - (position - (index - 1)) with: (anchors at: index + 1)
+]
+
+{ #category : 'comparing' }
+MRInterpolatedPalette >> hash [
+
+	^ super hash bitXor: anchors hash
 ]
 
 { #category : 'accessing' }

@@ -161,6 +161,19 @@ MREnumeratedPaletteTest >> testNameIsTheOneOfTheScheme [
 	self assert: (MRSequentialPalette blues: 5) name equals: 'blues'
 ]
 
+{ #category : 'tests - comparing' }
+MREnumeratedPaletteTest >> testPalettesWithOtherColorsAreNotEqual [
+
+	self deny: (MRSequentialPalette blues: 5) equals: (MRSequentialPalette blues: 9)
+]
+
+{ #category : 'tests - comparing' }
+MREnumeratedPaletteTest >> testPalettesWithTheSameNameAndColorsAreEqual [
+
+	self assert: MRQualitativePalette set1 equals: MRQualitativePalette set1.
+	self assert: MRQualitativePalette set1 hash equals: MRQualitativePalette set1 hash
+]
+
 { #category : 'tests' }
 MREnumeratedPaletteTest >> testSequentialPaletteGoesFromLightToDark [
 

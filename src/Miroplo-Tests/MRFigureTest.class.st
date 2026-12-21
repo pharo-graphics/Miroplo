@@ -35,6 +35,19 @@ MRFigureTest >> testChartPersonalPaletteLeavesThePalettesOfTheCharts [
 	self assert: figure charts first palette identicalTo: palette
 ]
 
+{ #category : 'tests - palette' }
+MRFigureTest >> testChartWithAnEqualPaletteIsNotRecomputed [
+
+	| figure chart patch |
+	chart := MRChart new.
+	chart palette: MRQualitativePalette set1.
+	patch := (chart addArtist: MRLine instanceSine) patches first.
+	figure := MRFigure new.
+	figure uniquePalette: MRQualitativePalette set1.
+	figure chartAtRow: 1 column: 1 put: chart.
+	self assert: chart artists first patches first identicalTo: patch
+]
+
 { #category : 'tests' }
 MRFigureTest >> testChartsAreCountedRowByRow [
 

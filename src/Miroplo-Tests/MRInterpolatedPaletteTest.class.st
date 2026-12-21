@@ -32,6 +32,25 @@ MRInterpolatedPaletteTest >> testInfernoEnds [
 	self assert: (MRInterpolatedPalette inferno colorAt: 1) equals: (MRPalette colorFromTriplet: #( 252 255 164 ))
 ]
 
+{ #category : 'tests - comparing' }
+MRInterpolatedPaletteTest >> testPalettesWithOtherAnchorsAreNotEqual [
+
+	self
+		deny: (MRInterpolatedPalette name: 'ramp' anchors: {
+			 Color white.
+			 Color black })
+		equals: (MRInterpolatedPalette name: 'ramp' anchors: {
+			 Color white.
+			 Color red })
+]
+
+{ #category : 'tests - comparing' }
+MRInterpolatedPaletteTest >> testPalettesWithTheSameNameAndAnchorsAreEqual [
+
+	self assert: MRInterpolatedPalette viridis equals: MRInterpolatedPalette viridis.
+	self assert: MRInterpolatedPalette viridis hash equals: MRInterpolatedPalette viridis hash
+]
+
 { #category : 'tests' }
 MRInterpolatedPaletteTest >> testSampleColorsAreEvenlySpacedFromEndToEnd [
 

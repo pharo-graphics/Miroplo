@@ -1115,27 +1115,27 @@ MRHistogram >> newBarAt: aBinIndex dataset: aDatasetIndex amount: aNumber bounds
 MRHistogram >> newBars [
 	"Answer the bars of each dataset: side by side in each bin for #bar, on top of each other when stacked."
 
-	| geometry bottoms |
+	| geometry bottoms previousTops |
 	geometry := self barGeometry.
 	bottoms := self bottomValues.
+	previousTops := Array new: bottoms size withAll: 0.
 	^ tops withIndexCollect: [ :row :datasetIndex |
 		  | bars |
 		  bars := row withIndexCollect: [ :top :binIndex |
-			          | center half height |
+			          | center half base height |
 			          center := (edges at: binIndex) + ((geometry at: #offsets) at: binIndex)
 			                    + (datasetIndex - 1 * ((geometry at: #steps) at: binIndex)).
 			          half := ((geometry at: #widths) at: binIndex) / 2.
-			          height := self isStacked
-				                    ifTrue: [ top - (bottoms at: binIndex) ]
-				                    ifFalse: [ top ].
+			          base := (bottoms at: binIndex) + (previousTops at: binIndex).
+			          height := top - (previousTops at: binIndex).
 			          self
 				          newBarAt: binIndex
 				          dataset: datasetIndex
 				          amount: height
 				          bounds: (Rectangle encompassing: {
-					           (self oriented: center - half @ (bottoms at: binIndex)).
-					           (self oriented: center + half @ ((bottoms at: binIndex) + height)) }) ].
-		  self isStacked ifTrue: [ bottoms := row copy ].
+					           (self oriented: center - half @ base).
+					           (self oriented: center + half @ (base + height)) }) ].
+		  self isStacked ifTrue: [ previousTops := row copy ].
 		  bars ]
 ]
 

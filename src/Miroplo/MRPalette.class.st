@@ -20,6 +20,7 @@ MRPalette examplePalettes
 4. `MRPie>>palette:` gives the colors of an enumerated palette to the wedges. `MRScatterPlot>>colorMap:` and `MRHexbin>>colorMap:` take an interpolated palette.
 
 - Once created a palette does not change, so several charts can share it.
+- Two palettes of the same class, with the same name and the same colors, are equal.
 "
 Class {
 	#name : 'MRPalette',
@@ -106,11 +107,25 @@ MRPalette class >> examplePalettes [
 		  title: 'Palettes'
 ]
 
+{ #category : 'comparing' }
+MRPalette >> = anObject [
+	"Two palettes of the same kind are equal when they have the same name and the same colors: my subclasses compare the colors."
+
+	self == anObject ifTrue: [ ^ true ].
+	^ self class = anObject class and: [ name = anObject name ]
+]
+
 { #category : 'accessing' }
 MRPalette >> colorAt: aNumber [
 	"Answer my color at aNumber: an index counted from 1 in an enumerated palette, a fraction between 0 and 1 in an interpolated one."
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'comparing' }
+MRPalette >> hash [
+
+	^ self class hash bitXor: name hash
 ]
 
 { #category : 'accessing' }
