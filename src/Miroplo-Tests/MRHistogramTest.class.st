@@ -1,0 +1,499 @@
+"
+I test `MRHistogram`: the values of the bins (density, stacking, cumulative sums), the geometry of bars and steps, and the style of the patches.
+"
+Class {
+	#name : 'MRHistogramTest',
+	#superclass : 'TestCase',
+	#category : 'Miroplo-Tests',
+	#package : 'Miroplo-Tests'
+}
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testAlignLeftCentersBarsOnLeftEdges [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 );
+		        bins: #( 0 2 );
+		        align: #left;
+		        yourself) patches first.
+	self assert: bar dataBounds equals: (-1 @ 0 corner: 1 @ 1)
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testAlphaIsTheOpacity [
+
+	self assert: ((MRHistogram new
+		  xValues: #( 1 );
+		  alpha: 0.75;
+		  yourself) patches first opacity closeTo: 0.75)
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBarFillsItsBin [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 3 3 );
+		        bins: #( 0 2 4 );
+		        yourself) patches second.
+	self assert: bar dataBounds equals: (2 @ 0 corner: 4 @ 2).
+	self assert: bar bin equals: 2.
+	self assert: bar amount equals: 2
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testBarStackedStacks [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 0 1 ) #( 9 10 ) );
+			 bins: 2;
+			 histType: #barstacked;
+			 yourself) counts
+		equals: #( #( 2 0 ) #( 2 2 ) )
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testBarsHaveNoBorderByDefault [
+
+	self assert: (MRHistogram new
+		 xValues: #( 1 );
+		 yourself) patches first border isTransparent
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testBarsUseTheFirstCycleColor [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 );
+			 yourself) patches first background paint color
+		equals: (MRPalette default colorAt: 1)
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBottomShiftsTheBars [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 );
+		        bins: #( 0 2 );
+		        bottom: 5;
+		        yourself) patches first.
+	self assert: bar dataBounds equals: (0 @ 5 corner: 2 @ 6)
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testColorGivesOneColorPerDataset [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 1 ) #( 2 ) );
+			 color: {
+				 Color red.
+				 Color blue };
+			 yourself) patches second first background paint color
+		equals: Color blue
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testCountsOfOneDataset [
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( 1 2 2 3 3 3 );
+		             bins: 3;
+		             yourself.
+	self assert: histogram counts equals: #( 1 2 3 ).
+	self assert: histogram binEdges equals: {
+		1.
+		(5 / 3).
+		(7 / 3).
+		3 }
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testCumulative [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 3 3 );
+			 bins: 3;
+			 cumulative: true;
+			 yourself) counts
+		equals: #( 1 3 6 )
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testCumulativeDensityEndsAtOne [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 3 3 );
+			 bins: 3;
+			 density: true;
+			 cumulative: true;
+			 yourself) counts last
+		closeTo: 1
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testDatasetsArePutSideBySide [
+	"Two datasets: the bars take 0.8 of the bin, 0.4 each."
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( #( 1 ) #( 1 ) );
+		             bins: #( 0 5 10 );
+		             yourself.
+	self assert: histogram patches first first dataBounds left closeTo: 0.5.
+	self assert: histogram patches first first dataBounds right closeTo: 2.5.
+	self assert: histogram patches second first dataBounds left closeTo: 2.5.
+	self assert: histogram patches second first dataBounds right closeTo: 4.5
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testDatasetsShareTheirEdges [
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( #( 0 1 ) #( 9 10 ) );
+		             bins: 2;
+		             yourself.
+	self assert: histogram binEdges equals: #( 0 5 10 ).
+	self assert: histogram counts equals: #( #( 2 0 ) #( 0 2 ) )
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testDatasetsUseTheNextCycleColors [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 1 ) #( 2 ) );
+			 yourself) patches second first background paint color
+		equals: (MRPalette default colorAt: 2)
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testDefaultBinsAreTen [
+
+	self
+		assert: (MRHistogram new
+			 xValues: (1 to: 100);
+			 yourself) counts size
+		equals: 10
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testDensity [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 );
+			 bins: #( 0 2 4 );
+			 density: true;
+			 yourself) counts
+		equals: #( 0.125 0.375 )
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testEdgeColorAndLineWidthGiveABorder [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 );
+		        edgeColor: Color black;
+		        lineWidth: 2;
+		        yourself) patches first.
+	self assert: bar border paint color equals: Color black.
+	self assert: bar border width closeTo: 2 * MRHistogram pixelsPerPoint
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testFaceColorOverridesColorOfBars [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 );
+			 color: Color red;
+			 faceColor: Color blue;
+			 yourself) patches first background paint color
+		equals: Color blue
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testFillFalseLeavesBarsEmpty [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 );
+			 fill: false;
+			 edgeColor: Color red;
+			 yourself) patches first background paint color
+		equals: Color transparent
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testHorizontalSwapsTheAxes [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 3 3 );
+		        bins: #( 0 2 4 );
+		        orientation: #horizontal;
+		        yourself) patches second.
+	self assert: bar dataBounds equals: (0 @ 2 corner: 2 @ 4)
+]
+
+{ #category : 'tests - instances' }
+MRHistogramTest >> testInstanceBarStackedNarrowDrawsOtherSamples [
+
+	self deny: MRHistogram instanceBarStackedNarrow binEdges equals: MRHistogram instanceBarStacked binEdges
+]
+
+{ #category : 'tests - instances' }
+MRHistogramTest >> testInstanceDifferentSampleSizesHasThreeDatasetsOfTheirSize [
+
+	self assert: (MRHistogram instanceDifferentSampleSizes counts collect: [ :each | each sum ]) equals: #( 10000 5000 2000 )
+]
+
+{ #category : 'tests - instances' }
+MRHistogramTest >> testInstanceNormalSamplesHasTwentyBinsOfAHundredSamples [
+
+	| histogram |
+	histogram := MRHistogram instanceNormalSamples.
+	self assert: histogram counts size equals: 20.
+	self assert: histogram counts sum equals: 100
+]
+
+{ #category : 'tests - instances' }
+MRHistogramTest >> testInstanceShiftedNormalIsCenteredOnFive [
+
+	| edges |
+	edges := MRHistogram instanceShiftedNormal binEdges.
+	self assert: (edges first < 5 and: [ edges last > 5 ])
+]
+
+{ #category : 'tests - instances' }
+MRHistogramTest >> testInstanceWeightedWeighsHalfEachSample [
+
+	| inRange |
+	inRange := MRHistogram thousandNormalSamples count: [ :each | each between: 0 and: 3 ].
+	self assert: (MRHistogram instanceWeighted counts flattened sum closeTo: inRange / 2)
+]
+
+{ #category : 'tests - instances' }
+MRHistogramTest >> testInstancesOfTheMultiHistDemosShareTheirDatasets [
+
+	self assert: MRHistogram instanceStackedBars binEdges equals: MRHistogram instanceLabeledDatasets binEdges
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testLineStyleDashesTheBorder [
+
+	self assert: (MRHistogram new
+		 xValues: #( 1 );
+		 edgeColor: Color red;
+		 lineStyle: #dashed;
+		 yourself) patches first border style dashArray isNotEmpty
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testOneBarPerBin [
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( 1 2 2 3 3 3 );
+		             bins: 3;
+		             yourself.
+	self assert: histogram patches size equals: 3.
+	self assert: (histogram patches allSatisfy: [ :each | each class = MRRectanglePatch ])
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testRange [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 3 12 );
+			 range: #( 0 4 );
+			 bins: 2;
+			 yourself) counts
+		equals: #( 1 1 )
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testRelativeWidthNarrowsTheBars [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 );
+		        bins: #( 0 10 );
+		        relativeWidth: 0.8;
+		        yourself) patches first.
+	self assert: bar dataBounds left closeTo: 1.
+	self assert: bar dataBounds right closeTo: 9
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testReverseCumulative [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 3 3 );
+			 bins: 3;
+			 cumulative: -1;
+			 yourself) counts
+		equals: #( 6 5 3 )
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testStackedBarsStartOnThePreviousTop [
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( #( 1 1 ) #( 1 ) );
+		             bins: #( 0 2 );
+		             histType: #barstacked;
+		             yourself.
+	self assert: histogram patches second first dataBounds equals: (0 @ 2 corner: 2 @ 3)
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testStackedCountsAreSummed [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 0 1 ) #( 9 10 ) );
+			 bins: 2;
+			 stacked: true;
+			 yourself) counts
+		equals: #( #( 2 0 ) #( 2 2 ) )
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testStackedDensityNormalizesTheSum [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 1 ) #( 3 ) );
+			 bins: #( 0 2 4 );
+			 stacked: true;
+			 density: true;
+			 yourself) counts
+		equals: #( #( 0.25 0 ) #( 0.25 0.25 ) )
+]
+
+{ #category : 'tests - steps' }
+MRHistogramTest >> testStackedStepStartsOnThePreviousTop [
+
+	| patches |
+	patches := (MRHistogram new
+		            xValues: #( #( 1 ) #( 1 3 ) );
+		            bins: #( 0 2 4 );
+		            histType: #step;
+		            stacked: true;
+		            yourself) patches.
+	self assert: patches second first dataVertices asArray equals: {
+		(0 @ 1).
+		(0 @ 2).
+		(2 @ 2).
+		(2 @ 1).
+		(4 @ 1).
+		(4 @ 0) }
+]
+
+{ #category : 'tests - steps' }
+MRHistogramTest >> testStepCanBeDrawnBeforeLayout [
+
+	self assert: (MRHistogram new
+		 xValues: #( 1 3 3 );
+		 histType: #step;
+		 yourself) patches first asForm isNotNil
+]
+
+{ #category : 'tests - steps' }
+MRHistogramTest >> testStepFilledFillsDownToThePreviousTop [
+
+	| patches |
+	patches := (MRHistogram new
+		            xValues: #( #( 1 ) #( 1 3 ) );
+		            bins: #( 0 2 4 );
+		            histType: #stepfilled;
+		            stacked: true;
+		            yourself) patches.
+	self assert: (patches second first dataVertices last: 4) asArray equals: {
+		(4 @ 0).
+		(2 @ 0).
+		(2 @ 1).
+		(0 @ 1) }
+]
+
+{ #category : 'tests - steps' }
+MRHistogramTest >> testStepFilledIsClosed [
+
+	self assert: (MRHistogram new
+		 xValues: #( 1 3 3 );
+		 bins: #( 0 2 4 );
+		 histType: #stepfilled;
+		 yourself) patches first isClosed
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testStepIsDrawnWithColorNotFaceColor [
+	"An unfilled step ignores faceColor: and draws its outline with the dataset color."
+
+	| step |
+	step := (MRHistogram new
+		         xValues: #( 1 );
+		         histType: #step;
+		         faceColor: Color green;
+		         yourself) patches first.
+	self assert: step border paint color equals: (MRPalette default colorAt: 1).
+	self assert: step background paint color equals: Color transparent
+]
+
+{ #category : 'tests - steps' }
+MRHistogramTest >> testStepIsOneOpenOutline [
+
+	| patches |
+	patches := (MRHistogram new
+		            xValues: #( 1 3 3 );
+		            bins: #( 0 2 4 );
+		            histType: #step;
+		            yourself) patches.
+	self assert: patches size equals: 1.
+	self deny: patches first isClosed.
+	self assert: patches first dataVertices asArray equals: {
+		(0 @ 0).
+		(0 @ 1).
+		(2 @ 1).
+		(2 @ 2).
+		(4 @ 2).
+		(4 @ 0) }
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testUnknownHistTypeRaisesError [
+
+	self should: [ MRHistogram new histType: #pie ] raise: Error
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testUnknownOrientationRaisesError [
+
+	self should: [ MRHistogram new orientation: #diagonal ] raise: Error
+]
+
+{ #category : 'tests - counts' }
+MRHistogramTest >> testWeights [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 3 );
+			 weights: #( 2 0.5 );
+			 bins: #( 0 2 4 );
+			 yourself) counts
+		equals: #( 2 0.5 )
+]

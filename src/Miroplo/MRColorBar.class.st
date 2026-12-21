@@ -1,0 +1,262 @@
+"
+I am a color bar: a strip of the colors of a `MRColorScale` with ticks telling their numbers. I tell the numbers that my `source`, a `MRHeatmap`, a `MRHexbin`, a `MRScatterPlot` or a `MRTreeMap`, shows by colors.
+
+## Examples
+
+```
+MRColorBar exampleColorBars.
+MRTreeMap exampleColorBar
+```
+
+## Design Rationale
+
+- I only ask my source whether it shows numbers by colors (`showsNumbersByColors`), its `colorScale`, and how it shows a color (`colorOf:`): an artist with an alpha has a transparent bar, as its patches.
+- I am an element of my own rather than a part of an artist, so that I can be put in a chart or anywhere else.
+- The largest number is at the top.
+
+## Usage
+
+1. `MRChart>>addColorBarFor:` creates me with `on:`, keeps me in `colorBars` and places me on the right of its plot area, as high as it. It sends me `refresh` at each rebuild, so I follow the changes of my artist.
+2. Out of a chart, `on:` gives a bar 200 pixels high. Send me `refresh` after changing the source.
+
+- I am mutable: each setter or `refresh` replaces my ticks.
+
+## Implementation Notes
+
+- The strip is a gradient of a hundred colors: the steps of a block used as color map are shown within 1%.
+- A hexbin with `bins:` shows steps, so my numbers are the ones of the steps.
+- Not supported yet: horizontal bars, and bars shared by several charts.
+
+## Invariants and Assumptions
+
+- My source shows numbers by colors: `on:` raises an error otherwise.
+"
+Class {
+	#name : 'MRColorBar',
+	#superclass : 'BlElement',
+	#traits : 'TMRLiveInspection',
+	#classTraits : 'TMRLiveInspection classTrait',
+	#instVars : [
+		'source',
+		'strip',
+		'labelElement',
+		'ticks',
+		'thickness',
+		'tickCount',
+		'tickLocations',
+		'tickFormatter'
+	],
+	#category : 'Miroplo-ColorBar',
+	#package : 'Miroplo',
+	#tag : 'ColorBar'
+}
+
+{ #category : 'examples' }
+MRColorBar class >> exampleColorBars [
+	"Show the color bars of a heatmap, a hexbin on a log scale, a transparent scatter plot and a polar chart, with their settings."
+
+	<example>
+	^ MRFigure instanceColorBars show: 'Color bars'
+]
+
+{ #category : 'instances' }
+MRColorBar class >> instanceOfHarvest [
+	"Answer the color bar of a heatmap, out of its chart."
+
+	<sampleInstance>
+	^ (self on: MRHeatmap instanceHarvest)
+		  label: 'harvest (tonnes per year)';
+		  yourself
+]
+
+{ #category : 'instance creation' }
+MRColorBar class >> on: aSource [
+	"Answer a color bar of the numbers aSource shows by colors. aSource answers `showsNumbersByColors`, `colorScale` and `colorOf:` (see `MRArtist`)."
+
+	aSource showsNumbersByColors ifFalse: [ ^ self error: aSource printString , ' shows no numbers by colors' ].
+	^ self new
+		  source: aSource;
+		  yourself
+]
+
+{ #category : 'private - building' }
+MRColorBar >> colorScale [
+
+	^ source colorScale
+]
+
+{ #category : 'layout' }
+MRColorBar >> fittingWidth [
+	"Answer the width of my strip, my ticks and my label. They must be measured."
+
+	| width |
+	width := thickness + 6 + (ticks inject: 0 into: [ :max :each | max max: each label measuredExtent x ]).
+	^ self label isEmpty
+		  ifTrue: [ width ]
+		  ifFalse: [ width + 5 + labelElement measuredExtent y ]
+]
+
+{ #category : 'initialization' }
+MRColorBar >> initialize [
+
+	super initialize.
+	thickness := 14.
+	tickCount := 5.
+	ticks := #(  ).
+	strip := BlElement new
+		         border: (BlBorder paint: Color black width: 1);
+		         yourself.
+	labelElement := BlTextElement new
+		                labelMeasurement;
+		                transformDo: [ :t | t rotateBy: -90 ];
+		                yourself.
+	self
+		label: '';
+		layout: MRColorBarLayout new;
+		clipChildren: false;
+		constraintsDo: [ :c |
+			c horizontal fitContent.
+			c vertical exact: 200 ];
+		addChildren: {
+			strip.
+			labelElement }
+]
+
+{ #category : 'accessing' }
+MRColorBar >> label [
+
+	^ labelElement text asString
+]
+
+{ #category : 'accessing' }
+MRColorBar >> label: aString [
+	"Set what my numbers are, written along me from bottom to top."
+
+	labelElement text: (aString asRopedText fontSize: 11)
+]
+
+{ #category : 'layout' }
+MRColorBar >> labelBoundsIn: anExtent [
+	"Answer the bounds of my label before its rotation around its center: along my right side, halfway up."
+
+	| size |
+	size := labelElement measuredExtent.
+	^ anExtent x - (size y / 2) @ (anExtent y / 2) - (size / 2) extent: size
+]
+
+{ #category : 'accessing' }
+MRColorBar >> labelElement [
+
+	^ labelElement
+]
+
+{ #category : 'private - building' }
+MRColorBar >> newPaint [
+	"Answer a gradient of a hundred colors of my color scale, its end at the top."
+
+	^ (BlLinearGradientPaint direction: 0 @ 1)
+		  stops: ((0 to: 100) collect: [ :each | each / 100 -> (source colorOf: (self colorScale colorAt: 1 - (each / 100))) ]);
+		  yourself
+]
+
+{ #category : 'private - building' }
+MRColorBar >> newTickLocations [
+
+	| limits |
+	tickLocations ifNil: [ ^ self colorScale ticksCount: tickCount ].
+	limits := self colorScale limits.
+	^ tickLocations select: [ :each | each between: limits min and: limits max ]
+]
+
+{ #category : 'private - building' }
+MRColorBar >> newTicks [
+
+	| locations labels |
+	locations := self newTickLocations asArray.
+	labels := tickFormatter
+		          ifNil: [ self colorScale labelsFor: locations ]
+		          ifNotNil: [ locations collect: [ :each | (tickFormatter value: each) asString ] ].
+	^ locations with: labels asArray collect: [ :each :text | MRColorBarTick axis: #y location: each text: text ]
+]
+
+{ #category : 'updating' }
+MRColorBar >> refresh [
+	"Show the colors and numbers of my source again, after it or my settings changed."
+
+	strip background: self newPaint.
+	ticks do: [ :each | self removeChildren: each elements ].
+	ticks := self newTicks.
+	ticks do: [ :each | self addChildren: each elements ]
+]
+
+{ #category : 'accessing' }
+MRColorBar >> source [
+	"Answer what shows the numbers: an artist or a tree map."
+
+	^ source
+]
+
+{ #category : 'accessing' }
+MRColorBar >> source: aSource [
+
+	source := aSource.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRColorBar >> strip [
+	"Answer the element painted with my colors."
+
+	^ strip
+]
+
+{ #category : 'accessing' }
+MRColorBar >> thickness [
+
+	^ thickness
+]
+
+{ #category : 'accessing' }
+MRColorBar >> thickness: aNumber [
+	"Set the width of my strip of colors in pixels (14 by default)."
+
+	thickness := aNumber.
+	self requestLayout
+]
+
+{ #category : 'accessing' }
+MRColorBar >> tickCount: anInteger [
+	"Set the largest number of intervals between my ticks (5 by default)."
+
+	tickCount := anInteger.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRColorBar >> tickFormatter: aBlockOrNil [
+	"Set a block answering the label of a tick from its number; nil prints the numbers."
+
+	tickFormatter := aBlockOrNil.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRColorBar >> tickLocations: aCollectionOfNumbersOrNil [
+	"Put my ticks at aCollectionOfNumbersOrNil, those out of my limits being left out; nil chooses them again."
+
+	tickLocations := aCollectionOfNumbersOrNil.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRColorBar >> ticks [
+
+	^ ticks
+]
+
+{ #category : 'layout' }
+MRColorBar >> yOf: aNumber in: aHeight [
+	"Answer where aNumber is along me when I am aHeight high."
+
+	^ 1 - (self colorScale fractionOf: aNumber) * aHeight
+]

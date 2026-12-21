@@ -1,0 +1,266 @@
+"
+I check `MRStackPlot`, as `MRStackPlot class>>x:ys:` creates it: the stacks and the vertices of each layer, the four baselines, the colors of the cycle and given colors, outlines, transparency, legend entries and handlers, and the sample instances.
+
+## Implementation Notes
+
+- My fixture stacks 1, 2, 3 and 2, 2, 2 over x = 1, 2, 3. Its baselines were computed by hand with fractions, so the expected values are exact.
+- The stack is not in a figure: the polygons are checked in data coordinates and styles, not in pixels.
+"
+Class {
+	#name : 'MRStackPlotTest',
+	#superclass : 'TestCase',
+	#category : 'Miroplo-Tests',
+	#package : 'Miroplo-Tests'
+}
+
+{ #category : 'tests' }
+MRStackPlotTest >> stack [
+	"Two layers over x = 1, 2, 3: 1, 2, 3 and then 2, 2, 2."
+
+	^ MRStackPlot new
+		  x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) );
+		  yourself
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> stackWithBaseline: aSymbol [
+
+	^ self stack
+		  baseline: aSymbol;
+		  yourself
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testAddArtistAddsTheStack [
+
+	| chart stack |
+	chart := MRChart new.
+	stack := chart addArtist: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
+	self assert: chart artists last identicalTo: stack.
+	self assert: stack stacks equals: #( #( 1 2 3 ) #( 3 4 5 ) )
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testAlphaMakesTheLayersTransparent [
+
+	self assert: ((self stack
+		  alpha: 0.3;
+		  yourself) patches second background paint color alpha closeTo: 0.3 precision: 0.01)
+]
+
+{ #category : 'tests - instances' }
+MRStackPlotTest >> testBaselineInstancesShareTheirLayers [
+
+	self assert: MRStackPlot instanceZeroBaseline stacks first equals: MRStackPlot streamLayers first
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testBaselineShiftsTheStacks [
+
+	self assert: (self stackWithBaseline: #wiggle) stacks first equals: {
+		(-1 / 4).
+		0.
+		(1 / 4) }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testColorsAreRepeatedWhenTooFew [
+
+	self
+		assert: ((self stack colors: { Color red };
+			  yourself) patches collect: [ :each | each background paint color ] as: Array)
+		equals: {
+			Color red.
+			Color red }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testColorsGiveOneColorPerLayer [
+
+	self
+		assert: ((self stack colors: {
+	Color red.
+	Color black };
+			  yourself) patches collect: [ :each | each background paint color ] as: Array)
+		equals: {
+			Color red.
+			Color black }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testEachLayerGoesFromThePreviousStackToItsTop [
+
+	self assert: self stack patches second dataVertices asArray equals: {
+		(1 @ 1).
+		(1 @ 3).
+		(2 @ 4).
+		(3 @ 5).
+		(3 @ 3).
+		(3 @ 3).
+		(2 @ 2).
+		(1 @ 1) }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testEachLayerTakesTheNextColorOfTheCycle [
+
+	| chart stack |
+	chart := MRChart new.
+	stack := chart addArtist: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
+	self assert: (stack patches collect: [ :each | each background paint color ] as: Array) equals: (MRPalette default colors first: 2).
+	self assert: (chart addArtist: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 3)
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testEdgeColorOutlinesTheLayers [
+
+	| polygon |
+	polygon := (self stack edgeColor: Color black;
+		            lineWidth: 2;
+		            yourself) patches second.
+	self assert: polygon border paint color equals: Color black.
+	self assert: (polygon border width closeTo: 2 * MRArtist pixelsPerPoint)
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testFirstLayerGoesFromTheBaselineToTheFirstCurve [
+
+	self assert: self stack patches first dataVertices asArray equals: {
+		(1 @ 0).
+		(1 @ 1).
+		(2 @ 2).
+		(3 @ 3).
+		(3 @ 0).
+		(3 @ 0).
+		(2 @ 0).
+		(1 @ 0) }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testHandlersAreKeptWhenTheStackIsRebuilt [
+
+	| stack clicked |
+	stack := self stack.
+	clicked := nil.
+	stack whenPatch: BlClickEvent do: [ :event :polygon | clicked := polygon ].
+	stack baseline: #sym.
+	BlEvent fireEvent: BlClickEvent new target: stack patches second.
+	self assert: clicked identicalTo: stack patches second
+]
+
+{ #category : 'tests - instances' }
+MRStackPlotTest >> testInstanceWorldPopulationHasOneLayerPerContinent [
+
+	self assert: MRStackPlot instanceWorldPopulation stacks size equals: 5
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testLabelsGiveOneLegendEntryPerLabeledLayer [
+
+	self
+		assert: ((self stack
+			  label: #( 'below' nil );
+			  yourself) legendEntries collect: [ :each | each key ] as: Array)
+		equals: #( 'below' )
+]
+
+{ #category : 'tests - errors' }
+MRStackPlotTest >> testLayerOfAnotherSizeRaisesError [
+
+	self should: [ MRStackPlot new x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 1 2 ) ) ] raise: Error
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testLayersAreBelowTheGrid [
+
+	self deny: self stack isAboveGrid
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testLayersHaveNoOutlineByDefault [
+
+	self assert: (self stack patches allSatisfy: [ :each | each border width isZero ])
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testNoLabelGivesNoLegendEntry [
+
+	self assert: self stack legendEntries isEmpty
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testOneCollectionOfNumbersIsOneLayer [
+
+	self
+		assert: (MRStackPlot new
+			 x: #( 1 2 ) ys: #( 3 4 );
+			 yourself) stacks
+		equals: #( #( 3 4 ) )
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testOnePolygonPerLayer [
+
+	| stack |
+	stack := self stack.
+	self assert: stack patches size equals: 2.
+	self assert: (stack patches allSatisfy: [ :each | each isClosed ]).
+	self assert: (stack patches collect: [ :each | each dataset ] as: Array) equals: #( 1 2 )
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testStacksAreRunningSums [
+
+	self assert: self stack stacks equals: #( #( 1 2 3 ) #( 3 4 5 ) )
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testSymBaselineCentersTheStackOnZero [
+
+	| stack |
+	stack := self stackWithBaseline: #sym.
+	self assert: stack baselineValues equals: {
+		(-3 / 2).
+		-2.
+		(-5 / 2) }.
+	self assert: stack stacks last equals: {
+		(3 / 2).
+		2.
+		(5 / 2) }
+]
+
+{ #category : 'tests - errors' }
+MRStackPlotTest >> testUnknownBaselineRaisesError [
+
+	self should: [ self stack baseline: #middle ] raise: Error
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testWeightedWiggleBaselineFollowsTheGrowthOfTheLayers [
+
+	self assert: (self stackWithBaseline: #weightedWiggle) baselineValues equals: {
+		(-3 / 2).
+		(-7 / 4).
+		(-41 / 20) }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testWiggleBaselineWeighsTheLowerLayersMore [
+
+	self assert: (self stackWithBaseline: #wiggle) baselineValues equals: {
+		(-5 / 4).
+		-2.
+		(-11 / 4) }
+]
+
+{ #category : 'tests - instances' }
+MRStackPlotTest >> testXYsCreatesTheStack [
+
+	self assert: (MRStackPlot x: #( 1 2 ) ys: #( #( 1 1 ) #( 2 3 ) )) stacks equals: #( #( 1 1 ) #( 3 4 ) )
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testZeroBaselineStartsAtZero [
+
+	self assert: self stack baselineValues equals: #( 0 0 0 )
+]

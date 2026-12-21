@@ -1,0 +1,113 @@
+"
+I am the inside of a `MRChart`: the white rectangle framed by the spines, where the patches of the artists, the grid lines and the legend are shown, clipped to my bounds (`showChildren`). From bottom to top: the patches of bars and scatter points, the grid lines, the patches of lines (`MRArtist>>isAboveGrid`), then the legend. My `MRPlotAreaLayout` places the patches where their data are.
+
+## Examples
+
+```
+MRPlotArea instanceOfHistogram
+```
+
+## Usage
+
+1. `MRChart>>initialize` creates me and gives me its `MRDataTransform`.
+2. `MRChart>>rebuild` gives me the patches of its artists (`patches:`), its legend (`legend:`) and its grid lines (`gridLines:`), replacing the previous ones.
+"
+Class {
+	#name : 'MRPlotArea',
+	#superclass : 'BlElement',
+	#traits : 'TMRLiveInspection',
+	#classTraits : 'TMRLiveInspection classTrait',
+	#instVars : [
+		'transform',
+		'patches',
+		'legend',
+		'gridLines'
+	],
+	#category : 'Miroplo-Chart',
+	#package : 'Miroplo',
+	#tag : 'Chart'
+}
+
+{ #category : 'instances' }
+MRPlotArea class >> instanceOfHistogram [
+
+	<sampleInstance>
+	^ MRChart instanceHistogram plotArea
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> dataTransform [
+
+	^ transform
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> dataTransform: aDataTransform [
+
+	transform := aDataTransform
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> gridLines [
+
+	^ gridLines
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> gridLines: aCollectionOfGridLines [
+	"Show aCollectionOfGridLines instead of my current ones, above the patches."
+
+	gridLines := aCollectionOfGridLines asArray.
+	self showChildren
+]
+
+{ #category : 'initialization' }
+MRPlotArea >> initialize [
+
+	super initialize.
+	patches := #(  ).
+	gridLines := #(  ).
+	self
+		layout: MRPlotAreaLayout new;
+		background: Color white;
+		border: (BlBorder paint: Color black width: 1);
+		clipChildren: true
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> legend [
+
+	^ legend
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> legend: aLegendOrNil [
+
+	legend := aLegendOrNil.
+	self showChildren
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> patches [
+
+	^ patches
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> patches: aCollectionOfPatches [
+	"Show aCollectionOfPatches instead of my current patches."
+
+	patches := aCollectionOfPatches asArray.
+	self showChildren
+]
+
+{ #category : 'private - children' }
+MRPlotArea >> showChildren [
+	"Show the patches drawn below the grid, my grid lines, the patches drawn above it (lines), then my legend above them all."
+
+	| isAbove |
+	isAbove := [ :each | each artist isNotNil and: [ each artist isAboveGrid ] ].
+	self removeChildren.
+	self addChildren: (patches reject: isAbove) , gridLines , (patches select: isAbove).
+	legend ifNotNil: [ self addChild: legend ]
+]

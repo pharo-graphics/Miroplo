@@ -1,0 +1,99 @@
+"
+I am a patch of an artist: an element drawn in a `MRPlotArea` from data coordinates. I know my `artist`, the index of the `dataset` I show, my `dataBounds` and, once measured, my `pixelBounds`. My subclasses are the bars (`MRRectanglePatch`) and outlines (`MRPolygonPatch`) of a `MRHistogram`, the bars of a `MRBarPlot`, the markers (`MRMarkerPatch`) of a `MRScatterPlot`, the line (`MRPolygonPatch`) and markers of a `MRLine`, the lines and markers of a `MRBoxPlot`, the stems, baseline and markers of a `MRStemPlot`, and the polygons (`MRPolygonPatch`) of a `MRFillBetween`, a `MRStackPlot` or a `MRStairs`, the bodies and lines of a `MRViolinPlot`, the bars, caps and arrows of a `MRErrorBar`, the cells (`MRHeatmapCell`) of a `MRHeatmap`, and the areas and curves (`MRPolygonPatch`) of a `MRDensityPlot`.
+
+## Examples
+
+```
+MRPatch exampleBarsAndSteps
+```
+
+## Usage
+
+1. `MRHistogram>>newBarAt:dataset:amount:bounds:`, `MRHistogram>>newStepFor:top:base:shift:`, `MRBarPlot>>newBarAt:`, `MRScatterPlot>>newPatches`, `MRLine>>newLinePatch`, `MRLine>>newMarkerPatchAt:index:`, `MRBoxPlot>>newPolygon:closed:dataset:`, `MRBoxPlot>>newMarkerAt:properties:dataset:`, `MRStemPlot>>newLineThrough:color:style:`, `MRStemPlot>>newMarkerAt:index:marker:color:`, `MRFillBetween>>newPolygonThrough:`, `MRStackPlot>>newPolygonFor:tops:bottoms:`, `MRStairs>>newPatches`, `MRViolinPlot>>newPatch:through:dataset:style:`, `MRErrorBar>>newBarFrom:to:index:`, `MRErrorBar>>newCap:at:index:`, `MRHeatmap>>newCellAtRow:column:formatter:` and `MRDensityPlot>>newPolygonThrough:closed:dataset:` create patches, style them and add the handlers given to `MRArtist>>whenPatch:do:`.
+2. `MRChart>>rebuild` shows them in its plot area, and `MRChart>>autoScale:` reads their `dataBounds`.
+3. `MRPlotAreaLayout` sends `measureWith:` with the data transform of the chart, then places them at their `pixelBounds`.
+
+- A patch shows one computation of its artist: it is not updated when the artist changes, it is replaced.
+"
+Class {
+	#name : 'MRPatch',
+	#superclass : 'BlElement',
+	#traits : 'TMRLiveInspection',
+	#classTraits : 'TMRLiveInspection classTrait',
+	#instVars : [
+		'artist',
+		'dataset',
+		'pixelBounds'
+	],
+	#category : 'Miroplo-Chart',
+	#package : 'Miroplo',
+	#tag : 'Chart'
+}
+
+{ #category : 'examples' }
+MRPatch class >> exampleBarsAndSteps [
+	"Show the two kinds of patches: bars (MRRectanglePatch) for the bar histogram types, outlines (MRPolygonPatch) for the step ones (see `MRHistogram>>histType:`)."
+
+	<example>
+	^ MRFigure instanceHistTypes show: 'Bars and steps'
+]
+
+{ #category : 'accessing' }
+MRPatch >> artist [
+
+	^ artist
+]
+
+{ #category : 'accessing' }
+MRPatch >> artist: anArtist [
+
+	artist := anArtist
+]
+
+{ #category : 'layout' }
+MRPatch >> bePolar [
+	"Take the shape I need in a polar chart. Nothing to do when my shape is made of points: the transform moves them."
+
+	
+]
+
+{ #category : 'accessing' }
+MRPatch >> dataBounds [
+	"Answer the rectangle I cover in data coordinates."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+MRPatch >> dataset [
+	"Answer the index of the dataset I show."
+
+	^ dataset
+]
+
+{ #category : 'accessing' }
+MRPatch >> dataset: anInteger [
+
+	dataset := anInteger
+]
+
+{ #category : 'layout' }
+MRPatch >> measureWith: aTransform [
+	"Compute my bounds in the plot area from my data coordinates, and take their size."
+
+	pixelBounds := self pixelBoundsWith: aTransform.
+	self measure: (BlExtentMeasurementSpec exact: pixelBounds extent)
+]
+
+{ #category : 'accessing' }
+MRPatch >> pixelBounds [
+	"Answer my bounds in the plot area, as computed by the last layout."
+
+	^ pixelBounds
+]
+
+{ #category : 'layout' }
+MRPatch >> pixelBoundsWith: aTransform [
+
+	^ self subclassResponsibility
+]

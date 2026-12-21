@@ -1,4 +1,4 @@
-# Bloc-Plotter
+# Miroplo
 
 <a href="https://www.pharo.org">
     <img alt="Pharo" src="https://img.shields.io/static/v1?style=for-the-badge&message=Pharo&color=3297d4&logo=Harbor&logoColor=FFFFFF&label=" />
@@ -22,15 +22,15 @@ Plan:
 - More metadescription
 
 
-Bloc-Plotter depends on Bloc v3.0.0.
+Miroplo depends on Bloc v3.0.0.
 
 ## Loading
 
 ```smalltalk
 Metacello new
 	mvs;
-	baseline: 'BlocPlotter';
-	repository: 'github://pharo-graphics/Bloc-Plotter:v0.5.0/src';
+	baseline: 'Miroplo';
+	repository: 'github://pharo-graphics/Miroplo:master/src';
 	load.
 ```
 
@@ -40,8 +40,8 @@ To load the library without its tests, replace `load` with `load: 'Core'`.
 
 ```smalltalk
 spec
-	baseline: 'BlocPlotter'
-	with: [ spec repository: 'github://pharo-graphics/Bloc-Plotter:v0.5.0/src' ].
+	baseline: 'Miroplo'
+	with: [ spec repository: 'github://pharo-graphics/Miroplo:master/src' ].
 ```
 
 ----
