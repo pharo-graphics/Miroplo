@@ -1,5 +1,5 @@
 "
-I am a Renraku rule reporting the sends of the plotting messages of `MRChart` (`plotX:y:`, `hist:`, `barX:height:`…, listed by `MRChartPlottingMessageRule class>>plottingSelectors`). They duplicate the creation of the artists and will be removed: an artist is created by its own class (`MRLine x: … y: …`), usually in an `instance…` method of that class, and added to a chart with `MRChart>>addArtist:`, as in `MRBarPlot class>>exampleBarColors`.
+I am a Renraku rule reporting the sends of the plotting messages of `MRChart` (`plotX:y:`, `hist:`, `barXValues:heightValues:`…, listed by `MRChartPlottingMessageRule class>>plottingSelectors`). They duplicate the creation of the plotters and will be removed: a plotter is created by its own class (`MRLine x: … y: …`), usually in an `instance…` method of that class, and added to a chart with `MRChart>>addPlotter:`, as in `MRBarPlot class>>exampleBarColors`.
 
 ## Examples
 
@@ -11,7 +11,7 @@ MRChartPlottingMessageRule exampleMethodsSendingPlottingMessages
 
 - I report everywhere: examples, instances, helpers and tests. When I report nothing, the plotting messages can be removed from `MRChart`.
 - The selectors are listed in my class rather than read from a protocol of `MRChart`, so I keep reporting the senders after the methods are removed.
-- Some creation messages of the artists have the same selector as a plotting message (`MRBarPlot class>>barX:height:`, `MRStemPlot class>>stem:`…). A send to an artist class, or to `self` on the class side of an artist, is therefore accepted.
+- Some creation messages of the plotters have the same selector as a plotting message (`MRBarPlot class>>barXValues:heightValues:`, `MRStemPlot class>>stem:`…). A send to a plotter class, or to `self` on the class side of a plotter, is therefore accepted.
 - The methods of `MRChart` and its subclasses are not checked: they implement the plotting messages (`plotX:y:format:` sends `plotX:y:`) until these are removed. Their class-side methods, such as `MRChart class>>instanceHistogram`, are checked.
 
 ## Usage
@@ -23,7 +23,7 @@ MRChartPlottingMessageRule exampleMethodsSendingPlottingMessages
 
 ## Implementation Notes
 
-- The receiver is checked syntactically: a plotting message sent to a variable holding an artist is still reported, which is right since artists do not understand them.
+- The receiver is checked syntactically: a plotting message sent to a variable holding a plotter is still reported, which is right since plotters do not understand them.
 - Renraku caches its rules: after loading me in a running image, `ReRuleManager reset` makes me run.
 "
 Class {
@@ -66,7 +66,7 @@ MRChartPlottingMessageRule class >> instanceRule [
 
 { #category : 'accessing' }
 MRChartPlottingMessageRule class >> plottingSelectors [
-	"Answer the plotting messages of MRChart that duplicate the creation of the artists, to be removed."
+	"Answer the plotting messages of MRChart that duplicate the creation of the plotters, to be removed."
 
 	^ #( #barXValues:heightValues: #barhYValues:widthValues: #boxPlot: #densityPlot: #errorBarX:y:xErr:yErr: #errorBarX:y:yErr: #fillBetweenX:y1:
 	     #fillBetweenX:y1:y2: #fillBetweenY:x1: #fillBetweenY:x1:x2: #heatmap: #hexbinX:y: #hist: #plotX:y: #plotX:y:format:
@@ -92,7 +92,7 @@ MRChartPlottingMessageRule >> basicCheck: aMethod [
 
 	(aMethod methodClass includesBehavior: MRChart) ifTrue: [ ^ false ].
 	^ aMethod ast sendNodes anySatisfy: [ :node |
-		  (self isPlotting: node) and: [ (self isSentToAnArtistClass: node in: aMethod) not ] ]
+		  (self isPlotting: node) and: [ (self isSentToAPlotterClass: node in: aMethod) not ] ]
 ]
 
 { #category : 'private - testing' }
@@ -102,21 +102,21 @@ MRChartPlottingMessageRule >> isPlotting: aMessageNode [
 ]
 
 { #category : 'private - testing' }
-MRChartPlottingMessageRule >> isSentToAnArtistClass: aMessageNode in: aMethod [
-	"Answer whether aMessageNode goes to the class side of an artist: to an artist class named by its global, or to self in a class-side method of an artist. Some creation messages of the artists have the same selector as a plotting message."
+MRChartPlottingMessageRule >> isSentToAPlotterClass: aMessageNode in: aMethod [
+	"Answer whether aMessageNode goes to the class side of a plotter: to a plotter class named by its global, or to self in a class-side method of a plotter. Some creation messages of the plotters have the same selector as a plotting message."
 
 	| receiver |
 	receiver := aMessageNode receiver.
 	receiver isSelfVariable ifTrue: [
-		^ aMethod methodClass isClassSide and: [ aMethod methodClass instanceSide includesBehavior: MRArtist ] ].
+		^ aMethod methodClass isClassSide and: [ aMethod methodClass instanceSide includesBehavior: MRPlotter ] ].
 	^ receiver isGlobalVariable and: [
 		  | value |
 		  value := receiver variable value.
-		  value isClass and: [ value includesBehavior: MRArtist ] ]
+		  value isClass and: [ value includesBehavior: MRPlotter ] ]
 ]
 
 { #category : 'accessing' }
 MRChartPlottingMessageRule >> rationale [
 
-	^ 'The plotting messages of MRChart (plotX:y:, hist:, barX:height:...) duplicate the creation of the artists and will be removed. Create the artist with its class (MRLine x:y:, MRBarPlot barX:height:...), usually through an instance method of the artist class, and add it to the chart with addArtist:.'
+	^ 'The plotting messages of MRChart (plotX:y:, hist:, barXValues:heightValues:...) duplicate the creation of the plotters and will be removed. Create the plotter with its class (MRLine x:y:, MRBarPlot barXValues:heightValues:...), usually through an instance method of the plotter class, and add it to the chart with addPlotter:.'
 ]

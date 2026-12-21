@@ -42,15 +42,15 @@ MRErrorBarTest >> errorBarWith: aBlock [
 ]
 
 { #category : 'tests' }
-MRErrorBarTest >> testAddArtistGivesTheNextColorToAnErrorBar [
+MRErrorBarTest >> testAddPlotterGivesTheNextColorToAnErrorBar [
 
 	| chart errorBar |
 	chart := MRChart new.
-	chart addArtist: (MRLine x: #( 0 1 ) y: #( 0 1 )).
-	errorBar := chart addArtist: ((MRErrorBar x: #( 1 2 ) y: #( 3 4 ))
+	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 0 1 )).
+	errorBar := chart addPlotter: ((MRErrorBar x: #( 1 2 ) y: #( 3 4 ))
 		             yErr: 0.5;
 		             yourself).
-	self assert: chart artists last identicalTo: errorBar.
+	self assert: chart plotters last identicalTo: errorBar.
 	self assert: errorBar barPatches first border paint color equals: (MRPalette default colorAt: 2)
 ]
 
@@ -113,12 +113,12 @@ MRErrorBarTest >> testCapThickSetsTheWidthOfTheCaps [
 
 	| caps |
 	caps := (self errorBarWith: [ :bars | bars capSize: 3 ]) capPatches.
-	self assert: (caps first border width closeTo: MRArtist pixelsPerPoint).
+	self assert: (caps first border width closeTo: MRPlotter pixelsPerPoint).
 	caps := (self errorBarWith: [ :bars |
 		         bars
 			         capSize: 3;
 			         capThick: 2 ]) capPatches.
-	self assert: (caps first border width closeTo: 2 * MRArtist pixelsPerPoint)
+	self assert: (caps first border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -188,11 +188,11 @@ MRErrorBarTest >> testErrorEveryStartingAtShiftsTheFirstBar [
 { #category : 'tests' }
 MRErrorBarTest >> testErrorLineWidthIsTheLineWidthByDefault [
 
-	self assert: (self errorBar barPatches first border width closeTo: 1.5 * MRArtist pixelsPerPoint).
+	self assert: (self errorBar barPatches first border width closeTo: 1.5 * MRPlotter pixelsPerPoint).
 	self assert:
-		((self errorBarWith: [ :bars | bars lineWidth: 2 ]) barPatches first border width closeTo: 2 * MRArtist pixelsPerPoint).
+		((self errorBarWith: [ :bars | bars lineWidth: 2 ]) barPatches first border width closeTo: 2 * MRPlotter pixelsPerPoint).
 	self assert:
-		((self errorBarWith: [ :bars | bars errorLineWidth: 3 ]) barPatches first border width closeTo: 3 * MRArtist pixelsPerPoint)
+		((self errorBarWith: [ :bars | bars errorLineWidth: 3 ]) barPatches first border width closeTo: 3 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests - errors' }
@@ -392,7 +392,7 @@ MRErrorBarTest >> testXCapsAreVertical [
 MRErrorBarTest >> testXErrAloneGivesOneBarPerPoint [
 
 	| errorBar |
-	errorBar := MRChart new addArtist: ((MRErrorBar x: #( 1 2 ) y: #( 3 4 ))
+	errorBar := MRChart new addPlotter: ((MRErrorBar x: #( 1 2 ) y: #( 3 4 ))
 		             xErr: 0.1;
 		             yourself).
 	self assert: errorBar barPatches size equals: 2.

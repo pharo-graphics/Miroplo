@@ -21,7 +21,7 @@ MRStackPlot exampleInteraction
 
 ## Usage
 
-1. `MRStackPlot class>>x:ys:` creates me with my data, and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`), which gives me one color of its palette per layer.
+1. `MRStackPlot class>>x:ys:` creates me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per layer.
 2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (one filled rectangle per labeled layer).
 
 ## Implementation Notes
@@ -35,7 +35,7 @@ MRStackPlot exampleInteraction
 "
 Class {
 	#name : 'MRStackPlot',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'x',
 		'ys',
@@ -64,7 +64,7 @@ MRStackPlot class >> exampleBaselines [
 		(#wiggle -> self instanceStreamGraph).
 		(#weightedWiggle -> self instanceWeightedWiggleBaseline) } withIndexDo: [ :each :index |
 			figure chartAtRow: index - 1 // 2 + 1 column: index - 1 \\ 2 + 1 put: (MRChart new
-				 addArtist: each value;
+				 addPlotter: each value;
 				 title: 'baseline: #' , each key;
 				 yourself) ].
 	^ figure show: 'stackplot baselines'
@@ -79,7 +79,7 @@ MRStackPlot class >> exampleInteraction [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart title: 'Click a continent'.
-	stack := chart addArtist: self instanceWorldPopulation.
+	stack := chart addPlotter: self instanceWorldPopulation.
 	chart legend.
 	stack
 		whenPatch: BlMouseEnterEvent
@@ -103,7 +103,7 @@ MRStackPlot class >> examplePlotType [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceThreeLayers.
+	chart addPlotter: self instanceThreeLayers.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -122,7 +122,7 @@ MRStackPlot class >> exampleStreamGraph [
 	| figure |
 	figure := MRFigure new.
 	figure chartAtRow: 1 column: 1 put: (MRChart new
-		 addArtist: self instanceStreamGraph;
+		 addPlotter: self instanceStreamGraph;
 		 yourself).
 	^ figure show: 'stackplot_demo streamgraph'
 ]
@@ -135,7 +135,7 @@ MRStackPlot class >> exampleWorldPopulation [
 	| figure |
 	figure := MRFigure new.
 	figure chartAtRow: 1 column: 1 put: (MRChart new
-		 addArtist: self instanceWorldPopulation;
+		 addPlotter: self instanceWorldPopulation;
 		 legend;
 		 title: 'World population';
 		 yourself).
@@ -412,7 +412,7 @@ MRStackPlot >> newPolygonFor: anIndex tops: someTops bottoms: someBottoms [
 
 	| polygon |
 	polygon := MRPolygonPatch new
-		           artist: self;
+		           plotter: self;
 		           dataset: anIndex;
 		           closed: true;
 		           dataVertices:

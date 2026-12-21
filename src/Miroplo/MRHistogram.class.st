@@ -20,7 +20,7 @@ MRHistogram exampleInteraction
 
 ## Usage
 
-1. `MRHistogram class>>xValues:` creates me with the data, and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`), which takes one color of its palette per dataset (`colorCount`). `MRHistogram class>>exampleHistTypes` adds two of us to the same chart.
+1. `MRHistogram class>>xValues:` creates me with the data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which takes one color of its palette per dataset (`colorCount`). `MRHistogram class>>exampleHistTypes` adds two of us to the same chart.
 2. My chart reads my `stickyValuesOn:` (the bottoms of the bins) and `logAxes` (the value axis when `log:` is true).
 
 - The style setters take one value or one per dataset.
@@ -31,7 +31,7 @@ MRHistogram exampleInteraction
 "
 Class {
 	#name : 'MRHistogram',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'x',
 		'datasets',
@@ -82,23 +82,23 @@ MRHistogram class >> exampleHist [
 	figure := MRFigure rows: 1 columns: 2.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceStandardNormal;
+			 addPlotter: self instanceStandardNormal;
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceShiftedNormal;
+			 addPlotter: self instanceShiftedNormal;
 			 yourself).
 	figure show: 'hist: two distributions'.
 	figure := MRFigure rows: 1 columns: 2.
 	chart := MRChart new.
 	palette := MRInterpolatedPalette viridis.
 	figure chartAtRow: 1 column: 1 put: chart.
-	histogram := chart addArtist: self instanceStandardNormal.
+	histogram := chart addPlotter: self instanceStandardNormal.
 	lowest := histogram counts min.
 	highest := histogram counts max.
 	histogram patches do: [ :each | each background: (palette colorAt: each amount - lowest / (highest - lowest)) ].
 	chart := MRChart new.
 	chart
-		addArtist: self instanceStandardNormalDensity;
+		addPlotter: self instanceStandardNormalDensity;
 		yTickFormatter: [ :value | (value * 100) rounded printString , '%' ].
 	figure chartAtRow: 1 column: 2 put: chart.
 	^ figure show: 'hist: color by height'
@@ -113,20 +113,20 @@ MRHistogram class >> exampleHistTypes [
 	figure := MRFigure rows: 2 columns: 2.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceStepFilled;
+			 addPlotter: self instanceStepFilled;
 			 title: 'stepfilled';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceStep;
+			 addPlotter: self instanceStep;
 			 title: 'step';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceBarStacked;
-			 addArtist: self instanceBarStackedNarrow;
+			 addPlotter: self instanceBarStacked;
+			 addPlotter: self instanceBarStackedNarrow;
 			 title: 'barstacked';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: self instanceUnequalBins;
+			 addPlotter: self instanceUnequalBins;
 			 title: 'bar, unequal bins';
 			 yourself).
 	^ figure show: 'histogram_histtypes'
@@ -140,7 +140,7 @@ MRHistogram class >> exampleInteraction [
 	| figure chart histogram |
 	figure := MRFigure new.
 	chart := MRChart new.
-	histogram := chart addArtist: self instanceClickableBars.
+	histogram := chart addPlotter: self instanceClickableBars.
 	chart title: 'Click a bar'.
 	histogram
 		whenPatch: BlMouseEnterEvent do: [ :event :bar | bar background: (chart palette colorAt: 2) ];
@@ -163,20 +163,20 @@ MRHistogram class >> exampleMultiHist [
 	figure := MRFigure rows: 2 columns: 2.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceLabeledDatasets;
+			 addPlotter: self instanceLabeledDatasets;
 			 legend;
 			 title: 'bars with legend';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceStackedBars;
+			 addPlotter: self instanceStackedBars;
 			 title: 'stacked bar';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceStackedSteps;
+			 addPlotter: self instanceStackedSteps;
 			 title: 'stack step (unfilled)';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: self instanceDifferentSampleSizes;
+			 addPlotter: self instanceDifferentSampleSizes;
 			 title: 'different sample sizes';
 			 yourself).
 	^ figure show: 'histogram_multihist'
@@ -191,22 +191,22 @@ MRHistogram class >> exampleMultiHistStyles [
 	figure := MRFigure rows: 2 columns: 2.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceEdgeColors;
+			 addPlotter: self instanceEdgeColors;
 			 legend;
 			 title: 'Stacked Steps with Edgecolors';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceFaceColors;
+			 addPlotter: self instanceFaceColors;
 			 legend;
 			 title: 'Bars with different Facecolors';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceLineWidths;
+			 addPlotter: self instanceLineWidths;
 			 legend;
 			 title: 'Bars with Linewidths';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: self instanceLineStyles;
+			 addPlotter: self instanceLineStyles;
 			 legend;
 			 title: 'Bars with Linestyles';
 			 yourself).
@@ -223,28 +223,28 @@ MRHistogram class >> exampleOptions [
 	figure extent: 900 @ 520.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceCumulative;
-			 addArtist: self instanceReverseCumulative;
+			 addPlotter: self instanceCumulative;
+			 addPlotter: self instanceReverseCumulative;
 			 title: 'cumulative: true and -1';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceHorizontal;
+			 addPlotter: self instanceHorizontal;
 			 title: 'orientation: #horizontal';
 			 yourself);
 		chartAtRow: 1 column: 3 put: (MRChart new
-			 addArtist: self instanceLogScale;
+			 addPlotter: self instanceLogScale;
 			 title: 'log: true';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceLeftAligned;
+			 addPlotter: self instanceLeftAligned;
 			 title: 'align: #left, bottom: 50';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: self instanceFreedmanDiaconisBins;
+			 addPlotter: self instanceFreedmanDiaconisBins;
 			 title: 'bins: #fd';
 			 yourself);
 		chartAtRow: 2 column: 3 put: (MRChart new
-			 addArtist: self instanceWeighted;
+			 addPlotter: self instanceWeighted;
 			 title: 'range: #(0 3), weights: 0.5';
 			 yourself).
 	^ figure show: 'hist options'
@@ -1101,7 +1101,7 @@ MRHistogram >> newBarAt: aBinIndex dataset: aDatasetIndex amount: aNumber bounds
 
 	| bar |
 	bar := MRRectanglePatch new
-		       artist: self;
+		       plotter: self;
 		       dataset: aDatasetIndex;
 		       bin: aBinIndex;
 		       amount: aNumber;
@@ -1166,7 +1166,7 @@ MRHistogram >> newStepFor: aDatasetIndex top: aTopRow base: aBaseRow shift: aNum
 				add: (edges at: index + 1) @ (aBaseRow at: index);
 				add: (edges at: index) @ (aBaseRow at: index) ] ].
 	step := MRPolygonPatch new
-		        artist: self;
+		        plotter: self;
 		        dataset: aDatasetIndex;
 		        closed: self isFilled;
 		        dataVertices: (points collect: [ :each | self oriented: each x + aNumber @ each y ]);

@@ -14,7 +14,7 @@ MRPolarChartTest >> clickedPatchOf: aChart at: aDataPoint [
 
 	| clicked |
 	clicked := nil.
-	aChart artists first whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
+	aChart plotters first whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
 	aChart inNewHeadlessSpaceDo: [ :space |
 		space settle.
 		aChart eventSimulator clickAt: aChart plotBounds origin + (aChart dataTransform pointFor: aDataPoint) ].
@@ -165,7 +165,7 @@ MRPolarChartTest >> testHistogramsAreRoses [
 
 	| chart histogram |
 	chart := self newChart.
-	histogram := (chart addArtist: (MRHistogram xValues: #( 1 1 2 )))
+	histogram := (chart addPlotter: (MRHistogram xValues: #( 1 1 2 )))
 		             bins: #( 0 1.5 3 );
 		             yourself.
 	self assert: (histogram patches allSatisfy: [ :each | each geometry isKindOf: BlAnnulusSectorGeometry ])
@@ -227,7 +227,7 @@ MRPolarChartTest >> testNegativeRadiiMoveTheCenter [
 
 	| chart |
 	chart := self newChart.
-	chart addArtist: (MRLine x: #( 0 1 ) y: #( -5 10 )).
+	chart addPlotter: (MRLine x: #( 0 1 ) y: #( -5 10 )).
 	self assert: chart yLimits first equals: -5
 ]
 
@@ -265,7 +265,7 @@ MRPolarChartTest >> testRadiiStartAtZero [
 
 	| chart |
 	chart := self newChart.
-	chart addArtist: (MRLine x: #( 0 1 ) y: #( 5 10 )).
+	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 5 10 )).
 	self assert: chart yLimits first equals: 0
 ]
 

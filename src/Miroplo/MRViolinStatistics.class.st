@@ -126,6 +126,6 @@ MRViolinStatistics >> setValues: aCollectionOfNumbers points: anInteger bandwidt
 	median := MRBoxStatistics percentile: 50 of: sorted.
 	quantiles := aCollectionOfFractions asArray collect: [ :each | MRBoxStatistics percentile: each * 100 of: sorted ].
 	kernelDensity := MRKernelDensity of: sorted bandwidth: aSymbolOrNumber.
-	coordinates := MRArtist linspaceFrom: minimum to: maximum count: anInteger.
+	coordinates := MRPlotter linspaceFrom: minimum to: maximum count: anInteger.
 	densities := coordinates collect: [ :each | kernelDensity densityAt: each ]
 ]

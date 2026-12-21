@@ -18,7 +18,7 @@ MRStemPlot exampleInteraction
 
 ## Usage
 
-1. `MRStemPlot class>>stem:` (heads only, located from 0) and `MRStemPlot class>>stemLocations:heads:` create me with my data (`locations:heads:`), and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`).
+1. `MRStemPlot class>>stem:` (heads only, located from 0) and `MRStemPlot class>>stemLocations:heads:` create me with my data (`locations:heads:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
 2. My chart reads `isAboveGrid` (true) and my `legendEntries`: a stem with its marker on a piece of baseline.
 
 ## Implementation Notes
@@ -33,7 +33,7 @@ MRStemPlot exampleInteraction
 "
 Class {
 	#name : 'MRStemPlot',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'heads',
 		'lineFormat',
@@ -63,7 +63,7 @@ MRStemPlot class >> exampleInteraction [
 	| figure chart stems |
 	figure := MRFigure new.
 	chart := MRChart new.
-	stems := chart addArtist: self instanceStems.
+	stems := chart addPlotter: self instanceStems.
 	chart title: 'Click a marker'.
 	stems
 		whenPatch: BlMouseEnterEvent do: [ :event :patch |
@@ -87,7 +87,7 @@ MRStemPlot class >> examplePlotType [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instancePlotType.
+	chart addPlotter: self instancePlotType.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -106,9 +106,9 @@ MRStemPlot class >> exampleStemPlot [
 	| figure plain styled |
 	figure := MRFigure rows: 1 columns: 2.
 	plain := MRChart new.
-	plain addArtist: self instanceExpSine.
+	plain addPlotter: self instanceExpSine.
 	styled := MRChart new.
-	styled addArtist: self instanceExpSineStyled.
+	styled addPlotter: self instanceExpSineStyled.
 	figure
 		chartAtRow: 1 column: 1 put: plain;
 		chartAtRow: 1 column: 2 put: styled.
@@ -409,7 +409,7 @@ MRStemPlot >> newLineThrough: somePoints color: aColor style: aLineStyle [
 
 	| patch |
 	patch := MRPolygonPatch new
-		         artist: self;
+		         plotter: self;
 		         closed: false;
 		         dataVertices: (somePoints collect: [ :each | self oriented: each ]);
 		         yourself.
@@ -426,7 +426,7 @@ MRStemPlot >> newMarkerAt: aPoint index: anIndex marker: aMarker color: aColor [
 
 	| patch |
 	patch := MRMarkerPatch new
-		         artist: self;
+		         plotter: self;
 		         index: anIndex;
 		         dataPoint: (self oriented: aPoint);
 		         area: MRLine defaultMarkerSize squared;

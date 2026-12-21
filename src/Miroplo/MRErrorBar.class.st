@@ -14,7 +14,7 @@ MRErrorBar exampleInteraction
 
 ## Design Rationale
 
-- I am a `MRLine` rather than an artist holding one: the points keep all the settings, the format string and the legend of a line plot, and I only add the bars.
+- I am a `MRLine` rather than a plotter holding one: the points keep all the settings, the format string and the legend of a line plot, and I only add the bars.
 - An error is a number for every point, one number per point, or two collections, the lower errors then the upper ones; they are lengths, never negative.
 - A lower limit means the true value is above the point: its bar goes only up and ends with an arrow pointing up (`caret:`); an upper limit is the opposite. Limits are booleans for all points or one per point.
 - The bars, caps and arrows take the color and width of my line unless `errorColor:` and `errorLineWidth:` are given, and are drawn below my line and markers unless `barsAbove: true`. Caps and arrows are 1 point thick (`capThick:`).
@@ -22,7 +22,7 @@ MRErrorBar exampleInteraction
 
 ## Usage
 
-1. `MRLine class>>x:y:` creates me with my points, `yErr:` and `xErr:` give my errors, and `MRChart>>addArtist:` adds me to a chart, as `MRErrorBar class>>exampleLimits` does with four series; see `MRArtist` for the rest of the life cycle.
+1. `MRLine class>>x:y:` creates me with my points, `yErr:` and `xErr:` give my errors, and `MRChart>>addPlotter:` adds me to a chart, as `MRErrorBar class>>exampleLimits` does with four series; see `MRPlotter` for the rest of the life cycle.
 2. Each setter rebuilds my patches: `barPatches` (`MRPolygonPatch`es whose `dataset` is the index of their point) and `capPatches` (`MRMarkerPatch`es for caps and arrows), then those of my line.
 3. My legend entry is the swatch of my line crossed by an error bar.
 
@@ -124,11 +124,11 @@ MRErrorBar class >> exampleErrorBarFeatures [
 	figure extent: 640 @ 640.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceSymmetricErrors;
+			 addPlotter: self instanceSymmetricErrors;
 			 title: 'variable, symmetric error';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceAsymmetricErrors;
+			 addPlotter: self instanceAsymmetricErrors;
 			 title: 'variable, asymmetric error';
 			 yScale: #log;
 			 yourself).
@@ -144,7 +144,7 @@ MRErrorBar class >> exampleErrorBarFunction [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceSameErrors;
+		addPlotter: self instanceSameErrors;
 		title: 'Simplest errorbars, 0.2 in x, 0.4 in y'.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'errorbar'
@@ -159,7 +159,7 @@ MRErrorBar class >> exampleInteraction [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart title: 'Click an error bar'.
-	errorBar := chart addArtist: self instanceMeasures.
+	errorBar := chart addPlotter: self instanceMeasures.
 	errorBar
 		whenPatch: BlMouseEnterEvent
 		do: [ :event :patch |
@@ -186,10 +186,10 @@ MRErrorBar class >> exampleLimits [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceBothLimits;
-		addArtist: self instanceUpperLimits;
-		addArtist: self instanceUpperAndLowerLimits;
-		addArtist: self instanceAlternateLimits;
+		addPlotter: self instanceBothLimits;
+		addPlotter: self instanceUpperLimits;
+		addPlotter: self instanceUpperAndLowerLimits;
+		addPlotter: self instanceAlternateLimits;
 		legend.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'errorbar_limits_simple'
@@ -203,7 +203,7 @@ MRErrorBar class >> examplePlotType [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceThreeCircles.
+	chart addPlotter: self instanceThreeCircles.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -223,18 +223,18 @@ MRErrorBar class >> exampleSubsample [
 	figure extent: 1000 @ 360.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceFastDecay;
-			 addArtist: self instanceSlowDecay;
+			 addPlotter: self instanceFastDecay;
+			 addPlotter: self instanceSlowDecay;
 			 title: 'all errorbars';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceFastDecayEverySixth;
-			 addArtist: self instanceSlowDecayEverySixth;
+			 addPlotter: self instanceFastDecayEverySixth;
+			 addPlotter: self instanceSlowDecayEverySixth;
 			 title: 'only every 6th errorbar';
 			 yourself);
 		chartAtRow: 1 column: 3 put: (MRChart new
-			 addArtist: self instanceFastDecayEverySixth;
-			 addArtist: self instanceSlowDecayEverySixthShifted;
+			 addPlotter: self instanceFastDecayEverySixth;
+			 addPlotter: self instanceSlowDecayEverySixthShifted;
 			 title: 'second series shifted by 3';
 			 yourself).
 	^ figure show: 'errorbar_subsample'
@@ -717,7 +717,7 @@ MRErrorBar >> newBarFrom: aPoint to: anotherPoint index: anIndex [
 
 	| bar |
 	bar := MRPolygonPatch new
-		       artist: self;
+		       plotter: self;
 		       dataset: anIndex;
 		       closed: false;
 		       dataVertices: {
@@ -738,7 +738,7 @@ MRErrorBar >> newCap: aMarker at: aPoint index: anIndex [
 		        ifTrue: [ 2 * capSize ]
 		        ifFalse: [ self class defaultMarkerSize ].
 	cap := MRMarkerPatch new
-		       artist: self;
+		       plotter: self;
 		       index: anIndex;
 		       dataPoint: aPoint;
 		       area: size squared;

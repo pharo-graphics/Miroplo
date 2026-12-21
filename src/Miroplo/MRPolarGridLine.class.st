@@ -46,7 +46,7 @@ MRPolarGridLine >> setAxis: anAxis location: aNumber [
 
 	super setAxis: anAxis location: aNumber.
 	self
-		border: (BlBorder paint: self background paint width: 0.8 * MRArtist pixelsPerPoint);
+		border: (BlBorder paint: self background paint width: 0.8 * MRPlotter pixelsPerPoint);
 		background: Color transparent;
 		geometry: (axis = #x
 			 ifTrue: [ BlPolylineGeometry vertices: { (0 @ 0) } ]

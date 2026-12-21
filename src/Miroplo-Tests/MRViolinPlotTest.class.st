@@ -13,12 +13,12 @@ Class {
 }
 
 { #category : 'tests' }
-MRViolinPlotTest >> testAddArtistAddsTheViolinsAtTheirPositions [
+MRViolinPlotTest >> testAddPlotterAddsTheViolinsAtTheirPositions [
 
 	| chart violins |
 	chart := MRChart new.
-	violins := chart addArtist: (MRViolinPlot x: #( #( 1 2 3 ) #( 2 4 4 6 ) ) positions: #( 2 4 )).
-	self assert: chart artists last identicalTo: violins.
+	violins := chart addPlotter: (MRViolinPlot x: #( #( 1 2 3 ) #( 2 4 4 6 ) ) positions: #( 2 4 )).
+	self assert: chart plotters last identicalTo: violins.
 	self assert: violins positions equals: #( 2 4 )
 ]
 
@@ -172,7 +172,7 @@ MRViolinPlotTest >> testLineWidthSetsTheWidthOfTheLines [
 
 	self assert:
 		(((self violinsWith: [ :violins | violins lineWidth: 3 ]) parts at: #bars) first border width closeTo:
-			 3 * MRArtist pixelsPerPoint)
+			 3 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -190,7 +190,7 @@ MRViolinPlotTest >> testLinesAreTheCycleColor [
 	| line |
 	line := (self violins parts at: #bars) first.
 	self assert: line border paint color equals: (MRPalette default colorAt: 1).
-	self assert: (line border width closeTo: 1.5 * MRArtist pixelsPerPoint)
+	self assert: (line border width closeTo: 1.5 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -314,8 +314,8 @@ MRViolinPlotTest >> testViolinsTakeTheNextColorOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
-	chart addArtist: (MRLine x: #( 0 1 ) y: #( 0 1 )).
-	self assert: ((chart addArtist: (MRViolinPlot x: #( 1 2 3 ))) parts at: #bars) first border paint color equals: (MRPalette default colorAt: 2)
+	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 0 1 )).
+	self assert: ((chart addPlotter: (MRViolinPlot x: #( 1 2 3 ))) parts at: #bars) first border paint color equals: (MRPalette default colorAt: 2)
 ]
 
 { #category : 'tests - errors' }

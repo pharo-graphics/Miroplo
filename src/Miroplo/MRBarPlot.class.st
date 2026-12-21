@@ -1,5 +1,5 @@
 "
-I am a bar plot, added by `MRChart>>barX:height:` and `MRChart>>barhY:width:`. I draw one rectangle (`MRRectanglePatch`) per bar, standing on its `bottom` at its position on the position axis and as long as its height on the value axis. Positions are numbers or category names (strings), which then become the ticks of my position axis.
+I am a bar plot, added by `MRChart>>barXValues:heightValues:` and `MRChart>>barhYValues:widthValues:`. I draw one rectangle (`MRRectanglePatch`) per bar, standing on its `bottom` at its position on the position axis and as long as its height on the value axis. Positions are numbers or category names (strings), which then become the ticks of my position axis.
 
 ## Examples
 
@@ -14,15 +14,15 @@ MRBarPlot exampleInteraction
 
 ## Design Rationale
 
-- My settings take symbols (`align: #edge`, `orientation: #horizontal`). Each setting takes one value for all bars or one per bar, broadcast as numpy does; `x` and `height` too.
-- I keep the vocabulary of `MRChart>>barX:height:` whatever my orientation: `x` is the position axis, `height` the value axis, `width` the thickness and `bottom` the base of the bars. `MRChart>>barhY:width:` keeps them: its y positions are my `x`, its widths my `height`, and the thickness and start of its bars my `width:` and `bottom:`.
-- Strings in `x` are categories: each distinct one takes the next position from 0 in order of appearance, and the categories label the ticks of my position axis (`managedTicksOn:`). `tickLabel:` labels the bars at their positions instead; with numbers and no tick labels, my chart chooses the ticks.
+- My settings take symbols (`align: #edge`, `orientation: #horizontal`). Each setting takes one value for all bars or one per bar, broadcast as numpy does; `xValues` and `height` too.
+- I keep the vocabulary of `MRChart>>barXValues:heightValues:` whatever my orientation: `xValues` are on the position axis, `height` on the value axis, `width` the thickness and `bottom` the base of the bars. `MRChart>>barhYValues:widthValues:` keeps them: its y positions are my `xValues`, its widths my `height`, and the thickness and start of its bars my `width:` and `bottom:`.
+- Strings in `xValues` are categories: each distinct one takes the next position from 0 in order of appearance, and the categories label the ticks of my position axis (`managedTicksOn:`). `tickLabel:` labels the bars at their positions instead; with numbers and no tick labels, my chart chooses the ticks.
 - `label:` takes one label, for one legend entry, or one per bar, for an entry per bar; labels starting with an underscore are hidden, which lets bars of the same color share one entry.
 - The bottoms of the bars are sticky on the value axis: autoscaling adds no margin below them.
 
 ## Usage
 
-1. `MRBarPlot class>>barX:height:` and `MRBarPlot class>>barhY:width:` create me with my data (`xValues:height:`), and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`), which gives me one color of its palette.
+1. `MRBarPlot class>>barXValues:heightValues:` and `MRBarPlot class>>barhYValues:widthValues:` create me with my data (`xValues:heightValues:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
 2. My chart reads my `stickyValuesOn:` (the bottoms), `managedTicksOn:` (categories or tick labels) and `logAxes` (the value axis when `log:` is true).
 
 - `positions`, `dataValues` and `patches` are the results of my last computation.
@@ -36,12 +36,12 @@ MRBarPlot exampleInteraction
 
 ## Invariants and Assumptions
 
-- When `x` and `height` are both collections, they have the same size; `xValues:height:` changes both at once.
-- The values of `x` are all numbers or all strings.
+- When `xValues` and `height` are both collections, they have the same size; `xValues:heightValues:` changes both at once.
+- The `xValues` are all numbers or all strings.
 "
 Class {
 	#name : 'MRBarPlot',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'height',
 		'width',
@@ -75,7 +75,7 @@ MRBarPlot class >> barXValues: aCollectionOrValue heightValues: aCollectionOrNum
 
 { #category : 'instance creation' }
 MRBarPlot class >> barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber [
-	"Answer horizontal bars at the positions aCollectionOrValue on the y axis, aCollectionOrNumber long, the horizontal counterpart of `barX:height:`."
+	"Answer horizontal bars at the positions aCollectionOrValue on the y axis, aCollectionOrNumber long, the horizontal counterpart of `barXValues:heightValues:`."
 
 	^ self new
 		  orientation: #horizontal;
@@ -91,7 +91,7 @@ MRBarPlot class >> exampleBarColors [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceBarColors.
+	chart addPlotter: self instanceBarColors.
 	chart
 		title: 'Fruit supply by kind and color';
 		legend.
@@ -108,9 +108,9 @@ MRBarPlot class >> exampleGrouped [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceBillDepths;
-		addArtist: self instanceBillLengths;
-		addArtist: self instanceFlipperLengths.
+		addPlotter: self instanceBillDepths;
+		addPlotter: self instanceBillLengths;
+		addPlotter: self instanceFlipperLengths.
 	chart
 		title: 'Penguin attributes by species';
 		yLimits: #( 0 250 );
@@ -127,7 +127,7 @@ MRBarPlot class >> exampleHorizontal [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceHorizontalBars.
+	chart addPlotter: self instanceHorizontalBars.
 	chart title: 'How fast do you want to go today?'.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'barh'
@@ -138,18 +138,11 @@ MRBarPlot class >> exampleInteraction [
 	"Interaction handlers on bars: hover a bar to highlight it, click it to see its category and height."
 
 	<example>
-	| figure chart bars |
+	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	bars := chart addArtist: self instanceThreeBars.
+	chart addPlotter: self instanceInteractiveBars.
 	chart title: 'Click a bar'.
-	bars
-		whenPatch: BlMouseEnterEvent do: [ :event :bar | bar background: (chart palette colorAt: 2) ];
-		whenPatch: BlMouseLeaveEvent do: [ :event :bar | bar background: (chart palette colorAt: 1) ];
-		whenPatch: BlClickEvent do: [ :event :bar |
-			chart title: ('{1}: {2}' format: {
-				 (bars x at: bar bin).
-				 bar amount }) ].
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'Bar interaction'
 ]
@@ -162,7 +155,7 @@ MRBarPlot class >> examplePlotType [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instancePlotType.
+	chart addPlotter: self instancePlotType.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -181,8 +174,8 @@ MRBarPlot class >> exampleStacked [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceBelowAverageMass;
-		addArtist: self instanceAboveAverageMass.
+		addPlotter: self instanceBelowAverageMass;
+		addPlotter: self instanceAboveAverageMass.
 	chart
 		title: 'Number of penguins with above average body mass';
 		legend.
@@ -257,6 +250,21 @@ MRBarPlot class >> instanceHorizontalBars [
 	people := #( 'Tom' 'Dick' 'Harry' 'Slim' 'Jim' ).
 	^ (self barhYValues: #( 4 3 2 1 0 ) widthValues: (people collect: [ :each | 3 + (10 * random next) ]))
 		  tickLabel: people;
+		  yourself
+]
+
+{ #category : 'instances' }
+MRBarPlot class >> instanceInteractiveBars [
+	"Answer three bars of fruits to add to a chart: hovering a bar highlights it, clicking it shows its category and height in the title of the chart."
+
+	<sampleInstance>
+	^ self instanceThreeBars
+		  whenPatch: BlMouseEnterEvent do: [ :event :bar | bar background: (bar plotter chart palette colorAt: 2) ];
+		  whenPatch: BlMouseLeaveEvent do: [ :event :bar | bar background: (bar plotter chart palette colorAt: 1) ];
+		  whenPatch: BlClickEvent do: [ :event :bar |
+			  bar plotter chart title: ('{1}: {2}' format: {
+					   (bar plotter xValues at: bar bin).
+					   bar amount }) ];
 		  yourself
 ]
 
@@ -550,7 +558,7 @@ MRBarPlot >> newBarAt: anIndex [
 		          ifFalse: [ 0 ]).
 	base := self bottomAt: anIndex.
 	bar := MRRectanglePatch new
-		       artist: self;
+		       plotter: self;
 		       dataset: 1;
 		       bin: anIndex;
 		       amount: (heights at: anIndex);
@@ -589,7 +597,7 @@ MRBarPlot >> orientation [
 
 { #category : 'accessing - options' }
 MRBarPlot >> orientation: aSymbol [
-	"Set #vertical bars (`MRChart>>barX:height:`, the default) or #horizontal ones (`MRChart>>barhY:width:`)."
+	"Set #vertical bars (`MRChart>>barXValues:heightValues:`, the default) or #horizontal ones (`MRChart>>barhYValues:widthValues:`)."
 
 	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
 	orientation := aSymbol.

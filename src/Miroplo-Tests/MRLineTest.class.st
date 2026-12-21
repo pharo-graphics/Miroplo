@@ -17,7 +17,7 @@ MRLineTest >> line [
 { #category : 'tests' }
 MRLineTest >> ppp [
 
-	^ MRArtist pixelsPerPoint
+	^ MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests - style' }

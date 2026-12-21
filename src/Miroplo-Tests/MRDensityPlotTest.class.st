@@ -31,17 +31,17 @@ MRDensityPlotTest >> newChart [
 { #category : 'tests' }
 MRDensityPlotTest >> newPlot [
 
-	^ self newChart addArtist: (MRDensityPlot of: #( 0 1 2 3 10 ))
+	^ self newChart addPlotter: (MRDensityPlot of: #( 0 1 2 3 10 ))
 ]
 
 { #category : 'tests' }
-MRDensityPlotTest >> testAddArtistAddsADensityPlotToTheChart [
+MRDensityPlotTest >> testAddPlotterAddsADensityPlotToTheChart [
 
 	| chart plot |
 	chart := self newChart.
-	plot := chart addArtist: (MRDensityPlot of: #( 1 2 3 )).
+	plot := chart addPlotter: (MRDensityPlot of: #( 1 2 3 )).
 	self assert: plot class equals: MRDensityPlot.
-	self assert: chart artists asArray equals: { plot }
+	self assert: chart plotters asArray equals: { plot }
 ]
 
 { #category : 'tests' }
@@ -173,7 +173,7 @@ MRDensityPlotTest >> testDatasetsTakeTheColorsOfThePalette [
 MRDensityPlotTest >> testEqualValuesRaiseError [
 
 	self
-		should: [ self newChart addArtist: (MRDensityPlot of: #( 2 2 )) ]
+		should: [ self newChart addPlotter: (MRDensityPlot of: #( 2 2 )) ]
 		raise: Error
 		whoseDescriptionIncludes: 'two different values'
 		description: 'equal values have no deviation'
@@ -239,7 +239,7 @@ MRDensityPlotTest >> testLineWidthAndStyle [
 		lineWidth: 3;
 		lineStyle: '--'.
 	border := (self curvesOf: plot) first border.
-	self assert: border width equals: 3 * MRArtist pixelsPerPoint.
+	self assert: border width equals: 3 * MRPlotter pixelsPerPoint.
 	self deny: border style dashArray isEmpty
 ]
 
@@ -247,7 +247,7 @@ MRDensityPlotTest >> testLineWidthAndStyle [
 MRDensityPlotTest >> testMoreDatasetsThanColors [
 
 	| plot |
-	plot := self newChart addArtist: (MRDensityPlot of: ((1 to: 12) collect: [ :each |
+	plot := self newChart addPlotter: (MRDensityPlot of: ((1 to: 12) collect: [ :each |
 	  {
 		  each.
 		  (each + 1) } ])).
@@ -319,5 +319,5 @@ MRDensityPlotTest >> testWhenPatchDoReceivesTheClickedArea [
 { #category : 'tests' }
 MRDensityPlotTest >> twoPlots [
 
-	^ self newChart addArtist: (MRDensityPlot of: #( #( 0 1 2 ) #( 5 6 9 ) ))
+	^ self newChart addPlotter: (MRDensityPlot of: #( #( 0 1 2 ) #( 5 6 9 ) ))
 ]

@@ -10,13 +10,13 @@ MRTreeMap exampleColorBar
 
 ## Design Rationale
 
-- I only ask my source whether it shows numbers by colors (`showsNumbersByColors`), its `colorScale`, and how it shows a color (`colorOf:`): an artist with an alpha has a transparent bar, as its patches.
-- I am an element of my own rather than a part of an artist, so that I can be put in a chart or anywhere else.
+- I only ask my source whether it shows numbers by colors (`showsNumbersByColors`), its `colorScale`, and how it shows a color (`colorOf:`): a plotter with an alpha has a transparent bar, as its patches.
+- I am an element of my own rather than a part of a plotter, so that I can be put in a chart or anywhere else.
 - The largest number is at the top.
 
 ## Usage
 
-1. `MRChart>>addColorBarFor:` creates me with `on:`, keeps me in `colorBars` and places me on the right of its plot area, as high as it. It sends me `refresh` at each rebuild, so I follow the changes of my artist.
+1. `MRChart>>addColorBarFor:` creates me with `on:`, keeps me in `colorBars` and places me on the right of its plot area, as high as it. It sends me `refresh` at each rebuild, so I follow the changes of my plotter.
 2. Out of a chart, `on:` gives a bar 200 pixels high. Send me `refresh` after changing the source.
 
 - I am mutable: each setter or `refresh` replaces my ticks.
@@ -71,7 +71,7 @@ MRColorBar class >> instanceOfHarvest [
 
 { #category : 'instance creation' }
 MRColorBar class >> on: aSource [
-	"Answer a color bar of the numbers aSource shows by colors. aSource answers `showsNumbersByColors`, `colorScale` and `colorOf:` (see `MRArtist`)."
+	"Answer a color bar of the numbers aSource shows by colors. aSource answers `showsNumbersByColors`, `colorScale` and `colorOf:` (see `MRPlotter`)."
 
 	aSource showsNumbersByColors ifFalse: [ ^ self error: aSource printString , ' shows no numbers by colors' ].
 	^ self new
@@ -191,7 +191,7 @@ MRColorBar >> refresh [
 
 { #category : 'accessing' }
 MRColorBar >> source [
-	"Answer what shows the numbers: an artist or a tree map."
+	"Answer what shows the numbers: a plotter or a tree map."
 
 	^ source
 ]

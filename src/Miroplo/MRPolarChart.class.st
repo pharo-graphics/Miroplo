@@ -1,17 +1,17 @@
 "
-I am a chart in polar coordinates: the x of the data is an angle in radians, its y a radius. My plot area is a disk, with the angles labeled in degrees around it and the radii on its circles. Every artist of a `MRChart` can be added to me: the bars of `barX:height:` and of a `MRHistogram` become sectors, the lines, points and filled areas follow the angles.
+I am a chart in polar coordinates: the x of the data is an angle in radians, its y a radius. My plot area is a disk, with the angles labeled in degrees around it and the radii on its circles. Every plotter of a `MRChart` can be added to me: the bars of `barXValues:heightValues:` and of a `MRHistogram` become sectors, the lines, points and filled areas follow the angles.
 
 ## Examples
 
 ```
 MRPolarChart examplePolarBar.
 MRPolarChart exampleWindRose.
-MRPolarChart examplePolarArtists
+MRPolarChart examplePolarPlotters
 ```
 
 ## Design Rationale
 
-- I am a `MRChart` with another transform (`MRPolarTransform`), other ticks (`MRPolarTick`) and other grid lines (`MRPolarGridLine`), so the artists do not know whether they are in a polar chart.
+- I am a `MRChart` with another transform (`MRPolarTransform`), other ticks (`MRPolarTick`) and other grid lines (`MRPolarGridLine`), so the plotters do not know whether they are in a polar chart.
 - The radii start at 0, or at the lowest value when it is negative: an area around the center would be misread otherwise.
 - `startAngle:` and `counterClock:` mean the same as for a `MRPie`.
 - My grid is shown by default, because without it nothing shows the angles.
@@ -45,19 +45,19 @@ Class {
 }
 
 { #category : 'examples' }
-MRPolarChart class >> examplePolarArtists [
-	"Show other artists in polar charts: a line, points, a histogram and a filled curve."
-
-	<example>
-	^ MRFigure instancePolarArtists show: 'Polar artists'
-]
-
-{ #category : 'examples' }
 MRPolarChart class >> examplePolarBar [
 	"Reproduce the gallery 'Bar chart on polar axis' (see `MRFigure class>>instancePolarBar`)."
 
 	<example>
 	^ MRFigure instancePolarBar show: 'polar_bar'
+]
+
+{ #category : 'examples' }
+MRPolarChart class >> examplePolarPlotters [
+	"Show other plotters in polar charts: a line, points, a histogram and a filled curve."
+
+	<example>
+	^ MRFigure instancePolarPlotters show: 'Polar plotters'
 ]
 
 { #category : 'examples' }
@@ -100,7 +100,7 @@ MRPolarChart class >> instanceWindRose [
 { #category : 'private - demo' }
 MRPolarChart class >> showHistogramIn: aPolarChart random: aRandom [
 
-	(aPolarChart addArtist: (MRHistogram xValues: ((1 to: 300) collect: [ :each | Float pi + aRandom nextNormal ])))
+	(aPolarChart addPlotter: (MRHistogram xValues: ((1 to: 300) collect: [ :each | Float pi + aRandom nextNormal ])))
 		bins: ((0 to: 16) collect: [ :each | each * Float pi / 8 ]);
 		edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1).
 	aPolarChart title: 'MRHistogram'
@@ -109,7 +109,7 @@ MRPolarChart class >> showHistogramIn: aPolarChart random: aRandom [
 { #category : 'private - demo' }
 MRPolarChart class >> showPointsIn: aPolarChart random: aRandom [
 
-	(aPolarChart addArtist: (MRScatterPlot
+	(aPolarChart addPlotter: (MRScatterPlot
 		  x: ((1 to: 80) collect: [ :each | Float twoPi * aRandom next ])
 		  y: ((1 to: 80) collect: [ :each | 2 * aRandom next ])))
 		s: 40;

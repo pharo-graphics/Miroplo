@@ -20,7 +20,7 @@ MRViolinPlot exampleInteraction
 
 ## Usage
 
-1. `MRViolinPlot class>>x:` (positions 1, 2, 3, ...) and `MRViolinPlot class>>x:positions:` create me with my data, and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`), which gives me one color of its palette.
+1. `MRViolinPlot class>>x:` (positions 1, 2, 3, ...) and `MRViolinPlot class>>x:positions:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
 2. Each setter recomputes my statistics and rebuilds my patches.
 3. My chart reads my patches for autoscaling and my `legendEntries` (a rectangle filled as my bodies).
 
@@ -37,7 +37,7 @@ MRViolinPlot exampleInteraction
 "
 Class {
 	#name : 'MRViolinPlot',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'datasets',
 		'statistics',
@@ -115,7 +115,7 @@ MRViolinPlot class >> exampleInteraction [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart title: 'Click a violin'.
-	violins := chart addArtist: self instanceThreeViolins.
+	violins := chart addPlotter: self instanceThreeViolins.
 	isBody := [ :patch | (violins parts at: #bodies) includes: patch ].
 	violins
 		whenPatch: BlMouseEnterEvent
@@ -138,7 +138,7 @@ MRViolinPlot class >> examplePlotType [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceWideViolins.
+	chart addPlotter: self instanceWideViolins.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -157,8 +157,8 @@ MRViolinPlot class >> exampleSplitViolins [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceLowHalves;
-		addArtist: self instanceHighHalves;
+		addPlotter: self instanceLowHalves;
+		addPlotter: self instanceHighHalves;
 		title: 'Split violins';
 		legend.
 	figure chartAtRow: 1 column: 1 put: chart.
@@ -190,11 +190,11 @@ MRViolinPlot class >> exampleViolinPlotBasics [
 			title := 'Custom violin {1}' format: { each first }.
 			figure
 				chartAtRow: 1 column: column put: (MRChart new
-					 addArtist: each second;
+					 addPlotter: each second;
 					 title: title;
 					 yourself);
 				chartAtRow: 2 column: column put: (MRChart new
-					 addArtist: each third;
+					 addPlotter: each third;
 					 title: title;
 					 yourself) ].
 	^ figure show: 'violinplot'
@@ -553,7 +553,7 @@ MRViolinPlot >> newLineFrom: aPoint to: anotherPoint dataset: anIndex [
 MRViolinPlot >> newPatch: aPolygon through: somePoints dataset: anIndex style: aBlock [
 
 	aPolygon
-		artist: self;
+		plotter: self;
 		dataset: anIndex;
 		dataVertices: (somePoints collect: [ :each | self oriented: each ]).
 	aBlock value: aPolygon.

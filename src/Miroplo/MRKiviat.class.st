@@ -213,7 +213,7 @@ MRKiviat >> addKiviatRow: aRow [
 	axes ifEmpty: [ axes := self newAxesNamed: ((1 to: aRow values size) collect: [ :each | each printString ]) ].
 	self checkValues: aRow values.
 	rows add: aRow.
-	^ self addArtist: aRow
+	^ self addPlotter: aRow
 ]
 
 { #category : 'plotting' }

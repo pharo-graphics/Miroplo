@@ -12,7 +12,7 @@ MRTreeMap exampleInteraction
 
 ## Design Rationale
 
-- I am an element of my own, as `MRPie`, and not an artist of a `MRChart`: I have no axes.
+- I am an element of my own, as `MRPie`, and not a plotter of a `MRChart`: I have no axes.
 - The weight is asked to the objects that hold no other one; the amount of the others is the sum of what they hold. An object of amount 0 has no box.
 - The leaves take the color of their branch, a root or what a single root holds, and the boxes around them a lighter one. `colorBlock:` gives a color per leaf instead, and `colorBy:` a number per leaf, mapped to a color by a `MRColorScale`: the boxes around them are then grey.
 - A label that does not fit in its box is not shown. The boxes in a box are below its label.
@@ -479,7 +479,7 @@ MRTreeMap >> style: aBox [
 
 	aBox
 		background: (self colorOfBox: aBox);
-		border: (BlBorder paint: edgeColor width: lineWidth * MRArtist pixelsPerPoint).
+		border: (BlBorder paint: edgeColor width: lineWidth * MRPlotter pixelsPerPoint).
 	self labelBox: aBox.
 	boxHandlers do: [ :each | self addHandler: each to: aBox ]
 ]

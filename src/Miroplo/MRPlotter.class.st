@@ -1,12 +1,12 @@
 "
-I am an artist of a `MRChart`: something drawn from data, such as a histogram (`MRHistogram`), a scatter plot (`MRScatterPlot`), a line plot (`MRLine`), a box plot (`MRBoxPlot`), a bar plot (`MRBarPlot`), a stem plot (`MRStemPlot`), the area between two curves (`MRFillBetween`), a stack plot (`MRStackPlot`), a step curve (`MRStairs`), a violin plot (`MRViolinPlot`), points with error bars (`MRErrorBar`, a `MRLine`), a hexbin (`MRHexbin`), a heatmap (`MRHeatmap`), a density plot (`MRDensityPlot`) or a row of a Kiviat chart (`MRKiviatRow`). I compute what my data show and build patches (`MRPatch`) that my chart places in its plot area; `whenPatch:do:` adds an interaction handler to all my patches.
+I am a plotter of a `MRChart`: something drawn from data, such as a histogram (`MRHistogram`), a scatter plot (`MRScatterPlot`), a line plot (`MRLine`), a box plot (`MRBoxPlot`), a bar plot (`MRBarPlot`), a stem plot (`MRStemPlot`), the area between two curves (`MRFillBetween`), a stack plot (`MRStackPlot`), a step curve (`MRStairs`), a violin plot (`MRViolinPlot`), points with error bars (`MRErrorBar`, a `MRLine`), a hexbin (`MRHexbin`), a heatmap (`MRHeatmap`), a density plot (`MRDensityPlot`) or a row of a Kiviat chart (`MRKiviatRow`). I compute what my data show and build patches (`MRPatch`) that my chart places in its plot area; `whenPatch:do:` adds an interaction handler to all my patches.
 
 ## Examples
 
-Each subclass has its own examples. Two kinds of artists in one chart:
+Each subclass has its own examples. Two kinds of plotters in one chart:
 
 ```
-MRChart exampleArtistsInOneChart
+MRChart examplePlottersInOneChart
 ```
 
 ## Design Rationale
@@ -15,17 +15,17 @@ MRChart exampleArtistsInOneChart
 - Each change recomputes everything (`refresh`): subclasses define `compute` and `newPatches`, and new patches replace the previous ones. Handlers given to `whenPatch:do:` are kept and given to each new patch.
 - Style settings take one value or one per dataset or point (`setting:at:`).
 - My Live inspector pane (`TMRLiveInspection`) shows the figure of my chart, or a new figure holding me when I have no chart yet.
-- I am abstract and have no `instance…` methods: they would be inherited by every subclass, whose sample instances would then answer artists of another kind.
+- I am abstract and have no `instance…` methods: they would be inherited by every subclass, whose sample instances would then answer plotters of another kind.
 
 ## Usage
 
-1. My class creates me (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRStackPlot class>>x:ys:`, `MRHexbin class>>x:y:`…), or a plotting method does (`MRChart>>barXValues:heightValues:`, `MRChart>>barhYValues:widthValues:`, `MRKiviat>>addRow:`), and `MRChart>>addArtist:` gives me my chart and my colors of the palette (`defaultColors:`).
-2. Each setter calls `refresh`, which tells the chart (`MRChart>>artistChanged:`); it rebuilds its limits, patches, legend and ticks.
+1. My class creates me (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRStackPlot class>>x:ys:`, `MRHexbin class>>x:y:`…), or a plotting method does (`MRChart>>barXValues:heightValues:`, `MRChart>>barhYValues:widthValues:`, `MRKiviat>>addRow:`), and `MRChart>>addPlotter:` gives me my chart and my colors of the palette (`defaultColors:`).
+2. Each setter calls `refresh`, which tells the chart (`MRChart>>plotterChanged:`); it rebuilds its limits, patches, legend and ticks.
 
 - I am mutable: keep me, not my patches, which are replaced at each change.
 "
 Class {
-	#name : 'MRArtist',
+	#name : 'MRPlotter',
 	#superclass : 'Object',
 	#traits : 'TMRLiveInspection',
 	#classTraits : 'TMRLiveInspection classTrait',
@@ -43,14 +43,14 @@ Class {
 }
 
 { #category : 'private - demo' }
-MRArtist class >> arangeFrom: aNumber to: anotherNumber by: aStep [
+MRPlotter class >> arangeFrom: aNumber to: anotherNumber by: aStep [
 	"Answer the numbers from aNumber by aStep, below anotherNumber (excluded), as numpy arange, to write gallery examples."
 
 	^ (0 to: (anotherNumber - aNumber / aStep) ceiling - 1) collect: [ :index | aNumber + (index * aStep) ]
 ]
 
 { #category : 'constants' }
-MRArtist class >> dashPatterns [
+MRPlotter class >> dashPatterns [
 	"Answer the dash pattern of each line style in points for a line one point wide."
 
 	^ Dictionary new
@@ -62,14 +62,14 @@ MRArtist class >> dashPatterns [
 ]
 
 { #category : 'private - demo' }
-MRArtist class >> demoRandom [
+MRPlotter class >> demoRandom [
 	"Answer the generator of the random demos, seeded as in the gallery of the reference figures."
 
 	^ Random seed: 19680801
 ]
 
 { #category : 'constants' }
-MRArtist class >> lineStyleNames [
+MRPlotter class >> lineStyleNames [
 	"Answer the line style of each line style string."
 
 	^ Dictionary new
@@ -89,7 +89,7 @@ MRArtist class >> lineStyleNames [
 ]
 
 { #category : 'constants' }
-MRArtist class >> lineStyleOf: aSymbolOrString [
+MRPlotter class >> lineStyleOf: aSymbolOrString [
 	"Answer the line style #solid, #dashed, #dashdot, #dotted or #none named by aSymbolOrString, a symbol or a string ('-', '--', '-.', ':', 'None', ...)."
 
 	^ self dashPatterns
@@ -102,7 +102,7 @@ MRArtist class >> lineStyleOf: aSymbolOrString [
 ]
 
 { #category : 'private - demo' }
-MRArtist class >> linspaceFrom: aNumber to: anotherNumber count: anInteger [
+MRPlotter class >> linspaceFrom: aNumber to: anotherNumber count: anInteger [
 	"Answer anInteger numbers evenly spaced from aNumber to anotherNumber included, as numpy linspace, to write gallery examples."
 
 	anInteger = 1 ifTrue: [ ^ { aNumber } ].
@@ -110,21 +110,21 @@ MRArtist class >> linspaceFrom: aNumber to: anotherNumber count: anInteger [
 ]
 
 { #category : 'private - demo' }
-MRArtist class >> next: aCount from: aRandom [
+MRPlotter class >> next: aCount from: aRandom [
 	"Answer aCount numbers drawn from aRandom, between 0 and 1."
 
 	^ (1 to: aCount) collect: [ :each | aRandom next ]
 ]
 
 { #category : 'accessing' }
-MRArtist class >> pixelsPerPoint [
+MRPlotter class >> pixelsPerPoint [
 	"Answer how many pixels a typographic point (1/72 inch) takes: figures are drawn at 100 dots per inch."
 
 	^ 100 / 72
 ]
 
 { #category : 'interaction' }
-MRArtist >> addHandler: anAssociation to: aPatch [
+MRPlotter >> addHandler: anAssociation to: aPatch [
 
 	aPatch addEventHandler: (BlEventHandler
 		 on: anAssociation key
@@ -132,14 +132,14 @@ MRArtist >> addHandler: anAssociation to: aPatch [
 ]
 
 { #category : 'axes' }
-MRArtist >> allPatches [
+MRPlotter >> allPatches [
 	"Answer all my patches, as a flat collection."
 
 	^ patches
 ]
 
 { #category : 'accessing - style' }
-MRArtist >> alpha: aNumberOrNil [
+MRPlotter >> alpha: aNumberOrNil [
 	"Set the opacity of my patches, between 0 and 1 (nil for opaque)."
 
 	alpha := aNumberOrNil.
@@ -147,26 +147,26 @@ MRArtist >> alpha: aNumberOrNil [
 ]
 
 { #category : 'accessing' }
-MRArtist >> chart [
+MRPlotter >> chart [
 
 	^ chart
 ]
 
 { #category : 'accessing' }
-MRArtist >> chart: aChart [
+MRPlotter >> chart: aChart [
 
 	chart := aChart
 ]
 
 { #category : 'axes' }
-MRArtist >> colorCount [
+MRPlotter >> colorCount [
 	"Answer how many colors of the palette of my chart I take."
 
 	^ 1
 ]
 
 { #category : 'private - style' }
-MRArtist >> colorOf: aColor [
+MRPlotter >> colorOf: aColor [
 	"Answer aColor made transparent by my alpha. A transparent color stays so: it draws nothing."
 
 	^ (alpha isNil or: [ aColor isTransparent ])
@@ -175,14 +175,14 @@ MRArtist >> colorOf: aColor [
 ]
 
 { #category : 'private - computing' }
-MRArtist >> compute [
+MRPlotter >> compute [
 	"Compute what my patches show from my data and settings."
 
 	self subclassResponsibility
 ]
 
 { #category : 'axes' }
-MRArtist >> defaultColors: aCollectionOfColors [
+MRPlotter >> defaultColors: aCollectionOfColors [
 	"Set the colors my chart gives me from its palette, one per color I need (colorCount)."
 
 	defaultColors := aCollectionOfColors.
@@ -190,7 +190,7 @@ MRArtist >> defaultColors: aCollectionOfColors [
 ]
 
 { #category : 'initialization' }
-MRArtist >> initialize [
+MRPlotter >> initialize [
 
 	super initialize.
 	patchHandlers := OrderedCollection new.
@@ -199,28 +199,28 @@ MRArtist >> initialize [
 ]
 
 { #category : 'axes' }
-MRArtist >> invertedAxes [
+MRPlotter >> invertedAxes [
 	"Answer the axes (#x, #y) I turn around: their values go down to the left or to the top, unless the limits of my chart are given."
 
 	^ #(  )
 ]
 
 { #category : 'axes' }
-MRArtist >> isAboveGrid [
+MRPlotter >> isAboveGrid [
 	"Answer whether my patches are drawn above the grid: the patches of bars and scatter points are drawn below it, lines above it."
 
 	^ false
 ]
 
 { #category : 'private - style' }
-MRArtist >> isMany: aValue [
+MRPlotter >> isMany: aValue [
 	"Answer whether aValue gives one value per dataset, point or item rather than one for all: a collection other than a string."
 
 	^ aValue isCollection and: [ aValue isString not ]
 ]
 
 { #category : 'accessing - style' }
-MRArtist >> label: aStringOrCollection [
+MRPlotter >> label: aStringOrCollection [
 	"Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets."
 
 	label := aStringOrCollection.
@@ -228,89 +228,89 @@ MRArtist >> label: aStringOrCollection [
 ]
 
 { #category : 'axes' }
-MRArtist >> legendEntries [
+MRPlotter >> legendEntries [
 	"Answer my legend entries: associations from a label to a swatch element."
 
 	^ #(  )
 ]
 
 { #category : 'inspector extensions' }
-MRArtist >> liveElement [
+MRPlotter >> liveElement [
 	"Answer the figure showing me. When I have no chart yet, I am added to the chart of a new figure."
 
 	| figure |
 	chart ifNotNil: [ ^ chart liveElement ].
 	figure := MRFigure new.
-	figure charts first addArtist: self.
+	figure charts first addPlotter: self.
 	^ figure
 ]
 
 { #category : 'axes' }
-MRArtist >> logAxes [
+MRPlotter >> logAxes [
 	"Answer the axes (#x, #y) I put on a log scale."
 
 	^ #(  )
 ]
 
 { #category : 'axes' }
-MRArtist >> managedTicksOn: anAxis [
+MRPlotter >> managedTicksOn: anAxis [
 	"Answer the ticks I place on anAxis, as location -> label associations, or nil to let my chart choose them."
 
 	^ nil
 ]
 
 { #category : 'private - computing' }
-MRArtist >> newPatches [
+MRPlotter >> newPatches [
 	"Answer new patches showing my last computation."
 
 	^ self subclassResponsibility
 ]
 
 { #category : 'private - style' }
-MRArtist >> paintOf: aColorOrNil [
+MRPlotter >> paintOf: aColorOrNil [
 	"Answer aColorOrNil with my alpha, transparent for nil."
 
 	^ aColorOrNil ifNil: [ Color transparent ] ifNotNil: [ self colorOf: aColorOrNil ]
 ]
 
 { #category : 'axes' }
-MRArtist >> palette [
+MRPlotter >> palette [
 	"Answer the palette of my chart, or the default one while I am in no chart."
 
 	^ chart ifNil: [ MRPalette default ] ifNotNil: [ chart palette ]
 ]
 
 { #category : 'axes' }
-MRArtist >> paletteColorAt: anIndex [
+MRPlotter >> paletteColorAt: anIndex [
 
 	^ self palette colorAt: anIndex
 ]
 
 { #category : 'accessing' }
-MRArtist >> patches [
+MRPlotter >> patches [
 	"Answer the patches I currently draw."
 
 	^ patches
 ]
 
 { #category : 'private - computing' }
-MRArtist >> refresh [
+MRPlotter >> refresh [
 	"Recompute my data and my patches, and let my chart show them."
 
 	self compute.
 	patches := self newPatches.
-	chart ifNotNil: [ chart artistChanged: self ]
+	chart ifNotNil: [ chart plotterChanged: self ]
 ]
 
 { #category : 'axes' }
-MRArtist >> requiredValuesOn: anAxis [
+MRPlotter >> requiredValuesOn: anAxis [
 	"Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches."
 
 	^ #(  )
 ]
 
 { #category : 'private - style' }
-MRArtist >> setting: aValueOrCollection at: anIndex [
+MRPlotter >> setting: aValueOrCollection at: anIndex [
 	"Answer a style setting for one dataset or point: the setting itself, or its element at anIndex when it is a collection (one per dataset or point)."
 
 	^ (self isMany: aValueOrCollection)
@@ -319,21 +319,21 @@ MRArtist >> setting: aValueOrCollection at: anIndex [
 ]
 
 { #category : 'axes' }
-MRArtist >> showsNumbersByColors [
+MRPlotter >> showsNumbersByColors [
 	"Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar."
 
 	^ false
 ]
 
 { #category : 'axes' }
-MRArtist >> stickyValuesOn: anAxis [
+MRPlotter >> stickyValuesOn: anAxis [
 	"Answer the values autoscaling margins must not go past on anAxis (#x or #y)."
 
 	^ #(  )
 ]
 
 { #category : 'private - style' }
-MRArtist >> strokeColor: aColor width: aNumberOfPoints style: aLineStyle [
+MRPlotter >> strokeColor: aColor width: aNumberOfPoints style: aLineStyle [
 	"Answer the stroke of a line of aColor, aNumberOfPoints wide, in aLineStyle (#solid, #dashed, #dashdot or #dotted): the dashes scale with the width, solid lines have projecting caps and dashed ones butt caps."
 
 	| width builder |
@@ -353,7 +353,7 @@ MRArtist >> strokeColor: aColor width: aNumberOfPoints style: aLineStyle [
 ]
 
 { #category : 'interaction' }
-MRArtist >> whenPatch: anEventClass do: aBlock [
+MRPlotter >> whenPatch: anEventClass do: aBlock [
 	"Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt."
 
 	patchHandlers add: anEventClass -> aBlock.

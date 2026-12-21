@@ -188,7 +188,7 @@ MRScatterPlotTest >> testLineWidthsAreInPoints [
 	self assert: ((self scatter
 		  edgeColors: Color black;
 		  lineWidths: 2;
-		  yourself) patches first border width closeTo: 2 * MRArtist pixelsPerPoint)
+		  yourself) patches first border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -206,7 +206,7 @@ MRScatterPlotTest >> testMarkerSideIsTheSquareRootOfTheSizeInPoints [
 
 	self assert: ((self scatter
 		  s: 100;
-		  yourself) patches first side closeTo: 10 * MRArtist pixelsPerPoint)
+		  yourself) patches first side closeTo: 10 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }

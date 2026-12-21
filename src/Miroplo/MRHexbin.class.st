@@ -20,7 +20,7 @@ MRHexbin exampleInteraction
 
 ## Usage
 
-1. `MRHexbin class>>x:y:` creates me with my points, and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`).
+1. `MRHexbin class>>x:y:` creates me with my points, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
 2. `MRChart>>addColorBarFor:` tells my counts with a `MRColorBar`.
 3. My patches answer their `center`, `count` and `amount`, which interaction handlers given to `whenPatch:do:` use. `counts` and `amounts` hold the ones of the whole grid.
 
@@ -36,7 +36,7 @@ MRHexbin exampleInteraction
 "
 Class {
 	#name : 'MRHexbin',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'x',
 		'y',
@@ -89,11 +89,11 @@ MRHexbin class >> exampleHexbinDemo [
 	figure extent: 900 @ 400.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceLinearColors;
+			 addPlotter: self instanceLinearColors;
 			 title: 'Hexagon binning';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceLogColors;
+			 addPlotter: self instanceLogColors;
 			 title: 'With a log color scale';
 			 yourself).
 	^ figure show: 'hexbin_demo'
@@ -108,7 +108,7 @@ MRHexbin class >> exampleInteraction [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart title: 'Click a hexagon'.
-	hexbin := chart addArtist: self instanceClickable.
+	hexbin := chart addPlotter: self instanceClickable.
 	hexbin
 		whenPatch: BlMouseEnterEvent
 		do: [ :event :hexagon | hexagon border: (BlBorder paint: (MRQualitativePalette set1 colorAt: 1) width: 2) ];
@@ -132,19 +132,19 @@ MRHexbin class >> exampleOptions [
 	figure extent: 900 @ 800.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceMinCount;
+			 addPlotter: self instanceMinCount;
 			 title: 'minCount: 5';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceFourBins;
+			 addPlotter: self instanceFourBins;
 			 title: 'bins: 4';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceAverageOfSine;
+			 addPlotter: self instanceAverageOfSine;
 			 title: 'c: sin(x)';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: self instanceLogXAxis;
+			 addPlotter: self instanceLogXAxis;
 			 title: 'xScale: #log';
 			 yourself).
 	^ figure show: 'Hexbin options'
@@ -159,7 +159,7 @@ MRHexbin class >> examplePlotType [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceFiveThousandPoints;
+		addPlotter: self instanceFiveThousandPoints;
 		xLimits: #( -2 2 );
 		yLimits: #( -3 3 ).
 	figure chartAtRow: 1 column: 1 put: chart.
@@ -513,7 +513,7 @@ MRHexbin >> newHexagonAt: anIndex level: aNumber [
 
 	| patch |
 	patch := MRHexagonPatch new
-		         artist: self;
+		         plotter: self;
 		         center: (self dataPointFor: (grid centerAt: anIndex));
 		         count: (counts at: anIndex);
 		         amount: (amounts at: anIndex);

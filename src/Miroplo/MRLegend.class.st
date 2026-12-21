@@ -9,7 +9,7 @@ MRLegend instanceTwoEntries
 
 ## Usage
 
-1. `MRChart>>newLegend` creates me with `entries:` once `MRChart>>legend` was sent, from the `legendEntries` of its artists.
+1. `MRChart>>newLegend` creates me with `entries:` once `MRChart>>legend` was sent, from the `legendEntries` of its plotters.
 2. `MRPlotArea>>legend:` shows me, and the chart replaces me at each rebuild.
 "
 Class {

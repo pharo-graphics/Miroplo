@@ -22,7 +22,7 @@ MRFillBetween exampleInteraction
 
 ## Usage
 
-1. `MRFillBetween class>>x:y1:` (down to 0), `MRFillBetween class>>x:y1:y2:`, and their horizontal counterparts `MRFillBetween class>>y:x1:` and `MRFillBetween class>>y:x1:x2:` create me with my data, and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`), which gives me one color of its palette.
+1. `MRFillBetween class>>x:y1:` (down to 0), `MRFillBetween class>>x:y1:y2:`, and their horizontal counterparts `MRFillBetween class>>y:x1:` and `MRFillBetween class>>y:x1:x2:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
 2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (a filled rectangle).
 
 ## Implementation Notes
@@ -37,7 +37,7 @@ MRFillBetween exampleInteraction
 "
 Class {
 	#name : 'MRFillBetween',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'x',
 		'y1',
@@ -119,11 +119,11 @@ MRFillBetween class >> exampleConfidenceBand [
 	band := self confidenceBandOf: self confidenceX and: self confidenceY.
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: ((MRLine x: self confidenceX y: (band first with: band last collect: [ :low :high | low + high / 2 ]))
+	chart addPlotter: ((MRLine x: self confidenceX y: (band first with: band last collect: [ :low :high | low + high / 2 ]))
 		 format: '-';
 		 yourself).
-	chart addArtist: self instanceConfidenceBand.
-	(chart addArtist: ((MRLine x: self confidenceX y: self confidenceY)
+	chart addPlotter: self instanceConfidenceBand.
+	(chart addPlotter: ((MRLine x: self confidenceX y: self confidenceY)
 		  format: 'o';
 		  yourself)) color: (chart palette colorAt: 6).
 	figure chartAtRow: 1 column: 1 put: chart.
@@ -140,15 +140,15 @@ MRFillBetween class >> exampleFillBetweenDemo [
 	figure extent: 600 @ 600.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceDownToZero;
+			 addPlotter: self instanceDownToZero;
 			 title: 'fill between y1 and 0';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceUpToOne;
+			 addPlotter: self instanceUpToOne;
 			 title: 'fill between y1 and 1';
 			 yourself);
 		chartAtRow: 3 column: 1 put: (MRChart new
-			 addArtist: self instanceBetweenTwoCurves;
+			 addPlotter: self instanceBetweenTwoCurves;
 			 title: 'fill between y1 and y2';
 			 yourself).
 	^ figure show: 'fill_between_demo'
@@ -164,15 +164,15 @@ MRFillBetween class >> exampleFillBetweenX [
 	figure extent: 600 @ 600.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceHorizontalFromZero;
+			 addPlotter: self instanceHorizontalFromZero;
 			 title: 'between (x1, 0)';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceHorizontalToOne;
+			 addPlotter: self instanceHorizontalToOne;
 			 title: 'between (x1, 1)';
 			 yourself);
 		chartAtRow: 1 column: 3 put: (MRChart new
-			 addArtist: self instanceHorizontalBetweenTwoCurves;
+			 addPlotter: self instanceHorizontalBetweenTwoCurves;
 			 title: 'between (x1, x2)';
 			 yourself).
 	^ figure show: 'fill_betweenx_demo'
@@ -190,7 +190,7 @@ MRFillBetween class >> exampleInteraction [
 	{
 		self instancePositiveHumps.
 		self instanceNegativeHumps } do: [ :fill |
-			chart addArtist: fill.
+			chart addPlotter: fill.
 			fill
 				whenPatch: BlMouseEnterEvent
 				do: [ :event :polygon | polygon border: (BlBorder paint: ((MRSequentialPalette greys: 9) colorAt: 9) width: 2) ];
@@ -212,8 +212,8 @@ MRFillBetween class >> examplePlotType [
 	curves := self noisyBandCurves.
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceNoisyBand.
-	(chart addArtist: (MRLine x: curves first y: (curves second with: curves third collect: [ :a :b | a + b / 2 ]))) lineWidth: 2.
+	chart addPlotter: self instanceNoisyBand.
+	(chart addPlotter: (MRLine x: curves first y: (curves second with: curves third collect: [ :a :b | a + b / 2 ]))) lineWidth: 2.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -244,10 +244,10 @@ MRFillBetween class >> exampleSelectiveFill [
 			{
 				self selectiveY1.
 				self selectiveY2 } do: [ :y |
-					chart addArtist: ((MRLine x: self selectiveX y: y)
+					chart addPlotter: ((MRLine x: self selectiveX y: y)
 						 format: 'o--';
 						 yourself) ].
-			each value do: [ :fill | chart addArtist: fill ].
+			each value do: [ :fill | chart addPlotter: fill ].
 			figure chartAtRow: row column: 1 put: chart ].
 	^ figure show: 'fill_between where'
 ]
@@ -266,8 +266,8 @@ MRFillBetween class >> exampleSteps [
 		('step: #mid' -> self instanceStepMid) } withIndexDo: [ :each :column |
 			| chart |
 			chart := MRChart new.
-			chart addArtist: each value.
-			chart addArtist: ((MRLine x: self stepDemoX y: self stepDemoY)
+			chart addPlotter: each value.
+			chart addPlotter: ((MRLine x: self stepDemoX y: self stepDemoY)
 				 format: 'o';
 				 yourself).
 			chart title: each key.
@@ -718,7 +718,7 @@ MRFillBetween >> newPolygonThrough: somePoints [
 
 	| polygon |
 	polygon := MRPolygonPatch new
-		           artist: self;
+		           plotter: self;
 		           dataset: 1;
 		           closed: true;
 		           dataVertices: (somePoints collect: [ :each | self oriented: each ]);

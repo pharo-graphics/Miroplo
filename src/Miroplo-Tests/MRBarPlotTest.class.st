@@ -1,5 +1,5 @@
 "
-I check `MRBarPlot`, as `MRChart>>barX:height:` and `MRChart>>barhY:width:` create it: the rectangle of each bar (position, width, bottom, alignment, orientation), the broadcasting of settings given once, categories and tick labels, styles, legend entries, sticky bottoms and log scale.
+I check `MRBarPlot`, as `MRChart>>barXValues:heightValues:` and `MRChart>>barhYValues:widthValues:` create it: the rectangle of each bar (position, width, bottom, alignment, orientation), the broadcasting of settings given once, categories and tick labels, styles, legend entries, sticky bottoms and log scale.
 
 ## Implementation Notes
 
@@ -25,7 +25,7 @@ MRBarPlotTest >> bars [
 { #category : 'tests' }
 MRBarPlotTest >> ppp [
 
-	^ MRArtist pixelsPerPoint
+	^ MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }
@@ -243,6 +243,16 @@ MRBarPlotTest >> testInstanceBillLengthsLabelsTheTicksWithTheSpecies [
 MRBarPlotTest >> testInstanceHorizontalBarsLabelsTheYAxis [
 
 	self assert: (MRBarPlot instanceHorizontalBars managedTicksOn: #y) size equals: 5
+]
+
+{ #category : 'tests - instances' }
+MRBarPlotTest >> testInstanceInteractiveBarsShowsTheClickedBarInTheTitle [
+
+	| chart bars |
+	chart := MRChart new.
+	bars := chart addPlotter: MRBarPlot instanceInteractiveBars.
+	BlEvent fireEvent: BlClickEvent new target: bars patches second.
+	self assert: chart title equals: 'blueberry: 100'
 ]
 
 { #category : 'tests - instances' }

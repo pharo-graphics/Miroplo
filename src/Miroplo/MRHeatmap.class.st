@@ -11,15 +11,15 @@ MRHeatmap exampleInteraction
 
 ## Design Rationale
 
-- The cell of a row and a column is centered on its numbers, counted from 1: other artists can be added over it with these coordinates.
-- My first row is at the top, as a matrix is written: I ask my chart to turn its y axis around (`MRArtist>>invertedAxes`).
+- The cell of a row and a column is centered on its numbers, counted from 1: other plotters can be added over it with these coordinates.
+- My first row is at the top, as a matrix is written: I ask my chart to turn its y axis around (`MRPlotter>>invertedAxes`).
 - Without names, only some rows and columns are numbered, about ten, so that the numbers of a large matrix do not overlap.
 - A nil in the matrix is a missing number: it has no cell.
 - The edge of a cell has its color, unless `edgeColors:` is given, so that no seam shows between two cells. With an `alpha:`, the edges of neighbors overlap and show.
 
 ## Usage
 
-1. `MRHeatmap class>>matrix:` creates me with the rows of my matrix, and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`).
+1. `MRHeatmap class>>matrix:` creates me with the rows of my matrix, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
 2. `MRChart>>addColorBarFor:` tells my numbers with a `MRColorBar`.
 3. My patches answer their `row`, `column` and `amount`, which interaction handlers given to `whenPatch:do:` use, with `rowNameAt:` and `columnNameAt:`.
 
@@ -33,7 +33,7 @@ MRHeatmap exampleInteraction
 "
 Class {
 	#name : 'MRHeatmap',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'rows',
 		'rowNames',
@@ -65,7 +65,7 @@ MRHeatmap class >> exampleAnnotated [
 	figure := MRFigure new.
 	figure extent: 820 @ 520.
 	chart := MRChart new.
-	chart addColorBarFor: (chart addArtist: self instanceAnnotatedHarvest).
+	chart addColorBarFor: (chart addPlotter: self instanceAnnotatedHarvest).
 	chart title: 'Harvest of local farmers (in tonnes/year)'.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'Annotated heatmap'
@@ -81,7 +81,7 @@ MRHeatmap class >> exampleInteraction [
 	figure extent: 820 @ 520.
 	chart := MRChart new.
 	chart title: 'Click a cell'.
-	heatmap := chart addArtist: self instanceHarvest.
+	heatmap := chart addPlotter: self instanceHarvest.
 	heatmap
 		whenPatch: BlMouseEnterEvent
 		do: [ :event :cell | cell border: (BlBorder paint: (MRQualitativePalette set1 colorAt: 1) width: 2) ];
@@ -104,19 +104,19 @@ MRHeatmap class >> exampleOptions [
 	figure := MRFigure rows: 2 columns: 2.
 	figure extent: 900 @ 800.
 	correlations := MRChart new.
-	correlations addColorBarFor: (correlations addArtist: self instanceCorrelations).
+	correlations addColorBarFor: (correlations addPlotter: self instanceCorrelations).
 	correlations title: 'vMin: -1, vMax: 1'.
 	waves := MRChart new.
-	waves addColorBarFor: (waves addArtist: self instanceLogWaves).
+	waves addColorBarFor: (waves addPlotter: self instanceLogWaves).
 	waves title: 'scale: #log'.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceEdges;
+			 addPlotter: self instanceEdges;
 			 title: 'edgeColors:, lineWidths: 3';
 			 yourself);
 		chartAtRow: 1 column: 2 put: correlations;
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceMissingNumbers;
+			 addPlotter: self instanceMissingNumbers;
 			 title: 'nil cells, amountFormatter:';
 			 yourself);
 		chartAtRow: 2 column: 2 put: waves.
@@ -369,7 +369,7 @@ MRHeatmap >> newCellAtRow: aRow column: aColumn formatter: aBlock [
 	| cell amount |
 	amount := self amountAtRow: aRow column: aColumn.
 	cell := MRHeatmapCell new
-		        artist: self;
+		        plotter: self;
 		        dataset: 1;
 		        row: aRow;
 		        column: aColumn;

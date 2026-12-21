@@ -15,7 +15,7 @@ MRChartPlottingMessageRuleTest >> ruleClass [
 ]
 
 { #category : 'tests' }
-MRChartPlottingMessageRuleTest >> testCreationMessageSentToAnArtistClassIsAccepted [
+MRChartPlottingMessageRuleTest >> testCreationMessageSentToAPlotterClassIsAccepted [
 
 	self deny: (self
 		 isReported: 'demo
@@ -24,12 +24,12 @@ MRChartPlottingMessageRuleTest >> testCreationMessageSentToAnArtistClassIsAccept
 ]
 
 { #category : 'tests' }
-MRChartPlottingMessageRuleTest >> testCreationMessageSentToSelfOnTheClassSideOfAnArtistIsAccepted [
+MRChartPlottingMessageRuleTest >> testCreationMessageSentToSelfOnTheClassSideOfAPlotterIsAccepted [
 
 	self deny: (self
 		 isReported: 'instanceTwo
 	^ self stem: #( 1 2 )'
-		 in: artistClass class)
+		 in: plotterClass class)
 ]
 
 { #category : 'tests' }
@@ -51,7 +51,7 @@ MRChartPlottingMessageRuleTest >> testMethodWithoutPlottingMessageIsAccepted [
 ]
 
 { #category : 'tests' }
-MRChartPlottingMessageRuleTest >> testPlottingMessageInAnExampleOfAnArtistIsReported [
+MRChartPlottingMessageRuleTest >> testPlottingMessageInAnExampleOfAPlotterIsReported [
 
 	self assert: (self
 		 isReported: 'exampleOne
@@ -59,7 +59,7 @@ MRChartPlottingMessageRuleTest >> testPlottingMessageInAnExampleOfAnArtistIsRepo
 	chart := MRChart new.
 	chart hist: #( 1 2 3 ).
 	^ chart'
-		 in: artistClass class)
+		 in: plotterClass class)
 ]
 
 { #category : 'tests' }

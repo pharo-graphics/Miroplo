@@ -31,12 +31,12 @@ MRStackPlotTest >> stackWithBaseline: aSymbol [
 ]
 
 { #category : 'tests' }
-MRStackPlotTest >> testAddArtistAddsTheStack [
+MRStackPlotTest >> testAddPlotterAddsTheStack [
 
 	| chart stack |
 	chart := MRChart new.
-	stack := chart addArtist: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
-	self assert: chart artists last identicalTo: stack.
+	stack := chart addPlotter: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
+	self assert: chart plotters last identicalTo: stack.
 	self assert: stack stacks equals: #( #( 1 2 3 ) #( 3 4 5 ) )
 ]
 
@@ -106,9 +106,9 @@ MRStackPlotTest >> testEachLayerTakesTheNextColorOfTheCycle [
 
 	| chart stack |
 	chart := MRChart new.
-	stack := chart addArtist: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
+	stack := chart addPlotter: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
 	self assert: (stack patches collect: [ :each | each background paint color ] as: Array) equals: (MRPalette default colors first: 2).
-	self assert: (chart addArtist: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 3)
+	self assert: (chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 3)
 ]
 
 { #category : 'tests' }
@@ -119,7 +119,7 @@ MRStackPlotTest >> testEdgeColorOutlinesTheLayers [
 		            lineWidth: 2;
 		            yourself) patches second.
 	self assert: polygon border paint color equals: Color black.
-	self assert: (polygon border width closeTo: 2 * MRArtist pixelsPerPoint)
+	self assert: (polygon border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }

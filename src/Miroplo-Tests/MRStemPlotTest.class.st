@@ -16,7 +16,7 @@ Class {
 { #category : 'tests' }
 MRStemPlotTest >> ppp [
 
-	^ MRArtist pixelsPerPoint
+	^ MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }
@@ -29,22 +29,22 @@ MRStemPlotTest >> stems [
 ]
 
 { #category : 'tests - instances' }
-MRStemPlotTest >> testAddArtistAddsAStemPlotToTheChart [
+MRStemPlotTest >> testAddPlotterAddsAStemPlotToTheChart [
 
 	| chart stems |
 	chart := MRChart new.
-	stems := chart addArtist: (MRStemPlot stem: #( 4 -1 2 )).
-	self assert: chart artists asArray equals: { stems }
+	stems := chart addPlotter: (MRStemPlot stem: #( 4 -1 2 )).
+	self assert: chart plotters asArray equals: { stems }
 ]
 
 { #category : 'tests' }
-MRStemPlotTest >> testAddArtistGivesTheChartToAStemPlotAtItsLocations [
+MRStemPlotTest >> testAddPlotterGivesTheChartToAStemPlotAtItsLocations [
 
 	| chart stems |
 	chart := MRChart new.
-	stems := chart addArtist: (MRStemPlot stemLocations: #( 1 2 ) heads: #( 3 4 )).
+	stems := chart addPlotter: (MRStemPlot stemLocations: #( 1 2 ) heads: #( 3 4 )).
 	self assert: stems chart identicalTo: chart.
-	self assert: (chart artists includes: stems).
+	self assert: (chart plotters includes: stems).
 	self assert: stems markerLine size equals: 2
 ]
 
@@ -128,7 +128,7 @@ MRStemPlotTest >> testDefaultStyleTakesTheColorsOfThePalette [
 	palette := MRQualitativePalette set1.
 	chart := MRChart new.
 	chart palette: palette.
-	stems := chart addArtist: (MRStemPlot stem: #( 1 2 )).
+	stems := chart addPlotter: (MRStemPlot stem: #( 1 2 )).
 	self assert: stems stemLines first border paint color equals: (palette colorAt: 1).
 	self assert: stems baseLine border paint color equals: (palette colorAt: 4)
 ]
@@ -329,8 +329,8 @@ MRStemPlotTest >> testStemsTakeNoColorOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
-	chart addArtist: (MRStemPlot stem: #( 1 2 )).
-	self assert: (chart addArtist: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
+	chart addPlotter: (MRStemPlot stem: #( 1 2 )).
+	self assert: (chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
 ]
 
 { #category : 'tests - errors' }

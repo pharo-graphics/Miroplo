@@ -1,11 +1,11 @@
 "
-I am a plot area with its ticks, title and legend. I hold artists (`MRArtist`), such as a `MRHistogram`, a `MRScatterPlot`, a `MRLine`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBar`, a `MRStairs`, a `MRFillBetween`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbin` or a `MRHeatmap` added by `addArtist:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
+I am a plot area with its ticks, title and legend. I hold plotters (`MRPlotter`), such as a `MRHistogram`, a `MRScatterPlot`, a `MRLine`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBar`, a `MRStairs`, a `MRFillBetween`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbin` or a `MRHeatmap` added by `addPlotter:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
 
 ## Examples
 
 ```
-MRChart exampleArtistsInOneChart.
-MRChart instanceArtistsInOneChart.
+MRChart examplePlottersInOneChart.
+MRChart instancePlottersInOneChart.
 MRChart instanceHistogram.
 MRChart instanceGroupedBars.
 MRChart instanceStackedBars.
@@ -15,9 +15,9 @@ MRChart instanceLinePlotType
 
 ## Design Rationale
 
-- Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the artists: the bars of a histogram start exactly at 0. Artists can also require values to be covered (`MRArtist>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
-- My scales follow my artists (`MRArtist>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. An artist can also turn an axis around (`MRArtist>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
-- Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where an artist manages them (`MRArtist>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.
+- Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
+- My scales follow my plotters (`MRPlotter>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. A plotter can also turn an axis around (`MRPlotter>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
+- Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where a plotter manages them (`MRPlotter>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.
 - My title is a `MRText`, so a line break gives a title on several lines.
 - The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
 - I have one slot per setting, hence many slots.
@@ -25,12 +25,12 @@ MRChart instanceLinePlotType
 ## Usage
 
 1. `MRFigure>>rows:columns:chartClass:` creates me, or I am built apart and placed with `MRFigure>>chartAtRow:column:put:`; I can also be shown alone.
-2. `addArtist:` adds an artist created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRFillBetween class>>x:y1:y2:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several artists of different kinds can share me (`MRChart class>>instanceArtistsInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the artists already added.
-3. When an artist changes, it sends me `artistChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) and, after `grid: true`, grid lines (`MRGridLine`).
+2. `addPlotter:` adds a plotter created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRFillBetween class>>x:y1:y2:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
+3. When a plotter changes, it sends me `plotterChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) and, after `grid: true`, grid lines (`MRGridLine`).
 4. `MRChartLayout` computes my plot bounds from the size of my tick labels, title and color bars, which gives its extent to my data transform.
 
 - Nil limits mean autoscaling, and a tick formatter is a block answering the label of a value.
-- I am mutable and keep my artists, but each rebuild replaces the ticks, legend and patches I show.
+- I am mutable and keep my plotters, but each rebuild replaces the ticks, legend and patches I show.
 
 ## Implementation Notes
 
@@ -42,7 +42,6 @@ Class {
 	#traits : 'TMRLiveInspection',
 	#classTraits : 'TMRLiveInspection classTrait',
 	#instVars : [
-		'artists',
 		'transform',
 		'plotArea',
 		'titleElement',
@@ -62,7 +61,8 @@ Class {
 		'xTicks',
 		'yTicks',
 		'palette',
-		'colorBars'
+		'colorBars',
+		'plotters'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -70,39 +70,14 @@ Class {
 }
 
 { #category : 'examples' }
-MRChart class >> exampleArtistsInOneChart [
-	"Show two kinds of artists in the same chart: a histogram and a scatter plot of its counts (see `MRChart class>>instanceArtistsInOneChart`)."
+MRChart class >> examplePlottersInOneChart [
+	"Show two kinds of plotters in the same chart: a histogram and a scatter plot of its counts (see `MRChart class>>instancePlottersInOneChart`)."
 
 	<example>
 	| figure |
 	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: self instanceArtistsInOneChart.
-	^ figure show: 'Artists'
-]
-
-{ #category : 'instances' }
-MRChart class >> instanceArtistsInOneChart [
-	"Answer a chart holding two kinds of artists: a histogram of normal samples and, above it, a scatter plot of its counts. Each takes the next color of the palette and the chart scales to cover both."
-
-	<sampleInstance>
-	| random chart histogram edges |
-	random := Random seed: 19680801.
-	chart := self new.
-	histogram := chart addArtist: ((MRHistogram xValues: ((1 to: 500) collect: [ :each | random nextNormal ]))
-		              bins: 15;
-		              yourself).
-	edges := histogram binEdges.
-	chart addArtist:
-		((MRScatterPlot x: ((1 to: 15) collect: [ :index | (edges at: index) + (edges at: index + 1) / 2 ]) y: histogram counts)
-			 marker: 'D';
-			 s: 50;
-			 label: 'counts';
-			 yourself).
-	^ chart
-		  title: 'MRHistogram and MRScatterPlot';
-		  legend;
-		  grid: true;
-		  yourself
+	figure chartAtRow: 1 column: 1 put: self instancePlottersInOneChart.
+	^ figure show: 'Plotters'
 ]
 
 { #category : 'instances' }
@@ -113,9 +88,9 @@ MRChart class >> instanceGroupedBars [
 	| chart |
 	chart := self new.
 	chart
-		addArtist: MRBarPlot instanceBillDepths;
-		addArtist: MRBarPlot instanceBillLengths;
-		addArtist: MRBarPlot instanceFlipperLengths.
+		addPlotter: MRBarPlot instanceBillDepths;
+		addPlotter: MRBarPlot instanceBillLengths;
+		addPlotter: MRBarPlot instanceFlipperLengths.
 	chart
 		title: 'Penguin attributes by species';
 		yLimits: #( 0 250 );
@@ -131,7 +106,7 @@ MRChart class >> instanceHistogram [
 	^ (self new
 		   extent: 400 @ 300;
 		   yourself)
-		  addArtist: MRHistogram instanceNormalSamples;
+		  addPlotter: MRHistogram instanceNormalSamples;
 		  title: 'normal samples';
 		  yourself
 ]
@@ -145,9 +120,9 @@ MRChart class >> instanceLineFormats [
 	chart := self new.
 	chart palette: MRQualitativePalette set1.
 	chart
-		addArtist: MRLine instanceLinearDashed;
-		addArtist: MRLine instanceQuadraticSquares;
-		addArtist: MRLine instanceCubicTriangles.
+		addPlotter: MRLine instanceLinearDashed;
+		addPlotter: MRLine instanceQuadraticSquares;
+		addPlotter: MRLine instanceCubicTriangles.
 	chart
 		title: 'Format strings';
 		legend.
@@ -162,9 +137,9 @@ MRChart class >> instanceLinePlotType [
 	| chart |
 	chart := self new.
 	chart
-		addArtist: MRLine instancePlotTypeMarkers;
-		addArtist: MRLine instancePlotTypeLine;
-		addArtist: MRLine instancePlotTypeLineMarkers.
+		addPlotter: MRLine instancePlotTypeMarkers;
+		addPlotter: MRLine instancePlotTypeLine;
+		addPlotter: MRLine instancePlotTypeLineMarkers.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -175,6 +150,31 @@ MRChart class >> instanceLinePlotType [
 ]
 
 { #category : 'instances' }
+MRChart class >> instancePlottersInOneChart [
+	"Answer a chart holding two kinds of plotters: a histogram of normal samples and, above it, a scatter plot of its counts. Each takes the next color of the palette and the chart scales to cover both."
+
+	<sampleInstance>
+	| random chart histogram edges |
+	random := Random seed: 19680801.
+	chart := self new.
+	histogram := chart addPlotter: ((MRHistogram xValues: ((1 to: 500) collect: [ :each | random nextNormal ]))
+		              bins: 15;
+		              yourself).
+	edges := histogram binEdges.
+	chart addPlotter:
+		((MRScatterPlot x: ((1 to: 15) collect: [ :index | (edges at: index) + (edges at: index + 1) / 2 ]) y: histogram counts)
+			 marker: 'D';
+			 s: 50;
+			 label: 'counts';
+			 yourself).
+	^ chart
+		  title: 'MRHistogram and MRScatterPlot';
+		  legend;
+		  grid: true;
+		  yourself
+]
+
+{ #category : 'instances' }
 MRChart class >> instanceStackedBars [
 	"Answer a chart of two layers of bars, the second standing on the first (see `MRBarPlot`)."
 
@@ -182,8 +182,8 @@ MRChart class >> instanceStackedBars [
 	| chart |
 	chart := self new.
 	chart
-		addArtist: MRBarPlot instanceBelowAverageMass;
-		addArtist: MRBarPlot instanceAboveAverageMass.
+		addPlotter: MRBarPlot instanceBelowAverageMass;
+		addPlotter: MRBarPlot instanceAboveAverageMass.
 	chart
 		title: 'Number of penguins with above average body mass';
 		legend.
@@ -191,36 +191,24 @@ MRChart class >> instanceStackedBars [
 ]
 
 { #category : 'plotting' }
-MRChart >> addArtist: anArtist [
-	"Show anArtist, giving it the next colors of my palette. Answer anArtist."
-
-	artists add: anArtist.
-	anArtist chart: self.
-	self giveColorsTo: anArtist.
-	^ anArtist
-]
-
-{ #category : 'plotting' }
-MRChart >> addColorBarFor: anArtist [
-	"Add beside my plot area a color bar telling which numbers anArtist (a heatmap, a hexbin or a scatter plot of numbers) shows by which colors, and answer it, to be configured with label:, tickCount:, ... (see `MRColorBar`)."
+MRChart >> addColorBarFor: aPlotter [
+	"Add beside my plot area a color bar telling which numbers aPlotter (a heatmap, a hexbin or a scatter plot of numbers) shows by which colors, and answer it, to be configured with label:, tickCount:, ... (see `MRColorBar`)."
 
 	| bar |
-	bar := MRColorBar on: anArtist.
+	bar := MRColorBar on: aPlotter.
 	colorBars add: bar.
 	self addChild: bar.
 	^ bar
 ]
 
 { #category : 'plotting' }
-MRChart >> artistChanged: anArtist [
+MRChart >> addPlotter: aPlotter [
+	"Show aPlotter, giving it the next colors of my palette. Answer aPlotter."
 
-	self rebuild
-]
-
-{ #category : 'accessing' }
-MRChart >> artists [
-
-	^ artists
+	plotters add: aPlotter.
+	aPlotter chart: self.
+	self giveColorsTo: aPlotter.
+	^ aPlotter
 ]
 
 { #category : 'private - building' }
@@ -240,11 +228,11 @@ MRChart >> autoScale: anAxis [
 
 { #category : 'private - building' }
 MRChart >> automaticLimitsOn: anAxis [
-	"Answer the limits covering my artists, turned around when one of them asks for it."
+	"Answer the limits covering my plotters, turned around when one of them asks for it."
 
 	| limits |
 	limits := self autoScale: anAxis.
-	^ (artists anySatisfy: [ :each | each invertedAxes includes: anAxis ])
+	^ (plotters anySatisfy: [ :each | each invertedAxes includes: anAxis ])
 		  ifTrue: [ limits reversed ]
 		  ifFalse: [ limits ]
 ]
@@ -253,14 +241,14 @@ MRChart >> automaticLimitsOn: anAxis [
 MRChart >> barXValues: aCollectionOrValue heightValues: aCollectionOrNumber [
 	"Add vertical bars at the positions aCollectionOrValue (numbers or category names), aCollectionOrNumber high, and answer them, to be configured with width:, bottom:, align:, color:, tickLabel:, ... (see `MRBarPlot`)."
 
-	^ self addArtist: (MRBarPlot barXValues: aCollectionOrValue heightValues: aCollectionOrNumber)
+	^ self addPlotter: (MRBarPlot barXValues: aCollectionOrValue heightValues: aCollectionOrNumber)
 ]
 
 { #category : 'plotting' }
 MRChart >> barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber [
-	"Add horizontal bars at the positions aCollectionOrValue on the y axis, aCollectionOrNumber long, and answer them, the horizontal counterpart of `barX:height:`. They keep the vocabulary of `barX:height:`: their thickness is width:, their start is bottom:."
+	"Add horizontal bars at the positions aCollectionOrValue on the y axis, aCollectionOrNumber long, and answer them, the horizontal counterpart of `barXValues:heightValues:`. They keep the vocabulary of `barXValues:heightValues:`: their thickness is width:, their start is bottom:."
 
-	^ self addArtist: (MRBarPlot barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber)
+	^ self addPlotter: (MRBarPlot barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber)
 ]
 
 { #category : 'accessing' }
@@ -303,7 +291,7 @@ MRChart >> dataTransform [
 
 { #category : 'private - building' }
 MRChart >> dataValuesOn: anAxis [
-	"Answer the lowest and highest coordinates on anAxis of every patch, and the values my artists require."
+	"Answer the lowest and highest coordinates on anAxis of every patch, and the values my plotters require."
 
 	^ (self patches flatCollect: [ :each |
 		   | box |
@@ -316,7 +304,7 @@ MRChart >> dataValuesOn: anAxis [
 			   ifFalse: [
 				   {
 					   box top.
-					   box bottom } ] ]) , (artists flatCollect: [ :each | each requiredValuesOn: anAxis ])
+					   box bottom } ] ]) , (plotters flatCollect: [ :each | each requiredValuesOn: anAxis ])
 ]
 
 { #category : 'private - building' }
@@ -328,9 +316,9 @@ MRChart >> defaultLabelsFor: aCollectionOfLocations on: anAxis [
 ]
 
 { #category : 'private - building' }
-MRChart >> giveColorsTo: anArtist [
+MRChart >> giveColorsTo: aPlotter [
 
-	anArtist defaultColors: (self nextColors: anArtist colorCount)
+	aPlotter defaultColors: (self nextColors: aPlotter colorCount)
 ]
 
 { #category : 'plotting' }
@@ -367,7 +355,7 @@ MRChart >> initialize [
 MRChart >> initializeSettings [
 	"Give my settings their default values, before my parts are created."
 
-	artists := OrderedCollection new.
+	plotters := OrderedCollection new.
 	colorBars := OrderedCollection new.
 	ticks := #(  ).
 	showLegend := false.
@@ -416,11 +404,11 @@ MRChart >> legendElement [
 
 { #category : 'private - building' }
 MRChart >> limitsFrom: aLow to: aHigh on: anAxis [
-	"Answer aLow and aHigh widened by 5% of their distance, the margins stopping at the sticky values of the artists (0 for the bars of a histogram)."
+	"Answer aLow and aHigh widened by 5% of their distance, the margins stopping at the sticky values of the plotters (0 for the bars of a histogram)."
 
 	| margin stickies |
 	margin := aHigh - aLow * 0.05.
-	stickies := artists flatCollect: [ :each | each stickyValuesOn: anAxis ].
+	stickies := plotters flatCollect: [ :each | each stickyValuesOn: anAxis ].
 	^ {
 		  ((stickies select: [ :each | each between: aLow - margin and: aLow ])
 			   ifEmpty: [ aLow - margin ]
@@ -456,12 +444,12 @@ MRChart >> logLimitsOf: aCollectionOfPositiveValues [
 
 { #category : 'private - building' }
 MRChart >> managedTicksOn: anAxis [
-	"Answer the ticks an artist places on anAxis, unless ticks were fixed with xTicks: or yTicks:."
+	"Answer the ticks a plotter places on anAxis, unless ticks were fixed with xTicks: or yTicks:."
 
 	(anAxis = #x
 		 ifTrue: [ xTicks ]
 		 ifFalse: [ yTicks ]) ifNotNil: [ ^ nil ].
-	artists do: [ :each | (each managedTicksOn: anAxis) ifNotNil: [ :managed | ^ managed ] ].
+	plotters do: [ :each | (each managedTicksOn: anAxis) ifNotNil: [ :managed | ^ managed ] ].
 	^ nil
 ]
 
@@ -492,7 +480,7 @@ MRChart >> newLegend [
 
 	| entries |
 	showLegend ifFalse: [ ^ nil ].
-	entries := artists flatCollect: [ :each | each legendEntries ].
+	entries := plotters flatCollect: [ :each | each legendEntries ].
 	entries ifEmpty: [ ^ nil ].
 	^ MRLegend entries: entries
 ]
@@ -505,7 +493,7 @@ MRChart >> newTickOn: anAxis location: aNumber text: aString [
 
 { #category : 'private - building' }
 MRChart >> newTicksOn: anAxis [
-	"Answer the ticks of anAxis: at its fixed locations, or the ones an artist manages (a box plot), or chosen for my current limits and scale, labeled by its formatter."
+	"Answer the ticks of anAxis: at its fixed locations, or the ones a plotter manages (a box plot), or chosen for my current limits and scale, labeled by its formatter."
 
 	| managed locations labels formatter |
 	managed := self managedTicksOn: anAxis.
@@ -544,17 +532,17 @@ MRChart >> palette [
 
 { #category : 'accessing' }
 MRChart >> palette: anEnumeratedPalette [
-	"Take the colors of my artists from anEnumeratedPalette: the artists I already show are recolored, in the order they were added."
+	"Take the colors of my plotters from anEnumeratedPalette: the plotters I already show are recolored, in the order they were added."
 
 	palette := anEnumeratedPalette.
 	colorIndex := 0.
-	artists do: [ :each | self giveColorsTo: each ]
+	plotters do: [ :each | self giveColorsTo: each ]
 ]
 
 { #category : 'accessing' }
 MRChart >> patches [
 
-	^ artists flatCollect: [ :each | each allPatches ]
+	^ plotters flatCollect: [ :each | each allPatches ]
 ]
 
 { #category : 'accessing' }
@@ -577,9 +565,21 @@ MRChart >> plotBounds: aRectangle [
 	transform extent: (aRectangle extent max: 1 @ 1)
 ]
 
+{ #category : 'plotting' }
+MRChart >> plotterChanged: aPlotter [
+
+	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> plotters [
+
+	^ plotters
+]
+
 { #category : 'private - building' }
 MRChart >> rebuild [
-	"Recompute my scales and limits from my artists, then show their patches, my legend, my ticks, my grid and my color bars."
+	"Recompute my scales and limits from my plotters, then show their patches, my legend, my ticks, my grid and my color bars."
 
 	| patches |
 	self updateScales.
@@ -677,9 +677,9 @@ MRChart >> titleElement [
 
 { #category : 'private - building' }
 MRChart >> updateScales [
-	"Put on a log scale the axes my artists ask for, such as the value axis of a histogram with log: true."
+	"Put on a log scale the axes my plotters ask for, such as the value axis of a histogram with log: true."
 
-	artists do: [ :each |
+	plotters do: [ :each |
 		each logAxes do: [ :axis |
 			axis = #x
 				ifTrue: [ xScale := #log ]

@@ -40,7 +40,7 @@ MRHeatmapTest >> newChart [
 MRHeatmapTest >> newHeatmap [
 	"Answer a heatmap of two rows and three columns."
 
-	^ self newChart addArtist: (MRHeatmap matrix: #( #( 1 2 3 ) #( 4 5 6 ) ))
+	^ self newChart addPlotter: (MRHeatmap matrix: #( #( 1 2 3 ) #( 4 5 6 ) ))
 ]
 
 { #category : 'tests' }
@@ -67,10 +67,10 @@ MRHeatmapTest >> testAmountFormatterGivesTheLabels [
 MRHeatmapTest >> testAmountsHaveTheDecimalsTheyNeedUpToTwo [
 
 	| heatmap |
-	heatmap := self newChart addArtist: (MRHeatmap matrix: #( #( 0.5 2 ) )).
+	heatmap := self newChart addPlotter: (MRHeatmap matrix: #( #( 0.5 2 ) )).
 	heatmap showAmounts: true.
 	self assert: (heatmap patches collect: [ :each | each label text asString ] as: Array) equals: #( '0.5' '2.0' ).
-	heatmap := self newChart addArtist: (MRHeatmap matrix: #( #( 0.12345 2 ) )).
+	heatmap := self newChart addPlotter: (MRHeatmap matrix: #( #( 0.12345 2 ) )).
 	heatmap showAmounts: true.
 	self assert: (heatmap patches collect: [ :each | each label text asString ] as: Array) equals: #( '0.12' '2.00' )
 ]
@@ -149,7 +149,7 @@ MRHeatmapTest >> testEdgeColorsAndLineWidths [
 		lineWidths: 3.
 	border := heatmap patches first border.
 	self assert: border paint color equals: Color red.
-	self assert: border width equals: 3 * MRArtist pixelsPerPoint
+	self assert: border width equals: 3 * MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }
@@ -248,7 +248,7 @@ MRHeatmapTest >> testLabelIsCenteredInItsCell [
 MRHeatmapTest >> testLabelLargerThanItsCellIsHidden [
 
 	| heatmap |
-	heatmap := self newChart addArtist: (MRHeatmap matrix: { (1 to: 100) }).
+	heatmap := self newChart addPlotter: (MRHeatmap matrix: { (1 to: 100) }).
 	heatmap showAmounts: true.
 	heatmap chart asForm.
 	self deny: heatmap patches first label isVisible
@@ -276,7 +276,7 @@ MRHeatmapTest >> testLimitsAreTheSidesOfTheCells [
 MRHeatmapTest >> testLogScaleColorsTheOrdersOfMagnitude [
 
 	| heatmap |
-	heatmap := self newChart addArtist: (MRHeatmap matrix: #( #( 1 10 100 ) )).
+	heatmap := self newChart addPlotter: (MRHeatmap matrix: #( #( 1 10 100 ) )).
 	heatmap
 		colorMap: [ :fraction | Color gray: fraction ];
 		scale: #log.
@@ -287,14 +287,14 @@ MRHeatmapTest >> testLogScaleColorsTheOrdersOfMagnitude [
 MRHeatmapTest >> testManyColumnsHaveTicksApart [
 
 	| heatmap |
-	heatmap := self newChart addArtist: (MRHeatmap matrix: { (1 to: 60) }).
+	heatmap := self newChart addPlotter: (MRHeatmap matrix: { (1 to: 60) }).
 	self assert: (self labelsOn: #x of: heatmap) equals: #( '10' '20' '30' '40' '50' '60' )
 ]
 
 { #category : 'tests' }
 MRHeatmapTest >> testMissingNumberHasNoCell [
 
-	self assert: (self newChart addArtist: (MRHeatmap matrix: #( #( 1 nil ) #( 3 4 ) ))) patches size equals: 3
+	self assert: (self newChart addPlotter: (MRHeatmap matrix: #( #( 1 nil ) #( 3 4 ) ))) patches size equals: 3
 ]
 
 { #category : 'tests' }
@@ -309,7 +309,7 @@ MRHeatmapTest >> testNoSeamBetweenCellsOfTheSameColor [
 	| chart color form area heatmap |
 	color := MRQualitativePalette set1 colorAt: 2.
 	chart := self newChart.
-	heatmap := chart addArtist: (MRHeatmap matrix: ((1 to: 9) collect: [ :row | 1 to: 13 ])).
+	heatmap := chart addPlotter: (MRHeatmap matrix: ((1 to: 9) collect: [ :row | 1 to: 13 ])).
 	heatmap colorMap: [ :fraction | color ].
 	form := chart asForm.
 	area := (chart plotBounds insetBy: 3) rounded.

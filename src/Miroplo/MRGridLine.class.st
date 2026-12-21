@@ -58,7 +58,7 @@ MRGridLine >> boundsWith: aTransform in: anExtent [
 	"Answer my bounds in a plot area of anExtent: a line 0.8 point wide across the plot area at my location."
 
 	| width position |
-	width := 0.8 * MRArtist pixelsPerPoint.
+	width := 0.8 * MRPlotter pixelsPerPoint.
 	axis = #x ifTrue: [
 		position := (aTransform pointFor: location @ aTransform yLimits first) x.
 		^ position - (width / 2) @ 0 extent: width @ anExtent y ].

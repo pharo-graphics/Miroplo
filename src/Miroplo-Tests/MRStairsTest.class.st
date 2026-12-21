@@ -31,12 +31,12 @@ MRStairsTest >> stairsWith: aBlock [
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testAddArtistAddsStairsWithTheirEdges [
+MRStairsTest >> testAddPlotterAddsStairsWithTheirEdges [
 
 	| chart stairs |
 	chart := MRChart new.
-	stairs := chart addArtist: (MRStairs values: #( 1 3 2 ) edges: #( 0 1 3 6 )).
-	self assert: chart artists last identicalTo: stairs.
+	stairs := chart addPlotter: (MRStairs values: #( 1 3 2 ) edges: #( 0 1 3 6 )).
+	self assert: chart plotters last identicalTo: stairs.
 	self assert: stairs edges asArray equals: #( 0 1 3 6 )
 ]
 
@@ -223,7 +223,7 @@ MRStairsTest >> testLineWidthOutlinesTheFill [
 			          lineWidth: 2 ]) patches first.
 	self assert: patch background paint color equals: Color yellow.
 	self assert: patch border paint color equals: Color black.
-	self assert: (patch border width closeTo: 2 * MRArtist pixelsPerPoint)
+	self assert: (patch border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -277,8 +277,8 @@ MRStairsTest >> testStairsTakeTheNextColorOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
-	chart addArtist: (MRLine x: #( 0 1 ) y: #( 0 1 )).
-	self assert: (chart addArtist: (MRStairs values: #( 1 2 ))) patches first border paint color equals: (MRPalette default colorAt: 2)
+	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 0 1 )).
+	self assert: (chart addPlotter: (MRStairs values: #( 1 2 ))) patches first border paint color equals: (MRPalette default colorAt: 2)
 ]
 
 { #category : 'tests - instances' }
@@ -299,7 +299,7 @@ MRStairsTest >> testUnfilledIsAnOpenOutlineInTheCycleColor [
 	self deny: patch isClosed.
 	self assert: patch background paint color equals: Color transparent.
 	self assert: patch border paint color equals: (MRPalette default colorAt: 1).
-	self assert: (patch border width closeTo: MRArtist pixelsPerPoint)
+	self assert: (patch border width closeTo: MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests - errors' }

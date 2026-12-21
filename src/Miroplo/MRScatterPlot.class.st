@@ -19,7 +19,7 @@ MRScatterPlot exampleColoredPoints
 
 ## Usage
 
-1. `MRScatterPlot class>>x:y:` creates me, and `MRChart>>addArtist:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRArtist`).
+1. `MRScatterPlot class>>x:y:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRPlotter`).
 2. `MRChart>>addColorBarFor:` tells the numbers of `c:` with a `MRColorBar`.
 3. My patches answer their `index`, `dataPoint`, `area` and `amount` (the number of `c:`), which interaction handlers given to `whenPatch:do:` use.
 
@@ -34,7 +34,7 @@ MRScatterPlot exampleColoredPoints
 "
 Class {
 	#name : 'MRScatterPlot',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'x',
 		'y',
@@ -69,7 +69,7 @@ MRScatterPlot class >> exampleColoredPoints [
 	| figure chart scatter |
 	figure := MRFigure new.
 	chart := MRChart new.
-	scatter := chart addArtist: self instanceColoredPoints.
+	scatter := chart addPlotter: self instanceColoredPoints.
 	chart title: 'Colored by a number'.
 	chart addColorBarFor: scatter.
 	figure chartAtRow: 1 column: 1 put: chart.
@@ -84,7 +84,7 @@ MRScatterPlot class >> exampleInteraction [
 	| figure chart scatter |
 	figure := MRFigure new.
 	chart := MRChart new.
-	scatter := chart addArtist: self instanceClickablePoints.
+	scatter := chart addPlotter: self instanceClickablePoints.
 	chart title: 'Click a point'.
 	scatter
 		whenPatch: BlMouseEnterEvent
@@ -110,7 +110,7 @@ MRScatterPlot class >> exampleMarkers [
 	self markerDemoMarkers withIndexDo: [ :each :index |
 		| chart |
 		chart := MRChart new.
-		chart addArtist: (self instanceMarkerPoints
+		chart addPlotter: (self instanceMarkerPoints
 			 marker: each key;
 			 yourself).
 		chart title: each value.
@@ -126,7 +126,7 @@ MRScatterPlot class >> exampleScatter [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceRandomPoints.
+	chart addPlotter: self instanceRandomPoints.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'scatter'
 ]
@@ -140,9 +140,9 @@ MRScatterPlot class >> exampleScatterWithLegend [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceBlueLabeled;
-		addArtist: self instanceOrangeLabeled;
-		addArtist: self instanceGreenLabeled.
+		addPlotter: self instanceBlueLabeled;
+		addPlotter: self instanceOrangeLabeled;
+		addPlotter: self instanceGreenLabeled.
 	chart
 		legend;
 		grid: true.
@@ -391,7 +391,7 @@ MRScatterPlot >> newPatches [
 	^ (1 to: offsets size) collect: [ :index |
 		  | patch |
 		  patch := MRMarkerPatch new
-			           artist: self;
+			           plotter: self;
 			           index: index;
 			           dataPoint: (offsets at: index);
 			           area: (sizes at: index);

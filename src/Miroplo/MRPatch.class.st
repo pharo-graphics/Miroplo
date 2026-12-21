@@ -1,5 +1,5 @@
 "
-I am a patch of an artist: an element drawn in a `MRPlotArea` from data coordinates. I know my `artist`, the index of the `dataset` I show, my `dataBounds` and, once measured, my `pixelBounds`. My subclasses are the bars (`MRRectanglePatch`) and outlines (`MRPolygonPatch`) of a `MRHistogram`, the bars of a `MRBarPlot`, the markers (`MRMarkerPatch`) of a `MRScatterPlot`, the line (`MRPolygonPatch`) and markers of a `MRLine`, the lines and markers of a `MRBoxPlot`, the stems, baseline and markers of a `MRStemPlot`, and the polygons (`MRPolygonPatch`) of a `MRFillBetween`, a `MRStackPlot` or a `MRStairs`, the bodies and lines of a `MRViolinPlot`, the bars, caps and arrows of a `MRErrorBar`, the cells (`MRHeatmapCell`) of a `MRHeatmap`, and the areas and curves (`MRPolygonPatch`) of a `MRDensityPlot`.
+I am a patch of a plotter: an element drawn in a `MRPlotArea` from data coordinates. I know my `plotter`, the index of the `dataset` I show, my `dataBounds` and, once measured, my `pixelBounds`. My subclasses are the bars (`MRRectanglePatch`) and outlines (`MRPolygonPatch`) of a `MRHistogram`, the bars of a `MRBarPlot`, the markers (`MRMarkerPatch`) of a `MRScatterPlot`, the line (`MRPolygonPatch`) and markers of a `MRLine`, the lines and markers of a `MRBoxPlot`, the stems, baseline and markers of a `MRStemPlot`, and the polygons (`MRPolygonPatch`) of a `MRFillBetween`, a `MRStackPlot` or a `MRStairs`, the bodies and lines of a `MRViolinPlot`, the bars, caps and arrows of a `MRErrorBar`, the cells (`MRHeatmapCell`) of a `MRHeatmap`, and the areas and curves (`MRPolygonPatch`) of a `MRDensityPlot`.
 
 ## Examples
 
@@ -9,11 +9,11 @@ MRPatch exampleBarsAndSteps
 
 ## Usage
 
-1. `MRHistogram>>newBarAt:dataset:amount:bounds:`, `MRHistogram>>newStepFor:top:base:shift:`, `MRBarPlot>>newBarAt:`, `MRScatterPlot>>newPatches`, `MRLine>>newLinePatch`, `MRLine>>newMarkerPatchAt:index:`, `MRBoxPlot>>newPolygon:closed:dataset:`, `MRBoxPlot>>newMarkerAt:properties:dataset:`, `MRStemPlot>>newLineThrough:color:style:`, `MRStemPlot>>newMarkerAt:index:marker:color:`, `MRFillBetween>>newPolygonThrough:`, `MRStackPlot>>newPolygonFor:tops:bottoms:`, `MRStairs>>newPatches`, `MRViolinPlot>>newPatch:through:dataset:style:`, `MRErrorBar>>newBarFrom:to:index:`, `MRErrorBar>>newCap:at:index:`, `MRHeatmap>>newCellAtRow:column:formatter:` and `MRDensityPlot>>newPolygonThrough:closed:dataset:` create patches, style them and add the handlers given to `MRArtist>>whenPatch:do:`.
+1. `MRHistogram>>newBarAt:dataset:amount:bounds:`, `MRHistogram>>newStepFor:top:base:shift:`, `MRBarPlot>>newBarAt:`, `MRScatterPlot>>newPatches`, `MRLine>>newLinePatch`, `MRLine>>newMarkerPatchAt:index:`, `MRBoxPlot>>newPolygon:closed:dataset:`, `MRBoxPlot>>newMarkerAt:properties:dataset:`, `MRStemPlot>>newLineThrough:color:style:`, `MRStemPlot>>newMarkerAt:index:marker:color:`, `MRFillBetween>>newPolygonThrough:`, `MRStackPlot>>newPolygonFor:tops:bottoms:`, `MRStairs>>newPatches`, `MRViolinPlot>>newPatch:through:dataset:style:`, `MRErrorBar>>newBarFrom:to:index:`, `MRErrorBar>>newCap:at:index:`, `MRHeatmap>>newCellAtRow:column:formatter:` and `MRDensityPlot>>newPolygonThrough:closed:dataset:` create patches, style them and add the handlers given to `MRPlotter>>whenPatch:do:`.
 2. `MRChart>>rebuild` shows them in its plot area, and `MRChart>>autoScale:` reads their `dataBounds`.
 3. `MRPlotAreaLayout` sends `measureWith:` with the data transform of the chart, then places them at their `pixelBounds`.
 
-- A patch shows one computation of its artist: it is not updated when the artist changes, it is replaced.
+- A patch shows one computation of its plotter: it is not updated when the plotter changes, it is replaced.
 "
 Class {
 	#name : 'MRPatch',
@@ -21,9 +21,9 @@ Class {
 	#traits : 'TMRLiveInspection',
 	#classTraits : 'TMRLiveInspection classTrait',
 	#instVars : [
-		'artist',
 		'dataset',
-		'pixelBounds'
+		'pixelBounds',
+		'plotter'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -36,18 +36,6 @@ MRPatch class >> exampleBarsAndSteps [
 
 	<example>
 	^ MRFigure instanceHistTypes show: 'Bars and steps'
-]
-
-{ #category : 'accessing' }
-MRPatch >> artist [
-
-	^ artist
-]
-
-{ #category : 'accessing' }
-MRPatch >> artist: anArtist [
-
-	artist := anArtist
 ]
 
 { #category : 'layout' }
@@ -96,4 +84,16 @@ MRPatch >> pixelBounds [
 MRPatch >> pixelBoundsWith: aTransform [
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
+MRPatch >> plotter [
+
+	^ plotter
+]
+
+{ #category : 'accessing' }
+MRPatch >> plotter: aPlotter [
+
+	plotter := aPlotter
 ]

@@ -26,7 +26,7 @@ MRBoxPlotTest >> boxPlot [
 { #category : 'tests' }
 MRBoxPlotTest >> ppp [
 
-	^ MRArtist pixelsPerPoint
+	^ MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }
@@ -56,7 +56,7 @@ MRBoxPlotTest >> testBoxPropertiesStyleTheBox [
 
 	| box |
 	box := ((self boxPlot
-		         patchArtist: true;
+		         fillBoxes: true;
 		         boxProperties: {
 			         (#faceColor -> (MRPalette default colorAt: 2)).
 			         (#edgeColor -> Color white).
@@ -103,10 +103,10 @@ MRBoxPlotTest >> testDefaultStyleTakesTheColorsOfThePalette [
 	palette := MRQualitativePalette set1.
 	chart := MRChart new.
 	chart palette: palette.
-	boxPlot := (chart addArtist: (MRBoxPlot new
+	boxPlot := (chart addPlotter: (MRBoxPlot new
 	  x: #( #( 1 2 3 4 5 ) );
 	  yourself))
-		           patchArtist: true;
+		           fillBoxes: true;
 		           showMeans: true;
 		           yourself.
 	self assert: (boxPlot parts at: #boxes) first background paint color equals: (palette colorAt: 1).
@@ -157,6 +157,16 @@ MRBoxPlotTest >> testEmptyFlierSymbolHidesThem [
 	self assert: ((self boxPlot
 		  flierSymbol: '';
 		  yourself) parts at: #fliers) isEmpty
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testFillBoxesFillsTheBoxWithTheFirstColorOfTheCycle [
+
+	| box |
+	box := ((self boxPlot
+		         fillBoxes: true;
+		         yourself) parts at: #boxes) first.
+	self assert: box background paint color equals: (MRPalette default colorAt: 1)
 ]
 
 { #category : 'tests' }
@@ -309,16 +319,6 @@ MRBoxPlotTest >> testOneBoxHasABoxAMedianTwoWhiskersTwoCapsAndItsFliers [
 	self assert: (parts at: #caps) size equals: 2.
 	self assert: (parts at: #fliers) size equals: 1.
 	self assert: (parts at: #means) isEmpty
-]
-
-{ #category : 'tests' }
-MRBoxPlotTest >> testPatchArtistFillsTheBoxWithTheFirstColorOfTheCycle [
-
-	| box |
-	box := ((self boxPlot
-		         patchArtist: true;
-		         yourself) parts at: #boxes) first.
-	self assert: box background paint color equals: (MRPalette default colorAt: 1)
 ]
 
 { #category : 'tests' }

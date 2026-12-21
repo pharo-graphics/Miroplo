@@ -19,7 +19,7 @@ MRStairs exampleInteraction
 
 ## Usage
 
-1. `MRStairs class>>values:` (edges 0, 1, 2, ...) and `MRStairs class>>values:edges:` create me with my data, and `MRChart>>addArtist:` adds me to a chart (see `MRArtist`), which gives me one color of its palette.
+1. `MRStairs class>>values:` (edges 0, 1, 2, ...) and `MRStairs class>>values:edges:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
 2. My chart reads my polygon (`patches`) for autoscaling and my `legendEntries` (a rectangle drawn as my outline or fill).
 
 ## Implementation Notes
@@ -34,7 +34,7 @@ MRStairs exampleInteraction
 "
 Class {
 	#name : 'MRStairs',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'values',
 		'edges',
@@ -75,7 +75,7 @@ MRStairs class >> exampleInteraction [
 		self instanceSineSteps.
 		self instanceCosineSteps.
 		self instanceHalfSineSteps } do: [ :stairs |
-			chart addArtist: stairs.
+			chart addPlotter: stairs.
 			stairs
 				whenPatch: BlMouseEnterEvent do: [ :event :polygon | polygon border: (BlBorder paint: polygon border paint width: 4) ];
 				whenPatch: BlMouseLeaveEvent do: [ :event :polygon | stairs paint: polygon ];
@@ -93,7 +93,7 @@ MRStairs class >> examplePlotType [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceEightSteps.
+	chart addPlotter: self instanceEightSteps.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -114,23 +114,23 @@ MRStairs class >> exampleStairsDemo [
 	figure extent: 600 @ 900.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceStepHistogram;
-			 addArtist: self instanceStepHistogramOnABaseline;
-			 addArtist: self instanceStepHistogramWithoutBaseline;
+			 addPlotter: self instanceStepHistogram;
+			 addPlotter: self instanceStepHistogramOnABaseline;
+			 addPlotter: self instanceStepHistogramWithoutBaseline;
 			 title: 'Step Histograms';
 			 legend;
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceFilledSteps;
-			 addArtist: self instanceHorizontalSteps;
+			 addPlotter: self instanceFilledSteps;
+			 addPlotter: self instanceHorizontalSteps;
 			 title: 'Filled histogram';
 			 legend;
 			 yourself);
 		chartAtRow: 3 column: 1 put: (MRChart new
-			 addArtist: self instancePyramidSteps;
+			 addPlotter: self instancePyramidSteps;
 			 xLimits: #( 0 7 );
 			 yLimits: #( -1 5 );
-			 title: 'MRStairs artist';
+			 title: 'MRStairs plotter';
 			 legend;
 			 yourself).
 	^ figure show: 'stairs_demo'
@@ -190,7 +190,7 @@ MRStairs class >> instancePyramidSteps [
 
 	<sampleInstance>
 	^ (self values: #( 1 2 3 2 1 ) edges: (1 to: 6))
-		  label: 'Artist added to the chart';
+		  label: 'Plotter added to the chart';
 		  yourself
 ]
 
@@ -400,7 +400,7 @@ MRStairs >> newPatches [
 	| polygon |
 	values isEmpty ifTrue: [ ^ #(  ) ].
 	polygon := MRPolygonPatch new
-		           artist: self;
+		           plotter: self;
 		           dataset: 1;
 		           closed: fill;
 		           dataVertices: (self vertices collect: [ :each | self oriented: each ]);

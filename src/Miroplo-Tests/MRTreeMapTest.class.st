@@ -209,7 +209,7 @@ MRTreeMapTest >> testEdgeColorAndLineWidth [
 		lineWidth: 3.
 	border := map boxes first border.
 	self assert: border paint color equals: (MRQualitativePalette set1 colorAt: 1).
-	self assert: border width equals: 3 * MRArtist pixelsPerPoint
+	self assert: border width equals: 3 * MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }

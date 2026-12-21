@@ -9,7 +9,7 @@ MRUniquePalette instanceDefault
 
 ## Design Rationale
 
-- A chart that already has a palette equal to mine is left as it is: giving a palette to a chart recomputes its artists. So a chart that is given the palette of its figure before its artists is computed once.
+- A chart that already has a palette equal to mine is left as it is: giving a palette to a chart recomputes its plotters. So a chart that is given the palette of its figure before its plotters is computed once.
 
 ## Usage
 
@@ -45,7 +45,7 @@ MRUniquePalette class >> on: anEnumeratedPalette [
 
 { #category : 'palette' }
 MRUniquePalette >> givePaletteTo: aChart [
-	"Give my palette to aChart. A chart that already has an equal one is left as it is, since giving a palette recomputes its artists."
+	"Give my palette to aChart. A chart that already has an equal one is left as it is, since giving a palette recomputes its plotters."
 
 	aChart palette = palette ifFalse: [ aChart palette: palette ]
 ]

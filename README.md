@@ -6,7 +6,7 @@
 
 Pay attention this is a proof of concept. We are not sure to keep it. 
 
-A matplotlib-like plotting library for [Bloc](https://github.com/pharo-graphics/Bloc): figures, axes and artists
+A matplotlib-like plotting library for [Bloc](https://github.com/pharo-graphics/Bloc): figures, axes and plotters
 for pie charts, histograms, scatter plots, line plots and box plots, with interactive patches and SVG, PDF and
 PNG export.  Main design is based on matplotlib but we will revise. .
 

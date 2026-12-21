@@ -125,7 +125,7 @@ MRMarkerPatch >> pixelBoundsWith: aTransform [
 MRMarkerPatch >> side [
 	"Answer the side of the unit cell of my marker in pixels: the square root of my area, in points."
 
-	^ area sqrt * MRArtist pixelsPerPoint
+	^ area sqrt * MRPlotter pixelsPerPoint
 ]
 
 { #category : 'drawing' }

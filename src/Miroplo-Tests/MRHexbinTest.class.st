@@ -20,7 +20,7 @@ MRHexbinTest >> hexbinOf: aCollectionOfPoints [
 
 	^ (MRChart new
 		   extent: 400 @ 400;
-		   addArtist:
+		   addPlotter:
 			   (MRHexbin x: (aCollectionOfPoints collect: [ :each | each x ]) y: (aCollectionOfPoints collect: [ :each | each y ])))
 		  region: (0 @ 0 corner: 4 @ 2);
 		  gridSize: 4 @ 2;
@@ -178,7 +178,7 @@ MRHexbinTest >> testEdgeColorsIsGivenToAllHexagons [
 		edgeColors: color;
 		lineWidths: 2.
 	self assert: (hexbin patches allSatisfy: [ :each | each border paint color = color ]).
-	self assert: hexbin patches first border width equals: 2 * MRArtist pixelsPerPoint
+	self assert: hexbin patches first border width equals: 2 * MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }
@@ -245,8 +245,8 @@ MRHexbinTest >> testHexbinTakesNoColorOfThePalette [
 
 	| chart |
 	chart := MRChart new.
-	chart addArtist: (MRHexbin x: #( 1 2 ) y: #( 1 2 )).
-	self assert: (chart addArtist: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
+	chart addPlotter: (MRHexbin x: #( 1 2 ) y: #( 1 2 )).
+	self assert: (chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
 ]
 
 { #category : 'tests - instances' }
@@ -274,7 +274,7 @@ MRHexbinTest >> testLimitsOfRandomDataAreTheRegion [
 	| random hexbin region chart |
 	random := Random seed: 7.
 	chart := MRChart new.
-	hexbin := chart addArtist: (MRHexbin x: ((1 to: 50) collect: [ :each | random next ]) y: ((1 to: 50) collect: [ :each | random next ])).
+	hexbin := chart addPlotter: (MRHexbin x: ((1 to: 50) collect: [ :each | random next ]) y: ((1 to: 50) collect: [ :each | random next ])).
 	region := hexbin grid region.
 	self assert: chart xLimits first equals: region left.
 	self assert: chart xLimits last closeTo: region right.
@@ -332,7 +332,7 @@ MRHexbinTest >> testLogScalePutsTheChartOnALogScale [
 
 	| chart hexbin |
 	chart := MRChart new.
-	hexbin := chart addArtist: (MRHexbin x: #( 1 10 100 ) y: #( 1 2 3 )).
+	hexbin := chart addPlotter: (MRHexbin x: #( 1 10 100 ) y: #( 1 2 3 )).
 	hexbin xScale: #log.
 	self assert: chart xScale equals: #log.
 	self assert: chart yScale equals: #linear
@@ -381,7 +381,7 @@ MRHexbinTest >> testNoSeamBetweenHexagonsOfTheSameColor [
 	chart := MRChart new
 		         extent: 400 @ 400;
 		         yourself.
-	hexbin := chart addArtist: (MRHexbin x: #( 0 4 ) y: #( 0 2 )).
+	hexbin := chart addPlotter: (MRHexbin x: #( 0 4 ) y: #( 0 2 )).
 	hexbin
 		gridSize: 7 @ 3;
 		colorMap: [ :fraction | color ].

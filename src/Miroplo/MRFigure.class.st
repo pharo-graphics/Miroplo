@@ -5,7 +5,7 @@ I am a figure: a grid of `MRChart`. I'm the page, and a `MRChart` is one plot on
 ```
   MRFigure            	grid, palette, window, export
    └─ MRChart (1..n)  	scales, limits, ticks, title, legend
-       └─ MRArtist    	histogram, bars, scatter, line…
+       └─ MRPlotter    	histogram, bars, scatter, line…
            └─ patches 	the shapes drawn
 ```
 
@@ -50,7 +50,7 @@ More figures of the gallery are shown by the examples of `MRHistogram`, `MRScatt
 ## Usage
 
 1. `rows:columns:` (also on the class side) creates my charts, row by row, in a `BlGridLayout`; `rows:columns:chartClass:` creates charts of another class, such as `MRPolarChart` or `MRKiviat`.
-2. Plots are added to my charts (`chartAtRow:column:`, `charts`) with `MRChart>>addArtist:`. A chart built apart replaces one of mine with `chartAtRow:column:put:`.
+2. Plots are added to my charts (`chartAtRow:column:`, `charts`) with `MRChart>>addPlotter:`. A chart built apart replaces one of mine with `chartAtRow:column:put:`.
 3. `show:` opens me in a space of my extent.
 
 - I am mutable: plots can be added before or after I am shown, and `rows:columns:` replaces all my charts with what they show.
@@ -81,13 +81,13 @@ MRFigure class >> addColorBarsFirstRowTo: aFigure [
 	"Add to the first row of aFigure a hexbin on a log scale and a transparent scatter plot, with their color bars."
 
 	| hexbin scatter |
-	hexbin := aFigure charts first addArtist: ((MRHexbin ofPoints: MRHexbin optionPoints)
+	hexbin := aFigure charts first addPlotter: ((MRHexbin ofPoints: MRHexbin optionPoints)
 		           gridSize: 20;
 		           bins: #log;
 		           yourself).
 	(aFigure charts first addColorBarFor: hexbin) label: 'points'.
 	aFigure charts first title: 'log scale, label:'.
-	scatter := aFigure charts second addArtist: (MRScatterPlot x: (1 to: 60) y: ((1 to: 60) collect: [ :each | each * 17 \\ 61 ])).
+	scatter := aFigure charts second addPlotter: (MRScatterPlot x: (1 to: 60) y: ((1 to: 60) collect: [ :each | each * 17 \\ 61 ])).
 	scatter
 		c: (1 to: 60);
 		s: 80;
@@ -101,7 +101,7 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 	"Add to the second row of aFigure a hexbin colored in steps and a heatmap under points, with their color bars."
 
 	| hexbin heatmap scatter |
-	hexbin := aFigure charts third addArtist: ((MRHexbin ofPoints: MRHexbin optionPoints)
+	hexbin := aFigure charts third addPlotter: ((MRHexbin ofPoints: MRHexbin optionPoints)
 		           gridSize: 20;
 		           bins: 4;
 		           yourself).
@@ -109,10 +109,10 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 		tickCount: 3;
 		tickFormatter: [ :step | 'step ' , step printString ].
 	aFigure charts third title: 'bins: 4, tickFormatter:'.
-	heatmap := aFigure charts fourth addArtist: ((MRHeatmap matrix: #( #( 1 2 3 ) #( 4 5 6 ) #( 7 8 9 ) ))
+	heatmap := aFigure charts fourth addPlotter: ((MRHeatmap matrix: #( #( 1 2 3 ) #( 4 5 6 ) #( 7 8 9 ) ))
 		            colorMap: (MRInterpolatedPalette name: 'Greys' anchors: (MRSequentialPalette greys: 9) colors);
 		            yourself).
-	scatter := aFigure charts fourth addArtist: (MRScatterPlot x: #( 1 2 3 ) y: #( 1 2 3 )).
+	scatter := aFigure charts fourth addPlotter: (MRScatterPlot x: #( 1 2 3 ) y: #( 1 2 3 )).
 	scatter
 		c: #( 10 50 100 );
 		s: 200;
@@ -290,7 +290,7 @@ MRFigure class >> exampleViolinPlot [
 	^ MRViolinPlot exampleViolinPlotBasics
 ]
 
-{ #category : 'instances - artists' }
+{ #category : 'instances - plotters' }
 MRFigure class >> instanceAllMarkers [
 	"Every marker symbol, tuple and TeX shape known, one per column."
 
@@ -302,7 +302,7 @@ MRFigure class >> instanceAllMarkers [
 	figure extent: 1000 @ 220.
 	chart := figure charts first.
 	specifications withIndexDo: [ :each :index |
-		(chart addArtist: (MRScatterPlot x: { index } y: #( 0 )))
+		(chart addPlotter: (MRScatterPlot x: { index } y: #( 0 )))
 			s: 200;
 			c: ((MRSequentialPalette greys: 9) colorAt: 9);
 			marker: each ].
@@ -314,7 +314,7 @@ MRFigure class >> instanceAllMarkers [
 
 { #category : 'instances - color bar' }
 MRFigure class >> instanceColorBars [
-	"Color bars of a hexbin on a log scale, a transparent scatter plot, a hexbin in steps, and two artists of the same chart."
+	"Color bars of a hexbin on a log scale, a transparent scatter plot, a hexbin in steps, and two plotters of the same chart."
 
 	<sampleInstance>
 	| figure |
@@ -334,44 +334,23 @@ MRFigure class >> instanceHistTypes [
 	figure := self rows: 2 columns: 2.
 	barstacked := MRChart new.
 	barstacked
-		addArtist: MRHistogram instanceBarStacked;
-		addArtist: MRHistogram instanceBarStackedNarrow;
+		addPlotter: MRHistogram instanceBarStacked;
+		addPlotter: MRHistogram instanceBarStackedNarrow;
 		title: 'barstacked'.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: MRHistogram instanceStepFilled;
+			 addPlotter: MRHistogram instanceStepFilled;
 			 title: 'stepfilled';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: MRHistogram instanceStep;
+			 addPlotter: MRHistogram instanceStep;
 			 title: 'step';
 			 yourself);
 		chartAtRow: 2 column: 1 put: barstacked;
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: MRHistogram instanceUnequalBins;
+			 addPlotter: MRHistogram instanceUnequalBins;
 			 title: 'bar, unequal bins';
 			 yourself).
-	^ figure
-]
-
-{ #category : 'instances - polar' }
-MRFigure class >> instancePolarArtists [
-	"A line, a scatter plot, a histogram and a filled curve in polar charts: the angles are the x of the artists, the radii their y."
-
-	<sampleInstance>
-	| random figure angles |
-	random := Random seed: 19680801.
-	figure := self rows: 2 columns: 2 chartClass: MRPolarChart.
-	figure extent: 800 @ 800.
-	angles := (0 to: 360) collect: [ :each | each degreesToRadians ].
-	(figure chartAtRow: 1 column: 1)
-		addArtist: (MRLine x: angles y: (angles collect: [ :each | 1 + (4 * each) cos ]));
-		title: 'MRLine'.
-	MRPolarChart showPointsIn: (figure chartAtRow: 1 column: 2) random: random.
-	MRPolarChart showHistogramIn: (figure chartAtRow: 2 column: 1) random: random.
-	((figure chartAtRow: 2 column: 2) addArtist: (MRFillBetween x: angles y1: (angles collect: [ :each | 2 + (3 * each) sin ])))
-		alpha: 0.5.
-	(figure chartAtRow: 2 column: 2) title: 'MRFillBetween'.
 	^ figure
 ]
 
@@ -389,6 +368,27 @@ MRFigure class >> instancePolarBar [
 		width: ((1 to: count) collect: [ :each | Float pi / 4 * random next ]);
 		color: (radii collect: [ :each | MRInterpolatedPalette viridis colorAt: each / 10 ]);
 		alpha: 0.5.
+	^ figure
+]
+
+{ #category : 'instances - polar' }
+MRFigure class >> instancePolarPlotters [
+	"A line, a scatter plot, a histogram and a filled curve in polar charts: the angles are the x of the plotters, the radii their y."
+
+	<sampleInstance>
+	| random figure angles |
+	random := Random seed: 19680801.
+	figure := self rows: 2 columns: 2 chartClass: MRPolarChart.
+	figure extent: 800 @ 800.
+	angles := (0 to: 360) collect: [ :each | each degreesToRadians ].
+	(figure chartAtRow: 1 column: 1)
+		addPlotter: (MRLine x: angles y: (angles collect: [ :each | 1 + (4 * each) cos ]));
+		title: 'MRLine'.
+	MRPolarChart showPointsIn: (figure chartAtRow: 1 column: 2) random: random.
+	MRPolarChart showHistogramIn: (figure chartAtRow: 2 column: 1) random: random.
+	((figure chartAtRow: 2 column: 2) addPlotter: (MRFillBetween x: angles y1: (angles collect: [ :each | 2 + (3 * each) sin ])))
+		alpha: 0.5.
+	(figure chartAtRow: 2 column: 2) title: 'MRFillBetween'.
 	^ figure
 ]
 

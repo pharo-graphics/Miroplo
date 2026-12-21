@@ -72,7 +72,7 @@ MRFillBetweenTest >> testEdgeColorAndLineWidthOutlineTheFill [
 		            lineWidth: 2;
 		            yourself) patches first.
 	self assert: polygon border paint color equals: Color black.
-	self assert: (polygon border width closeTo: 2 * MRArtist pixelsPerPoint)
+	self assert: (polygon border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -102,8 +102,8 @@ MRFillBetweenTest >> testFillTakesTheNextColorOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
-	chart addArtist: (MRLine x: #( 0 1 ) y: #( 0 1 )).
-	self assert: (chart addArtist: (MRFillBetween x: #( 0 1 ) y1: #( 1 2 ))) patches first background paint color equals: (MRPalette default colorAt: 2)
+	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 0 1 )).
+	self assert: (chart addPlotter: (MRFillBetween x: #( 0 1 ) y1: #( 1 2 ))) patches first background paint color equals: (MRPalette default colorAt: 2)
 ]
 
 { #category : 'tests' }
@@ -360,8 +360,8 @@ MRFillBetweenTest >> testXY1FillsDownToZero [
 
 	| chart fill |
 	chart := MRChart new.
-	fill := chart addArtist: (MRFillBetween x: #( 0 1 ) y1: #( 2 3 )).
-	self assert: (chart artists includes: fill).
+	fill := chart addPlotter: (MRFillBetween x: #( 0 1 ) y1: #( 2 3 )).
+	self assert: (chart plotters includes: fill).
 	self assert: fill patches first dataVertices first equals: 0 @ 0
 ]
 
@@ -400,7 +400,7 @@ MRFillBetweenTest >> testYX1FillsHorizontallyFromZero [
 MRFillBetweenTest >> testYX1X2FillsHorizontally [
 
 	| fill |
-	fill := MRChart new addArtist: (MRFillBetween y: #( 0 1 ) x1: 0 x2: #( 2 3 )).
+	fill := MRChart new addPlotter: (MRFillBetween y: #( 0 1 ) x1: 0 x2: #( 2 3 )).
 	self assert: fill orientation equals: #horizontal.
 	self assert: fill patches first dataVertices second equals: 0 @ 0.
 	self assert: fill patches first dataVertices fourth equals: 3 @ 1

@@ -1,5 +1,5 @@
 "
-I am the inside of a `MRChart`: the white rectangle framed by the spines, where the patches of the artists, the grid lines and the legend are shown, clipped to my bounds (`showChildren`). From bottom to top: the patches of bars and scatter points, the grid lines, the patches of lines (`MRArtist>>isAboveGrid`), then the legend. My `MRPlotAreaLayout` places the patches where their data are.
+I am the inside of a `MRChart`: the white rectangle framed by the spines, where the patches of the plotters, the grid lines and the legend are shown, clipped to my bounds (`showChildren`). From bottom to top: the patches of bars and scatter points, the grid lines, the patches of lines (`MRPlotter>>isAboveGrid`), then the legend. My `MRPlotAreaLayout` places the patches where their data are.
 
 ## Examples
 
@@ -10,7 +10,7 @@ MRPlotArea instanceOfHistogram
 ## Usage
 
 1. `MRChart>>initialize` creates me and gives me its `MRDataTransform`.
-2. `MRChart>>rebuild` gives me the patches of its artists (`patches:`), its legend (`legend:`) and its grid lines (`gridLines:`), replacing the previous ones.
+2. `MRChart>>rebuild` gives me the patches of its plotters (`patches:`), its legend (`legend:`) and its grid lines (`gridLines:`), replacing the previous ones.
 "
 Class {
 	#name : 'MRPlotArea',
@@ -106,7 +106,7 @@ MRPlotArea >> showChildren [
 	"Show the patches drawn below the grid, my grid lines, the patches drawn above it (lines), then my legend above them all."
 
 	| isAbove |
-	isAbove := [ :each | each artist isNotNil and: [ each artist isAboveGrid ] ].
+	isAbove := [ :each | each plotter isNotNil and: [ each plotter isAboveGrid ] ].
 	self removeChildren.
 	self addChildren: (patches reject: isAbove) , gridLines , (patches select: isAbove).
 	legend ifNotNil: [ self addChild: legend ]

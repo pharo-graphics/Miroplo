@@ -1,14 +1,14 @@
 "
-I am the common superclass of the tests of the Renraku rules of Miroplo. My `setUp` builds fixture classes in a private environment, so that nothing is installed: a subclass of `MRArtist`, a subclass of `MRChart` and a class that is neither. Their methods are compiled without logging (`compile:in:`) and checked by the rule my subclass names (`ruleClass`) with `isReported:in:`.
+I am the common superclass of the tests of the Renraku rules of Miroplo. My `setUp` builds fixture classes in a private environment, so that nothing is installed: a subclass of `MRPlotter`, a subclass of `MRChart` and a class that is neither. Their methods are compiled without logging (`compile:in:`) and checked by the rule my subclass names (`ruleClass`) with `isReported:in:`.
 "
 Class {
 	#name : 'MRPlotterRuleTestCase',
 	#superclass : 'TestCase',
 	#instVars : [
-		'artistClass',
 		'chartClass',
 		'otherClass',
-		'rule'
+		'rule',
+		'plotterClass'
 	],
 	#category : 'Miroplo-Rules-Tests',
 	#package : 'Miroplo-Rules-Tests'
@@ -54,9 +54,9 @@ MRPlotterRuleTestCase >> setUp [
 	environment := SystemEnvironment new.
 	environment codeChangeAnnouncer: Announcer new.
 	environment at: #FixedLayout put: FixedLayout.
-	artistClass := (MRArtist << #MRFixtureArtist)
-		               environment: environment;
-		               build.
+	plotterClass := (MRPlotter << #MRFixturePlotter)
+		                environment: environment;
+		                build.
 	chartClass := (MRChart << #MRFixtureChart)
 		              environment: environment;
 		              build.
@@ -64,12 +64,12 @@ MRPlotterRuleTestCase >> setUp [
 		              environment: environment;
 		              build.
 	environment
-		at: #MRFixtureArtist put: artistClass;
+		at: #MRFixturePlotter put: plotterClass;
 		at: #MRChart put: MRChart;
 		at: #MRBarPlot put: MRBarPlot.
 	self
 		compile: 'instanceOne
 	^ self new'
-		in: artistClass class.
+		in: plotterClass class.
 	rule := self ruleClass new
 ]

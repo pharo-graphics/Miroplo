@@ -18,7 +18,7 @@ MRLine exampleFormats
 
 ## Usage
 
-1. `MRLine class>>x:y:` creates me, and `MRChart>>addArtist:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRArtist` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
+1. `MRLine class>>x:y:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
 2. My legend entry (`legendEntries`) is a short piece of my line with one marker in its middle.
 
 ## Invariants and Assumptions
@@ -27,7 +27,7 @@ MRLine exampleFormats
 "
 Class {
 	#name : 'MRLine',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'x',
 		'y',
@@ -76,9 +76,9 @@ MRLine class >> exampleFormats [
 	chart := MRChart new.
 	chart palette: MRQualitativePalette set1.
 	chart
-		addArtist: self instanceLinearDashed;
-		addArtist: self instanceQuadraticSquares;
-		addArtist: self instanceCubicTriangles.
+		addPlotter: self instanceLinearDashed;
+		addPlotter: self instanceQuadraticSquares;
+		addPlotter: self instanceCubicTriangles.
 	chart
 		title: 'Format strings';
 		legend.
@@ -95,9 +95,9 @@ MRLine class >> examplePlotType [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instancePlotTypeMarkers;
-		addArtist: self instancePlotTypeLine;
-		addArtist: self instancePlotTypeLineMarkers.
+		addPlotter: self instancePlotTypeMarkers;
+		addPlotter: self instancePlotTypeLine;
+		addPlotter: self instancePlotTypeLineMarkers.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -116,7 +116,7 @@ MRLine class >> exampleSine [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceSine.
+	chart addPlotter: self instanceSine.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'sine'
 ]
@@ -416,7 +416,7 @@ MRLine >> newLinePatch [
 
 	| patch |
 	patch := MRPolygonPatch new
-		         artist: self;
+		         plotter: self;
 		         closed: false;
 		         dataVertices: points;
 		         yourself.
@@ -432,7 +432,7 @@ MRLine >> newMarkerPatchAt: aPoint index: anIndex [
 
 	| patch |
 	patch := MRMarkerPatch new
-		         artist: self;
+		         plotter: self;
 		         index: anIndex;
 		         dataPoint: aPoint;
 		         area: markerSize squared;

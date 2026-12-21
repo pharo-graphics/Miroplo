@@ -11,7 +11,7 @@ MRBoxPlot examplePlotType
 
 ## Design Rationale
 
-- My settings are `notch:`, `whiskers:` (a factor of the interquartile range or a pair of percentiles), `positions:`, `widths:`, `capWidths:`, `orientation:` (`#vertical` or `#horizontal`), `flierSymbol:` (a marker such as `'D'`, `''` hides the fliers), `patchArtist:`, `showMeans:`, `meanLine:`, `showFliers:`, `showCaps:`, `showBox:`, `tickLabels:`.
+- My settings are `notch:`, `whiskers:` (a factor of the interquartile range or a pair of percentiles), `positions:`, `widths:`, `capWidths:`, `orientation:` (`#vertical` or `#horizontal`), `flierSymbol:` (a marker such as `'D'`, `''` hides the fliers), `fillBoxes:`, `showMeans:`, `meanLine:`, `showFliers:`, `showCaps:`, `showBox:`, `tickLabels:`.
 - Styles are dictionaries over defaults (`boxProperties:`, `medianProperties:`, `whiskerProperties:`, `capProperties:`, `flierProperties:` and `meanProperties:`): keys such as `#color`, `#faceColor`, `#edgeColor`, `#lineWidth`, `#lineStyle`, `#marker`, `#markerSize`. The defaults are a black box and whiskers, the face, the median and the mean in the first, second and third colors of the palette of my chart.
 - I keep the patches of each part apart (`parts` at `#boxes`, `#medians`, `#whiskers`, `#caps`, `#fliers`, `#means`) and draw them in that layered order: whiskers and caps under the boxes, medians and means over them.
 - I work in (position @ value) and swap the coordinates once, in `oriented:`, so horizontal boxes need no other code.
@@ -20,7 +20,7 @@ MRBoxPlot examplePlotType
 
 ## Usage
 
-1. `MRBoxPlot>>x:` gives me a collection of numbers (one box) or a collection of such collections (one box per collection), and `MRChart>>addArtist:` adds me to a chart, as `MRBoxPlot class>>exampleBoxPlotDemo` does with six box plots of the same data (see `MRArtist`).
+1. `MRBoxPlot>>x:` gives me a collection of numbers (one box) or a collection of such collections (one box per collection), and `MRChart>>addPlotter:` adds me to a chart, as `MRBoxPlot class>>exampleBoxPlotDemo` does with six box plots of the same data (see `MRPlotter`).
 2. My setters rebuild me: `compute` asks `MRBoxStatistics` for the statistics of each dataset, `newPatches` builds the parts.
 3. `statistics` answers them, one per dataset; each patch knows its `dataset` index, so a handler given to `whenPatch:do:` finds the box it belongs to.
 
@@ -35,7 +35,7 @@ MRBoxPlot examplePlotType
 "
 Class {
 	#name : 'MRBoxPlot',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'datasets',
 		'statistics',
@@ -46,7 +46,6 @@ Class {
 		'notch',
 		'orientation',
 		'flierSymbol',
-		'patchArtist',
 		'showMeans',
 		'meanLine',
 		'showFliers',
@@ -59,7 +58,8 @@ Class {
 		'flierProperties',
 		'capProperties',
 		'boxProperties',
-		'whiskerProperties'
+		'whiskerProperties',
+		'fillBoxes'
 	],
 	#category : 'Miroplo-Box',
 	#package : 'Miroplo',
@@ -75,27 +75,27 @@ MRBoxPlot class >> exampleBoxPlotDemo [
 	figure := MRFigure rows: 2 columns: 3.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceBasic;
+			 addPlotter: self instanceBasic;
 			 title: 'basic plot';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceNotched;
+			 addPlotter: self instanceNotched;
 			 title: 'notched plot';
 			 yourself);
 		chartAtRow: 1 column: 3 put: (MRChart new
-			 addArtist: self instanceDiamondFliers;
+			 addPlotter: self instanceDiamondFliers;
 			 title: (String cr join: #( 'change outlier' 'point symbols' ));
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceWithoutFliers;
+			 addPlotter: self instanceWithoutFliers;
 			 title: (String cr join: #( 'don''t show' 'outlier points' ));
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: self instanceHorizontal;
+			 addPlotter: self instanceHorizontal;
 			 title: 'horizontal boxes';
 			 yourself);
 		chartAtRow: 2 column: 3 put: (MRChart new
-			 addArtist: self instanceShortWhiskers;
+			 addPlotter: self instanceShortWhiskers;
 			 title: 'change whisker length';
 			 yourself).
 	^ figure show: 'boxplot_demo'
@@ -109,7 +109,7 @@ MRBoxPlot class >> exampleInteraction [
 	| figure chart boxPlot |
 	figure := MRFigure new.
 	chart := MRChart new.
-	boxPlot := chart addArtist: self instanceLabeledBoxes.
+	boxPlot := chart addPlotter: self instanceLabeledBoxes.
 	chart title: 'Click a box'.
 	boxPlot
 		whenPatch: BlMouseEnterEvent do: [ :event :patch |
@@ -137,7 +137,7 @@ MRBoxPlot class >> examplePlotType [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: self instanceFilledBoxes.
+	chart addPlotter: self instanceFilledBoxes.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -193,7 +193,7 @@ MRBoxPlot class >> instanceFilledBoxes [
 		  x: columns;
 		  positions: #( 2 4 6 );
 		  widths: 1.5;
-		  patchArtist: true;
+		  fillBoxes: true;
 		  showFliers: false;
 		  medianProperties: {
 			  (#color -> light).
@@ -229,7 +229,7 @@ MRBoxPlot class >> instanceLabeledBoxes [
 
 	<sampleInstance>
 	^ self instanceThreeBoxes
-		  patchArtist: true;
+		  fillBoxes: true;
 		  showMeans: true;
 		  tickLabels: self labeledBoxNames;
 		  yourself
@@ -457,6 +457,14 @@ MRBoxPlot >> defaultWhiskerProperties [
 ]
 
 { #category : 'accessing' }
+MRBoxPlot >> fillBoxes: aBoolean [
+	"Fill the boxes (with the face color of the box properties, the first color of the palette by default) instead of drawing only their outline."
+
+	fillBoxes := aBoolean.
+	self refresh
+]
+
+{ #category : 'accessing' }
 MRBoxPlot >> flierProperties: aDictionary [
 	"Set the style of the fliers: #marker, #markerFaceColor, #markerEdgeColor, #markerSize and #markerEdgeWidth (points)."
 
@@ -498,7 +506,7 @@ MRBoxPlot >> initialize [
 	whiskers := MRBoxStatistics defaultWhiskers.
 	notch := false.
 	orientation := #vertical.
-	patchArtist := false.
+	fillBoxes := false.
 	showMeans := false.
 	meanLine := false.
 	showFliers := true.
@@ -596,7 +604,7 @@ MRBoxPlot >> newBoxOf: aStatistics at: aPosition half: aHalfWidth dataset: anInd
 	style := self properties: boxProperties defaults: self defaultBoxProperties.
 	box := self newPolygon: points closed: true dataset: anIndex.
 	box
-		background: (patchArtist
+		background: (fillBoxes
 			 ifTrue: [ self paintOf: (style at: #faceColor) ]
 			 ifFalse: [ Color transparent ]);
 		border: (self
@@ -626,7 +634,7 @@ MRBoxPlot >> newMarkerAt: aPoint properties: aStyle dataset: anIndex [
 	| marker patch |
 	marker := MRMarker on: (aStyle at: #marker).
 	patch := MRMarkerPatch new
-		         artist: self;
+		         plotter: self;
 		         dataset: anIndex;
 		         index: anIndex;
 		         dataPoint: (self oriented: aPoint);
@@ -686,7 +694,7 @@ MRBoxPlot >> newPolygon: somePoints closed: aBoolean dataset: anIndex [
 
 	| patch |
 	patch := MRPolygonPatch new
-		         artist: self;
+		         plotter: self;
 		         dataset: anIndex;
 		         closed: aBoolean;
 		         dataVertices: (somePoints collect: [ :each | self oriented: each ]);
@@ -699,7 +707,7 @@ MRBoxPlot >> newPolygon: somePoints closed: aBoolean dataset: anIndex [
 MRBoxPlot >> newSwatch [
 
 	| style |
-	patchArtist ifTrue: [
+	fillBoxes ifTrue: [
 		style := self properties: boxProperties defaults: self defaultBoxProperties.
 		^ BlElement new
 			  extent: 20 @ 10;
@@ -750,14 +758,6 @@ MRBoxPlot >> parts [
 	"Answer my patches by role: #boxes, #medians, #whiskers, #caps, #fliers and #means."
 
 	^ parts
-]
-
-{ #category : 'accessing' }
-MRBoxPlot >> patchArtist: aBoolean [
-	"Fill the boxes (with the face color of the box properties, the first color of the palette by default) instead of drawing only their outline."
-
-	patchArtist := aBoolean.
-	self refresh
 ]
 
 { #category : 'axes' }

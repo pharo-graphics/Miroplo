@@ -17,7 +17,7 @@ MRDensityPlot exampleInteraction
 
 ## Usage
 
-1. `MRDensityPlot class>>of:` creates me with my datasets, and `MRChart>>addArtist:` adds me to a chart, as `MRDensityPlot class>>exampleOptions` does with three curves of different bandwidths (see `MRArtist`).
+1. `MRDensityPlot class>>of:` creates me with my datasets, and `MRChart>>addPlotter:` adds me to a chart, as `MRDensityPlot class>>exampleOptions` does with three curves of different bandwidths (see `MRPlotter`).
 2. My patches answer their `dataset`, which interaction handlers given to `whenPatch:do:` use. `estimates` and `curves` answer my results.
 
 ## Invariants and Assumptions
@@ -26,7 +26,7 @@ MRDensityPlot exampleInteraction
 "
 Class {
 	#name : 'MRDensityPlot',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'datasets',
 		'bandwidth',
@@ -53,7 +53,7 @@ MRDensityPlot class >> exampleInteraction [
 	| figure chart plot |
 	figure := MRFigure new.
 	chart := MRChart new.
-	plot := chart addArtist: self instanceThreeSamples.
+	plot := chart addPlotter: self instanceThreeSamples.
 	chart title: 'Click an area'.
 	plot
 		whenPatch: BlMouseEnterEvent do: [ :event :patch | patch opacity: 0.6 ];
@@ -76,27 +76,27 @@ MRDensityPlot class >> exampleOptions [
 	figure extent: 900 @ 700.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addArtist: self instanceNarrowBandwidth;
-			 addArtist: self instanceScottBandwidth;
-			 addArtist: self instanceWideBandwidth;
+			 addPlotter: self instanceNarrowBandwidth;
+			 addPlotter: self instanceScottBandwidth;
+			 addPlotter: self instanceWideBandwidth;
 			 title: 'bandwidth:';
 			 legend;
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addArtist: self instanceCutAtTheValues;
+			 addPlotter: self instanceCutAtTheValues;
 			 title: 'cut: 0, lineStyle: ''--''';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
-			 addArtist: self instanceHorizontal;
+			 addPlotter: self instanceHorizontal;
 			 title: 'orientation: #horizontal, alpha: 0.5';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addArtist: ((MRHistogram xValues: self twoGroups)
+			 addPlotter: ((MRHistogram xValues: self twoGroups)
 				  bins: 25;
 				  density: true;
 				  color: ((MRSequentialPalette greys: 9) colorAt: 4);
 				  yourself);
-			 addArtist: self instanceOverAHistogram;
+			 addPlotter: self instanceOverAHistogram;
 			 title: 'over a histogram';
 			 yourself).
 	^ figure show: 'Density plot options'
@@ -111,7 +111,7 @@ MRDensityPlot class >> exampleThreeSamples [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addArtist: self instanceThreeSamples;
+		addPlotter: self instanceThreeSamples;
 		legend.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'Density plot'
@@ -309,7 +309,7 @@ MRDensityPlot >> curveOf: aCollectionOfNumbers estimate: aKernelDensity [
 
 	| margin |
 	margin := cut * aKernelDensity bandwidth.
-	^ (MRArtist linspaceFrom: aCollectionOfNumbers min - margin to: aCollectionOfNumbers max + margin count: points) collect: [ :each |
+	^ (MRPlotter linspaceFrom: aCollectionOfNumbers min - margin to: aCollectionOfNumbers max + margin count: points) collect: [ :each |
 		  each @ (aKernelDensity densityAt: each) ]
 ]
 
@@ -432,7 +432,7 @@ MRDensityPlot >> newPolygonThrough: somePoints closed: aBoolean dataset: anIndex
 
 	| polygon |
 	polygon := MRPolygonPatch new
-		           artist: self;
+		           plotter: self;
 		           dataset: anIndex;
 		           closed: aBoolean;
 		           dataVertices: (somePoints collect: [ :each | self oriented: each ]);

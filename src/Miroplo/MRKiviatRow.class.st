@@ -14,12 +14,12 @@ MRKiviatRow instanceMaterial
 
 ## Usage
 
-1. `MRKiviat>>addRow:` and `MRKiviat>>addRows:` create me and add me to the kiviat, which gives me the next color of its palette; see `MRArtist` for the rest of the life cycle.
+1. `MRKiviat>>addRow:` and `MRKiviat>>addRows:` create me and add me to the kiviat, which gives me the next color of its palette; see `MRPlotter` for the rest of the life cycle.
 2. `MRKiviat>>rebuild` sends me `place`.
 "
 Class {
 	#name : 'MRKiviatRow',
-	#superclass : 'MRArtist',
+	#superclass : 'MRPlotter',
 	#instVars : [
 		'values',
 		'color',
@@ -164,7 +164,7 @@ MRKiviatRow >> newMarkerAt: aPoint index: anIndex [
 
 	| patch |
 	patch := MRMarkerPatch new
-		         artist: self;
+		         plotter: self;
 		         dataset: 1;
 		         index: anIndex;
 		         dataPoint: aPoint;
@@ -195,7 +195,7 @@ MRKiviatRow >> newPolygonThrough: aCollectionOfPoints [
 
 	| patch |
 	patch := MRPolygonPatch new
-		         artist: self;
+		         plotter: self;
 		         dataset: 1;
 		         dataVertices: aCollectionOfPoints;
 		         yourself.

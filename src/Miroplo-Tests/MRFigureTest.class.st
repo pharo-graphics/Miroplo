@@ -9,21 +9,6 @@ Class {
 }
 
 { #category : 'tests - palette' }
-MRFigureTest >> testArtistsOfAChartAlreadyWithTheUniquePaletteAreNotRecomputed [
-
-	| figure palette chart bars patch |
-	palette := MRQualitativePalette set1.
-	figure := MRFigure new.
-	figure uniquePalette: palette.
-	chart := MRChart new.
-	chart palette: palette.
-	bars := chart barXValues: #( 1 2 ) heightValues: #( 3 4 ).
-	patch := bars patches first.
-	figure chartAtRow: 1 column: 1 put: chart.
-	self assert: bars patches first identicalTo: patch
-]
-
-{ #category : 'tests - palette' }
 MRFigureTest >> testChartPersonalPaletteLeavesThePalettesOfTheCharts [
 
 	| figure palette |
@@ -41,11 +26,11 @@ MRFigureTest >> testChartWithAnEqualPaletteIsNotRecomputed [
 	| figure chart patch |
 	chart := MRChart new.
 	chart palette: MRQualitativePalette set1.
-	patch := (chart addArtist: MRLine instanceSine) patches first.
+	patch := (chart addPlotter: MRLine instanceSine) patches first.
 	figure := MRFigure new.
 	figure uniquePalette: MRQualitativePalette set1.
 	figure chartAtRow: 1 column: 1 put: chart.
-	self assert: chart artists first patches first identicalTo: patch
+	self assert: chart plotters first patches first identicalTo: patch
 ]
 
 { #category : 'tests' }
@@ -229,6 +214,21 @@ MRFigureTest >> testPlacedFirstChartKeepsTheOrderOfTheCharts [
 	self assert: figure charts asArray equals: {
 		chart.
 		second }
+]
+
+{ #category : 'tests - palette' }
+MRFigureTest >> testPlottersOfAChartAlreadyWithTheUniquePaletteAreNotRecomputed [
+
+	| figure palette chart bars patch |
+	palette := MRQualitativePalette set1.
+	figure := MRFigure new.
+	figure uniquePalette: palette.
+	chart := MRChart new.
+	chart palette: palette.
+	bars := chart barXValues: #( 1 2 ) heightValues: #( 3 4 ).
+	patch := bars patches first.
+	figure chartAtRow: 1 column: 1 put: chart.
+	self assert: bars patches first identicalTo: patch
 ]
 
 { #category : 'tests - placing charts' }

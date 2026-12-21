@@ -34,7 +34,7 @@ MRColorBarTest >> newChart [
 MRColorBarTest >> newHeatmap [
 	"Answer a heatmap of numbers from 0 to 50, in shades of grey."
 
-	^ (self newChart addArtist: (MRHeatmap matrix: #( #( 0 10 ) #( 20 50 ) )))
+	^ (self newChart addPlotter: (MRHeatmap matrix: #( #( 0 10 ) #( 20 50 ) )))
 		  colorMap: [ :fraction | Color gray: fraction ];
 		  yourself
 ]
@@ -51,26 +51,13 @@ MRColorBarTest >> testAddColorBarForAnswersAColorBarOfTheChart [
 ]
 
 { #category : 'tests' }
-MRColorBarTest >> testAlphaOfTheArtistIsShown [
+MRColorBarTest >> testAlphaOfThePlotterIsShown [
 
 	| heatmap bar |
 	heatmap := self newHeatmap.
 	heatmap alpha: 0.5.
 	bar := heatmap chart addColorBarFor: heatmap.
 	self assert: (bar strip background paint stops first value alpha closeTo: 0.5 precision: 0.01)
-]
-
-{ #category : 'tests - errors' }
-MRColorBarTest >> testArtistWithoutNumbersRaisesError [
-
-	| chart line |
-	chart := self newChart.
-	line := chart addArtist: (MRLine x: #( 1 2 ) y: #( 1 2 )).
-	self
-		should: [ chart addColorBarFor: line ]
-		raise: Error
-		whoseDescriptionIncludes: 'shows no numbers by colors'
-		description: 'a line has no color scale'
 ]
 
 { #category : 'tests' }
@@ -94,7 +81,7 @@ MRColorBarTest >> testBarLeavesRoomInAPolarChart [
 	chart := MRPolarChart new
 		         extent: 300 @ 300;
 		         yourself.
-	scatter := chart addArtist: (MRScatterPlot x: #( 0 1 ) y: #( 1 2 )).
+	scatter := chart addPlotter: (MRScatterPlot x: #( 0 1 ) y: #( 1 2 )).
 	scatter c: #( 1 2 ).
 	bar := chart addColorBarFor: scatter.
 	chart asForm.
@@ -111,7 +98,7 @@ MRColorBarTest >> testFixedTicksInTheLimitsAreShown [
 ]
 
 { #category : 'tests' }
-MRColorBarTest >> testFollowsTheChangesOfItsArtist [
+MRColorBarTest >> testFollowsTheChangesOfItsPlotter [
 
 	| heatmap bar |
 	heatmap := self newHeatmap.
@@ -125,7 +112,7 @@ MRColorBarTest >> testHexbinHasAColorBar [
 
 	| chart hexbin |
 	chart := self newChart.
-	hexbin := chart addArtist: (MRHexbin x: #( 1 1 2 ) y: #( 1 1 2 )).
+	hexbin := chart addPlotter: (MRHexbin x: #( 1 1 2 ) y: #( 1 1 2 )).
 	hexbin gridSize: 2.
 	self assert: (chart addColorBarFor: hexbin) ticks last location equals: 2
 ]
@@ -205,8 +192,21 @@ MRColorBarTest >> testOneNumberHasOneTick [
 
 	| chart heatmap |
 	chart := self newChart.
-	heatmap := chart addArtist: (MRHeatmap matrix: #( #( 5 5 ) )).
+	heatmap := chart addPlotter: (MRHeatmap matrix: #( #( 5 5 ) )).
 	self assert: (self labelsOf: (chart addColorBarFor: heatmap)) equals: #( '5' )
+]
+
+{ #category : 'tests - errors' }
+MRColorBarTest >> testPlotterWithoutNumbersRaisesError [
+
+	| chart line |
+	chart := self newChart.
+	line := chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 )).
+	self
+		should: [ chart addColorBarFor: line ]
+		raise: Error
+		whoseDescriptionIncludes: 'shows no numbers by colors'
+		description: 'a line has no color scale'
 ]
 
 { #category : 'tests' }
@@ -214,7 +214,7 @@ MRColorBarTest >> testScatterOfNumbersHasAColorBar [
 
 	| chart scatter |
 	chart := self newChart.
-	scatter := chart addArtist: (MRScatterPlot x: #( 1 2 ) y: #( 1 2 )).
+	scatter := chart addPlotter: (MRScatterPlot x: #( 1 2 ) y: #( 1 2 )).
 	scatter c: #( 0 100 ).
 	self assert: (chart addColorBarFor: scatter) ticks last location equals: 100
 ]
@@ -224,7 +224,7 @@ MRColorBarTest >> testScatterOfOneColorRaisesError [
 
 	| chart scatter |
 	chart := self newChart.
-	scatter := chart addArtist: (MRScatterPlot x: #( 1 2 ) y: #( 1 2 )).
+	scatter := chart addPlotter: (MRScatterPlot x: #( 1 2 ) y: #( 1 2 )).
 	self
 		should: [ chart addColorBarFor: scatter ]
 		raise: Error

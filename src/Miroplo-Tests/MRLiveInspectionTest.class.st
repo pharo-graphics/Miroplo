@@ -1,5 +1,5 @@
 "
-I check the Live inspector pane of `TMRLiveInspection`: it is the first pane of every visual class, it shows the right element (a figure for a patch or an artist, a patch for a marker), it takes the element from a previous pane but not from a window, and it lays the element out at the size of the pane.
+I check the Live inspector pane of `TMRLiveInspection`: it is the first pane of every visual class, it shows the right element (a figure for a patch or a plotter, a patch for a marker), it takes the element from a previous pane but not from a window, and it lays the element out at the size of the pane.
 
 ## Implementation Notes
 
@@ -20,7 +20,7 @@ MRLiveInspectionTest >> figureWithALine [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addArtist: MRLine instanceSine.
+	chart addPlotter: MRLine instanceSine.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure
 ]
@@ -82,13 +82,13 @@ MRLiveInspectionTest >> testLiveElementOfAFigureIsTheFigure [
 ]
 
 { #category : 'tests' }
-MRLiveInspectionTest >> testLiveElementOfAFreeArtistIsANewFigureShowingIt [
+MRLiveInspectionTest >> testLiveElementOfAFreePlotterIsANewFigureShowingIt [
 
 	| line figure |
 	line := MRLine instanceSine.
 	figure := line liveElement.
 	self assert: (figure isKindOf: MRFigure).
-	self assert: figure charts first artists asArray equals: { line }
+	self assert: figure charts first plotters asArray equals: { line }
 ]
 
 { #category : 'tests' }
@@ -104,15 +104,15 @@ MRLiveInspectionTest >> testLiveElementOfAPatchIsItsFigure [
 
 	| figure |
 	figure := self figureWithALine.
-	self assert: figure charts first artists first patches first liveElement identicalTo: figure
+	self assert: figure charts first plotters first patches first liveElement identicalTo: figure
 ]
 
 { #category : 'tests' }
-MRLiveInspectionTest >> testLiveElementOfAnArtistIsItsFigure [
+MRLiveInspectionTest >> testLiveElementOfAPlotterIsItsFigure [
 
 	| figure |
 	figure := self figureWithALine.
-	self assert: figure charts first artists first liveElement identicalTo: figure
+	self assert: figure charts first plotters first liveElement identicalTo: figure
 ]
 
 { #category : 'tests' }
@@ -172,7 +172,7 @@ MRLiveInspectionTest >> testLivePaneOfAPatchShowsItsFigure [
 
 	| figure pane |
 	figure := self figureWithALine.
-	pane := self livePaneOf: figure charts first artists first patches first.
+	pane := self livePaneOf: figure charts first plotters first patches first.
 	self assert: (pane blocElement children includes: figure)
 ]
 
