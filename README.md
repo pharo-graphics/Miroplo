@@ -22,7 +22,7 @@ Plan:
 - More metadescription
 
 
-Miroplo depends on Bloc v3.0.0.
+Miroplo depends on [Bloc](https://github.com/pharo-graphics/Bloc) and [Rainbows](https://github.com/pharo-graphics/Rainbows), which holds the color palettes.
 
 ## Loading
 

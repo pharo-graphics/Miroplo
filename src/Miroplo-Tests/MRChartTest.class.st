@@ -87,6 +87,17 @@ MRChartTest >> testChangingThePaletteRecolorsThePlots [
 	self assert: second linePatch border paint color equals: (palette colorAt: 2)
 ]
 
+{ #category : 'tests - palette' }
+MRChartTest >> testChartArtistsTakeTheColorsOfACubehelixPalette [
+
+	| chart palette |
+	palette := MRCubehelixPalette classic resizedTo: 3 lightFrom: 0.2 to: 0.8.
+	chart := MRChart new
+		         palette: palette;
+		         yourself.
+	self assert: (chart addArtist: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (palette colorAt: 1)
+]
+
 { #category : 'tests' }
 MRChartTest >> testExplicitLimitsReplaceAutoScaling [
 
