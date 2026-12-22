@@ -131,7 +131,7 @@ MRBoxPlot class >> exampleInteraction [
 
 { #category : 'examples' }
 MRBoxPlot class >> examplePlotType [
-	"Show the figure of the box plot type page: three filled boxes in a chart of fixed limits and ticks, with a grid."
+	"Show the figure of the box plot type page: three filled boxes in a chart of fixed limits, with a grid. The x ticks are the ones of the boxes, under them."
 
 	<example>
 	| figure chart |
@@ -140,7 +140,6 @@ MRBoxPlot class >> examplePlotType [
 	chart addPlotter: self instanceFilledBoxes.
 	chart
 		xLimits: #( 0 8 );
-		xTicks: (1 to: 7);
 		yLimits: #( 0 8 );
 		yTicks: (1 to: 7);
 		grid: true.

@@ -132,7 +132,7 @@ MRViolinPlot class >> exampleInteraction [
 
 { #category : 'examples' }
 MRViolinPlot class >> examplePlotType [
-	"Reproduce the plot type violinplot(D): three wide violins in a chart of fixed limits and ticks."
+	"Reproduce the plot type violinplot(D): three wide violins in a chart of fixed limits, with an x tick under each violin."
 
 	<example>
 	| figure chart |
@@ -141,7 +141,7 @@ MRViolinPlot class >> examplePlotType [
 	chart addPlotter: self instanceWideViolins.
 	chart
 		xLimits: #( 0 8 );
-		xTicks: (1 to: 7);
+		xTicks: #( 2 4 6 );
 		yLimits: #( 0 8 );
 		yTicks: (1 to: 7).
 	figure chartAtRow: 1 column: 1 put: chart.
