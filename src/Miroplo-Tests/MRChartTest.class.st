@@ -178,6 +178,35 @@ MRChartTest >> testGridLinesCrossThePlotArea [
 		self assert: (chart plotArea gridLines detect: [ :each | each axis = #x ]) height equals: chart plotArea height ]
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testHideTicksHidesTheTicksOfBothAxes [
+
+	| chart |
+	chart := self newChart.
+	chart hideTicks.
+	self assert: chart ticks isEmpty
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> testHideXTicksKeepsTheYTicks [
+
+	| chart |
+	chart := self newChart.
+	chart hideXTicks.
+	self assert: (chart ticks noneSatisfy: [ :each | each axis = #x ]).
+	self assert: (chart ticks anySatisfy: [ :each | each axis = #y ])
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> testHideYTicksKeepsTheXTicks [
+
+	| chart |
+	chart := self newChart.
+	chart hideYTicks.
+	self assert: (chart ticks noneSatisfy: [ :each | each axis = #y ]).
+	self assert: (chart ticks anySatisfy: [ :each | each axis = #x ])
+]
+
 { #category : 'tests' }
 MRChartTest >> testHistogramsTakeTheNextCycleColors [
 
@@ -274,6 +303,15 @@ MRChartTest >> testLegendSkipsDatasetsWithoutLabel [
 	self assert: chart legendElement labels asArray equals: #( 'second' )
 ]
 
+{ #category : 'tests - errors' }
+MRChartTest >> testLimitsOfOneNumberRaisesError [
+
+	self
+		should: [ self newChart xLimits: #( 1 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'Limits are two numbers: the low then the high one' ]
+]
+
 { #category : 'tests' }
 MRChartTest >> testLogHistogramPutsTheValueAxisOnALogScale [
 
@@ -294,6 +332,12 @@ MRChartTest >> testLogTicksArePowersOfTen [
 	self
 		assert: ((chart ticks select: [ :each | each axis = #y ] thenCollect: [ :each | each location ]) as: Array)
 		equals: #( 10 100 1000 )
+]
+
+{ #category : 'tests - errors' }
+MRChartTest >> testNilTicksRaisesError [
+
+	self should: [ self newChart xTicks: nil ] raise: MessageNotUnderstood
 ]
 
 { #category : 'tests - grid' }
@@ -417,6 +461,44 @@ MRChartTest >> testScatterTakesTheNextCycleColor [
 	self assert: scatter patches first background paint color equals: (MRPalette default colorAt: 2)
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testShowTicksGivesBackTheFixedTicks [
+
+	| chart |
+	chart := self newChart.
+	chart
+		xTicks: #( 1 2 ) labels: #( 'one' 'two' );
+		hideTicks;
+		showTicks.
+	self assert: (self tickLabelsOf: chart on: #x) equals: {
+			(1 -> 'one').
+			(2 -> 'two') }
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> testShowXTicksShowsOnlyTheXAxis [
+
+	| chart |
+	chart := self newChart.
+	chart
+		hideTicks;
+		showXTicks.
+	self assert: (chart ticks allSatisfy: [ :each | each axis = #x ]).
+	self assert: chart ticks isNotEmpty
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> testShowYTicksShowsOnlyTheYAxis [
+
+	| chart |
+	chart := self newChart.
+	chart
+		hideTicks;
+		showYTicks.
+	self assert: (chart ticks allSatisfy: [ :each | each axis = #y ]).
+	self assert: chart ticks isNotEmpty
+]
+
 { #category : 'tests' }
 MRChartTest >> testStepIsDrawnAsAnOutline [
 	"The outline of an unfilled step goes up at the left edge; inside, the plot stays white."
@@ -451,6 +533,19 @@ MRChartTest >> testTickFormatterGivesTheLabels [
 	self assert: (chart ticks detect: [ :each | each axis = #y ]) label text asString equals: '0%'
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testTickFormatterLabelsTheFixedTicks [
+
+	| chart |
+	chart := self newChart.
+	chart
+		xTicks: #( 1 2 );
+		xTickFormatter: [ :each | each printString , ' %' ].
+	self assert: (self tickLabelsOf: chart on: #x) equals: {
+			(1 -> '1 %').
+			(2 -> '2 %') }
+]
+
 { #category : 'tests' }
 MRChartTest >> testTicksAreInsideTheLimits [
 
@@ -463,6 +558,15 @@ MRChartTest >> testTicksAreInsideTheLimits [
 			           ifTrue: [ chart xLimits ]
 			           ifFalse: [ chart yLimits ].
 		 each location between: limits first and: limits last ])
+]
+
+{ #category : 'tests - errors' }
+MRChartTest >> testTicksLabelsOfAnotherSizeRaisesError [
+
+	self
+		should: [ self newChart yTicks: #( 1 2 ) labels: #( 'one' ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'There must be one label per tick location' ]
 ]
 
 { #category : 'tests' }
@@ -524,6 +628,19 @@ MRChartTest >> testXLimitsHaveFivePercentMargins [
 	self assert: chart xLimits equals: #( -0.5 10.5 )
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testXTickLabelsFollowTheLimits [
+
+	| chart |
+	chart := self newChart.
+	chart
+		xTickLabels: #( 'start' 'end' );
+		xLimits: #( 2 4 ).
+	self assert: (self tickLabelsOf: chart on: #x) equals: {
+			(2 -> 'start').
+			(4 -> 'end') }
+]
+
 { #category : 'tests - plot' }
 MRChartTest >> testXTicksAreTheGivenLocations [
 
@@ -536,6 +653,17 @@ MRChartTest >> testXTicksAreTheGivenLocations [
 		equals: #( 1 2 3 4 5 6 7 )
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testXTicksLabelsPlacesEachLabelAtItsNumber [
+
+	| chart |
+	chart := self newChart.
+	chart xTicks: #( 1 2 ) labels: #( 'one' 'two' ).
+	self assert: (self tickLabelsOf: chart on: #x) equals: {
+			(1 -> 'one').
+			(2 -> 'two') }
+]
+
 { #category : 'tests' }
 MRChartTest >> testYLimitsStickToZero [
 
@@ -544,6 +672,20 @@ MRChartTest >> testYLimitsStickToZero [
 	(chart addPlotter: (MRHistogram xValues: #( 1 1 ))) bins: #( 0 10 ).
 	self assert: chart yLimits first equals: 0.
 	self assert: chart yLimits last closeTo: 2.1
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> testYTickLabelsSpreadFromTheLowToTheHighLimit [
+
+	| chart |
+	chart := self newChart.
+	chart
+		yLimits: #( 0 9 );
+		yTickLabels: #( 'low' 'middle' 'high' ).
+	self assert: (self tickLabelsOf: chart on: #y) equals: {
+			(0 -> 'low').
+			(9 / 2 -> 'middle').
+			(9 -> 'high') }
 ]
 
 { #category : 'tests - plot' }
@@ -556,4 +698,23 @@ MRChartTest >> testYTicksAreTheGivenLocations [
 	self
 		assert: ((chart ticks select: [ :each | each axis = #y ]) collect: [ :each | each label text asString ] as: Array)
 		equals: #( '2' '4' )
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> testYTicksLabelsPlacesEachLabelAtItsNumber [
+
+	| chart |
+	chart := self newChart.
+	chart yTicks: #( 0 5 10 ) labels: #( 'low' 'middle' 'high' ).
+	self assert: (self tickLabelsOf: chart on: #y) equals: {
+			(0 -> 'low').
+			(5 -> 'middle').
+			(10 -> 'high') }
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> tickLabelsOf: aChart on: anAxis [
+	"Answer the location -> label of each tick of aChart on anAxis."
+
+	^ (aChart ticks select: [ :each | each axis = anAxis ]) collect: [ :each | each location -> each label text asString ] as: Array
 ]

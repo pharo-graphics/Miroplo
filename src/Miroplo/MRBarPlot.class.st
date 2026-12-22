@@ -152,6 +152,19 @@ MRBarPlot class >> exampleInteraction [
 
 { #category : 'examples' }
 MRBarPlot class >> examplePlotType [
+	"Reproduce the plot type bar(x, height), with the ticks the chart chooses under the bars."
+
+	<example>
+	| figure chart |
+	figure := MRFigure new.
+	chart := MRChart new.
+	chart addPlotter: self instancePlotType.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure show: 'bar(x, height)'
+]
+
+{ #category : 'examples' }
+MRBarPlot class >> examplePlotType2 [
 	"Reproduce the plot type bar(x, height)."
 
 	<example>
@@ -160,7 +173,7 @@ MRBarPlot class >> examplePlotType [
 	chart := MRChart new.
 	chart addPlotter: self instancePlotType.
 	chart
-		xLimits: #( 0 8 );
+		xLimits: #( 0.5 8 );
 		xTicks: (1 to: 7);
 		yLimits: #( 0 8 );
 		yTicks: (1 to: 7).

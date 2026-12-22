@@ -32,7 +32,9 @@ Class {
 { #category : 'examples' }
 MRBarPlotExamples class >> examplePenguinsByIslandAndSex [
 	"The mean body mass of the penguins of each island, males beside females, as in the documentation of seaborn.barplot without the error bars."
-
+	"
+	self examplePenguinsByIslandAndSex show: 'examplePenguinsByIslandAndSex' 
+	"
 	<example>
 	| bars chart figure |
 	bars := MRBarPlot categories: #( 'Torgersen' 'Biscoe' 'Dream' ).
@@ -54,8 +56,9 @@ MRBarPlotExamples class >> examplePenguinsByIslandAndSex [
 { #category : 'examples' }
 MRBarPlotExamples class >> examplePenguinsGrouped [
 	"Three measures of three penguin species: the bars of a species are side by side, with its name below them."
-
+	"self examplePenguinsGrouped show: "
 	<example>
+
 	| bars chart figure |
 	bars := MRBarPlot categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
 	bars

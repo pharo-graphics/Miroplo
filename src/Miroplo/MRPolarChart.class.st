@@ -159,6 +159,16 @@ MRPolarChart >> autoScale: anAxis [
 		  (self limitsFrom: low to: high on: anAxis) last }
 ]
 
+{ #category : 'private - ticks' }
+MRPolarChart >> automaticTickLocationsOn: anAxis [
+	"Put a tick every 45 degrees, and no tick at the center."
+
+	| lowest |
+	anAxis = #x ifTrue: [ ^ (0 to: 7) collect: [ :each | each * Float pi / 4 ] ].
+	lowest := (self limitsOn: anAxis) first.
+	^ (super automaticTickLocationsOn: anAxis) select: [ :each | each > lowest ]
+]
+
 { #category : 'layout' }
 MRPolarChart >> computePlotBoundsIn: anExtent [
 	"Compute the largest square whose circle leaves room for the labels of the angles around it, for my title at the top and for my color bars on the right. My labels, title and color bars must be measured."
@@ -282,17 +292,6 @@ MRPolarChart >> startAngle: aNumber [
 
 	transform startAngle: aNumber.
 	self rebuild
-]
-
-{ #category : 'private - building' }
-MRPolarChart >> tickLocationsOn: anAxis [
-	"Put a tick every 45 degrees, and no tick at the center."
-
-	| lowest |
-	anAxis = #x ifTrue: [ ^ xTicks ifNil: [ (0 to: 7) collect: [ :each | each * Float pi / 4 ] ] ].
-	yTicks ifNotNil: [ ^ yTicks ].
-	lowest := (self limitsOn: anAxis) first.
-	^ (super tickLocationsOn: anAxis) select: [ :each | each > lowest ]
 ]
 
 { #category : 'layout' }

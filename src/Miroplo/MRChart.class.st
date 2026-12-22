@@ -62,7 +62,9 @@ Class {
 		'yTicks',
 		'palette',
 		'colorBars',
-		'plotters'
+		'plotters',
+		'xTicksVisible',
+		'yTicksVisible'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -232,6 +234,17 @@ MRChart >> automaticLimitsOn: anAxis [
 		  ifFalse: [ limits ]
 ]
 
+{ #category : 'private - ticks' }
+MRChart >> automaticTickLocationsOn: anAxis [
+	"Answer tick locations chosen for my current limits and scale on anAxis."
+
+	| limits |
+	limits := self limitsOn: anAxis.
+	^ (self scaleOf: anAxis) = #log
+		  ifTrue: [ MRTickLocator logTicksFrom: limits min to: limits max ]
+		  ifFalse: [ MRTickLocator linearTicksFrom: limits min to: limits max count: (self tickCountOn: anAxis) ]
+]
+
 { #category : 'plotting' }
 MRChart >> barXValues: aCollectionOrValue heightValues: aCollectionOrNumber [
 	"Add vertical bars at the positions aCollectionOrValue (numbers or category names), aCollectionOrNumber high, and answer them, to be configured with width:, bottom:, align:, color:, tickLabel:, ... (see `MRBarPlot`)."
@@ -310,6 +323,13 @@ MRChart >> defaultLabelsFor: aCollectionOfLocations on: anAxis [
 		  ifFalse: [ MRTickLocator labelsFor: aCollectionOfLocations ]
 ]
 
+{ #category : 'private - ticks' }
+MRChart >> defaultTickFormatter [
+	"Answer a block keeping the labels the ticks have without a formatter."
+
+	^ [ :locations :labels | labels ]
+]
+
 { #category : 'private - building' }
 MRChart >> giveColorsTo: aPlotter [
 
@@ -321,6 +341,28 @@ MRChart >> grid: aBoolean [
 	"Show or hide lines across the plot area at each tick."
 
 	showGrid := aBoolean.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> hideTicks [
+
+	xTicksVisible := false.
+	yTicksVisible := false.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> hideXTicks [
+
+	xTicksVisible := false.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> hideYTicks [
+
+	yTicksVisible := false.
 	self rebuild
 ]
 
@@ -347,6 +389,24 @@ MRChart >> initialize [
 ]
 
 { #category : 'initialization' }
+MRChart >> initializeAxisSettings [
+	"Make both axes linear, with limits computed from the data and visible ticks chosen for them."
+
+	xScale := #linear.
+	yScale := #linear.
+	xTickCount := 6.
+	yTickCount := 8.
+	xLimits := MRAutomaticLimits new.
+	yLimits := MRAutomaticLimits new.
+	xTicks := MRAutomaticTicks new.
+	yTicks := MRAutomaticTicks new.
+	xTicksVisible := true.
+	yTicksVisible := true.
+	xTickFormatter := self defaultTickFormatter.
+	yTickFormatter := self defaultTickFormatter
+]
+
+{ #category : 'initialization' }
 MRChart >> initializeSettings [
 	"Give my settings their default values, before my parts are created."
 
@@ -355,10 +415,7 @@ MRChart >> initializeSettings [
 	ticks := #(  ).
 	showLegend := false.
 	showGrid := false.
-	xScale := #linear.
-	yScale := #linear.
-	xTickCount := 6.
-	yTickCount := 8.
+	self initializeAxisSettings.
 	palette := MRPalette default.
 	colorIndex := 0.
 	plotBounds := 0 @ 0 corner: 1 @ 1
@@ -437,15 +494,12 @@ MRChart >> logLimitsOf: aCollectionOfPositiveValues [
 		  (10 raisedTo: high + margin) }
 ]
 
-{ #category : 'private - building' }
-MRChart >> managedTicksOn: anAxis [
-	"Answer the ticks a plotter places on anAxis, unless ticks were fixed with xTicks: or yTicks:."
+{ #category : 'private - ticks' }
+MRChart >> managedTicksOn: anAxis ifNone: aBlock [
+	"Answer the ticks a plotter places on anAxis, as location -> label associations, or the value of aBlock when none does."
 
-	(anAxis = #x
-		 ifTrue: [ xTicks ]
-		 ifFalse: [ yTicks ]) ifNotNil: [ ^ nil ].
-	plotters do: [ :each | (each managedTicksOn: anAxis) ifNotNil: [ :managed | ^ managed ] ].
-	^ nil
+	plotters do: [ :each | (each managedTicksOn: anAxis) ifNotNil: [ :managed | ^ managed asArray ] ].
+	^ aBlock value
 ]
 
 { #category : 'layout' }
@@ -486,21 +540,18 @@ MRChart >> newTickOn: anAxis location: aNumber text: aString [
 	^ MRTick axis: anAxis location: aNumber text: aString
 ]
 
-{ #category : 'private - building' }
+{ #category : 'private - ticks' }
 MRChart >> newTicksOn: anAxis [
-	"Answer the ticks of anAxis: at its fixed locations, or the ones a plotter manages (a box plot), or chosen for my current limits and scale, labeled by its formatter."
+	"Answer the visible ticks of anAxis, placed by its tick setting and labeled by its formatter."
 
-	| managed locations labels formatter |
-	managed := self managedTicksOn: anAxis.
-	locations := managed ifNil: [ self tickLocationsOn: anAxis ] ifNotNil: [ managed collect: [ :each | each key ] ].
-	formatter := anAxis = #x
-		             ifTrue: [ xTickFormatter ]
-		             ifFalse: [ yTickFormatter ].
-	labels := formatter
-		          ifNil: [
-		          managed ifNil: [ self defaultLabelsFor: locations on: anAxis ] ifNotNil: [ managed collect: [ :each | each value ] ] ]
-		          ifNotNil: [ locations collect: [ :each | (formatter value: each) asString ] ].
-	^ locations asArray with: labels asArray collect: [ :location :text | self newTickOn: anAxis location: location text: text ]
+	| isX pairs labels |
+	isX := anAxis = #x.
+	(isX ifTrue: [ xTicksVisible ] ifFalse: [ yTicksVisible ]) ifFalse: [ ^ #(  ) ].
+	pairs := ((isX ifTrue: [ xTicks ] ifFalse: [ yTicks ]) ticksOn: anAxis of: self) asArray.
+	labels := (isX ifTrue: [ xTickFormatter ] ifFalse: [ yTickFormatter ])
+		          value: (pairs collect: [ :each | each key ])
+		          value: (pairs collect: [ :each | each value ]).
+	^ pairs with: labels asArray collect: [ :pair :text | self newTickOn: anAxis location: pair key text: text ]
 ]
 
 { #category : 'private - building' }
@@ -581,8 +632,8 @@ MRChart >> rebuild [
 	transform
 		xScale: xScale;
 		yScale: yScale;
-		xLimits: (xLimits ifNil: [ self automaticLimitsOn: #x ]);
-		yLimits: (yLimits ifNil: [ self automaticLimitsOn: #y ]).
+		xLimits: (xLimits limitsOn: #x of: self);
+		yLimits: (yLimits limitsOn: #y of: self).
 	patches := self patches.
 	patches do: [ :each | transform preparePatch: each ].
 	plotArea patches: patches.
@@ -616,6 +667,28 @@ MRChart >> showLegend: aLegendOrNil [
 	plotArea legend: aLegendOrNil
 ]
 
+{ #category : 'options' }
+MRChart >> showTicks [
+
+	xTicksVisible := true.
+	yTicksVisible := true.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> showXTicks [
+
+	xTicksVisible := true.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> showYTicks [
+
+	yTicksVisible := true.
+	self rebuild
+]
+
 { #category : 'private - building' }
 MRChart >> tickCountOn: anAxis [
 
@@ -624,18 +697,11 @@ MRChart >> tickCountOn: anAxis [
 		  ifFalse: [ yTickCount ]
 ]
 
-{ #category : 'private - building' }
-MRChart >> tickLocationsOn: anAxis [
+{ #category : 'private - ticks' }
+MRChart >> tickFormatterFor: aBlock [
+	"Answer a block labeling each tick location with aBlock."
 
-	| fixed limits |
-	fixed := anAxis = #x
-		         ifTrue: [ xTicks ]
-		         ifFalse: [ yTicks ].
-	fixed ifNotNil: [ ^ fixed ].
-	limits := self limitsOn: anAxis.
-	^ (self scaleOf: anAxis) = #log
-		  ifTrue: [ MRTickLocator logTicksFrom: limits min to: limits max ]
-		  ifFalse: [ MRTickLocator linearTicksFrom: limits min to: limits max count: (self tickCountOn: anAxis) ]
+	^ [ :locations :labels | locations collect: [ :each | (aBlock value: each) asString ] ]
 ]
 
 { #category : 'accessing' }
@@ -689,10 +755,10 @@ MRChart >> xLimits [
 ]
 
 { #category : 'accessing' }
-MRChart >> xLimits: aCollectionOrNil [
-	"Set the left and right data values; nil computes them from the data."
+MRChart >> xLimits: aCollectionOfNumbers [
+	"Set the left and right data values, instead of computing them from the data."
 
-	xLimits := aCollectionOrNil.
+	xLimits := MRFixedLimits limits: aCollectionOfNumbers.
 	self rebuild
 ]
 
@@ -725,18 +791,34 @@ MRChart >> xTickCount: anInteger [
 ]
 
 { #category : 'accessing' }
-MRChart >> xTickFormatter: aBlockOrNil [
-	"Set a block answering the label of an x tick from its value; nil prints the values."
+MRChart >> xTickFormatter: aBlock [
+	"Set a block answering the label of an x tick from its value."
 
-	xTickFormatter := aBlockOrNil.
+	xTickFormatter := self tickFormatterFor: aBlock.
+	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> xTickLabels: aCollectionOfStrings [
+	"Label the x axis with aCollectionOfStrings spread from its left limit to its right one."
+
+	xTicks := MRSpreadTickLabels labels: aCollectionOfStrings.
 	self rebuild
 ]
 
 { #category : 'accessing' }
 MRChart >> xTicks: aCollectionOfNumbers [
-	"Put the ticks of the x axis at aCollectionOfNumbers instead of choosing them; nil chooses them again."
+	"Put the ticks of the x axis at aCollectionOfNumbers instead of choosing them."
 
-	xTicks := aCollectionOfNumbers ifNotNil: [ aCollectionOfNumbers asArray ].
+	xTicks := MRFixedTicks locations: aCollectionOfNumbers.
+	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> xTicks: aCollectionOfNumbers labels: aCollectionOfStrings [
+	"Put the ticks of the x axis at aCollectionOfNumbers, each labeled by the string at the same index."
+
+	xTicks := MRLabeledTicks locations: aCollectionOfNumbers labels: aCollectionOfStrings.
 	self rebuild
 ]
 
@@ -747,10 +829,10 @@ MRChart >> yLimits [
 ]
 
 { #category : 'accessing' }
-MRChart >> yLimits: aCollectionOrNil [
-	"Set the bottom and top data values; nil computes them from the data."
+MRChart >> yLimits: aCollectionOfNumbers [
+	"Set the bottom and top data values, instead of computing them from the data."
 
-	yLimits := aCollectionOrNil.
+	yLimits := MRFixedLimits limits: aCollectionOfNumbers.
 	self rebuild
 ]
 
@@ -783,17 +865,33 @@ MRChart >> yTickCount: anInteger [
 ]
 
 { #category : 'accessing' }
-MRChart >> yTickFormatter: aBlockOrNil [
-	"Set a block answering the label of a y tick from its value; nil prints the values."
+MRChart >> yTickFormatter: aBlock [
+	"Set a block answering the label of a y tick from its value."
 
-	yTickFormatter := aBlockOrNil.
+	yTickFormatter := self tickFormatterFor: aBlock.
+	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> yTickLabels: aCollectionOfStrings [
+	"Label the y axis with aCollectionOfStrings spread from its bottom limit to its top one."
+
+	yTicks := MRSpreadTickLabels labels: aCollectionOfStrings.
 	self rebuild
 ]
 
 { #category : 'accessing' }
 MRChart >> yTicks: aCollectionOfNumbers [
-	"Put the ticks of the y axis at aCollectionOfNumbers instead of choosing them; nil chooses them again."
+	"Put the ticks of the y axis at aCollectionOfNumbers instead of choosing them."
 
-	yTicks := aCollectionOfNumbers ifNotNil: [ aCollectionOfNumbers asArray ].
+	yTicks := MRFixedTicks locations: aCollectionOfNumbers.
+	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> yTicks: aCollectionOfNumbers labels: aCollectionOfStrings [
+	"Put the ticks of the y axis at aCollectionOfNumbers, each labeled by the string at the same index."
+
+	yTicks := MRLabeledTicks locations: aCollectionOfNumbers labels: aCollectionOfStrings.
 	self rebuild
 ]
