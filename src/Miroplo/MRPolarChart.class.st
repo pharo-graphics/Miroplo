@@ -239,6 +239,14 @@ MRPolarChart >> legendElement [
 	^ legendElement
 ]
 
+{ #category : 'private - ticks' }
+MRPolarChart >> managedTicksOn: anAxis ifNone: aBlock [
+	"Keep my angle ticks every 45 degrees: the positions of the plotters are angles, which would crowd the circle with a tick per bar."
+
+	anAxis = #x ifTrue: [ ^ aBlock value ].
+	^ super managedTicksOn: anAxis ifNone: aBlock
+]
+
 { #category : 'private - building' }
 MRPolarChart >> newGridLineFor: aTick [
 

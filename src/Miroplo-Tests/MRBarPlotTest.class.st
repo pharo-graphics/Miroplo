@@ -375,6 +375,17 @@ MRBarPlotTest >> testInstancePenguinMassesStacksAboveOnBelow [
 	self assert: bars patches fourth dataBounds origin y equals: bars patches first dataBounds corner y
 ]
 
+{ #category : 'tests - ticks' }
+MRBarPlotTest >> testInstancePlotTypeHasATickUnderEachBar [
+
+	| chart |
+	chart := MRChart new.
+	chart addPlotter: MRBarPlot instancePlotType.
+	self
+		assert: (chart ticks select: [ :each | each axis = #x ] thenCollect: [ :each | each location ]) asArray
+		equals: ((0 to: 7) collect: [ :each | each + 0.5 ])
+]
+
 { #category : 'tests - instances' }
 MRBarPlotTest >> testInstancePlotTypeHasEightBars [
 
@@ -486,10 +497,16 @@ MRBarPlotTest >> testNumbersCanBeCategories [
 			(1 -> '1950') }
 ]
 
-{ #category : 'tests' }
-MRBarPlotTest >> testNumericPositionsLetTheChartChooseTheTicks [
+{ #category : 'tests - ticks' }
+MRBarPlotTest >> testNumericPositionsPutATickUnderEachGroup [
 
-	self assert: (self bars managedTicksOn: #x) isNil
+	| bars |
+	bars := MRBarPlot positions: #( 0.5 1.5 2.5 ).
+	bars addSeries: 'count' heightValues: #( 1 2 3 ).
+	self assert: (bars managedTicksOn: #x) asArray equals: {
+		(0.5 -> '0.5').
+		(1.5 -> '1.5').
+		(2.5 -> '2.5') }
 ]
 
 { #category : 'tests' }
@@ -523,7 +540,6 @@ MRBarPlotTest >> testPositionsAreThePlacesOfTheGroups [
 		width: 0.5;
 		addSeries: 'count' heightValues: #( 1 2 ).
 	self assert: bars positions equals: #( 10 20 ).
-	self assert: (bars managedTicksOn: #x) isNil.
 	self assert: bars patches second dataBounds equals: (19.75 @ 0 corner: 20.25 @ 2)
 ]
 

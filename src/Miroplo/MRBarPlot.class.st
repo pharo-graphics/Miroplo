@@ -164,24 +164,6 @@ MRBarPlot class >> examplePlotType [
 ]
 
 { #category : 'examples' }
-MRBarPlot class >> examplePlotType2 [
-	"Reproduce the plot type bar(x, height)."
-
-	<example>
-	| figure chart |
-	figure := MRFigure new.
-	chart := MRChart new.
-	chart addPlotter: self instancePlotType.
-	chart
-		xLimits: #( 0.5 8 );
-		xTicks: (1 to: 7);
-		yLimits: #( 0 8 );
-		yTicks: (1 to: 7).
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure show: 'bar(x, height)'
-]
-
-{ #category : 'examples' }
 MRBarPlot class >> exampleStacked [
 	"Reproduce the gallery 'Stacked bar chart': the bars of the second series on the ones of the first."
 
@@ -553,12 +535,12 @@ MRBarPlot >> logAxes [
 
 { #category : 'axes' }
 MRBarPlot >> managedTicksOn: anAxis [
-	"Answer the ticks of my position axis: my tick labels at the positions of my groups, or my categories at theirs; nil lets my chart choose them."
+	"Answer a tick under each group on my position axis, labeled by my tick labels, my categories or the position."
 
 	(anAxis ~= self positionAxis or: [ positions isEmpty ]) ifTrue: [ ^ nil ].
 	tickLabel ifNotNil: [ ^ positions withIndexCollect: [ :each :index | each -> (self setting: tickLabel at: index) asString ] ].
-	categories ifNil: [ ^ nil ].
-	^ categories withIndexCollect: [ :each :index | index - 1 -> each asString ]
+	categories ifNotNil: [ ^ categories withIndexCollect: [ :each :index | index - 1 -> each asString ] ].
+	^ positions with: (MRTickLocator labelsFor: positions) asArray collect: [ :each :text | each -> text asString ]
 ]
 
 { #category : 'private - patches' }
