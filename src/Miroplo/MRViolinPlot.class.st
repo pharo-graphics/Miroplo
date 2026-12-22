@@ -132,7 +132,7 @@ MRViolinPlot class >> exampleInteraction [
 
 { #category : 'examples' }
 MRViolinPlot class >> examplePlotType [
-	"Reproduce the plot type violinplot(D): three wide violins in a chart of fixed limits, with an x tick under each violin."
+	"Reproduce the plot type violinplot(D): three wide violins in a chart of fixed limits. The x ticks are the ones of the violins, under them."
 
 	<example>
 	| figure chart |
@@ -141,7 +141,6 @@ MRViolinPlot class >> examplePlotType [
 	chart addPlotter: self instanceWideViolins.
 	chart
 		xLimits: #( 0 8 );
-		xTicks: #( 2 4 6 );
 		yLimits: #( 0 8 );
 		yTicks: (1 to: 7).
 	figure chartAtRow: 1 column: 1 put: chart.
@@ -471,6 +470,12 @@ MRViolinPlot >> initialize [
 	bandwidth := #scott
 ]
 
+{ #category : 'accessing' }
+MRViolinPlot >> isHorizontal [
+
+	^ orientation = #horizontal
+]
+
 { #category : 'axes' }
 MRViolinPlot >> legendEntries [
 	"Answer my label with a rectangle filled as my bodies."
@@ -513,6 +518,14 @@ MRViolinPlot >> lineWidth: aNumberOfPoints [
 
 	lineWidth := aNumberOfPoints.
 	self refresh
+]
+
+{ #category : 'axes' }
+MRViolinPlot >> managedTicksOn: anAxis [
+	"Answer a tick at each of my positions on my position axis, labeled by the position."
+
+	(anAxis ~= self positionAxis or: [ datasets isEmpty ]) ifTrue: [ ^ nil ].
+	^ self positions with: (MRTickLocator labelsFor: self positions) asArray collect: [ :position :text | position -> text asString ]
 ]
 
 { #category : 'private - patches' }
@@ -587,7 +600,7 @@ MRViolinPlot >> orientation: aSymbol [
 MRViolinPlot >> oriented: aPoint [
 	"Answer aPoint, given as (position @ value), in data coordinates: swapped when I am horizontal."
 
-	^ orientation = #horizontal
+	^ self isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -626,6 +639,15 @@ MRViolinPlot >> points: anInteger [
 
 	points := anInteger.
 	self refresh
+]
+
+{ #category : 'axes' }
+MRViolinPlot >> positionAxis [
+	"Answer the axis along which my violins are placed."
+
+	^ self isHorizontal
+		  ifTrue: [ #y ]
+		  ifFalse: [ #x ]
 ]
 
 { #category : 'accessing' }

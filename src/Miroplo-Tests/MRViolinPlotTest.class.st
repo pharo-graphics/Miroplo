@@ -65,6 +65,17 @@ MRViolinPlotTest >> testBodyIsHalfTheWidthWideAtTheHighestDensity [
 	self assert: xs min equals: (xs at: 3)
 ]
 
+{ #category : 'tests - ticks' }
+MRViolinPlotTest >> testChartShowsATickUnderEachViolin [
+
+	| chart violins |
+	violins := MRViolinPlot instanceWideViolins.
+	violins positions: #( 1.5 3 7 ).
+	chart := MRChart new.
+	chart addPlotter: violins.
+	self assert: (chart ticks select: [ :each | each axis = #x ] thenCollect: [ :each | each location ]) asArray equals: #( 1.5 3 7 )
+]
+
 { #category : 'tests - instances' }
 MRViolinPlotTest >> testCustomInstancesHaveSixViolins [
 
@@ -145,6 +156,16 @@ MRViolinPlotTest >> testHorizontalSwapsTheCoordinates [
 	self assert: (self xsOf: body) equals: #( 1 1.5 2 2.5 3 3 2.5 2 1.5 1 )
 ]
 
+{ #category : 'tests - ticks' }
+MRViolinPlotTest >> testHorizontalTicksAreOnTheYAxis [
+
+	| violins |
+	violins := MRViolinPlot instanceWideViolins.
+	violins orientation: #horizontal.
+	self assert: (violins managedTicksOn: #x) isNil.
+	self assert: ((violins managedTicksOn: #y) collect: [ :each | each key ] as: Array) equals: #( 2 4 6 )
+]
+
 { #category : 'tests - instances' }
 MRViolinPlotTest >> testInstanceWideViolinsIsAtItsPositions [
 
@@ -216,6 +237,12 @@ MRViolinPlotTest >> testMeansAndMediansAreHiddenByDefault [
 MRViolinPlotTest >> testNoLabelGivesNoLegendEntry [
 
 	self assert: self violins legendEntries isEmpty
+]
+
+{ #category : 'tests - ticks' }
+MRViolinPlotTest >> testNoTicksOnTheValueAxis [
+
+	self assert: (MRViolinPlot instanceWideViolins managedTicksOn: #y) isNil
 ]
 
 { #category : 'tests' }
@@ -295,6 +322,15 @@ MRViolinPlotTest >> testShowMediansDrawsALineAtEachMedian [
 		assert:
 		(((self violinsWith: [ :violins | violins showMedians: true ]) parts at: #medians) collect: [ :each | (self ysOf: each) first ])
 		equals: #( 2 4 )
+]
+
+{ #category : 'tests - ticks' }
+MRViolinPlotTest >> testTicksAreAtThePositions [
+
+	self assert: (MRViolinPlot instanceWideViolins managedTicksOn: #x) asArray equals: {
+		(2 -> '2').
+		(4 -> '4').
+		(6 -> '6') }
 ]
 
 { #category : 'tests - errors' }
