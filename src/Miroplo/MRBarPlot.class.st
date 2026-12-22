@@ -80,6 +80,44 @@ MRBarPlot class >> barhYValues: aCollectionOrValue widthValues: aCollectionOrNum
 		  yourself
 ]
 
+{ #category : 'base examples' }
+MRBarPlot class >> baseFruitSupply [
+	"The supply of four fruits, one series."
+
+	<baseExample>
+	| bars |
+	bars := MRBarPlot categories: #( 'apple' 'blueberry' 'cherry' 'orange' ).
+	bars addSeries: 'supply' heightValues: #( 40 100 30 55 ).
+	^ bars
+]
+
+{ #category : 'base examples' }
+MRBarPlot class >> basePenguinAttributes [
+	"Three measures of three penguin species, in millimeters."
+
+	<baseExample>
+	| bars |
+	bars := MRBarPlot categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
+	bars
+		addSeries: 'Bill Depth' heightValues: #( 18.35 18.43 14.98 );
+		addSeries: 'Bill Length' heightValues: #( 38.79 48.83 47.50 );
+		addSeries: 'Flipper Length' heightValues: #( 189.95 195.82 217.19 ).
+	^ bars
+]
+
+{ #category : 'base examples' }
+MRBarPlot class >> basePenguinMasses [
+	"The penguins of each species below and above their average body mass."
+
+	<baseExample>
+	| bars |
+	bars := MRBarPlot categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
+	bars
+		addSeries: 'Below' heightValues: #( 70 31 58 );
+		addSeries: 'Above' heightValues: #( 82 37 66 ).
+	^ bars
+]
+
 { #category : 'instance creation' }
 MRBarPlot class >> categories: aCollection [
 	"Answer a bar plot of one group per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:heightValues:."
@@ -271,6 +309,39 @@ MRBarPlot class >> instanceThreeBars [
 	^ self barXValues: #( 'apple' 'blueberry' 'cherry' ) heightValues: #( 40 100 30 )
 ]
 
+{ #category : 'description' }
+MRBarPlot class >> parametersOn: aBuilder [
+
+	(aBuilder choice: #arrangement)
+		option: #grouped send: #beGrouped;
+		option: #stacked send: #beStacked;
+		default: #grouped;
+		baseExample: self class >> #basePenguinMasses;
+		help: 'Put the series side by side in each group, or on top of each other.'.
+	(aBuilder choice: #orientation)
+		option: #vertical send: #beVertical;
+		option: #horizontal send: #beHorizontal;
+		default: #vertical;
+		help: 'Stand the bars up, or lay them along the x axis with the groups on the y axis.'.
+	(aBuilder number: #width:)
+		default: 0.8;
+		minimum: 0;
+		step: 0.1;
+		showing: #( 0.4 0.8 1 ).
+	(aBuilder choice: #align:)
+		choices: #( #center #edge );
+		default: #center.
+	(aBuilder boolean: #log:) default: false.
+	super parametersOn: aBuilder
+]
+
+{ #category : 'description' }
+MRBarPlot class >> partsSelector [
+	"Answer the message answering my described parts, each with its own parameters."
+
+	^ #series
+]
+
 { #category : 'instance creation' }
 MRBarPlot class >> positions: aCollectionOfNumbers [
 	"Answer a bar plot of one group at each number of aCollectionOfNumbers on the position axis. Add its series with addSeries:heightValues:."
@@ -425,6 +496,13 @@ MRBarPlot >> countOf: aCollectionOrValue and: aCollectionOrNumber [
 	(self isMany: aCollectionOrValue) ifTrue: [ ^ aCollectionOrValue size ].
 	(self isMany: aCollectionOrNumber) ifTrue: [ ^ aCollectionOrNumber size ].
 	^ 1
+]
+
+{ #category : 'description' }
+MRBarPlot >> describedParts [
+	"Answer my series, each with parameters of its own."
+
+	^ series
 ]
 
 { #category : 'private - patches' }

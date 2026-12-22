@@ -25,6 +25,8 @@ MRBarSeries instanceBillDepths
 Class {
 	#name : 'MRBarSeries',
 	#superclass : 'Object',
+	#traits : 'TMRDescribed',
+	#classTraits : 'TMRDescribed classTrait',
 	#instVars : [
 		'plot',
 		'label',
@@ -40,12 +42,32 @@ Class {
 	#tag : 'Bar'
 }
 
+{ #category : 'description' }
+MRBarSeries class >> defaultBaseExample [
+	"My parameters are shown on the bars of a plot."
+
+	^ MRBarPlot defaultBaseExample
+]
+
 { #category : 'instances' }
 MRBarSeries class >> instanceBillDepths [
 	"Answer the first series of `MRBarPlot class>>instancePenguinAttributes`: the mean bill depth of three penguin species."
 
 	<sampleInstance>
 	^ MRBarPlot instancePenguinAttributes series first
+]
+
+{ #category : 'description' }
+MRBarSeries class >> parametersOn: aBuilder [
+
+	(aBuilder color: #color:) showing: {
+		Color orange.
+		Color gray }.
+	(aBuilder color: #edgeColor:) showing: { Color black }.
+	(aBuilder number: #lineWidth:)
+		default: 1;
+		minimum: 0;
+		showing: #( 1 3 )
 ]
 
 { #category : 'instance creation' }

@@ -92,12 +92,6 @@ MRFillBetweenTest >> testFillHasNoOutlineByDefault [
 ]
 
 { #category : 'tests' }
-MRFillBetweenTest >> testFillIsBelowTheGrid [
-
-	self deny: self fill isAboveGrid
-]
-
-{ #category : 'tests' }
 MRFillBetweenTest >> testFillTakesTheNextColorOfTheCycle [
 
 	| chart |

@@ -11,7 +11,7 @@ MRChart examplePlottersInOneChart
 
 ## Design Rationale
 
-- I only know what my chart needs: my patches (`allPatches`), my legend entries, the values autoscaling must cover besides my patches (`requiredValuesOn:`) and must not go past (`stickyValuesOn:`), the ticks I place myself (`managedTicksOn:`), the axes I put on a log scale (`logAxes`) or turn around (`invertedAxes`), how many colors of its palette I take (`colorCount`), whether my patches are drawn above the grid (`isAboveGrid`), and whether their colors show numbers (`showsNumbersByColors`), which a color bar can tell. The chart ignores the kind of plot.
+- I only know what my chart needs: my patches (`allPatches`), my legend entries, the values autoscaling must cover besides my patches (`requiredValuesOn:`) and must not go past (`stickyValuesOn:`), the ticks I place myself (`managedTicksOn:`), the axes I put on a log scale (`logAxes`) or turn around (`invertedAxes`), how many colors of its palette I take (`colorCount`), whether the grid is drawn over my patches (`isBelowGrid`, false by default), and whether their colors show numbers (`showsNumbersByColors`), which a color bar can tell. The chart ignores the kind of plot.
 - Each change recomputes everything (`refresh`): subclasses define `compute` and `newPatches`, and new patches replace the previous ones. Handlers given to `whenPatch:do:` are kept and given to each new patch.
 - Style settings take one value or one per dataset or point (`setting:at:`).
 - My Live inspector pane (`TMRLiveInspection`) shows the figure of my chart, or a new figure holding me when I have no chart yet.
@@ -27,8 +27,8 @@ MRChart examplePlottersInOneChart
 Class {
 	#name : 'MRPlotter',
 	#superclass : 'Object',
-	#traits : 'TMRLiveInspection',
-	#classTraits : 'TMRLiveInspection classTrait',
+	#traits : 'TMRLiveInspection + TMRDescribed',
+	#classTraits : 'TMRLiveInspection classTrait + TMRDescribed classTrait',
 	#instVars : [
 		'patchHandlers',
 		'patches',
@@ -116,6 +116,26 @@ MRPlotter class >> next: aCount from: aRandom [
 	^ (1 to: aCount) collect: [ :each | aRandom next ]
 ]
 
+{ #category : 'description' }
+MRPlotter class >> parametersOn: aBuilder [
+	"Describe the settings of all plotters; my subclasses describe theirs first."
+
+	(aBuilder number: #alpha:)
+		default: 1;
+		minimum: 0;
+		maximum: 1;
+		step: 0.1;
+		showing: #( 0.4 1 );
+		help: 'Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default).'
+]
+
+{ #category : 'description' }
+MRPlotter class >> partsSelector [
+	"Answer the message answering my parts that have parameters of their own, such as the series of a bar plot."
+
+	^ #describedParts
+]
+
 { #category : 'accessing' }
 MRPlotter class >> pixelsPerPoint [
 	"Answer how many pixels a typographic point (1/72 inch) takes: figures are drawn at 100 dots per inch."
@@ -189,6 +209,13 @@ MRPlotter >> defaultColors: aCollectionOfColors [
 	self refresh
 ]
 
+{ #category : 'description' }
+MRPlotter >> describedParts [
+	"Answer my parts that have parameters of their own; I have none."
+
+	^ #(  )
+]
+
 { #category : 'initialization' }
 MRPlotter >> initialize [
 
@@ -205,9 +232,15 @@ MRPlotter >> invertedAxes [
 	^ #(  )
 ]
 
-{ #category : 'axes' }
-MRPlotter >> isAboveGrid [
-	"Answer whether my patches are drawn above the grid: the patches of bars and scatter points are drawn below it, lines above it."
+{ #category : 'testing' }
+MRPlotter >> isBelowGrid [
+	"Answer whether the grid of my chart is drawn over my patches. By default it is not: the grid stays behind the plot."
+
+	^ false
+]
+
+{ #category : 'testing' }
+MRPlotter >> isChart [
 
 	^ false
 ]

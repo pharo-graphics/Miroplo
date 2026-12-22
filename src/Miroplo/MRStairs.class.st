@@ -15,7 +15,7 @@ MRStairs exampleInteraction
 - `baseline:` sets where the outline starts and ends: a number (0 by default), one value per step for a bottom that varies (the outline then comes back along it), or nil for no vertical lines at both ends. Autoscaling adds no margin beyond the lowest baseline value, so steps stand on the axis as bars do.
 - `color:` colors what I show: the outline when I am not filled, the fill when I am. A filled curve has no outline unless `lineWidth:` is given; `faceColor:` and `edgeColor:` set the fill and the outline one at a time.
 - `orientation: #horizontal` puts the edges on the y axis, keeping the same vocabulary.
-- Like bars, I am drawn below the grid.
+- Like all patches, I am drawn above the grid.
 
 ## Usage
 

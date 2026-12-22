@@ -14,7 +14,7 @@ MRLine exampleFormats
 - My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
 - A format string sets the same slots as the setters, so a setter sent afterwards wins over the format. A marker without a line style draws no line ('o' draws only circles). It gives no color: `color:` does, else I take the next color of the palette of my chart.
 - My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
-- My patches are drawn above the grid (`isAboveGrid`), while bars and scatter points are drawn below.
+- Like all patches, mine are drawn above the grid.
 
 ## Usage
 
@@ -316,12 +316,6 @@ MRLine >> initialize [
 	markerSize := self class defaultMarkerSize.
 	markerEdgeWidth := self class defaultMarkerEdgeWidth.
 	markerPatches := #(  )
-]
-
-{ #category : 'axes' }
-MRLine >> isAboveGrid [
-
-	^ true
 ]
 
 { #category : 'axes' }

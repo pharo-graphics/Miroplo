@@ -144,15 +144,16 @@ MRChartTest >> testGridHasOneLinePerTick [
 		equals: (chart ticks collect: [ :each | each location ] as: Array)
 ]
 
-{ #category : 'tests - plot' }
-MRChartTest >> testGridIsDrawnAboveScatterPoints [
+{ #category : 'tests - grid' }
+MRChartTest >> testGridIsDrawnBelowBars [
 
-	| chart scatter children |
+	| chart bars children |
 	chart := MRChart new.
-	scatter := chart addPlotter: (MRScatterPlot x: #( 0 1 ) y: #( 0 1 )).
+	bars := chart addPlotter: MRBarPlot basePenguinMasses.
 	chart grid: true.
 	children := chart plotArea children asArray.
-	self assert: (children indexOf: scatter patches first) < (children findFirst: [ :each | each isKindOf: MRGridLine ])
+	self assert:
+		(bars patches allSatisfy: [ :each | (children indexOf: each) > (children findLast: [ :line | line isKindOf: MRGridLine ]) ])
 ]
 
 { #category : 'tests - plot' }
@@ -164,6 +165,17 @@ MRChartTest >> testGridIsDrawnBelowLines [
 	chart grid: true.
 	children := chart plotArea children asArray.
 	self assert: (children indexOf: line linePatch) > (children findLast: [ :each | each isKindOf: MRGridLine ])
+]
+
+{ #category : 'tests - grid' }
+MRChartTest >> testGridIsDrawnBelowScatterPoints [
+
+	| chart scatter children |
+	chart := MRChart new.
+	scatter := chart addPlotter: (MRScatterPlot x: #( 0 1 ) y: #( 0 1 )).
+	chart grid: true.
+	children := chart plotArea children asArray.
+	self assert: (children indexOf: scatter patches first) > (children findLast: [ :each | each isKindOf: MRGridLine ])
 ]
 
 { #category : 'tests - grid' }

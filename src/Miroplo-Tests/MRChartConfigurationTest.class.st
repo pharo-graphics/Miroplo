@@ -1,0 +1,156 @@
+"
+I test `MRChartConfiguration` on the base examples of `MRBarPlot` and `MRChart`: the changes sent to a fresh chart, and the code, also evaluated to check that it builds the same chart.
+"
+Class {
+	#name : 'MRChartConfigurationTest',
+	#superclass : 'TestCase',
+	#category : 'Miroplo-Tests-Description',
+	#package : 'Miroplo-Tests',
+	#tag : 'Description'
+}
+
+{ #category : 'helpers' }
+MRChartConfigurationTest >> configuration [
+
+	^ MRChartConfiguration on: MRBarPlot class >> #basePenguinMasses
+]
+
+{ #category : 'helpers' }
+MRChartConfigurationTest >> parameterNamed: aSymbol of: aClass [
+
+	^ aClass parameters detect: [ :each | each name = aSymbol ]
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testALaterChangeReplacesAnEarlierOne [
+
+	| configuration width |
+	configuration := self configuration.
+	width := self parameterNamed: #width: of: MRBarPlot.
+	configuration
+		at: #plot set: width to: 0.5;
+		at: #plot set: width to: 0.3.
+	self assert: configuration changes size equals: 1.
+	self assert: configuration changes first settingValue equals: 0.3
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testBackToTheDefaultDropsTheChange [
+
+	| configuration arrangement |
+	configuration := self configuration.
+	arrangement := self parameterNamed: #arrangement of: MRBarPlot.
+	configuration
+		at: #plot set: arrangement to: #stacked;
+		at: #plot set: arrangement to: #grouped.
+	self assertEmpty: configuration changes
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testChartChangeIsSentToTheChart [
+
+	| configuration |
+	configuration := self configuration.
+	configuration at: #chart set: (self parameterNamed: #yScale: of: MRChart) to: #log.
+	self assert: (configuration newChart scaleOf: #y) equals: #log
+]
+
+{ #category : 'tests - code' }
+MRChartConfigurationTest >> testCodeBuildsTheSameChart [
+
+	| configuration expected built |
+	configuration := self configuration.
+	configuration
+		at: #plot set: (self parameterNamed: #arrangement of: MRBarPlot) to: #stacked;
+		at: #plot set: (self parameterNamed: #orientation of: MRBarPlot) to: #horizontal;
+		at: 1 set: (self parameterNamed: #lineWidth: of: MRBarSeries) to: 3.
+	expected := configuration newChart plotters first patches collect: [ :each | each dataBounds ].
+	built := (self class compiler evaluate: configuration code) plotters first patches collect: [ :each | each dataBounds ].
+	self assert: built equals: expected
+]
+
+{ #category : 'tests - code' }
+MRChartConfigurationTest >> testCodeEndsWithTheChangesOfEachLevel [
+
+	| configuration code |
+	configuration := self configuration.
+	configuration
+		at: #plot set: (self parameterNamed: #arrangement of: MRBarPlot) to: #stacked;
+		at: #plot set: (self parameterNamed: #width: of: MRBarPlot) to: 0.5;
+		at: 2 set: (self parameterNamed: #color: of: MRBarSeries) to: Color orange;
+		at: #chart set: (self parameterNamed: #grid: of: MRChart) to: true.
+	code := configuration code lines.
+	self
+		assert: (code copyFrom: 6 to: code size) asArray
+		equals: #( 'plot := bars.' 'plot' '	beStacked;' '	width: 0.5.' '(plot series at: 2) color: Color orange.'
+			   'chart := MRChart new.' 'chart addPlotter: plot.' 'chart grid: true.' 'chart' )
+]
+
+{ #category : 'tests - code' }
+MRChartConfigurationTest >> testCodeOfAChartBaseExampleChangesTheChart [
+
+	| configuration |
+	configuration := MRChartConfiguration on: MRChart class >> #basePenguinMasses.
+	configuration at: #chart set: (self parameterNamed: #grid: of: MRChart) to: true.
+	self
+		assert: configuration code lines asArray
+		equals: #( '| chart |' 'chart := MRChart new.' 'chart addPlotter: MRBarPlot basePenguinMasses.'
+			   'chart grid: true.' 'chart' )
+]
+
+{ #category : 'tests - code' }
+MRChartConfigurationTest >> testCodeWithoutChangesIsTheBaseExample [
+
+	self
+		assert: self configuration code lines asArray
+		equals: #( '| bars plot chart |' 'bars := MRBarPlot categories: #( ''Adelie'' ''Chinstrap'' ''Gentoo'' ).'
+			   'bars' '	addSeries: ''Below'' heightValues: #( 70 31 58 );' '	addSeries: ''Above'' heightValues: #( 82 37 66 ).'
+			   'plot := bars.' 'chart := MRChart new.' 'chart addPlotter: plot.' 'chart' )
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testEveryBaseExampleRuns [
+
+	MRPlotter withAllSubclasses , { MRChart } do: [ :each |
+		each baseExamples do: [ :method | self assert: ((MRChartConfiguration on: method) newChart isKindOf: MRChart) ] ]
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testPlotChangeIsSentToAFreshPlot [
+
+	| configuration |
+	configuration := self configuration.
+	configuration at: #plot set: (self parameterNamed: #arrangement of: MRBarPlot) to: #stacked.
+	self assert: configuration newChart plotters first isStacked.
+	self deny: configuration newChart plotters first identicalTo: configuration newChart plotters first
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testResetDropsAllChanges [
+
+	| configuration |
+	configuration := self configuration.
+	configuration at: #plot set: (self parameterNamed: #width: of: MRBarPlot) to: 0.5.
+	configuration reset.
+	self assertEmpty: configuration changes
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testSeriesChangeIsSentToItsSeries [
+
+	| configuration plot |
+	configuration := self configuration.
+	configuration at: 2 set: (self parameterNamed: #color: of: MRBarSeries) to: Color orange.
+	plot := configuration newChart plotters first.
+	self assert: (plot patches detect: [ :each | each dataset = 2 ]) background paint color equals: Color orange.
+	self deny: (plot patches detect: [ :each | each dataset = 1 ]) background paint color equals: Color orange
+]
+
+{ #category : 'tests' }
+MRChartConfigurationTest >> testWithoutChangesTheChartShowsTheBasePlot [
+
+	| chart |
+	chart := self configuration newChart.
+	self assert: chart plotters size equals: 1.
+	self deny: chart plotters first isStacked
+]

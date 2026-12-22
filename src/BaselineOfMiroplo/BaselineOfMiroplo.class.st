@@ -34,10 +34,13 @@ BaselineOfMiroplo >> baseline: spec [
 			package: 'Miroplo' with: [ spec requires: #( 'Bloc' 'Rainbows' ) ];
 			package: 'Miroplo-Tests' with: [ spec requires: #( 'Miroplo' ) ];
 			package: 'Miroplo-Rules' with: [ spec requires: #( 'Miroplo' ) ];
-			package: 'Miroplo-Rules-Tests' with: [ spec requires: #( 'Miroplo-Rules' ) ].
+			package: 'Miroplo-Rules-Tests' with: [ spec requires: #( 'Miroplo-Rules' ) ];
+			package: 'Miroplo-Studio' with: [ spec requires: #( 'Miroplo' ) ];
+			package: 'Miroplo-Studio-Tests' with: [ spec requires: #( 'Miroplo-Studio' ) ].
 		spec
 			group: 'Core' with: #( 'Miroplo' );
 			group: 'Rules' with: #( 'Miroplo-Rules' );
-			group: 'Tests' with: #( 'Miroplo-Tests' 'Miroplo-Rules-Tests' );
-			group: 'default' with: #( 'Core' 'Rules' 'Tests' ) ]
+			group: 'Studio' with: #( 'Miroplo-Studio' );
+			group: 'Tests' with: #( 'Miroplo-Tests' 'Miroplo-Rules-Tests' 'Miroplo-Studio-Tests' );
+			group: 'default' with: #( 'Core' 'Rules' 'Studio' 'Tests' ) ]
 ]

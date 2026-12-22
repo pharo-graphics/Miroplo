@@ -267,12 +267,6 @@ MRStairsTest >> testOutlineGoesUpAndDownTheStepsFromTheBaseline [
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testStairsAreBelowTheGrid [
-
-	self deny: self stairs isAboveGrid
-]
-
-{ #category : 'tests' }
 MRStairsTest >> testStairsTakeTheNextColorOfTheCycle [
 
 	| chart |

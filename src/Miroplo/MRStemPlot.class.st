@@ -11,7 +11,7 @@ MRStemPlot exampleInteraction
 
 ## Design Rationale
 
-- My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid, as lines.
+- My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid.
 - I take no color of the palette in turn (`colorCount` is 0): stems and markers are drawn in its first color and the baseline in its fourth, unless `lineColor:`, `markerColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
 - The formats are read by `MRLine class>>formatPartsOf:`, so they accept what `MRLine>>format:` accepts; a blank base format (' ') hides the baseline.
 - `markerFaceColor:` sets the fill of the markers, the only part style the gallery changes; `Color transparent` gives hollow markers.
@@ -19,7 +19,7 @@ MRStemPlot exampleInteraction
 ## Usage
 
 1. `MRStemPlot class>>stem:` (heads only, located from 0) and `MRStemPlot class>>stemLocations:heads:` create me with my data (`locations:heads:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
-2. My chart reads `isAboveGrid` (true) and my `legendEntries`: a stem with its marker on a piece of baseline.
+2. My chart reads my `legendEntries`: a stem with its marker on a piece of baseline.
 
 ## Implementation Notes
 
@@ -268,12 +268,6 @@ MRStemPlot >> initialize [
 	orientation := #vertical.
 	stemLines := #(  ).
 	markerLine := #(  )
-]
-
-{ #category : 'axes' }
-MRStemPlot >> isAboveGrid [
-
-	^ true
 ]
 
 { #category : 'private - style' }

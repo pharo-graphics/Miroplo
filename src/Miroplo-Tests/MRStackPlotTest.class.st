@@ -171,12 +171,6 @@ MRStackPlotTest >> testLayerOfAnotherSizeRaisesError [
 ]
 
 { #category : 'tests' }
-MRStackPlotTest >> testLayersAreBelowTheGrid [
-
-	self deny: self stack isAboveGrid
-]
-
-{ #category : 'tests' }
 MRStackPlotTest >> testLayersHaveNoOutlineByDefault [
 
 	self assert: (self stack patches allSatisfy: [ :each | each border width isZero ])

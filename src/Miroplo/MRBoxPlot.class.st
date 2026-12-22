@@ -16,7 +16,7 @@ MRBoxPlot examplePlotType
 - I keep the patches of each part apart (`parts` at `#boxes`, `#medians`, `#whiskers`, `#caps`, `#fliers`, `#means`) and draw them in that layered order: whiskers and caps under the boxes, medians and means over them.
 - I work in (position @ value) and swap the coordinates once, in `oriented:`, so horizontal boxes need no other code.
 - I put a tick at each position (`managedTicksOn:`) and require half a unit around the extreme positions (`requiredValuesOn:`), which autoscaling does not go past. Ticks fixed with `xTicks:` win.
-- I take no color of the palette in turn (`colorCount` is 0) and I am drawn above the grid.
+- I take no color of the palette in turn (`colorCount` is 0).
 
 ## Usage
 
@@ -518,12 +518,6 @@ MRBoxPlot >> initialize [
 	flierProperties := Dictionary new.
 	meanProperties := Dictionary new.
 	parts := Dictionary new
-]
-
-{ #category : 'axes' }
-MRBoxPlot >> isAboveGrid [
-
-	^ true
 ]
 
 { #category : 'accessing' }

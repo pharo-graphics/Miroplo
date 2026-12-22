@@ -102,12 +102,6 @@ MRKiviatRow >> initialize [
 ]
 
 { #category : 'axes' }
-MRKiviatRow >> isAboveGrid [
-
-	^ true
-]
-
-{ #category : 'axes' }
 MRKiviatRow >> legendEntries [
 
 	label ifNil: [ ^ #(  ) ].

@@ -1,5 +1,5 @@
 "
-I am the inside of a `MRChart`: the white rectangle framed by the spines, where the patches of the plotters, the grid lines and the legend are shown, clipped to my bounds (`showChildren`). From bottom to top: the patches of bars and scatter points, the grid lines, the patches of lines (`MRPlotter>>isAboveGrid`), then the legend. My `MRPlotAreaLayout` places the patches where their data are.
+I am the inside of a `MRChart`: the white rectangle framed by the spines, where the patches of the plotters, the grid lines and the legend are shown, clipped to my bounds (`showChildren`). From bottom to top: the patches of the plotters asking for the grid over them (`MRPlotter>>isBelowGrid`, none by default), the grid lines, the other patches, then the legend. My `MRPlotAreaLayout` places the patches where their data are.
 
 ## Examples
 
@@ -55,7 +55,7 @@ MRPlotArea >> gridLines [
 
 { #category : 'accessing' }
 MRPlotArea >> gridLines: aCollectionOfGridLines [
-	"Show aCollectionOfGridLines instead of my current ones, above the patches."
+	"Show aCollectionOfGridLines instead of my current ones, below the patches."
 
 	gridLines := aCollectionOfGridLines asArray.
 	self showChildren
@@ -103,11 +103,11 @@ MRPlotArea >> patches: aCollectionOfPatches [
 
 { #category : 'private - children' }
 MRPlotArea >> showChildren [
-	"Show the patches drawn below the grid, my grid lines, the patches drawn above it (lines), then my legend above them all."
+	"Show the patches of the plotters asking for the grid over them, my grid lines, the other patches above them, then my legend above them all."
 
-	| isAbove |
-	isAbove := [ :each | each plotter isNotNil and: [ each plotter isAboveGrid ] ].
+	| isBelow |
+	isBelow := [ :each | each plotter isNotNil and: [ each plotter isBelowGrid ] ].
 	self removeChildren.
-	self addChildren: (patches reject: isAbove) , gridLines , (patches select: isAbove).
+	self addChildren: (patches select: isBelow) , gridLines , (patches reject: isBelow).
 	legend ifNotNil: [ self addChild: legend ]
 ]

@@ -68,12 +68,6 @@ MRBarPlotTest >> testBarhYWidthAnswersHorizontalBars [
 ]
 
 { #category : 'tests' }
-MRBarPlotTest >> testBarsAreBelowTheGrid [
-
-	self deny: self bars isAboveGrid
-]
-
-{ #category : 'tests' }
 MRBarPlotTest >> testBarsAreCenteredOnTheirPositionsAndEightTenthsWide [
 
 	self assert: self bars patches first dataBounds equals: (0.6 @ 0 corner: 1.4 @ 4)

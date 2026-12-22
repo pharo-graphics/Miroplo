@@ -1,0 +1,128 @@
+"
+I test `MRParameter` and `MRParameterBuilder` through the descriptions of `MRBarPlot`, `MRBarSeries` and `MRChart`.
+"
+Class {
+	#name : 'MRParameterTest',
+	#superclass : 'TestCase',
+	#category : 'Miroplo-Tests-Description',
+	#package : 'Miroplo-Tests',
+	#tag : 'Description'
+}
+
+{ #category : 'helpers' }
+MRParameterTest >> parameterNamed: aSymbol of: aClass [
+
+	^ aClass parameters detect: [ :each | each name = aSymbol ]
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testAlphaChangesByATenth [
+
+	self assert: (self parameterNamed: #alpha: of: MRBarPlot) step equals: 0.1
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testBarPlotDescribesItsParametersInOrder [
+
+	self
+		assert: (MRBarPlot parameters collect: [ :each | each name ] as: Array)
+		equals: #( #arrangement #orientation #width: #align: #log: #alpha: )
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testBooleanShowsBothValues [
+
+	self assert: (self parameterNamed: #log: of: MRBarPlot) shownValues equals: #( false true )
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testChoiceShowsAllItsValues [
+
+	self assert: (self parameterNamed: #arrangement of: MRBarPlot) shownValues equals: #( #grouped #stacked )
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testCodeOfAKeywordParameter [
+
+	self assert: ((self parameterNamed: #width: of: MRBarPlot) codeFor: 0.5) equals: 'width: 0.5'
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testCodeOfANamedColor [
+
+	self assert: ((self parameterNamed: #color: of: MRBarSeries) codeFor: Color orange) equals: 'color: Color orange'
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testCodeOfASymbol [
+
+	self assert: ((self parameterNamed: #yScale: of: MRChart) codeFor: #log) equals: 'yScale: #log'
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testCodeOfAnOptionIsItsMessage [
+
+	self assert: ((self parameterNamed: #arrangement of: MRBarPlot) codeFor: #stacked) equals: 'beStacked'
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testDefaultValue [
+
+	| width |
+	width := self parameterNamed: #width: of: MRBarPlot.
+	self assert: (width isDefault: 0.8).
+	self deny: (width isDefault: 0.5)
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testHelpIsTheCommentOfTheSetterByDefault [
+
+	self
+		assert: (self parameterNamed: #lineWidth: of: MRBarSeries) help
+		equals: 'Set the width of the outline of my bars in points (1 by default).'
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testKeywordParameterSendsItsValue [
+
+	| chart |
+	chart := MRChart new.
+	(self parameterNamed: #yScale: of: MRChart) applyValue: #log to: chart.
+	self assert: (chart scaleOf: #y) equals: #log
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testLabelIsMadeFromTheName [
+
+	self assert: (self parameterNamed: #edgeColor: of: MRBarSeries) label equals: 'Edge color'
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testNumberShowsItsListedValues [
+
+	self assert: (self parameterNamed: #width: of: MRBarPlot) shownValues equals: #( 0.4 0.8 1 )
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testOptionSendsItsMessage [
+
+	| bars |
+	bars := MRBarPlot basePenguinMasses.
+	(self parameterNamed: #arrangement of: MRBarPlot) applyValue: #stacked to: bars.
+	self assert: bars isStacked
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testStepIsOneByDefault [
+
+	self assert: (self parameterNamed: #lineWidth: of: MRBarSeries) step equals: 1
+]
+
+{ #category : 'tests - errors' }
+MRParameterTest >> testUnknownOptionRaisesError [
+
+	self
+		should: [ (self parameterNamed: #arrangement of: MRBarPlot) applyValue: #spiral to: MRBarPlot basePenguinMasses ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'arrangement has no option #spiral' ]
+]

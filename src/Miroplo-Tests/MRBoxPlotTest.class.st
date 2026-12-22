@@ -322,12 +322,6 @@ MRBoxPlotTest >> testOneBoxHasABoxAMedianTwoWhiskersTwoCapsAndItsFliers [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testPatchesAreAboveTheGrid [
-
-	self assert: self boxPlot isAboveGrid
-]
-
-{ #category : 'tests' }
 MRBoxPlotTest >> testPositionsAndWidths [
 
 	self

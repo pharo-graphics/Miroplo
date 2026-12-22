@@ -34,13 +34,13 @@ MRChart instanceLinePlotType
 
 ## Implementation Notes
 
-- Not supported yet: axis labels, shared axes, a layout fitting the charts to their labels, the style of the plot types page (small figure, grid below the data).
+- Not supported yet: axis labels, shared axes, a layout fitting the charts to their labels, the style of the plot types page (small figure).
 "
 Class {
 	#name : 'MRChart',
 	#superclass : 'BlElement',
-	#traits : 'TMRLiveInspection',
-	#classTraits : 'TMRLiveInspection classTrait',
+	#traits : 'TMRLiveInspection + TMRDescribed',
+	#classTraits : 'TMRLiveInspection classTrait + TMRDescribed classTrait',
 	#instVars : [
 		'transform',
 		'plotArea',
@@ -70,6 +70,17 @@ Class {
 	#package : 'Miroplo',
 	#tag : 'Chart'
 }
+
+{ #category : 'base examples' }
+MRChart class >> basePenguinMasses [
+	"A chart of the penguins of each species below and above their average body mass."
+
+	<baseExample>
+	| chart |
+	chart := MRChart new.
+	chart addPlotter: MRBarPlot basePenguinMasses.
+	^ chart
+]
 
 { #category : 'examples' }
 MRChart class >> examplePlottersInOneChart [
@@ -185,6 +196,35 @@ MRChart class >> instanceStackedBars [
 		title: 'Number of penguins with above average body mass';
 		legend.
 	^ chart
+]
+
+{ #category : 'description' }
+MRChart class >> parametersOn: aBuilder [
+
+	(aBuilder string: #title:) showing: #( 'Penguins' ).
+	(aBuilder boolean: #legend)
+		option: true send: #legend;
+		default: false;
+		help: 'Show a legend with the label of each dataset that has one.'.
+	(aBuilder boolean: #grid:) default: false.
+	(aBuilder choice: #xScale:)
+		choices: #( #linear #log );
+		default: #linear.
+	(aBuilder choice: #yScale:)
+		choices: #( #linear #log );
+		default: #linear.
+	(aBuilder boolean: #xTicksShown)
+		label: 'X ticks';
+		option: true send: #showXTicks;
+		option: false send: #hideXTicks;
+		default: true;
+		help: 'Show or hide the ticks of the x axis, mark and label.'.
+	(aBuilder boolean: #yTicksShown)
+		label: 'Y ticks';
+		option: true send: #showYTicks;
+		option: false send: #hideYTicks;
+		default: true;
+		help: 'Show or hide the ticks of the y axis, mark and label.'
 ]
 
 { #category : 'plotting' }
@@ -419,6 +459,12 @@ MRChart >> initializeSettings [
 	palette := MRPalette default.
 	colorIndex := 0.
 	plotBounds := 0 @ 0 corner: 1 @ 1
+]
+
+{ #category : 'testing' }
+MRChart >> isChart [
+
+	^ true
 ]
 
 { #category : 'layout' }

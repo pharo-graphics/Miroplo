@@ -319,12 +319,6 @@ MRStemPlotTest >> testStemLocationsHeadsAnswersAStemPlotWithoutChart [
 ]
 
 { #category : 'tests' }
-MRStemPlotTest >> testStemsAreAboveTheGrid [
-
-	self assert: self stems isAboveGrid
-]
-
-{ #category : 'tests' }
 MRStemPlotTest >> testStemsTakeNoColorOfTheCycle [
 
 	| chart |
