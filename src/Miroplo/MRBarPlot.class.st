@@ -1,62 +1,60 @@
 "
-I am a bar plot, added by `MRChart>>barXValues:heightValues:` and `MRChart>>barhYValues:widthValues:`. I draw one rectangle (`MRRectanglePatch`) per bar, standing on its `bottom` at its position on the position axis and as long as its height on the value axis. Positions are numbers or category names (strings), which then become the ticks of my position axis.
+I am a bar plot: for each category or position, a group of bars, one per series (`MRBarSeries`). Each bar is a rectangle (`MRRectanglePatch`) standing on its base at the position of its group and as long as its height on the value axis. A plot of one series is a group of one bar per position.
 
 ## Examples
 
 ```
 MRBarPlot examplePlotType.
 MRBarPlot exampleBarColors.
-MRBarPlot exampleStacked.
 MRBarPlot exampleGrouped.
+MRBarPlot exampleStacked.
 MRBarPlot exampleHorizontal.
 MRBarPlot exampleInteraction
 ```
 
+`MRBarPlotExamples` shows the whole API in complete scripts.
+
 ## Design Rationale
 
-- My settings take symbols (`align: #edge`, `orientation: #horizontal`). Each setting takes one value for all bars or one per bar, broadcast as numpy does; `xValues` and `height` too.
-- I keep the vocabulary of `MRChart>>barXValues:heightValues:` whatever my orientation: `xValues` are on the position axis, `height` on the value axis, `width` the thickness and `bottom` the base of the bars. `MRChart>>barhYValues:widthValues:` keeps them: its y positions are my `xValues`, its widths my `height`, and the thickness and start of its bars my `width:` and `bottom:`.
-- Strings in `xValues` are categories: each distinct one takes the next position from 0 in order of appearance, and the categories label the ticks of my position axis (`managedTicksOn:`). `tickLabel:` labels the bars at their positions instead; with numbers and no tick labels, my chart chooses the ticks.
-- `label:` takes one label, for one legend entry, or one per bar, for an entry per bar; labels starting with an underscore are hidden, which lets bars of the same color share one entry.
-- The bottoms of the bars are sticky on the value axis: autoscaling adds no margin below them.
+- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar takes the whole width and starts on the top of the bar of the previous series.
+- `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
+- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:`, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
+- My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
+- `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
+- The bottoms of the bars of my first series are sticky on the value axis: autoscaling adds no margin below them.
 
 ## Usage
 
-1. `MRBarPlot class>>barXValues:heightValues:` and `MRBarPlot class>>barhYValues:widthValues:` create me with my data (`xValues:heightValues:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
+1. My class creates me with my groups (`categories:` or `positions:`), `addSeries:heightValues:` adds each series and answers it, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per series (`colorCount`).
 2. My chart reads my `stickyValuesOn:` (the bottoms), `managedTicksOn:` (categories or tick labels) and `logAxes` (the value axis when `log:` is true).
 
-- `positions`, `dataValues` and `patches` are the results of my last computation.
+- Each bar knows its series (`dataset`), its group (`bin`) and its height (`amount`), so that a handler given to `whenPatch:do:` can tell them apart.
+- I am mutable: each setter, mine or of a series, rebuilds my bars.
 
 ## Implementation Notes
 
-- I have one slot and setter per option, hence many slots.
 - Not supported yet: error bars (xerr, yerr, ecolor, capsize), hatches, bar labels.
-- I take a color of the palette even when `color:` is given, because my chart gives it to me without looking at my settings.
-- My categories are my own: several bar plots in the same chart share positions only when their categories come in the same order.
 
 ## Invariants and Assumptions
 
-- When `xValues` and `height` are both collections, they have the same size; `xValues:heightValues:` changes both at once.
-- The `xValues` are all numbers or all strings.
+- Each series has one height per category or position; `addSeries:heightValues:` checks it.
+- `xValues:heightValues:` changes my only series: it raises an error when I have several.
 "
 Class {
 	#name : 'MRBarPlot',
 	#superclass : 'MRPlotter',
 	#instVars : [
-		'height',
 		'width',
 		'bottom',
 		'align',
 		'orientation',
-		'color',
-		'edgeColor',
-		'lineWidth',
 		'tickLabel',
 		'log',
 		'positions',
-		'heights',
 		'categories',
-		'xValues'
+		'xValues',
+		'series',
+		'stacked'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -65,21 +63,29 @@ Class {
 
 { #category : 'instance creation' }
 MRBarPlot class >> barXValues: aCollectionOrValue heightValues: aCollectionOrNumber [
-	"Add vertical bars at the positions aCollectionOrValue (numbers or category names), aCollectionOrNumber high, and answer them, to be configured with width:, bottom:, align:, color:, tickLabel:, ... (see `MRBarPlot`)."
+	"Answer vertical bars of a single series, as matplotlib bar(x, height): see `MRBarPlot>>xValues:heightValues:`."
 
 	^ self new
-		xValues: aCollectionOrValue 
-		heightValues: aCollectionOrNumber;
-		yourself
+		  xValues: aCollectionOrValue heightValues: aCollectionOrNumber;
+		  yourself
 ]
 
 { #category : 'instance creation' }
 MRBarPlot class >> barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber [
-	"Answer horizontal bars at the positions aCollectionOrValue on the y axis, aCollectionOrNumber long, the horizontal counterpart of `barXValues:heightValues:`."
+	"Answer horizontal bars of a single series, as matplotlib barh(y, width): the bars are at the positions aCollectionOrValue on the y axis and aCollectionOrNumber long."
 
 	^ self new
-		  orientation: #horizontal;
+		  beHorizontal;
 		  xValues: aCollectionOrValue heightValues: aCollectionOrNumber;
+		  yourself
+]
+
+{ #category : 'instance creation' }
+MRBarPlot class >> categories: aCollection [
+	"Answer a bar plot of one group per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:heightValues:."
+
+	^ self new
+		  initializeCategories: aCollection;
 		  yourself
 ]
 
@@ -107,10 +113,7 @@ MRBarPlot class >> exampleGrouped [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart
-		addPlotter: self instanceBillDepths;
-		addPlotter: self instanceBillLengths;
-		addPlotter: self instanceFlipperLengths.
+	chart addPlotter: self instancePenguinAttributes.
 	chart
 		title: 'Penguin attributes by species';
 		yLimits: #( 0 250 );
@@ -167,15 +170,13 @@ MRBarPlot class >> examplePlotType [
 
 { #category : 'examples' }
 MRBarPlot class >> exampleStacked [
-	"Reproduce the gallery 'Stacked bar chart': bars on top of each other with bottom:."
+	"Reproduce the gallery 'Stacked bar chart': the bars of the second series on the ones of the first."
 
 	<example>
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart
-		addPlotter: self instanceBelowAverageMass;
-		addPlotter: self instanceAboveAverageMass.
+	chart addPlotter: self instancePenguinMasses.
 	chart
 		title: 'Number of penguins with above average body mass';
 		legend.
@@ -184,60 +185,16 @@ MRBarPlot class >> exampleStacked [
 ]
 
 { #category : 'instances' }
-MRBarPlot class >> instanceAboveAverageMass [
-	"Gallery: Stacked bar chart (bar_stacked), top layer: the penguins above the average body mass of their species, on the bottom layer."
-
-	<sampleInstance>
-	^ self penguinsLayer: #( 82 37 66 ) on: self penguinsBelowAverageMass label: 'Above'
-]
-
-{ #category : 'instances' }
 MRBarPlot class >> instanceBarColors [
-	"Gallery: Bar color demo (bar_colors): categories, one color and one label per bar; the underscore hides the second red label from the legend."
+	"Gallery: Bar color demo (bar_colors): categories, one color and one legend label per bar; the underscore hides the second red label from the legend."
 
 	<sampleInstance>
-	| chartPlotter |
-	chartPlotter := self
-		barXValues: #( 'apple' 'blueberry' 'cherry' 'orange' ) 
-		heightValues: #( 40 100 30 55 ).
-	chartPlotter
-		label: #( 'red' 'blue' '_red' 'orange' );
-		color: (#( 1 2 1 5 ) collect: [ :each | MRQualitativePalette set1 colorAt: each ]).
-	^ chartPlotter
-]
-
-{ #category : 'instances' }
-MRBarPlot class >> instanceBelowAverageMass [
-	"Gallery: Stacked bar chart (bar_stacked), bottom layer: the penguins below the average body mass of their species."
-
-	<sampleInstance>
-	^ self penguinsLayer: self penguinsBelowAverageMass on: #( 0 0 0 ) label: 'Below'
-]
-
-{ #category : 'instances' }
-MRBarPlot class >> instanceBillDepths [
-	"Gallery: Grouped bar chart with labels (barchart), first group: the mean bill depth of each penguin species."
-
-	<sampleInstance>
-	^ self penguinGroup: #( 18.35 18.43 14.98 ) at: 1 label: 'Bill Depth'
-]
-
-{ #category : 'instances' }
-MRBarPlot class >> instanceBillLengths [
-	"Gallery: Grouped bar chart with labels (barchart), middle group: the mean bill length of each penguin species, labeling the ticks with the species."
-
-	<sampleInstance>
-	^ (self penguinGroup: #( 38.79 48.83 47.50 ) at: 2 label: 'Bill Length')
-		  tickLabel: self penguinSpecies;
-		  yourself
-]
-
-{ #category : 'instances' }
-MRBarPlot class >> instanceFlipperLengths [
-	"Gallery: Grouped bar chart with labels (barchart), last group: the mean flipper length of each penguin species."
-
-	<sampleInstance>
-	^ self penguinGroup: #( 189.95 195.82 217.19 ) at: 3 label: 'Flipper Length'
+	| bars |
+	bars := self barXValues: #( 'apple' 'blueberry' 'cherry' 'orange' ) heightValues: #( 40 100 30 55 ).
+	bars series first
+		labels: #( 'red' 'blue' '_red' 'orange' );
+		colors: (#( 1 2 1 5 ) collect: [ :each | MRQualitativePalette set1 colorAt: each ]).
+	^ bars
 ]
 
 { #category : 'instances' }
@@ -269,15 +226,46 @@ MRBarPlot class >> instanceInteractiveBars [
 ]
 
 { #category : 'instances' }
+MRBarPlot class >> instancePenguinAttributes [
+	"Gallery: Grouped bar chart with labels (barchart), without the bar labels: three measures of three penguin species, side by side."
+
+	<sampleInstance>
+	| bars |
+	bars := self categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
+	bars
+		addSeries: 'Bill Depth' heightValues: #( 18.35 18.43 14.98 );
+		addSeries: 'Bill Length' heightValues: #( 38.79 48.83 47.50 );
+		addSeries: 'Flipper Length' heightValues: #( 189.95 195.82 217.19 ).
+	^ bars
+]
+
+{ #category : 'instances' }
+MRBarPlot class >> instancePenguinMasses [
+	"Gallery: Stacked bar chart (bar_stacked): the penguins of each species below and above their average body mass, one on the other."
+
+	<sampleInstance>
+	| bars |
+	bars := self categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
+	bars
+		addSeries: 'Below' heightValues: #( 70 31 58 );
+		addSeries: 'Above' heightValues: #( 82 37 66 );
+		width: 0.5;
+		beStacked.
+	^ bars
+]
+
+{ #category : 'instances' }
 MRBarPlot class >> instancePlotType [
 	"Plot types: bar(x, height), eight bars one unit wide outlined in white."
 
 	<sampleInstance>
-	^ (self barXValues: ((0 to: 7) collect: [ :each | each + 0.5 ]) heightValues: #( 4.8 5.5 3.5 4.6 6.5 6.6 2.6 3.0 ))
-		  width: 1;
-		  edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1);
-		  lineWidth: 0.7;
-		  yourself
+	| bars |
+	bars := self barXValues: ((0 to: 7) collect: [ :each | each + 0.5 ]) heightValues: #( 4.8 5.5 3.5 4.6 6.5 6.6 2.6 3.0 ).
+	bars width: 1.
+	bars series first
+		edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1);
+		lineWidth: 0.7.
+	^ bars
 ]
 
 { #category : 'instances' }
@@ -288,42 +276,28 @@ MRBarPlot class >> instanceThreeBars [
 	^ self barXValues: #( 'apple' 'blueberry' 'cherry' ) heightValues: #( 40 100 30 )
 ]
 
-{ #category : 'private - demo' }
-MRBarPlot class >> penguinGroup: aCollectionOfMeans at: anIndex label: aString [
-	"Answer the bars of the grouped bar demo for one attribute: one bar per species, 0.25 wide, shifted by their width times anIndex - 1."
+{ #category : 'instance creation' }
+MRBarPlot class >> positions: aCollectionOfNumbers [
+	"Answer a bar plot of one group at each number of aCollectionOfNumbers on the position axis. Add its series with addSeries:heightValues:."
 
-	| width offset |
-	width := 0.25.
-	offset := width * (anIndex - 1).
-	^ (self barXValues: ((0 to: 2) collect: [ :position | position + offset ]) heightValues: aCollectionOfMeans)
-		  width: width;
-		  label: aString;
+	^ self new
+		  initializePositions: aCollectionOfNumbers;
 		  yourself
 ]
 
-{ #category : 'private - demo' }
-MRBarPlot class >> penguinSpecies [
-	"Answer the three penguin species of the grouped and stacked bar demos."
+{ #category : 'accessing - data' }
+MRBarPlot >> addSeries: aString heightValues: aCollectionOfNumbers [
+	"Add a series named aString, with one height per category or position, and answer it (an `MRBarSeries`), to style it. Each series takes one bar of each group."
 
-	^ #( 'Adelie' 'Chinstrap' 'Gentoo' )
-]
-
-{ #category : 'private - demo' }
-MRBarPlot class >> penguinsBelowAverageMass [
-	"Answer the number of penguins of each species below their average body mass."
-
-	^ #( 70 31 58 )
-]
-
-{ #category : 'private - demo' }
-MRBarPlot class >> penguinsLayer: aCollectionOfCounts on: aCollectionOfBottoms label: aString [
-	"Answer the bars of the stacked bar demo for one layer: one bar per species, 0.5 wide, starting on aCollectionOfBottoms."
-
-	^ (self barXValues: self penguinSpecies heightValues: aCollectionOfCounts)
-		  width: 0.5;
-		  label: aString;
-		  bottom: aCollectionOfBottoms;
-		  yourself
+	| newSeries |
+	aCollectionOfNumbers size = self barCount ifFalse: [
+		^ self error: ('{1} heights for {2} bars' format: {
+				   aCollectionOfNumbers size.
+				   self barCount }) ].
+	newSeries := MRBarSeries plot: self label: aString heights: aCollectionOfNumbers.
+	series add: newSeries.
+	self refresh.
+	^ newSeries
 ]
 
 { #category : 'accessing - options' }
@@ -334,7 +308,7 @@ MRBarPlot >> align [
 
 { #category : 'accessing - options' }
 MRBarPlot >> align: aSymbol [
-	"Set how the bars stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions)."
+	"Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions)."
 
 	(#( #center #edge ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown align: ' , aSymbol printString ].
 	align := aSymbol.
@@ -343,16 +317,52 @@ MRBarPlot >> align: aSymbol [
 
 { #category : 'private - computing' }
 MRBarPlot >> barCount [
-	"Answer the number of bars: the size of x or height, whichever is a collection, 1 when both are single values."
+	"Answer the number of bars of each series: one per category or position."
 
-	(xValues isNil or: [ height isNil ]) ifTrue: [ ^ 0 ].
-	((self isMany: xValues) and: [ (self isMany: height) and: [ xValues size ~= height size ] ]) ifTrue: [
-		^ self error: ('x and height have different sizes: {1} and {2}' format: {
-			   xValues size.
-			   height size }) ].
-	(self isMany: xValues) ifTrue: [ ^ xValues size ].
-	(self isMany: height) ifTrue: [ ^ height size ].
-	^ 1
+	^ xValues size
+]
+
+{ #category : 'private - patches' }
+MRBarPlot >> baseOfSeries: aSeriesIndex at: anIndex [
+	"Answer where the bar of the series at aSeriesIndex starts on the value axis: my bottom, plus the heights of the previous series when stacked."
+
+	| below |
+	below := stacked
+		         ifTrue: [ series first: aSeriesIndex - 1 ]
+		         ifFalse: [ #(  ) ].
+	^ below inject: (self bottomAt: anIndex) into: [ :sum :each | sum + (each heightAt: anIndex) ]
+]
+
+{ #category : 'options' }
+MRBarPlot >> beGrouped [
+	"Put the bars of a group side by side, sharing its width (the default)."
+
+	stacked := false.
+	self refresh
+]
+
+{ #category : 'options' }
+MRBarPlot >> beHorizontal [
+	"Place my groups along the y axis and let my bars grow to the right."
+
+	orientation := #horizontal.
+	self refresh
+]
+
+{ #category : 'options' }
+MRBarPlot >> beStacked [
+	"Put the bars of each series on top of the ones of the previous series, each taking the whole width of its group."
+
+	stacked := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRBarPlot >> beVertical [
+	"Place my groups along the x axis and let my bars grow upwards (the default)."
+
+	orientation := #vertical.
+	self refresh
 ]
 
 { #category : 'accessing - options' }
@@ -363,7 +373,7 @@ MRBarPlot >> bottom [
 
 { #category : 'accessing - options' }
 MRBarPlot >> bottom: aNumberOrCollection [
-	"Set where the bars start on the value axis (0 by default), one for all or one per bar."
+	"Set where the bars of my first series start on the value axis (0 by default), one for all or one per group; stacked series start on the top of the previous ones."
 
 	bottom := aNumberOrCollection.
 	self refresh
@@ -393,78 +403,70 @@ MRBarPlot >> categoriesOf: aCollection [
 		   yourself) asArray
 ]
 
-{ #category : 'accessing - style' }
-MRBarPlot >> color [
+{ #category : 'axes' }
+MRBarPlot >> colorCount [
+	"Answer one color of the palette per series."
 
-	^ color
-]
-
-{ #category : 'accessing - style' }
-MRBarPlot >> color: aColorOrCollection [
-	"Set the fill color of the bars, one for all or one per bar. Without it, the bars take the next color of the palette of my chart."
-
-	color := aColorOrCollection.
-	self refresh
+	^ series size max: 1
 ]
 
 { #category : 'private - computing' }
 MRBarPlot >> compute [
-	"Broadcast x and height to one value per bar, as numpy, and replace the categories of x by their positions."
+	"Place each category or position: categories take the positions 0, 1, 2... in their order."
 
-	| values |
-	values := (1 to: self barCount) collect: [ :index | self setting: xValues at: index ].
-	heights := (1 to: values size) collect: [ :index | self setting: height at: index ].
-	categories := self categoriesOf: values.
-	positions := categories ifNil: [ values ] ifNotNil: [ values collect: [ :each | (categories indexOf: each) - 1 ] ]
+	positions := categories
+		             ifNil: [ xValues ]
+		             ifNotNil: [ xValues collect: [ :each | (categories indexOf: each) - 1 ] ]
 ]
 
-{ #category : 'accessing - results' }
-MRBarPlot >> dataValues [
-	"Answer the height of each bar."
+{ #category : 'private - computing' }
+MRBarPlot >> countOf: aCollectionOrValue and: aCollectionOrNumber [
+	"Answer the number of bars of xValues:heightValues:: the size of the collections, 1 when both are single values."
 
-	^ heights
+	((self isMany: aCollectionOrValue) and: [ (self isMany: aCollectionOrNumber) and: [ aCollectionOrValue size ~= aCollectionOrNumber size ] ]) ifTrue: [
+		^ self error: ('x and height have different sizes: {1} and {2}' format: {
+				   aCollectionOrValue size.
+				   aCollectionOrNumber size }) ].
+	(self isMany: aCollectionOrValue) ifTrue: [ ^ aCollectionOrValue size ].
+	(self isMany: aCollectionOrNumber) ifTrue: [ ^ aCollectionOrNumber size ].
+	^ 1
 ]
 
-{ #category : 'accessing - style' }
-MRBarPlot >> edgeColor [
+{ #category : 'private - patches' }
+MRBarPlot >> groupStartAt: anIndex [
+	"Answer where the group at anIndex starts on the position axis: half its width before its position, or at its position with align: #edge."
 
-	^ edgeColor
-]
-
-{ #category : 'accessing - style' }
-MRBarPlot >> edgeColor: aColorOrCollection [
-	"Set the outline color of the bars, one for all or one per bar. Bars have no outline by default."
-
-	edgeColor := aColorOrCollection.
-	self refresh
-]
-
-{ #category : 'accessing - data' }
-MRBarPlot >> height [
-
-	^ height
-]
-
-{ #category : 'accessing - data' }
-MRBarPlot >> height: aCollectionOrNumber [
-	"Set the heights of the bars, one for all or one per bar."
-
-	height := aCollectionOrNumber.
-	self refresh
+	align = #center ifFalse: [ ^ positions at: anIndex ].
+	^ (positions at: anIndex) - ((self setting: width at: anIndex) / 2)
 ]
 
 { #category : 'initialization' }
 MRBarPlot >> initialize [
 
 	super initialize.
+	xValues := #(  ).
+	series := OrderedCollection new.
 	width := 0.8.
 	bottom := 0.
 	align := #center.
 	orientation := #vertical.
-	lineWidth := 1.
+	stacked := false.
 	log := false.
-	positions := #(  ).
-	heights := #(  )
+	positions := #(  )
+]
+
+{ #category : 'initialization' }
+MRBarPlot >> initializeCategories: aCollection [
+
+	xValues := aCollection asArray.
+	categories := xValues
+]
+
+{ #category : 'initialization' }
+MRBarPlot >> initializePositions: aCollectionOfNumbers [
+
+	xValues := aCollectionOfNumbers asArray.
+	categories := nil
 ]
 
 { #category : 'accessing - options' }
@@ -480,38 +482,37 @@ MRBarPlot >> isShownLabel: aStringOrNil [
 	^ aStringOrNil isNotNil and: [ aStringOrNil asString isNotEmpty and: [ aStringOrNil asString first ~= $_ ] ]
 ]
 
-{ #category : 'accessing - style' }
-MRBarPlot >> label [
+{ #category : 'accessing - options' }
+MRBarPlot >> isStacked [
 
-	^ label
+	^ stacked
+]
+
+{ #category : 'accessing - style' }
+MRBarPlot >> label: aString [
+	"My series have the labels: see `MRBarSeries>>label:`."
+
+	self shouldNotImplement
 ]
 
 { #category : 'axes' }
 MRBarPlot >> legendEntries [
-	"Answer one entry for my label, or one per bar when my label is a collection; labels starting with an underscore are hidden."
+	"Answer one entry per series with a label, or one per bar for a series with labels; labels starting with an underscore are hidden."
 
 	positions ifEmpty: [ ^ #(  ) ].
-	(self isMany: label) ifFalse: [
-		^ (self isShownLabel: label)
-			  ifTrue: [ { (label asString -> (self newSwatchFor: 1)) } ]
+	^ (series withIndexCollect: [ :each :seriesIndex | self legendEntriesOf: each number: seriesIndex ]) flatCollect: [ :each | each ] as: Array
+]
+
+{ #category : 'axes' }
+MRBarPlot >> legendEntriesOf: aSeries number: aSeriesIndex [
+
+	aSeries labels ifNil: [
+		^ (self isShownLabel: aSeries label)
+			  ifTrue: [ { (aSeries label asString -> (self newSwatchOf: aSeriesIndex at: 1)) } ]
 			  ifFalse: [ #(  ) ] ].
 	^ (1 to: positions size)
-		  select: [ :index | self isShownLabel: (label at: index) ]
-		  thenCollect: [ :index | (label at: index) asString -> (self newSwatchFor: index) ]
-]
-
-{ #category : 'accessing - style' }
-MRBarPlot >> lineWidth [
-
-	^ lineWidth
-]
-
-{ #category : 'accessing - style' }
-MRBarPlot >> lineWidth: aNumberOrCollection [
-	"Set the width of the outlines in points (1 by default), one for all or one per bar."
-
-	lineWidth := aNumberOrCollection.
-	self refresh
+		  select: [ :index | self isShownLabel: (aSeries labelAt: index) ]
+		  thenCollect: [ :index | (aSeries labelAt: index) asString -> (self newSwatchOf: aSeriesIndex at: index) ]
 ]
 
 { #category : 'accessing - options' }
@@ -539,69 +540,56 @@ MRBarPlot >> logAxes [
 
 { #category : 'axes' }
 MRBarPlot >> managedTicksOn: anAxis [
-	"Answer the ticks of my position axis: my tick labels at the positions of my bars, or my categories at theirs; nil lets my chart choose them."
+	"Answer the ticks of my position axis: my tick labels at the positions of my groups, or my categories at theirs; nil lets my chart choose them."
 
 	(anAxis ~= self positionAxis or: [ positions isEmpty ]) ifTrue: [ ^ nil ].
 	tickLabel ifNotNil: [ ^ positions withIndexCollect: [ :each :index | each -> (self setting: tickLabel at: index) asString ] ].
 	categories ifNil: [ ^ nil ].
-	^ categories withIndexCollect: [ :each :index | index - 1 -> each ]
+	^ categories withIndexCollect: [ :each :index | index - 1 -> each asString ]
 ]
 
 { #category : 'private - patches' }
-MRBarPlot >> newBarAt: anIndex [
-	"Answer the bar at anIndex, from its start on the position axis to start + width and from its bottom to bottom + height."
+MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
+	"Answer the bar of aSeries at anIndex, from its start on the position axis to start + thickness and from its base to base + height."
 
-	| thickness start base bar |
-	thickness := self setting: width at: anIndex.
-	start := (positions at: anIndex) - (align = #center
-		          ifTrue: [ thickness / 2 ]
-		          ifFalse: [ 0 ]).
-	base := self bottomAt: anIndex.
+	| thickness start base height bar |
+	thickness := self thicknessAt: anIndex.
+	start := (self groupStartAt: anIndex) + (stacked
+		          ifTrue: [ 0 ]
+		          ifFalse: [ thickness * (aSeriesIndex - 1) ]).
+	base := self baseOfSeries: aSeriesIndex at: anIndex.
+	height := aSeries heightAt: anIndex.
 	bar := MRRectanglePatch new
 		       plotter: self;
-		       dataset: 1;
+		       dataset: aSeriesIndex;
 		       bin: anIndex;
-		       amount: (heights at: anIndex);
+		       amount: height;
 		       dataBounds: (Rectangle encompassing: {
-			        (self oriented: start @ base).
-			        (self oriented: start + thickness @ (base + (heights at: anIndex))) });
+				        (self oriented: start @ base).
+				        (self oriented: start + thickness @ (base + height)) });
 		       yourself.
-	self paint: bar at: anIndex.
+	self paint: bar series: aSeriesIndex at: anIndex.
 	patchHandlers do: [ :each | self addHandler: each to: bar ].
 	^ bar
 ]
 
 { #category : 'private - computing' }
 MRBarPlot >> newPatches [
-	"Answer one bar per position."
+	"Answer the bars of my first series, then the ones of the next series."
 
-	^ (1 to: positions size) collect: [ :index | self newBarAt: index ]
+	^ (series withIndexCollect: [ :each :seriesIndex |
+		   (1 to: positions size) collect: [ :index | self newBarOf: each number: seriesIndex at: index ] ]) flatCollect: [ :each | each ] as: Array
 ]
 
 { #category : 'axes' }
-MRBarPlot >> newSwatchFor: anIndex [
+MRBarPlot >> newSwatchOf: aSeriesIndex at: anIndex [
 
 	| swatch |
 	swatch := BlElement new
 		          extent: 20 @ 10;
 		          yourself.
-	self paint: swatch at: anIndex.
+	self paint: swatch series: aSeriesIndex at: anIndex.
 	^ swatch
-]
-
-{ #category : 'accessing - options' }
-MRBarPlot >> orientation [
-
-	^ orientation
-]
-
-{ #category : 'accessing - options' }
-MRBarPlot >> orientation: aSymbol [
-	"Set #vertical bars (`MRChart>>barXValues:heightValues:`, the default) or #horizontal ones (`MRChart>>barhYValues:widthValues:`)."
-
-	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol.
-	self refresh
 ]
 
 { #category : 'private - patches' }
@@ -614,15 +602,21 @@ MRBarPlot >> oriented: aPoint [
 ]
 
 { #category : 'private - style' }
-MRBarPlot >> paint: anElement at: anIndex [
-	"Give anElement the fill, outline and opacity of the bar at anIndex."
+MRBarPlot >> paint: anElement series: aSeriesIndex at: anIndex [
+	"Give anElement the fill, outline and opacity of the bar at anIndex of my series at aSeriesIndex."
 
-	| edge |
-	anElement background: (self colorOf: ((self setting: color at: anIndex) ifNil: [ defaultColors first ])).
-	edge := self setting: edgeColor at: anIndex.
-	edge ifNotNil: [
-		anElement border:
-			(BlBorder paint: (self colorOf: edge) width: (self setting: lineWidth at: anIndex) * self class pixelsPerPoint) ]
+	| aSeries |
+	aSeries := series at: aSeriesIndex.
+	anElement background: (self colorOf: (aSeries colorAt: anIndex default: (self paletteColorOf: aSeriesIndex))).
+	aSeries edgeColor ifNotNil: [ :edge |
+		anElement border: (BlBorder paint: (self colorOf: edge) width: aSeries lineWidth * self class pixelsPerPoint) ]
+]
+
+{ #category : 'private - style' }
+MRBarPlot >> paletteColorOf: aSeriesIndex [
+	"Answer the color my chart gives to my series at aSeriesIndex."
+
+	^ defaultColors at: aSeriesIndex - 1 \\ defaultColors size + 1
 ]
 
 { #category : 'axes' }
@@ -636,9 +630,16 @@ MRBarPlot >> positionAxis [
 
 { #category : 'accessing - results' }
 MRBarPlot >> positions [
-	"Answer the position of each bar on the position axis: x, with the categories replaced by their positions."
+	"Answer the position of each group on the position axis: the categories replaced by their positions."
 
 	^ positions
+]
+
+{ #category : 'accessing - data' }
+MRBarPlot >> series [
+	"Answer my series, in the order they were added."
+
+	^ series
 ]
 
 { #category : 'axes' }
@@ -647,6 +648,17 @@ MRBarPlot >> stickyValuesOn: anAxis [
 
 	anAxis = self valueAxis ifFalse: [ ^ #(  ) ].
 	^ ((1 to: positions size) collect: [ :index | self bottomAt: index ] as: Set) asArray
+]
+
+{ #category : 'private - patches' }
+MRBarPlot >> thicknessAt: anIndex [
+	"Answer the thickness of the bars of the group at anIndex: grouped, they share its width; stacked, each takes all of it."
+
+	| groupWidth |
+	groupWidth := self setting: width at: anIndex.
+	^ stacked
+		  ifTrue: [ groupWidth ]
+		  ifFalse: [ groupWidth / series size ]
 ]
 
 { #category : 'accessing - options' }
@@ -680,7 +692,7 @@ MRBarPlot >> width [
 
 { #category : 'accessing - options' }
 MRBarPlot >> width: aNumberOrCollection [
-	"Set the thickness of the bars along the position axis (0.8 by default), one for all or one per bar. A negative width with align: #edge puts the bars before their positions."
+	"Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions."
 
 	width := aNumberOrCollection.
 	self refresh
@@ -688,23 +700,24 @@ MRBarPlot >> width: aNumberOrCollection [
 
 { #category : 'accessing - data' }
 MRBarPlot >> xValues [
+	"Answer my categories or positions, one per group."
 
 	^ xValues
 ]
 
 { #category : 'accessing - data' }
-MRBarPlot >> xValues: aCollectionOrValue [
-	"Set the positions of the bars: numbers, or category names placed from 0."
-
-	xValues := aCollectionOrValue.
-	self refresh
-]
-
-{ #category : 'accessing - data' }
 MRBarPlot >> xValues: aCollectionOrValue heightValues: aCollectionOrNumber [
-	"Set the positions and the heights of the bars at once, so that their number can change."
+	"Set my only series at once, as matplotlib bar(x, height): strings in aCollectionOrValue are categories, numbers are positions; a single value is given to every bar. Use categories: or positions: and addSeries:heightValues: for several series, or for numbers meant as categories."
 
-	xValues := aCollectionOrValue.
-	height := aCollectionOrNumber.
+	| count values heightValues |
+	series size > 1 ifTrue: [ ^ self error: 'xValues:heightValues: sets a single series, I have ' , series size printString ].
+	count := self countOf: aCollectionOrValue and: aCollectionOrNumber.
+	values := (1 to: count) collect: [ :index | self setting: aCollectionOrValue at: index ].
+	heightValues := (1 to: count) collect: [ :index | self setting: aCollectionOrNumber at: index ].
+	categories := self categoriesOf: values.
+	xValues := values.
+	series
+		ifEmpty: [ series add: (MRBarSeries plot: self label: nil heights: heightValues) ]
+		ifNotEmpty: [ series first heights: heightValues ].
 	self refresh
 ]

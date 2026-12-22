@@ -82,16 +82,13 @@ MRChart class >> examplePlottersInOneChart [
 
 { #category : 'instances' }
 MRChart class >> instanceGroupedBars [
-	"Answer a chart of three groups of bars side by side (see `MRBarPlot`), the ticks labeled with the penguin species."
+	"Answer a chart of three series of bars side by side (see `MRBarPlot`), the ticks labeled with the penguin species."
 
 	<sampleInstance>
 	| chart |
 	chart := self new.
 	chart
-		addPlotter: MRBarPlot instanceBillDepths;
-		addPlotter: MRBarPlot instanceBillLengths;
-		addPlotter: MRBarPlot instanceFlipperLengths.
-	chart
+		addPlotter: MRBarPlot instancePenguinAttributes;
 		title: 'Penguin attributes by species';
 		yLimits: #( 0 250 );
 		legend.
@@ -176,15 +173,13 @@ MRChart class >> instancePlottersInOneChart [
 
 { #category : 'instances' }
 MRChart class >> instanceStackedBars [
-	"Answer a chart of two layers of bars, the second standing on the first (see `MRBarPlot`)."
+	"Answer a chart of two series of bars, the second standing on the first (see `MRBarPlot`)."
 
 	<sampleInstance>
 	| chart |
 	chart := self new.
 	chart
-		addPlotter: MRBarPlot instanceBelowAverageMass;
-		addPlotter: MRBarPlot instanceAboveAverageMass.
-	chart
+		addPlotter: MRBarPlot instancePenguinMasses;
 		title: 'Number of penguins with above average body mass';
 		legend.
 	^ chart

@@ -61,13 +61,13 @@ MRPolarChartTest >> testAnglesAreLabeledInDegrees [
 MRPolarChartTest >> testBarIsPaintedInItsSector [
 	"A bar centered on the top, one eighth of a turn wide on each side."
 
-	| chart color form center radius |
+	| chart color bars form center radius |
 	color := MRQualitativePalette set1 colorAt: 1.
 	chart := self newChart.
 	chart grid: false.
-	(chart barXValues: { Float halfPi } heightValues: #( 10 ))
-		width: Float halfPi;
-		color: color.
+	bars := chart barXValues: { Float halfPi } heightValues: #( 10 ).
+	bars width: Float halfPi.
+	bars series first color: color.
 	chart yLimits: #( 0 10 ).
 	chart yTicks: #(  ).
 	form := chart asForm.
@@ -81,14 +81,15 @@ MRPolarChartTest >> testBarIsPaintedInItsSector [
 { #category : 'tests' }
 MRPolarChartTest >> testBarsStandOnTheirBottom [
 
-	| chart color form center radius |
+	| chart color bars form center radius |
 	color := MRQualitativePalette set1 colorAt: 1.
 	chart := self newChart.
 	chart grid: false.
-	(chart barXValues: { Float halfPi } heightValues: #( 5 ))
+	bars := chart barXValues: { Float halfPi } heightValues: #( 5 ).
+	bars
 		width: Float halfPi;
-		bottom: 5;
-		color: color.
+		bottom: 5.
+	bars series first color: color.
 	chart yLimits: #( 0 10 ).
 	chart yTicks: #(  ).
 	form := chart asForm.
@@ -190,7 +191,7 @@ MRPolarChartTest >> testLegendIsInTheUpperRightCorner [
 
 	| chart |
 	chart := self newChart.
-	(chart barXValues: #( 0 1 ) heightValues: #( 5 10 )) label: 'bars'.
+	(chart barXValues: #( 0 1 ) heightValues: #( 5 10 )) series first label: 'bars'.
 	chart legend.
 	chart inNewHeadlessSpaceDo: [ :space |
 		space settle.
@@ -203,7 +204,7 @@ MRPolarChartTest >> testLegendIsOutsideThePlotArea [
 
 	| chart |
 	chart := self newChart.
-	(chart barXValues: #( 0 1 ) heightValues: #( 5 10 )) label: 'bars'.
+	(chart barXValues: #( 0 1 ) heightValues: #( 5 10 )) series first label: 'bars'.
 	chart legend.
 	self assert: chart legendElement labels asArray equals: #( 'bars' ).
 	self assert: chart legendElement parent identicalTo: chart
@@ -215,9 +216,9 @@ MRPolarChartTest >> testLegendIsReplacedAtEachRebuild [
 	| chart bars |
 	chart := self newChart.
 	bars := chart barXValues: #( 0 1 ) heightValues: #( 5 10 ).
-	bars label: 'bars'.
+	bars series first label: 'bars'.
 	chart legend.
-	bars label: 'others'.
+	bars series first label: 'others'.
 	self assert: (chart children asArray count: [ :each | each isKindOf: MRLegend ]) equals: 1.
 	self assert: chart legendElement labels asArray equals: #( 'others' )
 ]
@@ -236,7 +237,7 @@ MRPolarChartTest >> testNoLegendByDefault [
 
 	| chart |
 	chart := self newChart.
-	(chart barXValues: #( 0 1 ) heightValues: #( 5 10 )) label: 'bars'.
+	(chart barXValues: #( 0 1 ) heightValues: #( 5 10 )) series first label: 'bars'.
 	self assert: chart legendElement isNil
 ]
 

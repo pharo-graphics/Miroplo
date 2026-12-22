@@ -31,31 +31,19 @@ Class {
 
 { #category : 'examples' }
 MRBarPlotExamples class >> examplePenguinsByIslandAndSex [
-	"The mean body mass of the penguins of each island, males beside females, as in the documentation of seaborn.barplot without the error bars. With two bars per island, no bar is above the middle of its group: the chart names the islands, not a bar plot."
-	"self examplePenguinsByIslandAndSex show: 'bar Colors' "
+	"The mean body mass of the penguins of each island, males beside females, as in the documentation of seaborn.barplot without the error bars."
+
 	<example>
-	| islands positions width males females chart figure |
-	islands := #( 'Torgersen' 'Biscoe' 'Dream' ).
-	positions := #( 0 1 2 ).
-	width := 0.4.
-
-	males := MRBarPlot barXValues: positions - (width / 2) heightValues: #( 4034.78 5104.52 3987.10 ).
-	males
-		width: width;
-		label: 'Male'.
-
-	females := MRBarPlot barXValues: positions + (width / 2) heightValues: #( 3395.83 4319.38 3446.31 ).
-	females
-		width: width;
-		label: 'Female'.
+	| bars chart figure |
+	bars := MRBarPlot categories: #( 'Torgersen' 'Biscoe' 'Dream' ).
+	bars
+		addSeries: 'Male' heightValues: #( 4034.78 5104.52 3987.10 );
+		addSeries: 'Female' heightValues: #( 3395.83 4319.38 3446.31 ).
 
 	chart := MRChart new.
 	chart
-		addPlotter: males;
-		addPlotter: females;
+		addPlotter: bars;
 		title: 'Mean body mass (g) of the penguins by island';
-		xTicks: positions;
-		xTickFormatter: [ :position | islands at: position + 1 ];
 		legend.
 
 	figure := MRFigure new.
@@ -65,37 +53,20 @@ MRBarPlotExamples class >> examplePenguinsByIslandAndSex [
 
 { #category : 'examples' }
 MRBarPlotExamples class >> examplePenguinsGrouped [
-	"Three measures of three penguin species: the bars of a species are side by side, with its name below them. Each measure is a bar plot, shifted by hand."
+	"Three measures of three penguin species: the bars of a species are side by side, with its name below them."
 
-	"self examplePenguinsGrouped show: 'bar Colors'"
-	
 	<example>
-	| species positions width depths lengths flippers chart figure |
-	species := #( 'Adelie' 'Chinstrap' 'Gentoo' ).
-	positions := #( 0 1 2 ).
-	width := 0.25.
-
-	depths := MRBarPlot barXValues: positions heightValues: #( 18.35 18.43 14.98 ).
-	depths
-		width: width;
-		label: 'Bill Depth'.
-
-	lengths := MRBarPlot barXValues: positions + width heightValues: #( 38.79 48.83 47.50 ).
-	lengths
-		width: width;
-		label: 'Bill Length';
-		tickLabel: species.
-
-	flippers := MRBarPlot barXValues: positions + (2 * width) heightValues: #( 189.95 195.82 217.19 ).
-	flippers
-		width: width;
-		label: 'Flipper Length'.
+	| bars chart figure |
+	bars := MRBarPlot categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
+	bars
+		addSeries: 'Bill Depth' heightValues: #( 18.35 18.43 14.98 );
+		addSeries: 'Bill Length' heightValues: #( 38.79 48.83 47.50 );
+		addSeries: 'Flipper Length' heightValues: #( 189.95 195.82 217.19 );
+		width: 0.75.
 
 	chart := MRChart new.
 	chart
-		addPlotter: depths;
-		addPlotter: lengths;
-		addPlotter: flippers;
+		addPlotter: bars;
 		title: 'Penguin attributes by species';
 		yLimits: #( 0 250 );
 		legend.
@@ -110,32 +81,18 @@ MRBarPlotExamples class >> examplePenguinsHorizontal [
 	"The chart of `MRBarPlotExamples class>>examplePenguinsGrouped` turned sideways: the species are on the y axis and the bars grow to the right."
 
 	<example>
-	| species positions thickness depths lengths flippers chart figure |
-	species := #( 'Adelie' 'Chinstrap' 'Gentoo' ).
-	positions := #( 0 1 2 ).
-	thickness := 0.25.
-
-	depths := MRBarPlot barhYValues: positions widthValues: #( 18.35 18.43 14.98 ).
-	depths
-		width: thickness;
-		label: 'Bill Depth'.
-
-	lengths := MRBarPlot barhYValues: positions + thickness widthValues: #( 38.79 48.83 47.50 ).
-	lengths
-		width: thickness;
-		label: 'Bill Length';
-		tickLabel: species.
-
-	flippers := MRBarPlot barhYValues: positions + (2 * thickness) widthValues: #( 189.95 195.82 217.19 ).
-	flippers
-		width: thickness;
-		label: 'Flipper Length'.
+	| bars chart figure |
+	bars := MRBarPlot categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
+	bars
+		addSeries: 'Bill Depth' heightValues: #( 18.35 18.43 14.98 );
+		addSeries: 'Bill Length' heightValues: #( 38.79 48.83 47.50 );
+		addSeries: 'Flipper Length' heightValues: #( 189.95 195.82 217.19 );
+		width: 0.75;
+		beHorizontal.
 
 	chart := MRChart new.
 	chart
-		addPlotter: depths;
-		addPlotter: lengths;
-		addPlotter: flippers;
+		addPlotter: bars;
 		title: 'Penguin attributes by species';
 		xLimits: #( 0 250 );
 		legend.
@@ -147,28 +104,20 @@ MRBarPlotExamples class >> examplePenguinsHorizontal [
 
 { #category : 'examples' }
 MRBarPlotExamples class >> examplePenguinsStacked [
-	"The number of penguins of each species below and above their average body mass: the second bar plot starts where the first one ends."
+	"The number of penguins of each species below and above their average body mass: the bars of the second series start where the ones of the first end."
 
 	<example>
-	| species belowCounts below above chart figure |
-	species := #( 'Adelie' 'Chinstrap' 'Gentoo' ).
-	belowCounts := #( 70 31 58 ).
-
-	below := MRBarPlot barXValues: species heightValues: belowCounts.
-	below
+	| bars chart figure |
+	bars := MRBarPlot categories: #( 'Adelie' 'Chinstrap' 'Gentoo' ).
+	bars
+		addSeries: 'Below' heightValues: #( 70 31 58 );
+		addSeries: 'Above' heightValues: #( 82 37 66 );
 		width: 0.5;
-		label: 'Below'.
-
-	above := MRBarPlot barXValues: species heightValues: #( 82 37 66 ).
-	above
-		width: 0.5;
-		label: 'Above';
-		bottom: belowCounts.
+		beStacked.
 
 	chart := MRChart new.
 	chart
-		addPlotter: below;
-		addPlotter: above;
+		addPlotter: bars;
 		title: 'Number of penguins with above average body mass';
 		legend.
 

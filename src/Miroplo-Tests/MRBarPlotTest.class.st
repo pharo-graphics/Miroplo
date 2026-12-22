@@ -1,10 +1,8 @@
 "
-I check `MRBarPlot`, as `MRChart>>barXValues:heightValues:` and `MRChart>>barhYValues:widthValues:` create it: the rectangle of each bar (position, width, bottom, alignment, orientation), the broadcasting of settings given once, categories and tick labels, styles, legend entries, sticky bottoms and log scale.
+I test `MRBarPlot` and `MRBarSeries`: the groups of bars (categories, positions, width shared by the series, alignment, stacking, orientation), the single-series shortcuts, the styles and legend entries of the series, ticks, sticky bottoms and log scale.
 
-## Implementation Notes
-
-- My fixture has three bars at 1, 2 and 3, 4, 5 and 6 high, with the default width 0.8.
-- The bar plot is not in a figure: the bars are checked in data coordinates and styles, not in pixels.
+- `bars` is one series of three bars at 1, 2 and 3, 4, 5 and 6 high; `penguins` two series over three islands.
+- The plots are not in a figure: the bars are checked in data coordinates and styles, not in pixels.
 "
 Class {
 	#name : 'MRBarPlotTest',
@@ -22,10 +20,33 @@ MRBarPlotTest >> bars [
 		  yourself
 ]
 
+{ #category : 'running' }
+MRBarPlotTest >> penguins [
+	"Answer two series, males and females, over three islands."
+
+	| bars |
+	bars := MRBarPlot categories: #( 'Torgersen' 'Biscoe' 'Dream' ).
+	bars
+		addSeries: 'Male' heightValues: #( 4 5 4 );
+		addSeries: 'Female' heightValues: #( 3 4 3 ).
+	^ bars
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> ppp [
 
 	^ MRPlotter pixelsPerPoint
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testAddSeriesAnswersTheSeries [
+
+	| bars series |
+	bars := MRBarPlot categories: #( 'a' 'b' ).
+	series := bars addSeries: 'count' heightValues: #( 1 2 ).
+	self assert: series label equals: 'count'.
+	self assert: series heights equals: #( 1 2 ).
+	self assert: bars series asArray equals: { series }
 ]
 
 { #category : 'tests' }
@@ -36,12 +57,12 @@ MRBarPlotTest >> testAlphaMakesTheBarsTransparent [
 		  yourself) patches first background paint color alpha closeTo: 0.5 precision: 0.01)
 ]
 
-{ #category : 'tests - instances' }
+{ #category : 'tests' }
 MRBarPlotTest >> testBarhYWidthAnswersHorizontalBars [
 
 	| bars |
 	bars := MRBarPlot barhYValues: #( 1 2 ) widthValues: #( 3 4 ).
-	self assert: bars orientation equals: #horizontal.
+	self assert: bars isHorizontal.
 	self assert: bars positions equals: #( 1 2 ).
 	self assert: bars patches second dataBounds corner x equals: 4
 ]
@@ -74,9 +95,39 @@ MRBarPlotTest >> testBarsKnowTheirIndexAndHeight [
 ]
 
 { #category : 'tests' }
+MRBarPlotTest >> testBarsKnowTheirSeries [
+
+	self assert: (self penguins patches collect: [ :each | each dataset ] as: Array) equals: #( 1 1 1 2 2 2 )
+]
+
+{ #category : 'tests' }
 MRBarPlotTest >> testBarsTakeTheFirstColorOfTheCycle [
 
 	self assert: self bars patches first background paint color equals: (MRPalette default colorAt: 1)
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testBeGroupedPutsStackedSeriesBackSideBySide [
+
+	| bars |
+	bars := self penguins
+		        beStacked;
+		        beGrouped;
+		        yourself.
+	self deny: bars isStacked.
+	self assert: bars patches fourth dataBounds equals: (0 @ 0 corner: 0.4 @ 3)
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testBeVerticalTurnsHorizontalBarsBack [
+
+	| bars |
+	bars := self bars
+		        beHorizontal;
+		        beVertical;
+		        yourself.
+	self deny: bars isHorizontal.
+	self assert: bars patches first dataBounds equals: (0.6 @ 0 corner: 1.4 @ 4)
 ]
 
 { #category : 'tests' }
@@ -115,30 +166,82 @@ MRBarPlotTest >> testCategoriesAreTheTicksOfThePositionAxis [
 ]
 
 { #category : 'tests' }
+MRBarPlotTest >> testCategoriesNameTheCenterOfTheirGroups [
+
+	self assert: (self penguins managedTicksOn: #x) equals: {
+			(0 -> 'Torgersen').
+			(1 -> 'Biscoe').
+			(2 -> 'Dream') }
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testCategoriesPlaceTheirGroupsFromZero [
+
+	| bars |
+	bars := MRBarPlot categories: #( #small #large ).
+	bars addSeries: 'count' heightValues: #( 1 2 ).
+	self assert: bars positions equals: #( 0 1 ).
+	self assert: (bars managedTicksOn: #x) equals: {
+			(0 -> 'small').
+			(1 -> 'large') }
+]
+
+{ #category : 'tests' }
 MRBarPlotTest >> testChartBarhAddsHorizontalBars [
 
 	| bars |
 	bars := (MRChart new barhYValues: #( 1 2 ) widthValues: #( 3 4 ))
 		        width: 1 / 2;
 		        yourself.
-	self assert: bars orientation equals: #horizontal.
+	self assert: bars isHorizontal.
 	self assert: bars patches second dataBounds equals: (0 @ (7 / 4) corner: 4 @ (9 / 4))
 ]
 
 { #category : 'tests' }
-MRBarPlotTest >> testColorPerBar [
+MRBarPlotTest >> testColorGivesTheColorOfAllTheBarsOfASeries [
 
-	self
-		assert: ((self bars
-			  color: {
-	Color red.
-	Color blue.
-	Color red };
-			  yourself) patches collect: [ :each | each background paint color ] as: Array)
-		equals: {
+	| bars |
+	bars := self penguins.
+	bars series second color: Color red.
+	self assert: ((bars patches select: [ :each | each dataset = 2 ]) collect: [ :each | each background paint color ] as: Set) asArray equals: { Color red }.
+	self deny: bars patches first background paint color equals: Color red
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testColorsGiveOneColorPerBar [
+
+	| bars |
+	bars := self bars.
+	bars series first colors: {
 			Color red.
 			Color blue.
-			Color red }
+			Color red }.
+	self
+		assert: (bars patches collect: [ :each | each background paint color ] as: Array)
+		equals: {
+				Color red.
+				Color blue.
+				Color red }
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testEachSeriesGivesALegendEntry [
+
+	| entries |
+	entries := self penguins legendEntries.
+	self assert: (entries collect: [ :each | each key ] as: Array) equals: #( 'Male' 'Female' ).
+	self assert: entries second value background paint color equals: (MRPalette default colorAt: 2)
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testEachSeriesTakesAColorOfThePalette [
+
+	| chart bars |
+	chart := MRChart new.
+	bars := chart addPlotter: self penguins.
+	self assert: bars colorCount equals: 2.
+	self assert: bars patches first background paint color equals: (chart palette colorAt: 1).
+	self assert: bars patches fourth background paint color equals: (chart palette colorAt: 2)
 ]
 
 { #category : 'tests' }
@@ -152,25 +255,27 @@ MRBarPlotTest >> testEdgeAlignStartsTheBarsAtTheirPositions [
 ]
 
 { #category : 'tests' }
-MRBarPlotTest >> testEdgeColorAndLineWidthOutlineTheBars [
+MRBarPlotTest >> testEdgeAlignStartsTheGroupAtItsPosition [
 
-	| bar |
-	bar := (self bars edgeColor: Color white;
-		        lineWidth: 0.7;
-		        yourself) patches first.
-	self assert: bar border paint color equals: Color white.
-	self assert: (bar border width closeTo: 0.7 * self ppp)
+	| bars |
+	bars := self penguins
+		        align: #edge;
+		        yourself.
+	self assert: bars patches first dataBounds equals: (0 @ 0 corner: 0.4 @ 4).
+	self assert: bars patches fourth dataBounds equals: (0.4 @ 0 corner: 0.8 @ 3)
 ]
 
-{ #category : 'tests - instances' }
-MRBarPlotTest >> testGroupedInstancesAreShiftedByTheirWidth [
+{ #category : 'tests' }
+MRBarPlotTest >> testEdgeColorAndLineWidthOutlineTheBars [
 
-	self
-		assert: ({
-			 MRBarPlot instanceBillDepths.
-			 MRBarPlot instanceBillLengths.
-			 MRBarPlot instanceFlipperLengths } collect: [ :each | each positions first ])
-		equals: #( 0 0.25 0.5 )
+	| bars bar |
+	bars := self bars.
+	bars series first
+		edgeColor: Color white;
+		lineWidth: 0.7.
+	bar := bars patches first.
+	self assert: bar border paint color equals: Color white.
+	self assert: (bar border width closeTo: 0.7 * self ppp)
 ]
 
 { #category : 'tests' }
@@ -180,9 +285,15 @@ MRBarPlotTest >> testHandlersAreKeptWhenTheBarsAreRebuilt [
 	bars := self bars.
 	clicked := nil.
 	bars whenPatch: BlClickEvent do: [ :event :bar | clicked := bar ].
-	bars color: Color red.
+	bars series first color: Color red.
 	BlEvent fireEvent: BlClickEvent new target: bars patches second.
 	self assert: clicked identicalTo: bars patches second
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testHeightsOfASeriesOfAnotherSizeRaiseError [
+
+	self should: [ (MRBarPlot categories: #( 'a' 'b' )) addSeries: 'count' heightValues: #( 1 2 3 ) ] raise: Error
 ]
 
 { #category : 'tests - errors' }
@@ -196,7 +307,7 @@ MRBarPlotTest >> testHorizontalBottomsAreStickyOnTheXAxis [
 
 	self
 		assert: ((self bars
-			  orientation: #horizontal;
+			  beHorizontal;
 			  yourself) stickyValuesOn: #x)
 		equals: #( 0 )
 ]
@@ -206,7 +317,7 @@ MRBarPlotTest >> testHorizontalSwapsTheCoordinates [
 
 	self
 		assert: (self bars
-			 orientation: #horizontal;
+			 beHorizontal;
 			 yourself) patches first dataBounds
 		equals: (0 @ 0.6 corner: 4 @ 1.4)
 ]
@@ -216,7 +327,7 @@ MRBarPlotTest >> testHorizontalTicksAreOnTheYAxis [
 
 	| bars |
 	bars := self bars
-		        orientation: #horizontal;
+		        beHorizontal;
 		        tickLabel: #( 'a' 'b' 'c' );
 		        yourself.
 	self assert: (bars managedTicksOn: #x) isNil.
@@ -224,19 +335,11 @@ MRBarPlotTest >> testHorizontalTicksAreOnTheYAxis [
 ]
 
 { #category : 'tests - instances' }
-MRBarPlotTest >> testInstanceAboveAverageMassStandsOnTheBelowOne [
+MRBarPlotTest >> testInstanceBarColorsHasAColorAndALabelPerBar [
 
 	self
-		assert: MRBarPlot instanceAboveAverageMass patches first dataBounds origin y
-		equals: MRBarPlot instanceBelowAverageMass patches first dataBounds corner y
-]
-
-{ #category : 'tests - instances' }
-MRBarPlotTest >> testInstanceBillLengthsLabelsTheTicksWithTheSpecies [
-
-	self
-		assert: ((MRBarPlot instanceBillLengths managedTicksOn: #x) collect: [ :each | each value ] as: Array)
-		equals: #( 'Adelie' 'Chinstrap' 'Gentoo' )
+		assert: (MRBarPlot instanceBarColors legendEntries collect: [ :each | each key ] as: Array)
+		equals: #( 'red' 'blue' 'orange' )
 ]
 
 { #category : 'tests - instances' }
@@ -256,6 +359,23 @@ MRBarPlotTest >> testInstanceInteractiveBarsShowsTheClickedBarInTheTitle [
 ]
 
 { #category : 'tests - instances' }
+MRBarPlotTest >> testInstancePenguinAttributesHasASeriesPerAttribute [
+
+	self
+		assert: (MRBarPlot instancePenguinAttributes series collect: [ :each | each label ] as: Array)
+		equals: #( 'Bill Depth' 'Bill Length' 'Flipper Length' )
+]
+
+{ #category : 'tests - instances' }
+MRBarPlotTest >> testInstancePenguinMassesStacksAboveOnBelow [
+
+	| bars |
+	bars := MRBarPlot instancePenguinMasses.
+	self assert: bars isStacked.
+	self assert: bars patches fourth dataBounds origin y equals: bars patches first dataBounds corner y
+]
+
+{ #category : 'tests - instances' }
 MRBarPlotTest >> testInstancePlotTypeHasEightBars [
 
 	self assert: MRBarPlot instancePlotType patches size equals: 8
@@ -270,35 +390,33 @@ MRBarPlotTest >> testInstanceThreeBarsHasAPositionPerFruit [
 { #category : 'tests' }
 MRBarPlotTest >> testLabelGivesOneLegendEntry [
 
-	self
-		assert: ((self bars
-			  label: 'data';
-			  yourself) legendEntries collect: [ :each | each key ] as: Array)
-		equals: #( 'data' )
+	| bars |
+	bars := self bars.
+	bars series first label: 'data'.
+	self assert: (bars legendEntries collect: [ :each | each key ] as: Array) equals: #( 'data' )
 ]
 
 { #category : 'tests' }
-MRBarPlotTest >> testLabelPerBarGivesAnEntryPerBarButHidesUnderscoreLabels [
+MRBarPlotTest >> testLabelsGiveAnEntryPerBarButHideUnderscoreLabels [
 
-	self
-		assert: ((self bars
-			  label: #( 'red' 'blue' '_red' );
-			  yourself) legendEntries collect: [ :each | each key ] as: Array)
-		equals: #( 'red' 'blue' )
+	| bars |
+	bars := self bars.
+	bars series first labels: #( 'red' 'blue' '_red' ).
+	self assert: (bars legendEntries collect: [ :each | each key ] as: Array) equals: #( 'red' 'blue' )
 ]
 
 { #category : 'tests' }
 MRBarPlotTest >> testLegendSwatchHasTheColorOfItsBar [
 
-	self
-		assert: (self bars
-			 color: {
-	Color red.
-	Color blue.
-	Color green };
-			 label: #( 'red' 'blue' 'green' );
-			 yourself) legendEntries second value background paint color
-		equals: Color blue
+	| bars |
+	bars := self bars.
+	bars series first
+		colors: {
+				Color red.
+				Color blue.
+				Color green };
+		labels: #( 'red' 'blue' 'green' ).
+	self assert: bars legendEntries second value background paint color equals: Color blue
 ]
 
 { #category : 'tests' }
@@ -313,9 +431,24 @@ MRBarPlotTest >> testLogPutsTheValueAxisOnALogScale [
 	self
 		assert: (self bars
 			 log: true;
-			 orientation: #horizontal;
+			 beHorizontal;
 			 yourself) logAxes
 		equals: #( #x )
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testMiddleSeriesOfThreeIsCenteredOnItsGroup [
+
+	| bars middle |
+	bars := MRBarPlot positions: #( 1 ).
+	bars
+		width: 0.6;
+		addSeries: 'a' heightValues: #( 1 );
+		addSeries: 'b' heightValues: #( 1 );
+		addSeries: 'c' heightValues: #( 1 ).
+	middle := bars patches second dataBounds.
+	self assert: (middle left closeTo: 0.9).
+	self assert: (middle right closeTo: 1.1)
 ]
 
 { #category : 'tests - errors' }
@@ -342,9 +475,27 @@ MRBarPlotTest >> testNoLabelGivesNoLegendEntry [
 ]
 
 { #category : 'tests' }
+MRBarPlotTest >> testNumbersCanBeCategories [
+
+	| bars |
+	bars := MRBarPlot categories: #( 1949 1950 ).
+	bars addSeries: 'passengers' heightValues: #( 1520 1676 ).
+	self assert: bars positions equals: #( 0 1 ).
+	self assert: (bars managedTicksOn: #x) equals: {
+			(0 -> '1949').
+			(1 -> '1950') }
+]
+
+{ #category : 'tests' }
 MRBarPlotTest >> testNumericPositionsLetTheChartChooseTheTicks [
 
 	self assert: (self bars managedTicksOn: #x) isNil
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testOneBarPerCategoryAndSeries [
+
+	self assert: self penguins patches size equals: 6
 ]
 
 { #category : 'tests' }
@@ -364,12 +515,59 @@ MRBarPlotTest >> testOneHeightIsSharedByAllBars [
 ]
 
 { #category : 'tests' }
+MRBarPlotTest >> testPositionsAreThePlacesOfTheGroups [
+
+	| bars |
+	bars := MRBarPlot positions: #( 10 20 ).
+	bars
+		width: 0.5;
+		addSeries: 'count' heightValues: #( 1 2 ).
+	self assert: bars positions equals: #( 10 20 ).
+	self assert: (bars managedTicksOn: #x) isNil.
+	self assert: bars patches second dataBounds equals: (19.75 @ 0 corner: 20.25 @ 2)
+]
+
+{ #category : 'tests' }
 MRBarPlotTest >> testResults [
 
 	| bars |
 	bars := self bars.
 	self assert: bars positions equals: #( 1 2 3 ).
-	self assert: bars dataValues equals: #( 4 5 6 )
+	self assert: bars series first heights equals: #( 4 5 6 )
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testSeriesShareTheWidthOfTheirGroup [
+
+	| bars |
+	bars := self penguins.
+	self assert: bars patches first dataBounds equals: (-0.4 @ 0 corner: 0 @ 4).
+	self assert: bars patches fourth dataBounds equals: (0 @ 0 corner: 0.4 @ 3)
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testStackedSeriesStandOnThePreviousOnes [
+
+	| bars |
+	bars := self penguins
+		        beStacked;
+		        yourself.
+	self assert: bars isStacked.
+	self assert: bars patches first dataBounds equals: (-0.4 @ 0 corner: 0.4 @ 4).
+	self assert: bars patches fourth dataBounds equals: (-0.4 @ 4 corner: 0.4 @ 7)
+]
+
+{ #category : 'tests' }
+MRBarPlotTest >> testStackedSeriesStartOnTheBottom [
+
+	| bars |
+	bars := self penguins
+		        beStacked;
+		        bottom: 1;
+		        yourself.
+	self assert: bars patches first dataBounds origin y equals: 1.
+	self assert: bars patches fourth dataBounds origin y equals: 5.
+	self assert: (bars stickyValuesOn: #y) equals: #( 1 )
 ]
 
 { #category : 'tests' }
@@ -389,12 +587,6 @@ MRBarPlotTest >> testTickLabelLabelsTheBarsAtTheirPositions [
 MRBarPlotTest >> testUnknownAlignRaisesError [
 
 	self should: [ self bars align: #middle ] raise: Error
-]
-
-{ #category : 'tests - errors' }
-MRBarPlotTest >> testUnknownOrientationRaisesError [
-
-	self should: [ self bars orientation: #diagonal ] raise: Error
 ]
 
 { #category : 'tests' }
@@ -417,4 +609,10 @@ MRBarPlotTest >> testWidthAndBottomPerBar [
 			 bottom: #( 0 1 2 );
 			 yourself) patches last dataBounds
 		equals: (2 @ 2 corner: 4 @ 8)
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testXValuesHeightValuesWithSeveralSeriesRaisesError [
+
+	self should: [ self penguins xValues: #( 1 2 3 ) heightValues: #( 1 2 3 ) ] raise: Error
 ]

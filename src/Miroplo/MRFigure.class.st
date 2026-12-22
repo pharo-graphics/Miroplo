@@ -359,15 +359,16 @@ MRFigure class >> instancePolarBar [
 	"Gallery: Bar chart on polar axis (polar_bar): twenty bars of random radii and widths, colored by their radius through viridis."
 
 	<sampleInstance>
-	| random count radii figure |
+	| random count radii figure bars |
 	random := Random seed: 19680801.
 	count := 20.
 	radii := (1 to: count) collect: [ :each | 10 * random next ].
 	figure := self rows: 1 columns: 1 chartClass: MRPolarChart.
-	(figure charts first barXValues: ((0 to: count - 1) collect: [ :each | Float twoPi * each / count ]) heightValues: radii)
+	bars := figure charts first barXValues: ((0 to: count - 1) collect: [ :each | Float twoPi * each / count ]) heightValues: radii.
+	bars
 		width: ((1 to: count) collect: [ :each | Float pi / 4 * random next ]);
-		color: (radii collect: [ :each | MRInterpolatedPalette viridis colorAt: each / 10 ]);
 		alpha: 0.5.
+	bars series first colors: (radii collect: [ :each | MRInterpolatedPalette viridis colorAt: each / 10 ]).
 	^ figure
 ]
 

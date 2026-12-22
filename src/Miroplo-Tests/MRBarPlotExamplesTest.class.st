@@ -10,9 +10,13 @@ Class {
 
 { #category : 'private' }
 MRBarPlotExamplesTest >> barsOf: aFigure [
-	"Answer the data bounds of the bars of each series of the chart of aFigure."
+	"Answer the data bounds of the bars of each series of the chart of aFigure, in the order of the series."
 
-	^ (aFigure chartAtRow: 1 column: 1) plotters collect: [ :each | each patches collect: [ :bar | bar dataBounds ] ]
+	| bars |
+	bars := (aFigure chartAtRow: 1 column: 1) plotters flatCollect: [ :each | each patches ].
+	^ (bars collect: [ :each | each dataset ] as: Set) asSortedCollection
+	collect: [ :dataset | bars select: [ :each | each dataset = dataset ] thenCollect: [ :each | each dataBounds ] ]
+	as: Array
 ]
 
 { #category : 'private' }

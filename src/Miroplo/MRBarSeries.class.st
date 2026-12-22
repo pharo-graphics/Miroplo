@@ -1,0 +1,206 @@
+"
+I am a series of bars in a `MRBarPlot`: one measure, with one height per category or position of my plot, such as the mean body mass of the males of each penguin island. I give my bars their color, outline and legend label.
+
+## Examples
+
+```
+MRBarSeries instanceBillDepths
+```
+
+## Design Rationale
+
+- I hold what describes my measure; my plot holds the layout (width of the groups, bottom, stacking, orientation).
+- I take one form per message: `color:` for all my bars, `colors:` for one each; `label:` for one legend entry, `labels:` for one per bar, a label starting with an underscore being hidden.
+- Without a color, my bars take the color my plot gets from the palette of its chart for me.
+
+## Usage
+
+1. `MRBarPlot>>addSeries:heightValues:` creates me (`MRBarSeries class>>plot:label:heights:`) and answers me, to be styled.
+2. Each of my setters asks my plot to rebuild its bars (`MRBarPlot>>refresh`); my plot reads my heights, `colorAt:default:` and `labelAt:` to draw them and its legend.
+
+## Invariants and Assumptions
+
+- I have one height per category or position of my plot.
+"
+Class {
+	#name : 'MRBarSeries',
+	#superclass : 'Object',
+	#instVars : [
+		'plot',
+		'label',
+		'heights',
+		'color',
+		'colors',
+		'labels',
+		'edgeColor',
+		'lineWidth'
+	],
+	#category : 'Miroplo-Bar',
+	#package : 'Miroplo',
+	#tag : 'Bar'
+}
+
+{ #category : 'instances' }
+MRBarSeries class >> instanceBillDepths [
+	"Answer the first series of `MRBarPlot class>>instancePenguinAttributes`: the mean bill depth of three penguin species."
+
+	<sampleInstance>
+	^ MRBarPlot instancePenguinAttributes series first
+]
+
+{ #category : 'instance creation' }
+MRBarSeries class >> plot: aBarPlot label: aStringOrNil heights: aCollectionOfNumbers [
+	"Answer a series of aBarPlot, one height per category or position of the plot. `MRBarPlot>>addSeries:heightValues:` sends it."
+
+	^ self new
+		  plot: aBarPlot label: aStringOrNil heights: aCollectionOfNumbers;
+		  yourself
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> color [
+
+	^ color
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> color: aColor [
+	"Set the fill color of all my bars. Without it, they take the color my plot gets from the palette of its chart for me."
+
+	color := aColor.
+	colors := nil.
+	plot refresh
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> colorAt: anIndex default: aColor [
+	"Answer the fill color of my bar at anIndex: its own one, mine, or aColor, the one of the palette."
+
+	colors ifNotNil: [ ^ colors at: anIndex ].
+	^ color ifNil: [ aColor ]
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> colors [
+
+	^ colors
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> colors: aCollectionOfColors [
+	"Give each of my bars its own fill color."
+
+	colors := aCollectionOfColors asArray.
+	color := nil.
+	plot refresh
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> edgeColor [
+
+	^ edgeColor
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> edgeColor: aColor [
+	"Outline my bars with aColor. They have no outline by default."
+
+	edgeColor := aColor.
+	plot refresh
+]
+
+{ #category : 'accessing' }
+MRBarSeries >> heightAt: anIndex [
+
+	^ heights at: anIndex
+]
+
+{ #category : 'accessing' }
+MRBarSeries >> heights [
+
+	^ heights
+]
+
+{ #category : 'private' }
+MRBarSeries >> heights: aCollectionOfNumbers [
+	"Replace my heights, one per category or position of my plot, without redrawing it: my plot does."
+
+	heights := aCollectionOfNumbers asArray
+]
+
+{ #category : 'initialization' }
+MRBarSeries >> initialize [
+
+	super initialize.
+	lineWidth := 1
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> label [
+
+	^ label
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> label: aString [
+	"Set the name of my legend entry; a label starting with an underscore is hidden."
+
+	label := aString.
+	plot refresh
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> labelAt: anIndex [
+	"Answer the legend label of my bar at anIndex, or nil when my bars share my label."
+
+	^ labels ifNotNil: [ labels at: anIndex ]
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> labels [
+
+	^ labels
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> labels: aCollectionOfStrings [
+	"Give each of my bars its own legend entry, instead of one for all of them; labels starting with an underscore are hidden."
+
+	labels := aCollectionOfStrings asArray.
+	plot refresh
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> lineWidth [
+
+	^ lineWidth
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> lineWidth: aNumber [
+	"Set the width of the outline of my bars in points (1 by default)."
+
+	lineWidth := aNumber.
+	plot refresh
+]
+
+{ #category : 'accessing' }
+MRBarSeries >> plot [
+
+	^ plot
+]
+
+{ #category : 'initialization' }
+MRBarSeries >> plot: aBarPlot label: aStringOrNil heights: aCollectionOfNumbers [
+
+	plot := aBarPlot.
+	label := aStringOrNil.
+	heights := aCollectionOfNumbers asArray
+]
+
+{ #category : 'accessing' }
+MRBarSeries >> size [
+	"Answer my number of bars."
+
+	^ heights size
+]

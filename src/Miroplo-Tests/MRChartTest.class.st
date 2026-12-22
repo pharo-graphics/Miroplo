@@ -212,16 +212,16 @@ MRChartTest >> testHorizontalHistogramsStickToZeroOnX [
 { #category : 'tests - instances' }
 MRChartTest >> testInstanceGroupedBarsAreSideBySide [
 
-	| plotters |
-	plotters := MRChart instanceGroupedBars plotters.
-	self assert: plotters first patches first dataBounds corner x equals: plotters second patches first dataBounds origin x
+	| patches |
+	patches := MRChart instanceGroupedBars plotters first patches.
+	self assert: (patches first dataBounds corner x closeTo: patches fourth dataBounds origin x)
 ]
 
 { #category : 'tests - instances' }
-MRChartTest >> testInstanceGroupedBarsHasABarPlotPerAttribute [
+MRChartTest >> testInstanceGroupedBarsHasASeriesPerAttribute [
 
 	self
-		assert: (MRChart instanceGroupedBars plotters collect: [ :each | each label ] as: Array)
+		assert: (MRChart instanceGroupedBars plotters first series collect: [ :each | each label ] as: Array)
 		equals: #( 'Bill Depth' 'Bill Length' 'Flipper Length' )
 ]
 
@@ -248,9 +248,9 @@ MRChartTest >> testInstanceLinePlotTypeDrawsThreeLinesInFixedLimits [
 { #category : 'tests - instances' }
 MRChartTest >> testInstanceStackedBarsStartOnTheTopsOfThePreviousOnes [
 
-	| plotters |
-	plotters := MRChart instanceStackedBars plotters.
-	self assert: plotters second patches first dataBounds origin y equals: plotters first patches first dataBounds corner y
+	| patches |
+	patches := MRChart instanceStackedBars plotters first patches.
+	self assert: patches fourth dataBounds origin y equals: patches first dataBounds corner y
 ]
 
 { #category : 'tests' }
