@@ -57,6 +57,66 @@ MRBarPlotTest >> testAlphaMakesTheBarsTransparent [
 		  yourself) patches first background paint color alpha closeTo: 0.5 precision: 0.01)
 ]
 
+{ #category : 'tests - gap' }
+MRBarPlotTest >> testBarGapIsZeroByDefault [
+
+	| bars |
+	bars := MRBarPlot positions: #( 0 ).
+	bars
+		addSeries: 'a' heightValues: #( 1 );
+		addSeries: 'b' heightValues: #( 2 ).
+	self assert: bars patches first dataBounds right equals: bars patches second dataBounds left
+]
+
+{ #category : 'tests - gap' }
+MRBarPlotTest >> testBarGapKeepsTheGroupsCentered [
+
+	| bars lefts rights |
+	bars := MRBarPlot basePenguinAttributes.
+	bars barGap: 0.3.
+	lefts := bars patches select: [ :each | each bin = 2 ] thenCollect: [ :each | each dataBounds left ].
+	rights := bars patches select: [ :each | each bin = 2 ] thenCollect: [ :each | each dataBounds right ].
+	self assert: (lefts min + rights max / 2 closeTo: 1)
+]
+
+{ #category : 'tests - gap' }
+MRBarPlotTest >> testBarGapLeavesAFractionOfEachSlotEmpty [
+
+	| bars |
+	bars := MRBarPlot positions: #( 0 ).
+	bars
+		width: 1;
+		barGap: 0.5;
+		addSeries: 'a' heightValues: #( 1 );
+		addSeries: 'b' heightValues: #( 2 ).
+	self assert: bars patches first dataBounds equals: (-0.375 @ 0 corner: -0.125 @ 1).
+	self assert: bars patches second dataBounds equals: (0.125 @ 0 corner: 0.375 @ 2)
+]
+
+{ #category : 'tests - gap' }
+MRBarPlotTest >> testBarGapNarrowsTheStackedColumns [
+
+	| bars |
+	bars := MRBarPlot positions: #( 0 ).
+	bars
+		width: 0.8;
+		barGap: 0.5;
+		beStacked;
+		addSeries: 'a' heightValues: #( 1 );
+		addSeries: 'b' heightValues: #( 2 ).
+	self assert: bars patches first dataBounds equals: (-0.1 @ 0 corner: 0.1 @ 1).
+	self assert: bars patches second dataBounds equals: (-0.1 @ 1 corner: 0.1 @ 3)
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testBarGapOfOneRaisesError [
+
+	self
+		should: [ MRBarPlot basePenguinAttributes barGap: 1 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'The bar gap is a fraction of a slot, from 0 to less than 1' ]
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testBarhYWidthAnswersHorizontalBars [
 
@@ -462,6 +522,15 @@ MRBarPlotTest >> testMixedNumbersAndCategoriesRaiseError [
 	self should: [ MRBarPlot new xValues: #( 1 'apple' ) heightValues: #( 1 2 ) ] raise: Error
 ]
 
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testNegativeBarGapRaisesError [
+
+	self
+		should: [ MRBarPlot basePenguinAttributes barGap: -0.1 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'The bar gap is a fraction of a slot, from 0 to less than 1' ]
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testNegativeWidthWithEdgeAlignEndsTheBarsAtTheirPositions [
 
@@ -555,6 +624,41 @@ MRBarPlotTest >> testSeriesShareTheWidthOfTheirGroup [
 	self assert: bars patches fourth dataBounds equals: (0 @ 0 corner: 0.4 @ 3)
 ]
 
+{ #category : 'tests - stacking' }
+MRBarPlotTest >> testStackedColumnIsAsWideAsOneGroupedBar [
+
+	| bars grouped |
+	bars := MRBarPlot basePenguinAttributes.
+	grouped := bars patches first dataBounds width.
+	bars beStacked.
+	bars patches do: [ :each | self assert: (each dataBounds width closeTo: grouped) ]
+]
+
+{ #category : 'tests - stacking' }
+MRBarPlotTest >> testStackedColumnIsCenteredOnItsPosition [
+
+	| bars |
+	bars := MRBarPlot basePenguinAttributes.
+	bars
+		width: 0.6;
+		beStacked.
+	self assert: (bars patches detect: [ :each | each bin = 2 ]) dataBounds left equals: 0.9.
+	self assert: (bars patches detect: [ :each | each bin = 2 ]) dataBounds right equals: 1.1
+]
+
+{ #category : 'tests - stacking' }
+MRBarPlotTest >> testStackedColumnWithEdgeAlignStartsAtItsPosition [
+
+	| bars |
+	bars := MRBarPlot basePenguinAttributes.
+	bars
+		width: 0.6;
+		align: #edge;
+		beStacked.
+	self assert: (bars patches detect: [ :each | each bin = 2 ]) dataBounds left equals: 1.
+	self assert: (bars patches detect: [ :each | each bin = 2 ]) dataBounds right equals: 1.2
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testStackedSeriesStandOnThePreviousOnes [
 
@@ -563,8 +667,8 @@ MRBarPlotTest >> testStackedSeriesStandOnThePreviousOnes [
 		        beStacked;
 		        yourself.
 	self assert: bars isStacked.
-	self assert: bars patches first dataBounds equals: (-0.4 @ 0 corner: 0.4 @ 4).
-	self assert: bars patches fourth dataBounds equals: (-0.4 @ 4 corner: 0.4 @ 7)
+	self assert: bars patches first dataBounds equals: (-0.2 @ 0 corner: 0.2 @ 4).
+	self assert: bars patches fourth dataBounds equals: (-0.2 @ 4 corner: 0.2 @ 7)
 ]
 
 { #category : 'tests' }

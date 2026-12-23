@@ -64,6 +64,7 @@ chart
 | Arrangement | `beGrouped, beStacked` | `#grouped` | Put the series side by side in each group, or on top of each other. |
 | Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the groups on the y axis. |
 | Width | `width:` | `0.8` | Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. |
+| Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. |
 | Align | `align:` | `#center` | Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions). |
 | Log | `log:` | `false` | When true, the value axis of my chart uses a log scale. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
@@ -91,6 +92,14 @@ Set the width of each group along the position axis (0.8 by default), shared by 
 | `width: 0.4` | `width: 0.8` | `width: 1` |
 | --- | --- | --- |
 | ![0.4](images/MRBarPlot-width-0.4.png) | ![0.8](images/MRBarPlot-width-0.8.png) | ![1](images/MRBarPlot-width-1.png) |
+
+### Bar gap
+
+Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. Shown on `basePenguinAttributes`.
+
+| `barGap: 0` | `barGap: 0.1` | `barGap: 0.3` |
+| --- | --- | --- |
+| ![0](images/MRBarPlot-barGap-0.png) | ![0.1](images/MRBarPlot-barGap-0.1.png) | ![0.3](images/MRBarPlot-barGap-0.3.png) |
 
 ### Align
 

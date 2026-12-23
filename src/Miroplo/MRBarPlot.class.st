@@ -16,9 +16,9 @@ MRBarPlot exampleInteraction
 
 ## Design Rationale
 
-- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar takes the whole width and starts on the top of the bar of the previous series.
+- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the top of the bar of the previous series, in a column as wide as a bar of a group (the width shared by the series), so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
-- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:`, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
+- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:`, `barGap:`, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
 - My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
 - `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
 - The bottoms of the bars of my first series are sticky on the value axis: autoscaling adds no margin below them.
@@ -54,7 +54,8 @@ Class {
 		'categories',
 		'xValues',
 		'series',
-		'stacked'
+		'stacked',
+		'barGap'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -274,7 +275,7 @@ MRBarPlot class >> instancePenguinAttributes [
 
 { #category : 'instances' }
 MRBarPlot class >> instancePenguinMasses [
-	"Gallery: Stacked bar chart (bar_stacked): the penguins of each species below and above their average body mass, one on the other."
+	"Gallery: Stacked bar chart (bar_stacked): the penguins of each species below and above their average body mass, one on the other, in columns half a unit wide as in the gallery (the group width shared by the two series)."
 
 	<sampleInstance>
 	| bars |
@@ -282,7 +283,7 @@ MRBarPlot class >> instancePenguinMasses [
 	bars
 		addSeries: 'Below' heightValues: #( 70 31 58 );
 		addSeries: 'Above' heightValues: #( 82 37 66 );
-		width: 0.5;
+		width: 1;
 		beStacked.
 	^ bars
 ]
@@ -328,6 +329,13 @@ MRBarPlot class >> parametersOn: aBuilder [
 		minimum: 0;
 		step: 0.1;
 		showing: #( 0.4 0.8 1 ).
+	(aBuilder number: #barGap:)
+		default: 0;
+		minimum: 0;
+		maximum: 0.9;
+		step: 0.1;
+		showing: #( 0 0.1 0.3 );
+		baseExample: self class >> #basePenguinAttributes.
 	(aBuilder choice: #align:)
 		choices: #( #center #edge );
 		default: #center.
@@ -386,6 +394,24 @@ MRBarPlot >> barCount [
 	"Answer the number of bars of each series: one per category or position."
 
 	^ xValues size
+]
+
+{ #category : 'accessing - options' }
+MRBarPlot >> barGap: aNumber [
+	"Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them."
+
+	(aNumber >= 0 and: [ aNumber < 1 ]) ifFalse: [ ^ self error: 'The bar gap is a fraction of a slot, from 0 to less than 1' ].
+	barGap := aNumber.
+	self refresh
+]
+
+{ #category : 'private - patches' }
+MRBarPlot >> barStartOf: aSeriesIndex at: anIndex [
+	"Answer where the bar of the series at aSeriesIndex starts in the group at anIndex: in its slot, after half the bar gap."
+
+	| slot |
+	slot := self slotAt: anIndex.
+	^ (self groupStartAt: anIndex) + (slot * (aSeriesIndex - 1)) + (slot * barGap / 2)
 ]
 
 { #category : 'private - patches' }
@@ -476,6 +502,14 @@ MRBarPlot >> colorCount [
 	^ series size max: 1
 ]
 
+{ #category : 'private - patches' }
+MRBarPlot >> columnStartAt: anIndex [
+	"Answer where the stacked column at anIndex starts: half its thickness before its position, or at its position with align: #edge."
+
+	align = #center ifFalse: [ ^ positions at: anIndex ].
+	^ (positions at: anIndex) - ((self thicknessAt: anIndex) / 2)
+]
+
 { #category : 'private - computing' }
 MRBarPlot >> compute [
 	"Place each category or position: categories take the positions 0, 1, 2... in their order."
@@ -520,6 +554,7 @@ MRBarPlot >> initialize [
 	xValues := #(  ).
 	series := OrderedCollection new.
 	width := 0.8.
+	barGap := 0.
 	bottom := 0.
 	align := #center.
 	orientation := #vertical.
@@ -627,9 +662,9 @@ MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
 
 	| thickness start base height bar |
 	thickness := self thicknessAt: anIndex.
-	start := (self groupStartAt: anIndex) + (stacked
-		          ifTrue: [ 0 ]
-		          ifFalse: [ thickness * (aSeriesIndex - 1) ]).
+	start := stacked
+		         ifTrue: [ self columnStartAt: anIndex ]
+		         ifFalse: [ self barStartOf: aSeriesIndex at: anIndex ].
 	base := self baseOfSeries: aSeriesIndex at: anIndex.
 	height := aSeries heightAt: anIndex.
 	bar := MRRectanglePatch new
@@ -638,8 +673,8 @@ MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
 		       bin: anIndex;
 		       amount: height;
 		       dataBounds: (Rectangle encompassing: {
-				        (self oriented: start @ base).
-				        (self oriented: start + thickness @ (base + height)) });
+			        (self oriented: start @ base).
+			        (self oriented: start + thickness @ (base + height)) });
 		       yourself.
 	self paint: bar series: aSeriesIndex at: anIndex.
 	patchHandlers do: [ :each | self addHandler: each to: bar ].
@@ -715,6 +750,13 @@ MRBarPlot >> series [
 	^ series
 ]
 
+{ #category : 'private - patches' }
+MRBarPlot >> slotAt: anIndex [
+	"Answer the part of the group at anIndex given to each series: its width shared by my series."
+
+	^ (self setting: width at: anIndex) / series size
+]
+
 { #category : 'axes' }
 MRBarPlot >> stickyValuesOn: anAxis [
 	"Answer the bottoms of my bars on my value axis: autoscaling adds no margin beyond them."
@@ -725,13 +767,9 @@ MRBarPlot >> stickyValuesOn: anAxis [
 
 { #category : 'private - patches' }
 MRBarPlot >> thicknessAt: anIndex [
-	"Answer the thickness of the bars of the group at anIndex: grouped, they share its width; stacked, each takes all of it."
+	"Answer the thickness of the bars of the group at anIndex: their slot less the bar gap, so that a stacked column is as wide as a bar of a group."
 
-	| groupWidth |
-	groupWidth := self setting: width at: anIndex.
-	^ stacked
-		  ifTrue: [ groupWidth ]
-		  ifFalse: [ groupWidth / series size ]
+	^ (self slotAt: anIndex) * (1 - barGap)
 ]
 
 { #category : 'accessing - options' }
