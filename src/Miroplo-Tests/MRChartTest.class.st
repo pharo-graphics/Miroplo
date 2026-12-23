@@ -8,6 +8,17 @@ Class {
 	#package : 'Miroplo-Tests'
 }
 
+{ #category : 'tests - zero lines' }
+MRChartTest >> chartWithNegativeBars [
+
+	| chart bars |
+	bars := MRBarPlot positions: #( 1 2 ).
+	bars addSeries: 'a' heightValues: #( 3 -2 ).
+	chart := MRChart new.
+	chart addPlotter: bars.
+	^ chart
+]
+
 { #category : 'tests - interaction' }
 MRChartTest >> click: aChart atData: aDataPoint [
 	"Click aChart, shown in a headless space, at a point given in data coordinates, once it is laid out."
@@ -217,6 +228,17 @@ MRChartTest >> testHideYTicksKeepsTheXTicks [
 	chart hideYTicks.
 	self assert: (chart ticks noneSatisfy: [ :each | each axis = #y ]).
 	self assert: (chart ticks anySatisfy: [ :each | each axis = #x ])
+]
+
+{ #category : 'tests - zero lines' }
+MRChartTest >> testHideYZeroLineRemovesIt [
+
+	| chart |
+	chart := self chartWithNegativeBars.
+	chart
+		showYZeroLine;
+		hideYZeroLine.
+	self assertEmpty: chart plotArea zeroLines
 ]
 
 { #category : 'tests' }
@@ -499,6 +521,16 @@ MRChartTest >> testShowXTicksShowsOnlyTheXAxis [
 	self assert: chart ticks isNotEmpty
 ]
 
+{ #category : 'tests - zero lines' }
+MRChartTest >> testShowXZeroLineDrawsAVerticalLineAtZero [
+
+	| chart |
+	chart := MRChart new.
+	chart addPlotter: (MRLine x: #( -1 2 ) y: #( 1 2 )).
+	chart showXZeroLine.
+	self assert: (chart plotArea zeroLines collect: [ :each | each axis ] as: Array) equals: #( #x )
+]
+
 { #category : 'tests - ticks' }
 MRChartTest >> testShowYTicksShowsOnlyTheYAxis [
 
@@ -509,6 +541,18 @@ MRChartTest >> testShowYTicksShowsOnlyTheYAxis [
 		showYTicks.
 	self assert: (chart ticks allSatisfy: [ :each | each axis = #y ]).
 	self assert: chart ticks isNotEmpty
+]
+
+{ #category : 'tests - zero lines' }
+MRChartTest >> testShowYZeroLineDrawsAHorizontalLineAtZero [
+
+	| chart line |
+	chart := self chartWithNegativeBars.
+	chart showYZeroLine.
+	self assert: chart plotArea zeroLines size equals: 1.
+	line := chart plotArea zeroLines first.
+	self assert: line axis equals: #y.
+	self assert: line location equals: 0
 ]
 
 { #category : 'tests' }
@@ -722,6 +766,33 @@ MRChartTest >> testYTicksLabelsPlacesEachLabelAtItsNumber [
 			(0 -> 'low').
 			(5 -> 'middle').
 			(10 -> 'high') }
+]
+
+{ #category : 'tests - zero lines' }
+MRChartTest >> testZeroLineIsDrawnAboveThePatches [
+
+	| chart children |
+	chart := self chartWithNegativeBars.
+	chart showYZeroLine.
+	children := chart plotArea children asArray.
+	self assert: (children indexOf: chart plotArea zeroLines first) > (children indexOf: chart plotArea patches last)
+]
+
+{ #category : 'tests - zero lines' }
+MRChartTest >> testZeroLineOutsideTheLimitsIsNotDrawn [
+
+	| chart |
+	chart := self chartWithNegativeBars.
+	chart
+		yLimits: #( 1 5 );
+		showYZeroLine.
+	self assertEmpty: chart plotArea zeroLines
+]
+
+{ #category : 'tests - zero lines' }
+MRChartTest >> testZeroLinesAreHiddenByDefault [
+
+	self assertEmpty: self chartWithNegativeBars plotArea zeroLines
 ]
 
 { #category : 'tests - ticks' }

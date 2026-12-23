@@ -1,5 +1,5 @@
 "
-I am the inside of a `MRChart`: the white rectangle framed by the spines, where the patches of the plotters, the grid lines and the legend are shown, clipped to my bounds (`showChildren`). From bottom to top: the patches of the plotters asking for the grid over them (`MRPlotter>>isBelowGrid`, none by default), the grid lines, the other patches, then the legend. My `MRPlotAreaLayout` places the patches where their data are.
+I am the inside of a `MRChart`: the white rectangle framed by the spines, where the patches of the plotters, the grid lines and the legend are shown, clipped to my bounds (`showChildren`). From bottom to top: the patches of the plotters asking for the grid over them (`MRPlotter>>isBelowGrid`, none by default), the grid lines, the other patches, the zero lines (`MRZeroLine`), then the legend. My `MRPlotAreaLayout` places the patches where their data are.
 
 ## Examples
 
@@ -10,7 +10,7 @@ MRPlotArea instanceOfHistogram
 ## Usage
 
 1. `MRChart>>initialize` creates me and gives me its `MRDataTransform`.
-2. `MRChart>>rebuild` gives me the patches of its plotters (`patches:`), its legend (`legend:`) and its grid lines (`gridLines:`), replacing the previous ones.
+2. `MRChart>>rebuild` gives me the patches of its plotters (`patches:`), its legend (`legend:`) its grid lines (`gridLines:`) and its zero lines (`zeroLines:`), replacing the previous ones.
 "
 Class {
 	#name : 'MRPlotArea',
@@ -21,7 +21,8 @@ Class {
 		'transform',
 		'patches',
 		'legend',
-		'gridLines'
+		'gridLines',
+		'zeroLines'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -67,6 +68,7 @@ MRPlotArea >> initialize [
 	super initialize.
 	patches := #(  ).
 	gridLines := #(  ).
+	zeroLines := #(  ).
 	self
 		layout: MRPlotAreaLayout new;
 		background: Color white;
@@ -88,6 +90,13 @@ MRPlotArea >> legend: aLegendOrNil [
 ]
 
 { #category : 'accessing' }
+MRPlotArea >> lines [
+	"Answer the lines across me: my grid lines and my zero lines."
+
+	^ gridLines , zeroLines
+]
+
+{ #category : 'accessing' }
 MRPlotArea >> patches [
 
 	^ patches
@@ -103,11 +112,25 @@ MRPlotArea >> patches: aCollectionOfPatches [
 
 { #category : 'private - children' }
 MRPlotArea >> showChildren [
-	"Show the patches of the plotters asking for the grid over them, my grid lines, the other patches above them, then my legend above them all."
+	"Show the patches of the plotters asking for the grid over them, my grid lines, the other patches above them, my zero lines, then my legend above them all."
 
 	| isBelow |
 	isBelow := [ :each | each plotter isNotNil and: [ each plotter isBelowGrid ] ].
 	self removeChildren.
-	self addChildren: (patches select: isBelow) , gridLines , (patches reject: isBelow).
+	self addChildren: (patches select: isBelow) , gridLines , (patches reject: isBelow) , zeroLines.
 	legend ifNotNil: [ self addChild: legend ]
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> zeroLines [
+
+	^ zeroLines
+]
+
+{ #category : 'accessing' }
+MRPlotArea >> zeroLines: aCollectionOfZeroLines [
+	"Show aCollectionOfZeroLines instead of my current ones, above the patches."
+
+	zeroLines := aCollectionOfZeroLines asArray.
+	self showChildren
 ]

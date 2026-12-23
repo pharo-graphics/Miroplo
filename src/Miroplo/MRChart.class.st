@@ -26,7 +26,7 @@ MRChart instanceLinePlotType
 
 1. `MRFigure>>rows:columns:chartClass:` creates me, or I am built apart and placed with `MRFigure>>chartAtRow:column:put:`; I can also be shown alone.
 2. `addPlotter:` adds a plotter created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRFillBetween class>>x:y1:y2:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
-3. When a plotter changes, it sends me `plotterChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) and, after `grid: true`, grid lines (`MRGridLine`).
+3. When a plotter changes, it sends me `plotterChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) after `grid: true`, grid lines (`MRGridLine`) and, after `showXZeroLine` or `showYZeroLine`, zero lines (`MRZeroLine`).
 4. `MRChartLayout` computes my plot bounds from the size of my tick labels, title and color bars, which gives its extent to my data transform.
 
 - Nil limits mean autoscaling, and a tick formatter is a block answering the label of a value.
@@ -64,7 +64,9 @@ Class {
 		'colorBars',
 		'plotters',
 		'xTicksVisible',
-		'yTicksVisible'
+		'yTicksVisible',
+		'xZeroLineVisible',
+		'yZeroLineVisible'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -224,7 +226,13 @@ MRChart class >> parametersOn: aBuilder [
 		option: true send: #showYTicks;
 		option: false send: #hideYTicks;
 		default: true;
-		help: 'Show or hide the ticks of the y axis, mark and label.'
+		help: 'Show or hide the ticks of the y axis, mark and label.'.
+	(aBuilder boolean: #yZeroLineShown)
+		label: 'Y zero line';
+		option: true send: #showYZeroLine;
+		option: false send: #hideYZeroLine;
+		default: false;
+		help: 'Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down.'
 ]
 
 { #category : 'plotting' }
@@ -400,9 +408,23 @@ MRChart >> hideXTicks [
 ]
 
 { #category : 'options' }
+MRChart >> hideXZeroLine [
+
+	xZeroLineVisible := false.
+	self rebuild
+]
+
+{ #category : 'options' }
 MRChart >> hideYTicks [
 
 	yTicksVisible := false.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> hideYZeroLine [
+
+	yZeroLineVisible := false.
 	self rebuild
 ]
 
@@ -430,7 +452,7 @@ MRChart >> initialize [
 
 { #category : 'initialization' }
 MRChart >> initializeAxisSettings [
-	"Make both axes linear, with limits computed from the data and visible ticks chosen for them."
+	"Make both axes linear, with limits computed from the data and visible ticks chosen for them, and no zero line."
 
 	xScale := #linear.
 	yScale := #linear.
@@ -442,6 +464,8 @@ MRChart >> initializeAxisSettings [
 	yTicks := MRAutomaticTicks new.
 	xTicksVisible := true.
 	yTicksVisible := true.
+	xZeroLineVisible := false.
+	yZeroLineVisible := false.
 	xTickFormatter := self defaultTickFormatter.
 	yTickFormatter := self defaultTickFormatter
 ]
@@ -498,6 +522,12 @@ MRChart >> legend [
 MRChart >> legendElement [
 
 	^ plotArea legend
+]
+
+{ #category : 'private - building' }
+MRChart >> limits: aPairOfLimits include: aNumber [
+
+	^ aNumber between: aPairOfLimits min and: aPairOfLimits max
 ]
 
 { #category : 'private - building' }
@@ -606,6 +636,17 @@ MRChart >> newTransform [
 	^ MRDataTransform new
 ]
 
+{ #category : 'private - building' }
+MRChart >> newZeroLines [
+	"Answer a line at 0 for each axis whose zero line is shown and whose limits include 0."
+
+	| lines |
+	lines := OrderedCollection new.
+	(xZeroLineVisible and: [ self limits: transform xLimits include: 0 ]) ifTrue: [ lines add: (MRZeroLine axis: #x location: 0) ].
+	(yZeroLineVisible and: [ self limits: transform yLimits include: 0 ]) ifTrue: [ lines add: (MRZeroLine axis: #y location: 0) ].
+	^ lines
+]
+
 { #category : 'plotting' }
 MRChart >> nextColors: anInteger [
 	"Answer the next anInteger colors of my palette."
@@ -671,7 +712,7 @@ MRChart >> plotters [
 
 { #category : 'private - building' }
 MRChart >> rebuild [
-	"Recompute my scales and limits from my plotters, then show their patches, my legend, my ticks, my grid and my color bars."
+	"Recompute my scales and limits from my plotters, then show their patches, my legend, my ticks, my grid, my zero lines and my color bars."
 
 	| patches |
 	self updateScales.
@@ -686,6 +727,7 @@ MRChart >> rebuild [
 	self showLegend: self newLegend.
 	self rebuildTicks.
 	plotArea gridLines: self newGridLines.
+	plotArea zeroLines: self newZeroLines.
 	colorBars do: [ :each | each refresh ]
 ]
 
@@ -729,9 +771,25 @@ MRChart >> showXTicks [
 ]
 
 { #category : 'options' }
+MRChart >> showXZeroLine [
+	"Draw a vertical line at the value 0 of the x axis, above the patches, when 0 is within my x limits."
+
+	xZeroLineVisible := true.
+	self rebuild
+]
+
+{ #category : 'options' }
 MRChart >> showYTicks [
 
 	yTicksVisible := true.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> showYZeroLine [
+	"Draw a horizontal line at the value 0 of the y axis, above the patches, when 0 is within my y limits: the base of bars going up and down."
+
+	yZeroLineVisible := true.
 	self rebuild
 ]
 

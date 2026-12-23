@@ -9,7 +9,7 @@ MRGridLine instanceVertical
 
 ## Design Rationale
 
-- I am drawn above the patches and below the legend, and I do not receive mouse events, so I never hide a patch from interaction handlers.
+- I am drawn below the patches, except the ones of plotters answering true to `MRPlotter>>isBelowGrid` (see `MRPlotArea>>showChildren`), and below the legend, and I do not receive mouse events, so I never hide a patch from interaction handlers.
 
 ## Usage
 
@@ -55,10 +55,10 @@ MRGridLine >> axis [
 
 { #category : 'accessing' }
 MRGridLine >> boundsWith: aTransform in: anExtent [
-	"Answer my bounds in a plot area of anExtent: a line 0.8 point wide across the plot area at my location."
+	"Answer my bounds in a plot area of anExtent: a line across the plot area at my location, as wide as my lineWidth in points."
 
 	| width position |
-	width := 0.8 * MRPlotter pixelsPerPoint.
+	width := self lineWidth * MRPlotter pixelsPerPoint.
 	axis = #x ifTrue: [
 		position := (aTransform pointFor: location @ aTransform yLimits first) x.
 		^ position - (width / 2) @ 0 extent: width @ anExtent y ].
@@ -77,6 +77,13 @@ MRGridLine >> initialize [
 			 b: 176
 			 range: 255);
 		preventMouseEvents
+]
+
+{ #category : 'accessing' }
+MRGridLine >> lineWidth [
+	"Answer my width in points."
+
+	^ 0.8
 ]
 
 { #category : 'accessing' }

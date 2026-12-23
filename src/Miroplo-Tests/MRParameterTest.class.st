@@ -49,6 +49,17 @@ MRParameterTest >> testBooleanShowsBothValues [
 ]
 
 { #category : 'tests' }
+MRParameterTest >> testChartDescribesItsZeroLine [
+
+	| parameter chart |
+	parameter := MRChart parameters detect: [ :each | each name = #yZeroLineShown ].
+	chart := MRChart new.
+	chart addPlotter: (MRLine x: #( 1 2 ) y: #( -1 1 )).
+	parameter applyValue: true to: chart.
+	self assert: chart plotArea zeroLines size equals: 1
+]
+
+{ #category : 'tests' }
 MRParameterTest >> testChoiceShowsAllItsValues [
 
 	self assert: (self parameterNamed: #arrangement of: MRBarPlot) shownValues equals: #( #grouped #stacked )

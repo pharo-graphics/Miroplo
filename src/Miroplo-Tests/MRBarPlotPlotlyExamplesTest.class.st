@@ -115,6 +115,14 @@ MRBarPlotPlotlyExamplesTest >> testIndividualWidthsGivesEachBarItsWidth [
 ]
 
 { #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testRelativeShowsTheZeroLine [
+
+	| chart |
+	chart := self chartOf: MRBarPlotPlotlyExamples exampleRelative.
+	self assert: chart plotArea zeroLines size equals: 1
+]
+
+{ #category : 'tests' }
 MRBarPlotPlotlyExamplesTest >> testRelativeStacksTheFourTraces [
 
 	self assert: (self barsOf: MRBarPlotPlotlyExamples exampleRelative) size equals: 16

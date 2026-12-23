@@ -658,7 +658,7 @@ MRBarPlot >> managedTicksOn: anAxis [
 
 { #category : 'private - patches' }
 MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
-	"Answer the bar of aSeries at anIndex, from its start on the position axis to start + thickness and from its base to base + height."
+	"Answer the bar of aSeries at anIndex, from its start on the position axis to start + thickness and from its base to base + height. A bar of height 0 is hidden: it has no area, and its outline would draw a line on the axis or on the bar below."
 
 	| thickness start base height bar |
 	thickness := self thicknessAt: anIndex.
@@ -677,6 +677,7 @@ MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
 			        (self oriented: start + thickness @ (base + height)) });
 		       yourself.
 	self paint: bar series: aSeriesIndex at: anIndex.
+	height isZero ifTrue: [ bar visibility: BlVisibility hidden ].
 	patchHandlers do: [ :each | self addHandler: each to: bar ].
 	^ bar
 ]

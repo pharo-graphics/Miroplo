@@ -432,7 +432,7 @@ MRBarPlotPlotlyExamples class >> exampleIndividualWidths [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleRelative [
-	"Plotly: Bar Chart with Relative Barmode. Not reproduced yet: Plotly stacks the positive values up from 0 and the negative ones down from 0; beStacked puts each series on the end of the previous one, whatever its sign. Missing too: the titles of the axes."
+	"Plotly: Bar Chart with Relative Barmode. The line at 0 is Plotly's zero line. Not reproduced yet: Plotly stacks the positive values up from 0 and the negative ones down from 0; beStacked puts each series on the end of the previous one, whatever its sign. Missing too: the titles of the axes."
 
 	<example>
 	| bars chart figure |
@@ -442,6 +442,7 @@ MRBarPlotPlotlyExamples class >> exampleRelative [
 	chart
 		addPlotter: bars;
 		title: 'Relative Barmode';
+		showYZeroLine;
 		legend.
 
 	figure := MRFigure new.

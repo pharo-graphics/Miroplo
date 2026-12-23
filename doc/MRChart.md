@@ -28,6 +28,7 @@ chart
 | Y scale | `yScale:` | `#linear` | Set #linear or #log. |
 | X ticks | `hideXTicks, showXTicks` | `true` | Show or hide the ticks of the x axis, mark and label. |
 | Y ticks | `hideYTicks, showYTicks` | `true` | Show or hide the ticks of the y axis, mark and label. |
+| Y zero line | `hideYZeroLine, showYZeroLine` | `false` | Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down. |
 
 ### Title
 
@@ -84,3 +85,11 @@ Show or hide the ticks of the y axis, mark and label. Shown on `basePenguinMasse
 | `hideYTicks` | `showYTicks` |
 | --- | --- |
 | ![false](images/MRChart-yTicksShown-false.png) | ![true](images/MRChart-yTicksShown-true.png) |
+
+### Y zero line
+
+Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down. Shown on `basePenguinMasses`.
+
+| `hideYZeroLine` | `showYZeroLine` |
+| --- | --- |
+| ![false](images/MRChart-yZeroLineShown-false.png) | ![true](images/MRChart-yZeroLineShown-true.png) |

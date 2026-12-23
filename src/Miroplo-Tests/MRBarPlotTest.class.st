@@ -594,7 +594,7 @@ MRBarPlotTest >> testOneHeightIsSharedByAllBars [
 		equals: #( 2 2 2 )
 ]
 
-{ #category : 'tests - bugs' }
+{ #category : 'tests - stacking' }
 MRBarPlotTest >> testOutlinedBarOfZeroHeightIsNotDrawn [
 	"An outlined bar of height 0 has no area: its outline would be drawn as a line on the axis or on the bar below."
 
