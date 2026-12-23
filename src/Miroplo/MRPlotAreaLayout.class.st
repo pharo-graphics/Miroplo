@@ -32,7 +32,7 @@ MRPlotAreaLayout class >> instanceOfHistogram [
 
 { #category : 'layout' }
 MRPlotAreaLayout >> layout: aPlotArea in: aRectangle context: aBlElementBoundsUpdater [
-	"Place each patch where its data coordinates are, each grid and zero line at its location, each annotation around its patch, and the legend in the upper right corner."
+	"Place each patch where its data coordinates are, each grid and zero line at its location, each annotation around its patch, and the legend in its corner."
 
 	aPlotArea patches do: [ :each | each applyLayoutIn: each pixelBounds context: aBlElementBoundsUpdater ].
 	aPlotArea lines do: [ :each |
@@ -40,7 +40,7 @@ MRPlotAreaLayout >> layout: aPlotArea in: aRectangle context: aBlElementBoundsUp
 	aPlotArea annotations do: [ :each | each placeIn: aBlElementBoundsUpdater ].
 	aPlotArea legend ifNotNil: [ :legend |
 		legend
-			applyLayoutIn: (aPlotArea measuredExtent x - legend measuredExtent x - 6 @ 6 extent: legend measuredExtent)
+			applyLayoutIn: ((legend originIn: aPlotArea measuredExtent margin: 6) extent: legend measuredExtent)
 			context: aBlElementBoundsUpdater ]
 ]
 

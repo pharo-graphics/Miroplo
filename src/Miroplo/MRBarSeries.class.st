@@ -12,6 +12,7 @@ MRBarSeries instanceBillDepths
 - I hold what describes my measure; my plot holds the layout (width of the groups, bottom, stacking, orientation).
 - I take one form per message: `color:` for all my bars, `colors:` for one each; `label:` for one legend entry, `labels:` for one per bar, a label starting with an underscore being hidden.
 - Without a color, my bars take the color my plot gets from the palette of its chart for me.
+- `alpha:` gives my bars, outline included, their own opacity; without it they take the one of my plot (`MRPlotter>>alpha:`).
 
 ## Usage
 
@@ -36,7 +37,8 @@ Class {
 		'labels',
 		'edgeColor',
 		'lineWidth',
-		'texts'
+		'texts',
+		'alpha'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -80,6 +82,22 @@ MRBarSeries class >> plot: aBarPlot label: aStringOrNil heights: aCollectionOfNu
 		  yourself
 ]
 
+{ #category : 'accessing' }
+MRBarSeries >> alpha [
+	"Answer my opacity, or the one of my plot when I have none of my own."
+
+	^ alpha ifNil: [ plot alpha ]
+]
+
+{ #category : 'accessing' }
+MRBarSeries >> alpha: aNumber [
+	"Set the opacity of my bars, from 0 to 1, instead of the one of my plot."
+
+	(aNumber between: 0 and: 1) ifFalse: [ self error: 'An alpha is an opacity, from 0 to 1' ].
+	alpha := aNumber.
+	plot refresh
+]
+
 { #category : 'accessing - style' }
 MRBarSeries >> color [
 
@@ -101,6 +119,16 @@ MRBarSeries >> colorAt: anIndex default: aColor [
 
 	colors ifNotNil: [ ^ colors at: anIndex ].
 	^ color ifNil: [ aColor ]
+]
+
+{ #category : 'accessing' }
+MRBarSeries >> colorOf: aColor [
+	"Answer aColor made transparent by my alpha, or by the one of my plot when I have none."
+
+	alpha ifNil: [ ^ plot colorOf: aColor ].
+	^ aColor isTransparent
+		  ifTrue: [ aColor ]
+		  ifFalse: [ aColor alpha: alpha ]
 ]
 
 { #category : 'accessing - style' }

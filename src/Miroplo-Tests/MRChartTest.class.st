@@ -15,6 +15,21 @@ MRChartTest >> boundsOf: anElement [
 	^ anElement bounds inParent asRectangle
 ]
 
+{ #category : 'helpers' }
+MRChartTest >> chartWithLegend [
+
+	| chart bars |
+	chart := self newChart.
+	bars := MRBarPlot positions: #( 1 2 3 ).
+	bars
+		addSeries: 'Apples' heightValues: #( 3 5 2 );
+		addSeries: 'Pears' heightValues: #( 4 1 6 ).
+	chart
+		addPlotter: bars;
+		legend.
+	^ chart
+]
+
 { #category : 'tests - tick label angle' }
 MRChartTest >> chartWithLongXTickLabels [
 
@@ -43,6 +58,13 @@ MRChartTest >> click: aChart atData: aDataPoint [
 	aChart inNewHeadlessSpaceDo: [ :space |
 		space settle.
 		aChart eventSimulator clickAt: aChart plotBounds origin + (aChart dataTransform pointFor: aDataPoint) ]
+]
+
+{ #category : 'helpers' }
+MRChartTest >> legendBoundsOf: aChart [
+
+	aChart forceLayout.
+	^ self boundsOf: aChart plotArea legend
 ]
 
 { #category : 'tests' }
@@ -340,6 +362,53 @@ MRChartTest >> testInstanceStackedBarsStartOnTheTopsOfThePreviousOnes [
 	| patches |
 	patches := MRChart instanceStackedBars plotters first patches.
 	self assert: patches fourth dataBounds origin y equals: patches first dataBounds corner y
+]
+
+{ #category : 'tests - legend location' }
+MRChartTest >> testLegendInTheLowerLeftCorner [
+
+	| chart bounds |
+	chart := self chartWithLegend.
+	chart legendLocation: #lowerLeft.
+	bounds := self legendBoundsOf: chart.
+	self assert: bounds left equals: 6.
+	self assert: bounds bottom equals: chart plotArea height - 6
+]
+
+{ #category : 'tests - legend location' }
+MRChartTest >> testLegendInTheLowerRightCorner [
+
+	| chart bounds |
+	chart := self chartWithLegend.
+	chart legendLocation: #lowerRight.
+	bounds := self legendBoundsOf: chart.
+	self assert: bounds corner equals: chart plotArea extent - 6
+]
+
+{ #category : 'tests - legend location' }
+MRChartTest >> testLegendInTheUpperLeftCorner [
+
+	| chart bounds |
+	chart := self chartWithLegend.
+	chart legendLocation: #upperLeft.
+	bounds := self legendBoundsOf: chart.
+	self assert: bounds origin equals: 6 @ 6
+]
+
+{ #category : 'tests - legend location' }
+MRChartTest >> testLegendIsInTheUpperRightCornerByDefault [
+
+	| chart bounds |
+	chart := self chartWithLegend.
+	bounds := self legendBoundsOf: chart.
+	self assert: bounds top equals: 6.
+	self assert: bounds right equals: chart plotArea width - 6
+]
+
+{ #category : 'tests - legend location' }
+MRChartTest >> testLegendLocationIsUpperRightByDefault [
+
+	self assert: self newChart legendLocation equals: #upperRight
 ]
 
 { #category : 'tests' }
@@ -712,6 +781,16 @@ MRChartTest >> testTurnedXTickLabelsMakeRoomBelowThePlot [
 	chart forceLayout.
 	self assert: chart plotBounds bottom < bottom.
 	(self tickLabelBoundsOn: #x of: chart) do: [ :each | self assert: each bottom <= chart height ]
+]
+
+{ #category : 'tests - errors' }
+MRChartTest >> testUnknownLegendLocationRaisesError [
+
+	self
+		should: [ self newChart legendLocation: #center ]
+		raise: Error
+		withExceptionDo: [ :error |
+		self assert: error messageText equals: 'A legend location is one of #upperRight #upperLeft #lowerLeft #lowerRight' ]
 ]
 
 { #category : 'tests - interaction' }

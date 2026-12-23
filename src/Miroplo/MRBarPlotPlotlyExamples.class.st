@@ -122,19 +122,21 @@ MRBarPlotPlotlyExamples class >> basePlotlyGroupedDirectLabels [
 		addSeries: 'second' heightValues: #( 24 16 20 );
 		showValues.
 	bars series first
-		color: ((Color
-			  r: 158
-			  g: 202
-			  b: 225
-			  range: 255) alpha: 0.5);
+		color: (Color
+			 r: 158
+			 g: 202
+			 b: 225
+			 range: 255);
+		alpha: 0.5;
 		edgeColor: edge;
 		lineWidth: 1.5.
 	bars series second
-		color: ((Color
-			  r: 58
-			  g: 200
-			  b: 225
-			  range: 255) alpha: 0.5);
+		color: (Color
+			 r: 58
+			 g: 200
+			 b: 225
+			 range: 255);
+		alpha: 0.5;
 		edgeColor: edge;
 		lineWidth: 1.5.
 	^ bars
@@ -315,7 +317,7 @@ MRBarPlotPlotlyExamples class >> exampleBasic [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
-	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Missing: the size and color of the tick labels, the legend at the top left."
+	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Missing: the size and color of the tick labels."
 
 	<example>
 	| bars chart figure |
@@ -326,6 +328,7 @@ MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
 		addPlotter: bars;
 		title: 'US Export of Plastic Scrap';
 		yLabel: 'USD (millions)';
+		legendLocation: #upperLeft;
 		legend.
 
 	figure := MRFigure new.
@@ -371,7 +374,7 @@ MRBarPlotPlotlyExamples class >> exampleGrouped [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleGroupedDirectLabels [
-	"Plotly: Grouped Bar Chart with Direct Labels. Complete: the values are written above the bars; the opacity of each trace is in its color, since alpha: is the same for all the series of a plot."
+	"Plotly: Grouped Bar Chart with Direct Labels. Complete: the values are written above the bars, and each trace has its opacity, as Plotly's marker opacity, outline included."
 
 	<example>
 	| bars chart figure |

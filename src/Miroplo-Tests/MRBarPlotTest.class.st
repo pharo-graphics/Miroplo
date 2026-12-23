@@ -11,6 +11,14 @@ Class {
 	#package : 'Miroplo-Tests'
 }
 
+{ #category : 'helpers' }
+MRBarPlotTest >> alphasOf: aBars series: anIndex [
+
+	^ (aBars patches
+		   select: [ :each | each dataset = anIndex ]
+		   thenCollect: [ :each | each background paint color alpha roundTo: 0.01 ]) asSet
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> bars [
 	"Three bars at 1, 2 and 3, 4, 5 and 6 high."
@@ -633,6 +641,15 @@ MRBarPlotTest >> testNegativeBarGapRaisesError [
 		withExceptionDo: [ :error | self assert: error messageText equals: 'The bar gap is a fraction of a slot, from 0 to less than 1' ]
 ]
 
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testNegativeSeriesAlphaRaisesError [
+
+	self
+		should: [ self twoSeriesBars series first alpha: -0.1 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'An alpha is an opacity, from 0 to 1' ]
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testNegativeWidthWithEdgeAlignEndsTheBarsAtTheirPositions [
 
@@ -743,6 +760,46 @@ MRBarPlotTest >> testResults [
 	bars := self bars.
 	self assert: bars positions equals: #( 1 2 3 ).
 	self assert: bars series first heights equals: #( 4 5 6 )
+]
+
+{ #category : 'tests - alpha' }
+MRBarPlotTest >> testSeriesAlpha [
+
+	| bars |
+	bars := self twoSeriesBars.
+	bars series first alpha: 0.5.
+	self assert: (self alphasOf: bars series: 1) equals: #( 0.5 ) asSet.
+	self assert: (self alphasOf: bars series: 2) equals: #( 1.0 ) asSet
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testSeriesAlphaAboveOneRaisesError [
+
+	self
+		should: [ self twoSeriesBars series first alpha: 1.5 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'An alpha is an opacity, from 0 to 1' ]
+]
+
+{ #category : 'tests - alpha' }
+MRBarPlotTest >> testSeriesAlphaColorsItsLegendSwatch [
+
+	| bars swatch |
+	bars := self twoSeriesBars.
+	bars series first alpha: 0.5.
+	swatch := bars legendEntries first value.
+	self assert: (swatch background paint color alpha roundTo: 0.01) equals: 0.5
+]
+
+{ #category : 'tests - alpha' }
+MRBarPlotTest >> testSeriesAlphaOverridesThePlotAlpha [
+
+	| bars |
+	bars := self twoSeriesBars.
+	bars alpha: 0.3.
+	bars series first alpha: 0.6.
+	self assert: (self alphasOf: bars series: 1) equals: #( 0.6 ) asSet.
+	self assert: (self alphasOf: bars series: 2) equals: #( 0.3 ) asSet
 ]
 
 { #category : 'tests' }
@@ -983,5 +1040,16 @@ MRBarPlotTest >> twoSeriesAtZero [
 	bars
 		addSeries: 'a' heightValues: #( 1 );
 		addSeries: 'b' heightValues: #( 2 ).
+	^ bars
+]
+
+{ #category : 'helpers' }
+MRBarPlotTest >> twoSeriesBars [
+
+	| bars |
+	bars := MRBarPlot positions: #( 1 2 ).
+	bars
+		addSeries: 'a' heightValues: #( 3 4 );
+		addSeries: 'b' heightValues: #( 5 6 ).
 	^ bars
 ]

@@ -158,6 +158,13 @@ MRPlotter >> allPatches [
 	^ patches
 ]
 
+{ #category : 'accessing' }
+MRPlotter >> alpha [
+	"Answer the opacity of my patches, from 0 to 1."
+
+	^ alpha ifNil: [ 1 ]
+]
+
 { #category : 'accessing - style' }
 MRPlotter >> alpha: aNumberOrNil [
 	"Set the opacity of my patches, between 0 and 1 (nil for opaque)."

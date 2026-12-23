@@ -54,6 +54,12 @@ MRBarPlotPlotlyExamplesTest >> testColoredAndStyledLeavesGapsBetweenAndWithinGro
 ]
 
 { #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testColoredAndStyledShowsItsLegendInTheUpperLeftCorner [
+
+	self assert: (self chartOf: MRBarPlotPlotlyExamples exampleColoredAndStyled) legendLocation equals: #upperLeft
+]
+
+{ #category : 'tests' }
 MRBarPlotPlotlyExamplesTest >> testColoredAndStyledTitlesItsYAxis [
 
 	self assert: (self chartOf: MRBarPlotPlotlyExamples exampleColoredAndStyled) yLabel equals: 'USD (millions)'
@@ -69,6 +75,14 @@ MRBarPlotPlotlyExamplesTest >> testDirectLabelsOutlinesTheBars [
 		 g: 48
 		 b: 107
 		 range: 255)
+]
+
+{ #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testGroupedDirectLabelsGivesEachTraceItsOpacity [
+
+	| bars |
+	bars := MRBarPlotPlotlyExamples basePlotlyGroupedDirectLabels.
+	self assert: (bars series collect: [ :each | each alpha ] as: Array) equals: #( 0.5 0.5 )
 ]
 
 { #category : 'tests' }

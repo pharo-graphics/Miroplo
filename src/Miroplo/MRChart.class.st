@@ -18,7 +18,7 @@ MRChart instanceLinePlotType
 - Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
 - My scales follow my plotters (`MRPlotter>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. A plotter can also turn an axis around (`MRPlotter>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
 - Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where a plotter manages them (`MRPlotter>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.
-- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap.
+- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap. `legendLocation:` puts my legend in another corner of my plot area.
 - The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
 - I have one slot per setting, hence many slots.
 
@@ -69,7 +69,8 @@ Class {
 		'yZeroLineVisible',
 		'xLabelElement',
 		'yLabelElement',
-		'xTickLabelAngle'
+		'xTickLabelAngle',
+		'legendLocation'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -495,6 +496,7 @@ MRChart >> initializeSettings [
 	colorBars := OrderedCollection new.
 	ticks := #(  ).
 	showLegend := false.
+	legendLocation := #upperRight.
 	showGrid := false.
 	self initializeAxisSettings.
 	palette := MRPalette default.
@@ -553,6 +555,22 @@ MRChart >> legend [
 MRChart >> legendElement [
 
 	^ plotArea legend
+]
+
+{ #category : 'accessing' }
+MRChart >> legendLocation [
+
+	^ legendLocation
+]
+
+{ #category : 'options' }
+MRChart >> legendLocation: aSymbol [
+	"Show my legend in a corner of my plot area: #upperRight (the default), #upperLeft, #lowerLeft or #lowerRight."
+
+	(#( #upperRight #upperLeft #lowerLeft #lowerRight ) includes: aSymbol) ifFalse: [
+		self error: 'A legend location is one of #upperRight #upperLeft #lowerLeft #lowerRight' ].
+	legendLocation := aSymbol.
+	self rebuild
 ]
 
 { #category : 'private - building' }
@@ -638,7 +656,9 @@ MRChart >> newLegend [
 	showLegend ifFalse: [ ^ nil ].
 	entries := plotters flatCollect: [ :each | each legendEntries ].
 	entries ifEmpty: [ ^ nil ].
-	^ MRLegend entries: entries
+	^ (MRLegend entries: entries)
+		  location: legendLocation;
+		  yourself
 ]
 
 { #category : 'private - building' }

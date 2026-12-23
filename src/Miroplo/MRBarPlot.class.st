@@ -798,9 +798,9 @@ MRBarPlot >> paint: anElement series: aSeriesIndex at: anIndex [
 
 	| aSeries |
 	aSeries := series at: aSeriesIndex.
-	anElement background: (self colorOf: (aSeries colorAt: anIndex default: (self paletteColorOf: aSeriesIndex))).
+	anElement background: (aSeries colorOf: (aSeries colorAt: anIndex default: (self paletteColorOf: aSeriesIndex))).
 	aSeries edgeColor ifNotNil: [ :edge |
-		anElement border: (BlBorder paint: (self colorOf: edge) width: aSeries lineWidth * self class pixelsPerPoint) ]
+		anElement border: (BlBorder paint: (aSeries colorOf: edge) width: aSeries lineWidth * self class pixelsPerPoint) ]
 ]
 
 { #category : 'private - style' }

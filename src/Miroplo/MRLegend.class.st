@@ -10,13 +10,17 @@ MRLegend instanceTwoEntries
 ## Usage
 
 1. `MRChart>>newLegend` creates me with `entries:` once `MRChart>>legend` was sent, from the `legendEntries` of its plotters.
-2. `MRPlotArea>>legend:` shows me, and the chart replaces me at each rebuild.
+2. The chart gives me its `legendLocation`, the corner of the plot area I am shown in, and `MRPlotArea>>legend:` shows me; `MRPlotAreaLayout` places me with `originIn:margin:`.
+3. The chart replaces me at each rebuild.
 "
 Class {
 	#name : 'MRLegend',
 	#superclass : 'BlElement',
 	#traits : 'TMRLiveInspection',
 	#classTraits : 'TMRLiveInspection classTrait',
+	#instVars : [
+		'location'
+	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
 	#tag : 'Chart'
@@ -53,6 +57,7 @@ MRLegend >> entries: aCollectionOfAssociations [
 MRLegend >> initialize [
 
 	super initialize.
+	location := #upperRight.
 	self
 		layout: (BlLinearLayout vertical cellSpacing: 3);
 		padding: (BlInsets all: 5);
@@ -68,6 +73,33 @@ MRLegend >> initialize [
 MRLegend >> labels [
 
 	^ self children collect: [ :each | each children second text asString ]
+]
+
+{ #category : 'accessing' }
+MRLegend >> location [
+	"Answer the corner of the plot area I am shown in: #upperRight, #upperLeft, #lowerLeft or #lowerRight."
+
+	^ location
+]
+
+{ #category : 'accessing' }
+MRLegend >> location: aSymbol [
+
+	location := aSymbol
+]
+
+{ #category : 'layout' }
+MRLegend >> originIn: anExtent margin: aNumber [
+	"Answer my top left corner in a plot area of anExtent, aNumber away from the sides of my corner. I must be measured."
+
+	| left top |
+	left := (#( #upperLeft #lowerLeft ) includes: location)
+		        ifTrue: [ aNumber ]
+		        ifFalse: [ anExtent x - self measuredExtent x - aNumber ].
+	top := (#( #upperLeft #upperRight ) includes: location)
+		       ifTrue: [ aNumber ]
+		       ifFalse: [ anExtent y - self measuredExtent y - aNumber ].
+	^ left @ top
 ]
 
 { #category : 'accessing' }
