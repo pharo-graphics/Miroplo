@@ -1,6 +1,8 @@
 "
 I am the Miroplo studio: I let a user see how a chart is defined. I list the plotters that have base examples and their base examples; I show the summary of the chosen plotter, a form with an editor per parameter of the chart, the plot and each part of the plot, the chart drawn and the code building it. Each edit draws the chart again and updates the code; Reset drops all the changes and Copy code copies the code.
 
+With ""My data"", the user draws their own data instead of an example: I show a code pane, filled with the data of the example as an array of rows, and Apply draws the rows written there, keeping the changes of the form. Only plotters that read tables (`MRPlotter class>>readsTables`, bar plots for now) offer it.
+
 ## Examples
 
 ```
@@ -11,7 +13,8 @@ MRStudioPresenter exampleStudio
 
 - I am built entirely on the descriptions of the classes (`TMRDescribed`, `MRParameter`), as the layout studio of Laymina (`LmLayoutStudioPresenter`) is built on its layout classes: a newly described plotter appears without changing me.
 - The state is an `MRChartConfiguration`: I replay its changes on a new chart at each edit, and the code I show is its `code`.
-- The form is built again when the example changes, since the number of parts (series) differs.
+- The form is built again when the example or the data changes, since the number of parts (series) differs.
+- The data pane and the example list take turns in one place: I keep that place as a layout (`dataLayout`) and swap them with `replace:with:`, so each keeps its state. A failed Apply (code that does not compile, or rows `MRBarPlot class>>table:` refuses) keeps the last chart and shows the message under the pane, without a dialog.
 
 ## Usage
 
@@ -31,7 +34,14 @@ Class {
 		'resetButton',
 		'copyButton',
 		'configuration',
-		'chart'
+		'chart',
+		'exampleDataButton',
+		'myDataButton',
+		'dataLayout',
+		'dataPane',
+		'dataCode',
+		'applyButton',
+		'dataErrorLabel'
 	],
 	#category : 'Miroplo-Studio',
 	#package : 'Miroplo-Studio'
@@ -49,6 +59,24 @@ MRStudioPresenter class >> instanceOnBars [
 
 	<sampleInstance>
 	^ self new
+]
+
+{ #category : 'accessing' }
+MRStudioPresenter >> applyButton [
+
+	^ applyButton
+]
+
+{ #category : 'actions' }
+MRStudioPresenter >> applyData [
+	"Draw the rows the user wrote, keeping the changes. When they do not compile or are not a table, keep the chart and show why."
+
+	[ configuration table: (self class compiler evaluate: dataCode text) ]
+		on: Error
+		do: [ :error | ^ dataErrorLabel label: error messageText ].
+	dataErrorLabel label: ''.
+	self buildForm.
+	self refresh
 ]
 
 { #category : 'private' }
@@ -99,6 +127,8 @@ MRStudioPresenter >> connectPresenters [
 
 	plotterList whenSelectionChangedDo: [ :selection | selection selectedItem ifNotNil: [ :each | self plotterChosen: each ] ].
 	exampleList whenSelectionChangedDo: [ :selection | selection selectedItem ifNotNil: [ :each | self exampleChosen: each ] ].
+	myDataButton whenActivatedDo: [ self showMyData ].
+	exampleDataButton whenActivatedDo: [ self showExampleData ].
 	plotterList selectIndex: 1
 ]
 
@@ -108,16 +138,46 @@ MRStudioPresenter >> copyButton [
 	^ copyButton
 ]
 
+{ #category : 'accessing' }
+MRStudioPresenter >> dataCode [
+
+	^ dataCode
+]
+
+{ #category : 'accessing' }
+MRStudioPresenter >> dataErrorLabel [
+
+	^ dataErrorLabel
+]
+
+{ #category : 'accessing' }
+MRStudioPresenter >> dataLayout [
+
+	^ dataLayout
+]
+
+{ #category : 'accessing' }
+MRStudioPresenter >> dataPane [
+
+	^ dataPane
+]
+
 { #category : 'layout' }
 MRStudioPresenter >> defaultLayout [
-	"The plotters and their examples on the left, the form in the middle, the chart above its code on the right."
+	"The plotters, the data switch and the examples or the user's data on the left, the form in the middle, the chart above its code on the right."
 
 	^ SpPanedLayout newLeftToRight
-		  positionOfSlider: 220;
+		  positionOfSlider: 300;
 		  add: (SpBoxLayout newTopToBottom
 			   spacing: 6;
 			   add: plotterList;
-			   add: exampleList height: 120;
+			   add: (SpBoxLayout newLeftToRight
+				    spacing: 6;
+				    add: exampleDataButton expand: false;
+				    add: myDataButton expand: false;
+				    yourself)
+			   expand: false;
+			   add: dataLayout height: 220;
 			   add: summaryText height: 120;
 			   yourself);
 		  add: (SpPanedLayout newLeftToRight
@@ -174,9 +234,48 @@ MRStudioPresenter >> exampleChosen: aCompiledMethod [
 ]
 
 { #category : 'accessing' }
+MRStudioPresenter >> exampleDataButton [
+
+	^ exampleDataButton
+]
+
+{ #category : 'accessing' }
 MRStudioPresenter >> exampleList [
 
 	^ exampleList
+]
+
+{ #category : 'initialization' }
+MRStudioPresenter >> initializeDataPresenters [
+	"Create the switch between the example data and the user's data, and the pane where the user writes their data, shown instead of the examples."
+
+	exampleDataButton := self newRadioButton
+		                     label: 'Example data';
+		                     help: 'Draw the data of the base example chosen below.';
+		                     yourself.
+	myDataButton := self newRadioButton
+		                label: 'My data';
+		                help: 'Draw your own data, written as an array of rows. Only bar plots read tables for now.';
+		                yourself.
+	exampleDataButton associatedRadioButtons: { myDataButton }.
+	dataCode := self newCode.
+	applyButton := self newButton
+		               label: 'Apply';
+		               help:
+			               'Draw the chart of these rows: a header row naming the columns, then a category and one number per series in each row.';
+		               action: [ self applyData ];
+		               yourself.
+	dataErrorLabel := self newLabel.
+	dataPane := self newPresenter.
+	dataPane layout: (SpBoxLayout newTopToBottom
+		 spacing: 4;
+		 add: dataCode;
+		 add: applyButton expand: false;
+		 add: dataErrorLabel expand: false;
+		 yourself).
+	dataLayout := SpBoxLayout newTopToBottom
+		              add: exampleList;
+		              yourself
 ]
 
 { #category : 'initialization' }
@@ -200,14 +299,15 @@ MRStudioPresenter >> initializePresenters [
 		                 yourself.
 	resetButton := self newButton
 		               label: 'Reset';
-		               help: 'Drop all the changes: back to the base example.';
+		               help: 'Drop all the changes: back to the base example, or to my data.';
 		               action: [ self reset ];
 		               yourself.
 	copyButton := self newButton
 		              label: 'Copy code';
 		              help: 'Copy the code building the chart.';
 		              action: [ Clipboard clipboardText: configuration code ];
-		              yourself
+		              yourself.
+	self initializeDataPresenters
 ]
 
 { #category : 'initialization' }
@@ -217,6 +317,12 @@ MRStudioPresenter >> initializeWindow: aWindowPresenter [
 	aWindowPresenter
 		title: 'Miroplo studio';
 		initialExtent: 1300 @ 760
+]
+
+{ #category : 'accessing' }
+MRStudioPresenter >> myDataButton [
+
+	^ myDataButton
 ]
 
 { #category : 'private' }
@@ -232,7 +338,10 @@ MRStudioPresenter >> newEditorOf: aParameter at: aTarget [
 
 { #category : 'actions' }
 MRStudioPresenter >> plotterChosen: aClass [
+	"Show the examples of aClass; the user's data can be drawn only by plotters that read tables."
 
+	exampleDataButton state: true.
+	myDataButton enabled: aClass readsTables.
 	summaryText text: aClass summary.
 	exampleList items: aClass baseExamples asArray.
 	exampleList selectIndex: 1
@@ -269,6 +378,48 @@ MRStudioPresenter >> reset [
 MRStudioPresenter >> resetButton [
 
 	^ resetButton
+]
+
+{ #category : 'actions' }
+MRStudioPresenter >> showExampleData [
+	"Show the examples again, and draw the chosen one with the changes of the user."
+
+	(dataLayout children includes: dataPane) ifFalse: [ ^ self ].
+	configuration baseExample: exampleList selectedItem.
+	dataErrorLabel label: ''.
+	dataLayout replace: dataPane with: exampleList.
+	self buildForm.
+	self refresh
+]
+
+{ #category : 'actions' }
+MRStudioPresenter >> showMyData [
+	"Show the pane of the user's data instead of the examples, filled the first time with the data of the example, which keeps the chart as it is."
+
+	configuration isTableBased ifFalse: [
+		| table |
+		table := configuration newPlot table.
+		dataCode text: (self sourceOfTable: table).
+		configuration table: table ].
+	dataLayout replace: exampleList with: dataPane.
+	self buildForm.
+	self refresh
+]
+
+{ #category : 'private' }
+MRStudioPresenter >> sourceOfTable: aCollectionOfRows [
+	"Answer a literal array of aCollectionOfRows, one row per line."
+
+	^ String streamContents: [ :stream |
+		  stream nextPutAll: '#('.
+		  aCollectionOfRows do: [ :each |
+			  stream
+				  cr;
+				  tab;
+				  nextPutAll: each storeString ].
+		  stream
+			  cr;
+			  nextPut: $) ]
 ]
 
 { #category : 'accessing' }

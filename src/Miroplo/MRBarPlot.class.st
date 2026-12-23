@@ -399,6 +399,12 @@ MRBarPlot class >> positions: aCollectionOfNumbers [
 		  yourself
 ]
 
+{ #category : 'testing' }
+MRBarPlot class >> readsTables [
+
+	^ true
+]
+
 { #category : 'instance creation' }
 MRBarPlot class >> table: aCollectionOfRows [
 	"Answer a bar plot of a table: a header row naming the columns, then one row per category, holding the category then one value per column. Each column after the first is a series named by its header."

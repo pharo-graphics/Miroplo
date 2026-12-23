@@ -143,6 +143,13 @@ MRPlotter class >> pixelsPerPoint [
 	^ 100 / 72
 ]
 
+{ #category : 'testing' }
+MRPlotter class >> readsTables [
+	"Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane."
+
+	^ false
+]
+
 { #category : 'interaction' }
 MRPlotter >> addHandler: anAssociation to: aPatch [
 

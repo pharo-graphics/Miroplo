@@ -12,9 +12,23 @@ Class {
 }
 
 { #category : 'helpers' }
+MRStudioPresenterTest >> applyData: aString [
+
+	studio myDataButton click.
+	studio dataCode text: aString.
+	studio applyButton click
+]
+
+{ #category : 'helpers' }
 MRStudioPresenterTest >> editorOf: aSymbol at: aTarget [
 
 	^ studio editors detect: [ :each | each parameter name = aSymbol and: [ each target = aTarget ] ]
+]
+
+{ #category : 'helpers' }
+MRStudioPresenterTest >> fruitTableSource [
+
+	^ '#( #( ''Fruit'' ''Supply'' ''Demand'' ) #( ''apple'' 40 30 ) #( ''cherry'' 30 35 ) )'
 ]
 
 { #category : 'running' }
@@ -29,6 +43,73 @@ MRStudioPresenterTest >> testAlphaInputClimbsByItsStep [
 
 	studio plotterList selectItem: MRBarPlot.
 	self assert: (self editorOf: #alpha: at: #plot) input climbRate equals: 0.1
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testApplyingATableThatIsRefusedShowsTheErrorAndKeepsTheChart [
+
+	self applyData: self fruitTableSource.
+	studio dataCode text: '#( #( ''Fruit'' ''Supply'' ) )'.
+	studio applyButton click.
+	self assert: studio dataErrorLabel label equals: 'A table needs a header row and at least one data row'.
+	self assert: studio chart plotters first categories equals: #( 'apple' 'cherry' )
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testApplyingCodeThatDoesNotCompileShowsTheError [
+
+	| categories |
+	categories := studio chart plotters first categories.
+	self applyData: '#( #( 1 '.
+	self denyEmpty: studio dataErrorLabel label.
+	self assert: studio chart plotters first categories equals: categories
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testApplyingGoodDataClearsTheError [
+
+	self applyData: '42'.
+	studio dataCode text: self fruitTableSource.
+	studio applyButton click.
+	self assert: studio dataErrorLabel label equals: ''
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testApplyingMyDataBuildsTheFormOfItsSeries [
+
+	self applyData: '#( #( ''Fruit'' ''Supply'' ) #( ''apple'' 40 ) )'.
+	self
+		assertCollection: (studio editors select: [ :each | each target isInteger ] thenCollect: [ :each | each target ]) asSet
+		hasSameElements: #( 1 )
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testApplyingMyDataDrawsItAndWritesItInTheCode [
+
+	self applyData: self fruitTableSource.
+	self assert: studio chart plotters first categories equals: #( 'apple' 'cherry' ).
+	self assert: (studio codePresenter text asString includesSubstring: 'MRBarPlot table:')
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testApplyingMyDataKeepsTheChanges [
+
+	studio configuration at: #plot set: (MRBarPlot parameters detect: [ :each | each name = #arrangement ]) to: #stacked.
+	self applyData: self fruitTableSource.
+	self assert: studio chart plotters first isStacked
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testBackToExampleDataShowsTheExampleAndKeepsTheChanges [
+
+	| categories |
+	categories := studio chart plotters first categories.
+	self applyData: self fruitTableSource.
+	studio configuration at: #plot set: (MRBarPlot parameters detect: [ :each | each name = #arrangement ]) to: #stacked.
+	studio exampleDataButton click.
+	self assert: (studio dataLayout children includes: studio exampleList).
+	self assert: studio chart plotters first categories equals: categories.
+	self assert: studio chart plotters first isStacked
 ]
 
 { #category : 'tests' }
@@ -75,6 +156,32 @@ MRStudioPresenterTest >> testChoosingAPlotterListsItsBaseExamplesAndShowsTheFirs
 	self assert: studio summaryText text asString equals: MRBarPlot summary
 ]
 
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testChoosingMyDataFillsItWithTheDataOfTheExample [
+
+	studio myDataButton click.
+	self
+		assert: (self class compiler evaluate: studio dataCode text)
+		equals: (MRBarPlot perform: studio exampleList selectedItem selector) table
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testChoosingMyDataKeepsTheChart [
+
+	| categories |
+	categories := studio chart plotters first categories.
+	studio myDataButton click.
+	self assert: studio chart plotters first categories equals: categories
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testChoosingMyDataShowsTheDataPane [
+
+	studio myDataButton click.
+	self assert: (studio dataLayout children includes: studio dataPane).
+	self deny: (studio dataLayout children includes: studio exampleList)
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testCodeIsTheCodeOfTheConfiguration [
 
@@ -94,6 +201,14 @@ MRStudioPresenterTest >> testCopyCodePutsTheCodeInTheClipboard [
 		self assert: Clipboard clipboardText asString equals: studio configuration code ] ensure: [ Clipboard clipboardText: saved ]
 ]
 
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testExampleDataIsChosenAtFirst [
+
+	self assert: studio exampleDataButton state.
+	self assert: (studio dataLayout children includes: studio exampleList).
+	self deny: (studio dataLayout children includes: studio dataPane)
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testFormHasAnEditorPerParameterOfTheChartThePlotAndEachSeries [
 
@@ -110,6 +225,20 @@ MRStudioPresenterTest >> testListsThePlottersWithBaseExamples [
 	self assert: (studio plotterList items allSatisfy: [ :each | each baseExamples isNotEmpty ])
 ]
 
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testMyDataCanBeChosenForBarPlots [
+
+	studio plotterList selectItem: MRBarPlot.
+	self assert: studio myDataButton isEnabled
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testMyDataCannotBeChosenForPlottersWithoutTables [
+
+	studio plotterChosen: MRScatterPlot.
+	self deny: studio myDataButton isEnabled
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testResetDropsTheChangesAndShowsTheDefaults [
 
@@ -120,4 +249,12 @@ MRStudioPresenterTest >> testResetDropsTheChangesAndShowsTheDefaults [
 	studio resetButton click.
 	self assertEmpty: studio configuration changes.
 	self assert: (self editorOf: #arrangement at: #plot) input selectedItem equals: #grouped
+]
+
+{ #category : 'tests - my data' }
+MRStudioPresenterTest >> testResetKeepsMyData [
+
+	self applyData: self fruitTableSource.
+	studio resetButton click.
+	self assert: studio chart plotters first categories equals: #( 'apple' 'cherry' )
 ]
