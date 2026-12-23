@@ -42,7 +42,7 @@ More figures of the gallery are shown by the examples of `MRHistogram`, `MRScatt
 ## Design Rationale
 
 - Rows and columns are counted from 1, as Pharo collections: `chartAtRow: 1 column: 1` is the top left chart.
-- My palettes are handled by a `MRPaletteSource`: by default (`chartPersonalPalette`) each chart has its own palette, and after `uniquePalette:` all my charts take the same one, the ones I create or am given later too. `palette` answers the unique palette, and raises an error when each chart has its own.
+- By default (`chartPersonalPalette`) each of my charts has its own palette; after `uniquePalette:` all my charts take the same one, the ones I create or am given later too. `sharesPalette` tells which, and `palette` answers the shared palette, raising an error when each chart has its own. A flag is enough here: with two cases and one behaviour (giving the palette to a chart), a hierarchy of palette policies would cost more than it explains.
 - My default extent is 640 by 480, so that the figures of the gallery keep their proportions. `figureExtent` answers the size asked with `extent:`: `show:` sizes its space with it, since `extent` is only known once I am laid out.
 
 - Each format has its own message, so the format never depends on the name of the file. SVG and PDF are vector graphics; `saveAsPNG:dpi:` sets the resolution of a PNG, 100 dots per inch giving my extent in pixels.
@@ -69,7 +69,8 @@ Class {
 		'rows',
 		'columns',
 		'charts',
-		'paletteSource'
+		'palette',
+		'sharesPalette'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -460,20 +461,20 @@ MRFigure >> chartAtRow: aRowIndex column: aColumnIndex [
 
 { #category : 'accessing' }
 MRFigure >> chartAtRow: aRowIndex column: aColumnIndex put: aChart [
-	"Replace the chart in a row and a column, both counted from 1, by aChart, and give it my palette when it is unique."
+	"Replace the chart in a row and a column, both counted from 1, by aChart, and give it my palette when I share one."
 
 	| index |
 	index := columns * (aRowIndex - 1) + aColumnIndex.
 	self replaceChild: (charts at: index) with: aChart.
 	charts at: index put: aChart.
-	paletteSource givePaletteTo: aChart
+	self givePaletteTo: aChart
 ]
 
 { #category : 'configuring' }
 MRFigure >> chartPersonalPalette [
-	"Let each of my charts have its own palette. The charts keep the one they have."
+	"Let each of my charts have its own palette, from now on: the charts keep the one they have, and the charts I create or am given later keep theirs."
 
-	paletteSource := MRPersonalPalette new
+	sharesPalette := false
 ]
 
 { #category : 'accessing' }
@@ -501,11 +502,19 @@ MRFigure >> figureExtent [
 		  ifFalse: [ self extent ]
 ]
 
+{ #category : 'private' }
+MRFigure >> givePaletteTo: aChart [
+	"Give my shared palette to aChart, and leave it its own when I share none. A chart that already has an equal palette is left as it is, since giving a palette recomputes its plotters."
+
+	sharesPalette ifFalse: [ ^ self ].
+	aChart palette = palette ifFalse: [ aChart palette: palette ]
+]
+
 { #category : 'initialization' }
 MRFigure >> initialize [
 
 	super initialize.
-	paletteSource := MRPersonalPalette new.
+	sharesPalette := false.
 	self
 		background: Color white;
 		padding: (BlInsets all: 6);
@@ -515,9 +524,10 @@ MRFigure >> initialize [
 
 { #category : 'accessing' }
 MRFigure >> palette [
-	"Answer the palette of all my charts. Raise an error when each chart has its own."
+	"Answer the palette shared by all my charts. Raise an error when each chart has its own, since there is then no palette of mine to answer."
 
-	^ paletteSource palette
+	sharesPalette ifFalse: [ ^ self error: 'There is no common palette: each chart has its own' ].
+	^ palette
 ]
 
 { #category : 'inspector extensions' }
@@ -554,7 +564,7 @@ MRFigure >> rows: aRowCount columns: aColumnCount chartClass: aChartClass [
 		 cellSpacing: 4;
 		 yourself).
 	charts := (1 to: aRowCount * aColumnCount) collect: [ :each | aChartClass new ].
-	charts do: [ :each | paletteSource givePaletteTo: each ].
+	charts do: [ :each | self givePaletteTo: each ].
 	self addChildren: charts copy
 ]
 
@@ -600,6 +610,13 @@ MRFigure >> saveAsSVG: aFileReference [
 	^ self save: BAExporter svg in: aFileReference
 ]
 
+{ #category : 'accessing' }
+MRFigure >> sharesPalette [
+	"Answer whether all my charts take the same palette (after uniquePalette:), rather than each keeping its own (the default, and after chartPersonalPalette)."
+
+	^ sharesPalette
+]
+
 { #category : 'opening' }
 MRFigure >> show: aTitle [
 	"Open a space of my figure extent showing me. Answer the space."
@@ -621,8 +638,9 @@ MRFigure >> show: aTitle [
 
 { #category : 'configuring' }
 MRFigure >> uniquePalette: anEnumeratedPalette [
-	"Take the colors of all my charts from anEnumeratedPalette, the ones I get later too."
+	"Share anEnumeratedPalette between all my charts: give it to each of them now, and to every chart I create or am given later, until chartPersonalPalette."
 
-	paletteSource := MRUniquePalette on: anEnumeratedPalette.
-	charts do: [ :each | paletteSource givePaletteTo: each ]
+	palette := anEnumeratedPalette.
+	sharesPalette := true.
+	charts do: [ :each | self givePaletteTo: each ]
 ]

@@ -9,6 +9,12 @@ Class {
 }
 
 { #category : 'tests - palette' }
+MRFigureTest >> testANewFigureDoesNotShareAPalette [
+
+	self deny: MRFigure new sharesPalette
+]
+
+{ #category : 'tests - palette' }
 MRFigureTest >> testChartPersonalPaletteLeavesThePalettesOfTheCharts [
 
 	| figure palette |
@@ -329,6 +335,17 @@ MRFigureTest >> testUniquePaletteRecolorsThePlacedChart [
 	figure uniquePalette: palette.
 	figure chartAtRow: 1 column: 1 put: chart.
 	self assert: bars patches first background paint color equals: (palette colorAt: 1)
+]
+
+{ #category : 'tests - palette' }
+MRFigureTest >> testUniquePaletteSharesItAndChartPersonalPaletteStops [
+
+	| figure |
+	figure := MRFigure new.
+	figure uniquePalette: MRQualitativePalette set1.
+	self assert: figure sharesPalette.
+	figure chartPersonalPalette.
+	self deny: figure sharesPalette
 ]
 
 { #category : 'tests - saving' }
