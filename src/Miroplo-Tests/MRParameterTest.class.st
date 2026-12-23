@@ -29,6 +29,15 @@ MRParameterTest >> testBarPlotDescribesItsParametersInOrder [
 		equals: #( #arrangement #orientation #width: #barGap: #valuesShown #align: #log: #alpha: )
 ]
 
+{ #category : 'tests' }
+MRParameterTest >> testBarSeriesDescribesItsAlpha [
+
+	| parameter |
+	parameter := self parameterNamed: #alpha: of: MRBarSeries.
+	self assert: parameter minimum equals: 0.
+	self assert: parameter maximum equals: 1
+]
+
 { #category : 'tests - base examples' }
 MRParameterTest >> testBaseExamplesDeclaredForAnotherClassAreNotMine [
 
@@ -49,6 +58,14 @@ MRParameterTest >> testBooleanShowsBothValues [
 ]
 
 { #category : 'tests' }
+MRParameterTest >> testChartDescribesItsAxisTitlesTickLabelsAndLegendLocation [
+
+	self
+		assertCollection: (MRChart parameters collect: [ :each | each name ])
+		includesAll: #( #xLabel: #yLabel: #xTickLabelAngle: #tickLabelFontSize: #tickLabelColor: #legendLocation: )
+]
+
+{ #category : 'tests' }
 MRParameterTest >> testChartDescribesItsZeroLine [
 
 	| parameter chart |
@@ -57,6 +74,15 @@ MRParameterTest >> testChartDescribesItsZeroLine [
 	chart addPlotter: (MRLine x: #( 1 2 ) y: #( -1 1 )).
 	parameter applyValue: true to: chart.
 	self assert: chart plotArea zeroLines size equals: 1
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testChartParametersStartWithTheDefaultsOfANewChart [
+
+	| chart |
+	chart := MRChart new.
+	#( #xLabel: #yLabel: #xTickLabelAngle: #tickLabelFontSize: #tickLabelColor: #legendLocation: ) do: [ :each |
+		self assert: ((self parameterNamed: each of: MRChart) isDefault: (chart perform: each allButLast asSymbol)) ]
 ]
 
 { #category : 'tests' }
@@ -122,6 +148,15 @@ MRParameterTest >> testLabelIsMadeFromTheName [
 ]
 
 { #category : 'tests' }
+MRParameterTest >> testLegendLocationParameterMovesTheLegend [
+
+	| chart |
+	chart := MRChart new.
+	(self parameterNamed: #legendLocation: of: MRChart) applyValue: #lowerLeft to: chart.
+	self assert: chart legendLocation equals: #lowerLeft
+]
+
+{ #category : 'tests' }
 MRParameterTest >> testNumberShowsItsListedValues [
 
 	self assert: (self parameterNamed: #width: of: MRBarPlot) shownValues equals: #( 0.4 0.8 1 )
@@ -149,6 +184,15 @@ MRParameterTest >> testPlotlyBaseExampleBuildsItsPlot [
 MRParameterTest >> testStepIsOneByDefault [
 
 	self assert: (self parameterNamed: #lineWidth: of: MRBarSeries) step equals: 1
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testTickLabelAngleParameterTurnsTheXTickLabels [
+
+	| chart |
+	chart := MRChart new.
+	(self parameterNamed: #xTickLabelAngle: of: MRChart) applyValue: 45 to: chart.
+	self assert: chart xTickLabelAngle equals: 45
 ]
 
 { #category : 'tests - errors' }

@@ -70,7 +70,14 @@ MRBarSeries class >> parametersOn: aBuilder [
 	(aBuilder number: #lineWidth:)
 		default: 1;
 		minimum: 0;
-		showing: #( 1 3 )
+		showing: #( 1 3 ).
+	(aBuilder number: #alpha:)
+		default: 1;
+		minimum: 0;
+		maximum: 1;
+		step: 0.1;
+		showing: #( 0.5 1 );
+		help: 'Set the opacity of this series alone; by default it is that of the bar plot.'
 ]
 
 { #category : 'instance creation' }

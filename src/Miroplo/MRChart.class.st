@@ -210,10 +210,22 @@ MRChart class >> instanceStackedBars [
 MRChart class >> parametersOn: aBuilder [
 
 	(aBuilder string: #title:) showing: #( 'Penguins' ).
+	(aBuilder string: #xLabel:)
+		default: '';
+		showing: #( 'Species' );
+		help: 'Write a title under the x axis.'.
+	(aBuilder string: #yLabel:)
+		default: '';
+		showing: #( 'Body mass (g)' );
+		help: 'Write a title along the y axis, turned to read upwards.'.
 	(aBuilder boolean: #legend)
 		option: true send: #legend;
 		default: false;
 		help: 'Show a legend with the label of each dataset that has one.'.
+	(aBuilder choice: #legendLocation:)
+		choices: #( #upperRight #upperLeft #lowerLeft #lowerRight );
+		default: #upperRight;
+		help: 'Put the legend in a corner of the plot area.'.
 	(aBuilder boolean: #grid:) default: false.
 	(aBuilder choice: #xScale:)
 		choices: #( #linear #log );
@@ -233,6 +245,21 @@ MRChart class >> parametersOn: aBuilder [
 		option: false send: #hideYTicks;
 		default: true;
 		help: 'Show or hide the ticks of the y axis, mark and label.'.
+	(aBuilder number: #xTickLabelAngle:)
+		default: 0;
+		minimum: 0;
+		maximum: 90;
+		step: 15;
+		showing: #( 0 45 90 );
+		help: 'Turn the labels of the x ticks counterclockwise, in degrees, so that long ones do not overlap.'.
+	(aBuilder number: #tickLabelFontSize:)
+		default: 11;
+		minimum: 1;
+		step: 1;
+		showing: #( 8 14 ).
+	(aBuilder color: #tickLabelColor:)
+		default: Color black;
+		showing: { Color gray }.
 	(aBuilder boolean: #yZeroLineShown)
 		label: 'Y zero line';
 		option: true send: #showYZeroLine;
