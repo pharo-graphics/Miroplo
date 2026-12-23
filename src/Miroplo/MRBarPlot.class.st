@@ -16,9 +16,9 @@ MRBarPlot exampleInteraction
 
 ## Design Rationale
 
-- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the top of the bar of the previous series, in a column as wide as a bar of a group (the width shared by the series), so that switching between the two keeps the bars as wide, centered on its position.
+- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
-- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:`, `barGap:`, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
+- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:` for a group or `barWidth:` for a bar, `barGap:`, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
 - My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
 - `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
 - The bottoms of the bars of my first series are sticky on the value axis: autoscaling adds no margin below them.
@@ -55,7 +55,8 @@ Class {
 		'xValues',
 		'series',
 		'stacked',
-		'barGap'
+		'barGap',
+		'widthIsPerBar'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -275,7 +276,7 @@ MRBarPlot class >> instancePenguinAttributes [
 
 { #category : 'instances' }
 MRBarPlot class >> instancePenguinMasses [
-	"Gallery: Stacked bar chart (bar_stacked): the penguins of each species below and above their average body mass, one on the other, in columns half a unit wide as in the gallery (the group width shared by the two series)."
+	"Gallery: Stacked bar chart (bar_stacked): the penguins of each species below and above their average body mass, one on the other, in columns half a unit wide as in the gallery."
 
 	<sampleInstance>
 	| bars |
@@ -283,7 +284,7 @@ MRBarPlot class >> instancePenguinMasses [
 	bars
 		addSeries: 'Below' heightValues: #( 70 31 58 );
 		addSeries: 'Above' heightValues: #( 82 37 66 );
-		width: 1;
+		barWidth: 0.5;
 		beStacked.
 	^ bars
 ]
@@ -414,15 +415,26 @@ MRBarPlot >> barStartOf: aSeriesIndex at: anIndex [
 	^ (self groupStartAt: anIndex) + (slot * (aSeriesIndex - 1)) + (slot * barGap / 2)
 ]
 
+{ #category : 'accessing - options' }
+MRBarPlot >> barWidth: aNumberOrCollection [
+	"Set the width of each bar along the position axis, one for all or one per group: grouped, a group is as wide as its bars side by side; stacked, it is the width of the column. It stays the same when series are added. width: sets the width of the groups instead; the last one sent wins."
+
+	width := aNumberOrCollection.
+	widthIsPerBar := true.
+	self refresh
+]
+
 { #category : 'private - patches' }
 MRBarPlot >> baseOfSeries: aSeriesIndex at: anIndex [
-	"Answer where the bar of the series at aSeriesIndex starts on the value axis: my bottom, plus the heights of the previous series when stacked."
+	"Answer where the bar of the series at aSeriesIndex starts on the value axis: my bottom, plus, when stacked, the heights of the previous series of the same sign, so that positive values go up from the bottom and negative ones down."
 
-	| below |
-	below := stacked
-		         ifTrue: [ series first: aSeriesIndex - 1 ]
-		         ifFalse: [ #(  ) ].
-	^ below inject: (self bottomAt: anIndex) into: [ :sum :each | sum + (each heightAt: anIndex) ]
+	| height below |
+	stacked ifFalse: [ ^ self bottomAt: anIndex ].
+	height := (series at: aSeriesIndex) heightAt: anIndex.
+	below := (series first: aSeriesIndex - 1)
+		         collect: [ :each | each heightAt: anIndex ]
+		         thenSelect: [ :each | each negative = height negative ].
+	^ below inject: (self bottomAt: anIndex) into: [ :sum :each | sum + each ]
 ]
 
 { #category : 'options' }
@@ -443,7 +455,7 @@ MRBarPlot >> beHorizontal [
 
 { #category : 'options' }
 MRBarPlot >> beStacked [
-	"Put the bars of each series on top of the ones of the previous series, each taking the whole width of its group."
+	"Put the bars of each series on the ones of the previous series of the same sign: positive values go up from the bottom, negative ones down (Plotly's relative bar mode). A column is as wide as a bar of a group: see barWidth:."
 
 	stacked := true.
 	self refresh
@@ -544,7 +556,14 @@ MRBarPlot >> groupStartAt: anIndex [
 	"Answer where the group at anIndex starts on the position axis: half its width before its position, or at its position with align: #edge."
 
 	align = #center ifFalse: [ ^ positions at: anIndex ].
-	^ (positions at: anIndex) - ((self setting: width at: anIndex) / 2)
+	^ (positions at: anIndex) - ((self groupWidthAt: anIndex) / 2)
+]
+
+{ #category : 'private - patches' }
+MRBarPlot >> groupWidthAt: anIndex [
+	"Answer the width of the group at anIndex: one slot per series."
+
+	^ (self slotAt: anIndex) * series size
 ]
 
 { #category : 'initialization' }
@@ -554,6 +573,7 @@ MRBarPlot >> initialize [
 	xValues := #(  ).
 	series := OrderedCollection new.
 	width := 0.8.
+	widthIsPerBar := false.
 	barGap := 0.
 	bottom := 0.
 	align := #center.
@@ -753,9 +773,13 @@ MRBarPlot >> series [
 
 { #category : 'private - patches' }
 MRBarPlot >> slotAt: anIndex [
-	"Answer the part of the group at anIndex given to each series: its width shared by my series."
+	"Answer the part of the group at anIndex given to each series: the bar width, or the group width shared by my series."
 
-	^ (self setting: width at: anIndex) / series size
+	| setting |
+	setting := self setting: width at: anIndex.
+	^ widthIsPerBar
+		  ifTrue: [ setting ]
+		  ifFalse: [ setting / series size ]
 ]
 
 { #category : 'axes' }
@@ -804,9 +828,10 @@ MRBarPlot >> width [
 
 { #category : 'accessing - options' }
 MRBarPlot >> width: aNumberOrCollection [
-	"Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions."
+	"Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead."
 
 	width := aNumberOrCollection.
+	widthIsPerBar := false.
 	self refresh
 ]
 

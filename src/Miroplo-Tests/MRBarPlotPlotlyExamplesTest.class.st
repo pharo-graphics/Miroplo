@@ -115,6 +115,16 @@ MRBarPlotPlotlyExamplesTest >> testIndividualWidthsGivesEachBarItsWidth [
 ]
 
 { #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testRelativePutsNegativeValuesBelowZero [
+
+	| figure trace2 |
+	figure := MRBarPlotPlotlyExamples exampleRelative.
+	trace2 := (self barsOf: figure series: 2) second dataBounds.
+	self assert: trace2 top equals: -8.
+	self assert: trace2 bottom equals: 0
+]
+
+{ #category : 'tests' }
 MRBarPlotPlotlyExamplesTest >> testRelativeShowsTheZeroLine [
 
 	| chart |

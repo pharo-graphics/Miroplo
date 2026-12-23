@@ -264,7 +264,7 @@ chart
 
 ### basePlotlyRelative
 
-Plotly Bar Chart with Relative Barmode: four traces with negative values, stacked (not yet as Plotly does).
+Plotly Bar Chart with Relative Barmode: four traces with negative values, stacked: the positive values go up from 0, the negative ones down.
 
 ![basePlotlyRelative](images/MRBarPlotPlotlyExamples-basePlotlyRelative.png)
 
@@ -276,7 +276,7 @@ bars
 	addSeries: 'Trace2' heightValues: #( 6 -8 -4.5 8 );
 	addSeries: 'Trace3' heightValues: #( -15 -3 4.5 -8 );
 	addSeries: 'Trace4' heightValues: #( -1 3 -3 -4 );
-	width: 3.2;
+	barWidth: 0.8;
 	beStacked.
 plot := bars.
 chart := MRChart new.
@@ -324,7 +324,7 @@ bars := MRBarPlot categories: #( 'giraffes' 'orangutans' 'monkeys' ).
 bars
 	addSeries: 'SF Zoo' heightValues: #( 20 14 23 );
 	addSeries: 'LA Zoo' heightValues: #( 12 18 29 );
-	width: 1.6;
+	barWidth: 0.8;
 	beStacked.
 plot := bars.
 chart := MRChart new.
@@ -347,7 +347,7 @@ bars
 	addSeries: 'revenue' heightValues: #( 430 260 690 0 0 0 0 );
 	addSeries: 'cost' heightValues: #( 0 0 0 120 200 320 0 );
 	addSeries: 'profit' heightValues: #( 0 0 0 0 0 0 370 );
-	width: 3.2;
+	barWidth: 0.8;
 	beStacked.
 bars series first color: Color transparent.
 {
@@ -382,7 +382,7 @@ chart
 | --- | --- | --- | --- |
 | Arrangement | `beGrouped, beStacked` | `#grouped` | Put the series side by side in each group, or on top of each other. |
 | Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the groups on the y axis. |
-| Width | `width:` | `0.8` | Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. |
+| Width | `width:` | `0.8` | Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. |
 | Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. |
 | Align | `align:` | `#center` | Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions). |
 | Log | `log:` | `false` | When true, the value axis of my chart uses a log scale. |
@@ -406,7 +406,7 @@ Stand the bars up, or lay them along the x axis with the groups on the y axis. S
 
 ### Width
 
-Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. Shown on `baseFruitSupply`.
+Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. Shown on `baseFruitSupply`.
 
 | `width: 0.4` | `width: 0.8` | `width: 1` |
 | --- | --- | --- |

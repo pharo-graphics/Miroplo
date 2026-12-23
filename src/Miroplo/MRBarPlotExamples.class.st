@@ -107,7 +107,7 @@ MRBarPlotExamples class >> examplePenguinsHorizontal [
 
 { #category : 'examples' }
 MRBarPlotExamples class >> examplePenguinsStacked [
-	"The number of penguins of each species below and above their average body mass: the bars of the second series start where the ones of the first end. The group width of 1 is shared by the two series, giving columns half a unit wide."
+	"The number of penguins of each species below and above their average body mass: the bars of the second series start where the ones of the first end, in columns half a unit wide."
 
 	<example>
 	| bars chart figure |
@@ -115,7 +115,7 @@ MRBarPlotExamples class >> examplePenguinsStacked [
 	bars
 		addSeries: 'Below' heightValues: #( 70 31 58 );
 		addSeries: 'Above' heightValues: #( 82 37 66 );
-		width: 1;
+		barWidth: 0.5;
 		beStacked.
 
 	chart := MRChart new.

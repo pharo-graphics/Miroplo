@@ -117,6 +117,50 @@ MRBarPlotTest >> testBarGapOfOneRaisesError [
 		withExceptionDo: [ :error | self assert: error messageText equals: 'The bar gap is a fraction of a slot, from 0 to less than 1' ]
 ]
 
+{ #category : 'tests - bar width' }
+MRBarPlotTest >> testBarWidthKeepsItsWidthWhenSeriesAreAdded [
+
+	| bars |
+	bars := self twoSeriesAtZero.
+	bars barWidth: 0.25.
+	bars addSeries: 'c' heightValues: #( 3 ).
+	bars patches do: [ :each | self assert: each dataBounds width equals: 0.25 ]
+]
+
+{ #category : 'tests - bar width' }
+MRBarPlotTest >> testBarWidthPerGroup [
+
+	| bars |
+	bars := MRBarPlot positions: #( 0 2 ).
+	bars
+		addSeries: 'a' heightValues: #( 1 1 );
+		barWidth: #( 0.5 1 );
+		beStacked.
+	self assert: (bars patches collect: [ :each | each dataBounds width ] as: Array) equals: #( 0.5 1 )
+]
+
+{ #category : 'tests - bar width' }
+MRBarPlotTest >> testBarWidthSetsTheWidthOfAStackedColumn [
+
+	| bars |
+	bars := self twoSeriesAtZero.
+	bars
+		barWidth: 0.5;
+		beStacked.
+	self assert: bars patches first dataBounds equals: (-0.25 @ 0 corner: 0.25 @ 1).
+	self assert: bars patches second dataBounds equals: (-0.25 @ 1 corner: 0.25 @ 3)
+]
+
+{ #category : 'tests - bar width' }
+MRBarPlotTest >> testBarWidthSetsTheWidthOfEachGroupedBar [
+
+	| bars |
+	bars := self twoSeriesAtZero.
+	bars barWidth: 0.25.
+	self assert: bars patches first dataBounds equals: (-0.25 @ 0 corner: 0 @ 1).
+	self assert: bars patches second dataBounds equals: (0 @ 0 corner: 0.25 @ 2)
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testBarhYWidthAnswersHorizontalBars [
 
@@ -670,6 +714,39 @@ MRBarPlotTest >> testStackedColumnWithEdgeAlignStartsAtItsPosition [
 	self assert: (bars patches detect: [ :each | each bin = 2 ]) dataBounds right equals: 1.2
 ]
 
+{ #category : 'tests - stacking' }
+MRBarPlotTest >> testStackedNegativeValuesGoDownFromANonZeroBottom [
+
+	| bars |
+	bars := MRBarPlot positions: #( 0 ).
+	bars
+		addSeries: 'a' heightValues: #( 3 );
+		addSeries: 'b' heightValues: #( -2 );
+		bottom: 10;
+		beStacked.
+	self assert: bars patches second dataBounds top equals: 8.
+	self assert: bars patches second dataBounds bottom equals: 10
+]
+
+{ #category : 'tests - stacking' }
+MRBarPlotTest >> testStackedNegativeValuesGoDownFromTheBottom [
+
+	| bars |
+	bars := MRBarPlot positions: #( 0 ).
+	bars
+		addSeries: 'a' heightValues: #( 3 );
+		addSeries: 'b' heightValues: #( -2 );
+		addSeries: 'c' heightValues: #( -1 );
+		addSeries: 'd' heightValues: #( 4 );
+		barWidth: 1;
+		beStacked.
+	self assert: (bars patches collect: [ :each | each dataBounds top @ each dataBounds bottom ] as: Array) equals: {
+		(0 @ 3).
+		(-2 @ 0).
+		(-3 @ -2).
+		(3 @ 7) }
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testStackedSeriesStandOnThePreviousOnes [
 
@@ -714,6 +791,17 @@ MRBarPlotTest >> testUnknownAlignRaisesError [
 	self should: [ self bars align: #middle ] raise: Error
 ]
 
+{ #category : 'tests - bar width' }
+MRBarPlotTest >> testWidthAfterBarWidthSetsTheGroupWidthAgain [
+
+	| bars |
+	bars := self twoSeriesAtZero.
+	bars
+		barWidth: 0.125;
+		width: 1.
+	self assert: bars patches first dataBounds equals: (-0.5 @ 0 corner: 0 @ 1)
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testWidthAndBottom [
 
@@ -740,4 +828,15 @@ MRBarPlotTest >> testWidthAndBottomPerBar [
 MRBarPlotTest >> testXValuesHeightValuesWithSeveralSeriesRaisesError [
 
 	self should: [ self penguins xValues: #( 1 2 3 ) heightValues: #( 1 2 3 ) ] raise: Error
+]
+
+{ #category : 'tests - bar width' }
+MRBarPlotTest >> twoSeriesAtZero [
+
+	| bars |
+	bars := MRBarPlot positions: #( 0 ).
+	bars
+		addSeries: 'a' heightValues: #( 1 );
+		addSeries: 'b' heightValues: #( 2 ).
+	^ bars
 ]

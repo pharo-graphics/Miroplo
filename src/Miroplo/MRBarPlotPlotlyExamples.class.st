@@ -14,8 +14,8 @@ MRBarPlotPlotlyExamples exampleWaterfall
 ## Design Rationale
 
 - Each example builds its plot with a `basePlotly…` method, then its chart and figure (`MRFigure`). The `basePlotly…` methods are marked `<baseExampleOf: #MRBarPlot>`: they are listed among the base examples of `MRBarPlot`, in the studio (`MRStudioPresenter`) next to `MRBarPlot class>>baseFruitSupply`. They answer the plot only: the chart settings (title, legend) are set in the studio.
-- When Miroplo cannot yet draw everything Plotly shows (labels on bars, rotated tick labels, axis titles, relative stacking...), the example draws what it can and its comment says what is missing: the list of what remains to do.
-- Plotly's `bargap` is `1 - width:`, its `bargroupgap` is `barGap:`. A stacked column is as wide as one bar of a group, so stacked examples give a group width of the column width times the number of series.
+- When Miroplo cannot yet draw everything Plotly shows (labels on bars, rotated tick labels, axis titles...), the example draws what it can and its comment says what is missing: the list of what remains to do.
+- Plotly's `bargap` is `1 - width:`, its `bargroupgap` is `barGap:`. Plotly's per bar `width` is `barWidth:`, which is also the width of a stacked column. Plotly's stack and relative bar modes are both `beStacked`, which stacks the values by sign.
 - The sections Individual Bar Base and Rounded Corners are left out on purpose.
 
 ## Usage
@@ -197,7 +197,7 @@ MRBarPlotPlotlyExamples class >> basePlotlyIndividualWidths [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyRelative [
-	"Plotly Bar Chart with Relative Barmode: four traces with negative values, stacked (not yet as Plotly does)."
+	"Plotly Bar Chart with Relative Barmode: four traces with negative values, stacked: the positive values go up from 0, the negative ones down."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -207,7 +207,7 @@ MRBarPlotPlotlyExamples class >> basePlotlyRelative [
 		addSeries: 'Trace2' heightValues: #( 6 -8 -4.5 8 );
 		addSeries: 'Trace3' heightValues: #( -15 -3 4.5 -8 );
 		addSeries: 'Trace4' heightValues: #( -1 3 -3 -4 );
-		width: 3.2;
+		barWidth: 0.8;
 		beStacked.
 	^ bars
 ]
@@ -245,7 +245,7 @@ MRBarPlotPlotlyExamples class >> basePlotlyStacked [
 	bars
 		addSeries: 'SF Zoo' heightValues: #( 20 14 23 );
 		addSeries: 'LA Zoo' heightValues: #( 12 18 29 );
-		width: 1.6;
+		barWidth: 0.8;
 		beStacked.
 	^ bars
 ]
@@ -263,7 +263,7 @@ MRBarPlotPlotlyExamples class >> basePlotlyWaterfall [
 		addSeries: 'revenue' heightValues: #( 430 260 690 0 0 0 0 );
 		addSeries: 'cost' heightValues: #( 0 0 0 120 200 320 0 );
 		addSeries: 'profit' heightValues: #( 0 0 0 0 0 0 370 );
-		width: 3.2;
+		barWidth: 0.8;
 		beStacked.
 	bars series first color: Color transparent.
 	{
@@ -432,7 +432,7 @@ MRBarPlotPlotlyExamples class >> exampleIndividualWidths [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleRelative [
-	"Plotly: Bar Chart with Relative Barmode. The line at 0 is Plotly's zero line. Not reproduced yet: Plotly stacks the positive values up from 0 and the negative ones down from 0; beStacked puts each series on the end of the previous one, whatever its sign. Missing too: the titles of the axes."
+	"Plotly: Bar Chart with Relative Barmode: beStacked puts the positive values up from 0 and the negative ones down, on Plotly's zero line. Missing: the titles of the axes."
 
 	<example>
 	| bars chart figure |
@@ -471,7 +471,7 @@ MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleStacked [
-	"Plotly: Stacked Bar Chart. Complete. A stacked column is as wide as one bar of a group: the group width of 1.6 gives columns of 0.8, as in Plotly."
+	"Plotly: Stacked Bar Chart. Complete."
 
 	<example>
 	| bars chart figure |
@@ -489,7 +489,7 @@ MRBarPlotPlotlyExamples class >> exampleStacked [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleWaterfall [
-	"Plotly: Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others. The group width of 3.2 gives columns of 0.8, since the four series share it. Missing: the amounts written on the columns, the background color, the names on two lines."
+	"Plotly: Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others. Missing: the amounts written on the columns, the background color, the names on two lines."
 
 	<example>
 	| bars chart figure |
