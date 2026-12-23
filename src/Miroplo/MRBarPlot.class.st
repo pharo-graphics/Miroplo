@@ -18,6 +18,7 @@ MRBarPlot exampleInteraction
 
 - I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
+- `MRBarPlot class>>table:` builds me from rows of data, as a user gives them: a header row, then a category and one value per series in each row. `table` answers my data in that form, so the studio can show the data of an example for the user to edit.
 - What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:` for a group or `barWidth:` for a bar, `barGap:`, `showValues` and `valueFormat:` for the labels of the bars, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
 - My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
 - `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
@@ -129,6 +130,30 @@ MRBarPlot class >> categories: aCollection [
 	^ self new
 		  initializeCategories: aCollection;
 		  yourself
+]
+
+{ #category : 'private - table' }
+MRBarPlot class >> checkTable: aCollectionOfRows [
+	"Raise an error unless aCollectionOfRows is a table that table: accepts."
+
+	| width |
+	((self isRow: aCollectionOfRows) and: [ aCollectionOfRows allSatisfy: [ :each | self isRow: each ] ]) ifFalse: [
+		self error: 'A table is an array of rows, each an array' ].
+	aCollectionOfRows size < 2 ifTrue: [ self error: 'A table needs a header row and at least one data row' ].
+	width := aCollectionOfRows first size.
+	width < 2 ifTrue: [ self error: 'A table needs a column of values after its categories' ].
+	aCollectionOfRows withIndexDo: [ :row :rowIndex |
+		row size = width ifFalse: [
+			self error: ('Row {1} has {2} cells, the header has {3}' format: {
+				 rowIndex.
+				 row size.
+				 width }) ].
+		rowIndex > 1 ifTrue: [
+			2 to: width do: [ :column |
+				(row at: column) isNumber ifFalse: [
+					self error: ('Row {1}, column {2} is not a number' format: {
+						 rowIndex.
+						 column }) ] ] ] ]
 ]
 
 { #category : 'examples' }
@@ -313,6 +338,12 @@ MRBarPlot class >> instanceThreeBars [
 	^ self barXValues: #( 'apple' 'blueberry' 'cherry' ) heightValues: #( 40 100 30 )
 ]
 
+{ #category : 'private - table' }
+MRBarPlot class >> isRow: anObject [
+
+	^ anObject isCollection and: [ anObject isString not ]
+]
+
 { #category : 'description' }
 MRBarPlot class >> parametersOn: aBuilder [
 
@@ -366,6 +397,19 @@ MRBarPlot class >> positions: aCollectionOfNumbers [
 	^ self new
 		  initializePositions: aCollectionOfNumbers;
 		  yourself
+]
+
+{ #category : 'instance creation' }
+MRBarPlot class >> table: aCollectionOfRows [
+	"Answer a bar plot of a table: a header row naming the columns, then one row per category, holding the category then one value per column. Each column after the first is a series named by its header."
+
+	| rows bars |
+	self checkTable: aCollectionOfRows.
+	rows := aCollectionOfRows allButFirst.
+	bars := self categories: (rows collect: [ :each | each first ]).
+	2 to: aCollectionOfRows first size do: [ :column |
+	bars addSeries: (aCollectionOfRows first at: column) heightValues: (rows collect: [ :each | each at: column ]) ].
+	^ bars
 ]
 
 { #category : 'accessing - data' }
@@ -910,6 +954,17 @@ MRBarPlot >> stickyValuesOn: anAxis [
 
 	anAxis = self valueAxis ifFalse: [ ^ #(  ) ].
 	^ ((1 to: positions size) collect: [ :index | self bottomAt: index ] as: Set) asArray
+]
+
+{ #category : 'accessing' }
+MRBarPlot >> table [
+	"Answer my data as table: reads it: a header row ('Category' then the label of each series), then one row per group, its category or position then the height of each series."
+
+	| groups |
+	groups := categories ifNil: [ positions ].
+	^ { ({ 'Category' } , (series collect: [ :each | each label ] as: Array)) }
+	  ,
+	  (groups withIndexCollect: [ :group :index | { group } , (series collect: [ :each | each heightAt: index ] as: Array) ]) asArray
 ]
 
 { #category : 'private - values' }

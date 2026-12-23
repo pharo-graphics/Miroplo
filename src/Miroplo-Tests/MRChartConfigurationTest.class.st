@@ -16,6 +16,12 @@ MRChartConfigurationTest >> configuration [
 ]
 
 { #category : 'helpers' }
+MRChartConfigurationTest >> fruitTable [
+
+	^ #( #( 'Fruit' 'Supply' 'Demand' ) #( 'apple' 40 30 ) #( 'cherry' 30 35 ) )
+]
+
+{ #category : 'helpers' }
 MRChartConfigurationTest >> parameterNamed: aSymbol of: aClass [
 
 	^ aClass parameters detect: [ :each | each name = aSymbol ]
@@ -34,6 +40,46 @@ MRChartConfigurationTest >> testALaterChangeReplacesAnEarlierOne [
 	self assert: configuration changes first settingValue equals: 0.3
 ]
 
+{ #category : 'tests - table' }
+MRChartConfigurationTest >> testATableConfigurationAppliesItsChanges [
+
+	| configuration |
+	configuration := MRChartConfiguration table: self fruitTable.
+	configuration at: #plot set: (self parameterNamed: #arrangement of: MRBarPlot) to: #stacked.
+	self assert: configuration newChart plotters first isStacked
+]
+
+{ #category : 'tests - table' }
+MRChartConfigurationTest >> testATableConfigurationBuildsAChartOfItsTable [
+
+	| plot |
+	plot := (MRChartConfiguration table: self fruitTable) newChart plotters first.
+	self assert: plot categories equals: #( 'apple' 'cherry' ).
+	self assert: (plot series collect: [ :each | each label ] as: Array) equals: #( 'Supply' 'Demand' )
+]
+
+{ #category : 'tests - table' }
+MRChartConfigurationTest >> testATableConfigurationIsTableBased [
+
+	self assert: (MRChartConfiguration table: self fruitTable) isTableBased.
+	self deny: self configuration isTableBased
+]
+
+{ #category : 'tests - table' }
+MRChartConfigurationTest >> testBackToTheBaseExampleKeepsTheChanges [
+
+	| configuration example plot |
+	configuration := self configuration.
+	example := configuration baseExample.
+	configuration table: self fruitTable.
+	configuration at: #plot set: (self parameterNamed: #arrangement of: MRBarPlot) to: #stacked.
+	configuration baseExample: example.
+	plot := configuration newChart plotters first.
+	self deny: configuration isTableBased.
+	self assert: plot isStacked.
+	self assert: plot categories equals: configuration newBase categories
+]
+
 { #category : 'tests' }
 MRChartConfigurationTest >> testBackToTheDefaultDropsTheChange [
 
@@ -44,6 +90,18 @@ MRChartConfigurationTest >> testBackToTheDefaultDropsTheChange [
 		at: #plot set: arrangement to: #stacked;
 		at: #plot set: arrangement to: #grouped.
 	self assertEmpty: configuration changes
+]
+
+{ #category : 'tests - table' }
+MRChartConfigurationTest >> testChangingTheTableKeepsTheChanges [
+
+	| configuration plot |
+	configuration := self configuration.
+	configuration at: #plot set: (self parameterNamed: #arrangement of: MRBarPlot) to: #stacked.
+	configuration table: self fruitTable.
+	plot := configuration newChart plotters first.
+	self assert: plot isStacked.
+	self assert: plot categories equals: #( 'apple' 'cherry' )
 ]
 
 { #category : 'tests' }
@@ -96,6 +154,30 @@ MRChartConfigurationTest >> testCodeOfAChartBaseExampleChangesTheChart [
 		assert: configuration code lines asArray
 		equals: #( '| chart |' 'chart := MRChart new.' 'chart addPlotter: MRBarPlot basePenguinMasses.'
 			   'chart grid: true.' 'chart' )
+]
+
+{ #category : 'tests - table' }
+MRChartConfigurationTest >> testCodeOfATableConfigurationBuildsTheSameChart [
+
+	| configuration chart |
+	configuration := MRChartConfiguration table: self fruitTable.
+	configuration at: #plot set: (self parameterNamed: #arrangement of: MRBarPlot) to: #stacked.
+	chart := self class compiler evaluate: configuration code.
+	self assert: chart plotters first isStacked.
+	self assert: chart plotters first categories equals: #( 'apple' 'cherry' )
+]
+
+{ #category : 'tests - table' }
+MRChartConfigurationTest >> testCodeOfATableConfigurationStartsWithTheTable [
+
+	| configuration |
+	configuration := MRChartConfiguration table: self fruitTable.
+	self assert: configuration code lines asArray equals: {
+		'| plot chart |'.
+		('plot := MRBarPlot table: {1}.' format: { self fruitTable storeString }).
+		'chart := MRChart new.'.
+		'chart addPlotter: plot.'.
+		'chart' }
 ]
 
 { #category : 'tests - code' }

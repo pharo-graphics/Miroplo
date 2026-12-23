@@ -1,16 +1,20 @@
 "
-I am the settings a user chose on a base example: a record of changes, replayed on a new chart each time one is asked, and written as the code building that chart.
+I am the settings a user chose on a base example, or on a table of the user's own data: a record of changes, replayed on a new chart each time one is asked, and written as the code building that chart.
 
 ## Examples
 
 ```
-MRChartConfiguration instanceStackedPenguins
+MRChartConfiguration instanceStackedPenguins.
+MRChartConfiguration instanceStackedFruitTable
 ```
 
 ## Design Rationale
 
-- I replay changes on a fresh chart instead of editing a live one: nothing is read back from the chart, so no getter is needed, and the code shows the user's changes only, with the messages of the real API (`beStacked`, not a setter added for a tool).
+- I exist because a tool must both show a chart and give back the code building it, and a chart cannot give back its code: it does not remember how it was built, and reading its state back would need a getter for every setting and knowing which values are defaults. A record of changes can be both replayed and written.
+- I replay changes on a fresh chart instead of editing a live one: nothing is read back from the chart, so no getter is needed, and the code shows the user's changes only, with the messages of the real API (`beStacked`, not a setter added for a tool). Undoing a change, or setting a value back to its default, only edits my record: editing a live chart would need to know how to undo each setting (`beStacked`, `barWidth:`…).
+- I am separate from the studio so that the studio and the documentation share me: `MRDocumentationGenerator`, in this package, renders variations without any UI, and the studio is in another package (`Miroplo-Studio`). I can be tested without a window.
 - A value set back to its default removes its change, so the code never shows a default.
+- My base is a base example or a table (`table:`, read by `MRBarPlot class>>table:`), never both: `table:` and `baseExample:` switch between them and keep my changes, so a user can try their settings on their own data and back. The code of a table starts with `plot := MRBarPlot table: …`, the table written as a literal array.
 - The code is the source of the base example (its statements, the answer named `plot` or `chart`), then the changes of the plot, of each part (`(plot series at: 2) color: …`) and of the chart.
 
 ## Usage
@@ -25,12 +29,22 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'baseExample',
-		'changes'
+		'changes',
+		'table'
 	],
 	#category : 'Miroplo-Description',
 	#package : 'Miroplo',
 	#tag : 'Description'
 }
+
+{ #category : 'instances' }
+MRChartConfiguration class >> instanceStackedFruitTable [
+
+	<sampleInstance>
+	^ (self table: #( #( 'Fruit' 'Supply' 'Demand' ) #( 'apple' 40 30 ) #( 'cherry' 30 35 ) ))
+		  at: #plot set: (MRBarPlot parameters detect: [ :each | each name = #arrangement ]) to: #stacked;
+		  yourself
+]
 
 { #category : 'instances' }
 MRChartConfiguration class >> instanceStackedPenguins [
@@ -47,6 +61,15 @@ MRChartConfiguration class >> on: aCompiledMethod [
 
 	^ self new
 		  initializeOn: aCompiledMethod;
+		  yourself
+]
+
+{ #category : 'instance creation' }
+MRChartConfiguration class >> table: aCollectionOfRows [
+	"Answer a configuration building its charts from a bar plot of aCollectionOfRows (see MRBarPlot class>>table:), without changes."
+
+	^ self new
+		  table: aCollectionOfRows;
 		  yourself
 ]
 
@@ -75,6 +98,14 @@ MRChartConfiguration >> baseExample [
 ]
 
 { #category : 'accessing' }
+MRChartConfiguration >> baseExample: aCompiledMethod [
+	"Build my charts from the base example aCompiledMethod again, instead of a table, keeping my changes."
+
+	baseExample := aCompiledMethod.
+	table := #(  )
+]
+
+{ #category : 'accessing' }
 MRChartConfiguration >> changes [
 
 	^ changes asArray
@@ -95,9 +126,10 @@ MRChartConfiguration >> changesThePlot [
 
 { #category : 'code' }
 MRChartConfiguration >> code [
-	"Answer the code building my chart: the statements of my base example, then my changes, plot, parts and chart."
+	"Answer the code building my chart: the statements of my base example, or the bar plot of my table, then my changes, plot, parts and chart."
 
 	| ast isChart temporaries |
+	self isTableBased ifTrue: [ ^ self codeOfTable ].
 	ast := baseExample ast.
 	isChart := self newBase isChart.
 	temporaries := ast temporaryNames asOrderedCollection.
@@ -124,6 +156,18 @@ MRChartConfiguration >> codeOf: aCollectionOfChanges sentTo: aReceiverString [
 ]
 
 { #category : 'code' }
+MRChartConfiguration >> codeOfTable [
+	"Answer the code building my chart from my table: its bar plot, then my changes, plot, parts and chart."
+
+	^ String cr join: (OrderedCollection new
+		   add: '| plot chart |';
+		   addAll: (self codeOfThePlotAfter: ('MRBarPlot table: {1}' format: { table storeString }) isChart: false);
+		   addAll: (self codeOf: (self changesOf: #chart) sentTo: 'chart');
+		   add: 'chart';
+		   yourself)
+]
+
+{ #category : 'code' }
 MRChartConfiguration >> codeOfThePlotAfter: aString isChart: aBoolean [
 	"Answer the lines naming the plot and the chart answered by my base example (aString), and changing the plot and its parts."
 
@@ -147,16 +191,32 @@ MRChartConfiguration >> codeOfThePlotAfter: aString isChart: aBoolean [
 ]
 
 { #category : 'initialization' }
+MRChartConfiguration >> initialize [
+
+	super initialize.
+	table := #(  ).
+	changes := OrderedCollection new
+]
+
+{ #category : 'initialization' }
 MRChartConfiguration >> initializeOn: aCompiledMethod [
 
-	baseExample := aCompiledMethod.
-	changes := OrderedCollection new
+	baseExample := aCompiledMethod
+]
+
+{ #category : 'testing' }
+MRChartConfiguration >> isTableBased [
+	"Answer whether my charts are built from a table given by the user instead of my base example."
+
+	^ table isNotEmpty
 ]
 
 { #category : 'building' }
 MRChartConfiguration >> newBase [
 
-	^ baseExample methodClass instanceSide perform: baseExample selector
+	^ self isTableBased
+		  ifTrue: [ MRBarPlot table: table ]
+		  ifFalse: [ baseExample methodClass instanceSide perform: baseExample selector ]
 ]
 
 { #category : 'building' }
@@ -207,6 +267,21 @@ MRChartConfiguration >> partsSelector [
 MRChartConfiguration >> reset [
 
 	changes removeAll
+]
+
+{ #category : 'accessing' }
+MRChartConfiguration >> table [
+	"Answer the rows my charts are built from, empty when they are built from my base example."
+
+	^ table
+]
+
+{ #category : 'accessing' }
+MRChartConfiguration >> table: aCollectionOfRows [
+	"Build my charts from a bar plot of aCollectionOfRows (see MRBarPlot class>>table:) instead of my base example, keeping my changes. Raise an error if MRBarPlot does not accept the table."
+
+	MRBarPlot table: aCollectionOfRows.
+	table := aCollectionOfRows
 ]
 
 { #category : 'accessing' }

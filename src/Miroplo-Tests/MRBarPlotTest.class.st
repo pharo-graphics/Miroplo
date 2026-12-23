@@ -28,6 +28,12 @@ MRBarPlotTest >> bars [
 		  yourself
 ]
 
+{ #category : 'helpers' }
+MRBarPlotTest >> penguinTable [
+
+	^ #( #( 'Species' 'Bill Depth' 'Bill Length' ) #( 'Adelie' 18.35 38.79 ) #( 'Chinstrap' 18.43 48.83 ) )
+]
+
 { #category : 'running' }
 MRBarPlotTest >> penguins [
 	"Answer two series, males and females, over three islands."
@@ -948,6 +954,96 @@ MRBarPlotTest >> testStackedValuesAreInsideTheSegments [
 		beStacked;
 		showValues.
 	self assert: (bars annotations collect: [ :each | each placement ] as: Set) asArray equals: #( #inside )
+]
+
+{ #category : 'tests - table' }
+MRBarPlotTest >> testTableAcceptsComputedRows [
+
+	| bars |
+	bars := MRBarPlot table: {
+		        { 'Fruit'. 'Supply' }.
+		        {
+			        'apple'.
+			        (20 + 20) } }.
+	self assert: bars series first heights asArray equals: #( 40 )
+]
+
+{ #category : 'tests - table' }
+MRBarPlotTest >> testTableMakesOneCategoryPerRow [
+
+	self assert: (MRBarPlot table: self penguinTable) categories equals: #( 'Adelie' 'Chinstrap' )
+]
+
+{ #category : 'tests - table' }
+MRBarPlotTest >> testTableMakesOneSeriesPerColumn [
+
+	| bars |
+	bars := MRBarPlot table: self penguinTable.
+	self assert: (bars series collect: [ :each | each label ] as: Array) equals: #( 'Bill Depth' 'Bill Length' ).
+	self assert: (bars series collect: [ :each | each heights asArray ] as: Array) equals: #( #( 18.35 18.43 ) #( 38.79 48.83 ) )
+]
+
+{ #category : 'tests - table' }
+MRBarPlotTest >> testTableOfATable [
+
+	| table |
+	table := (MRBarPlot table: self penguinTable) table.
+	self assert: table allButFirst equals: self penguinTable allButFirst
+]
+
+{ #category : 'tests - table' }
+MRBarPlotTest >> testTableOfAnExample [
+
+	| table |
+	table := MRBarPlot basePenguinAttributes table.
+	self assert: table first equals: #( 'Category' 'Bill Depth' 'Bill Length' 'Flipper Length' ).
+	self assert: table second equals: #( 'Adelie' 18.35 38.79 189.95 ).
+	self assert: table size equals: 4
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testTableOfAnotherObjectRaisesError [
+
+	self
+		should: [ MRBarPlot table: 42 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A table is an array of rows, each an array' ]
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testTableRowOfAnotherSizeRaisesError [
+
+	self
+		should: [ MRBarPlot table: #( #( 'Species' 'Bill Depth' 'Bill Length' ) #( 'Adelie' 18.35 38.79 ) #( 'Gentoo' 14.98 ) ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'Row 3 has 2 cells, the header has 3' ]
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testTableTextAmongValuesRaisesError [
+
+	self
+		should: [ MRBarPlot table: #( #( 'Species' 'Bill Depth' ) #( 'Adelie' 'deep' ) ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'Row 2, column 2 is not a number' ]
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testTableWithoutDataRowsRaisesError [
+
+	self
+		should: [ MRBarPlot table: #( #( 'Species' 'Bill Depth' ) ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A table needs a header row and at least one data row' ]
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testTableWithoutValueColumnRaisesError [
+
+	self
+		should: [ MRBarPlot table: #( #( 'Species' ) #( 'Adelie' ) ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A table needs a column of values after its categories' ]
 ]
 
 { #category : 'tests' }
