@@ -54,6 +54,12 @@ MRBarPlotPlotlyExamplesTest >> testColoredAndStyledLeavesGapsBetweenAndWithinGro
 ]
 
 { #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testColoredAndStyledTitlesItsYAxis [
+
+	self assert: (self chartOf: MRBarPlotPlotlyExamples exampleColoredAndStyled) yLabel equals: 'USD (millions)'
+]
+
+{ #category : 'tests' }
 MRBarPlotPlotlyExamplesTest >> testDirectLabelsOutlinesTheBars [
 
 	| bar |
@@ -136,6 +142,15 @@ MRBarPlotPlotlyExamplesTest >> testRelativeShowsTheZeroLine [
 MRBarPlotPlotlyExamplesTest >> testRelativeStacksTheFourTraces [
 
 	self assert: (self barsOf: MRBarPlotPlotlyExamples exampleRelative) size equals: 16
+]
+
+{ #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testRelativeTitlesItsAxes [
+
+	| chart |
+	chart := self chartOf: MRBarPlotPlotlyExamples exampleRelative.
+	self assert: chart xLabel equals: 'X axis'.
+	self assert: chart yLabel equals: 'Y axis'
 ]
 
 { #category : 'tests' }

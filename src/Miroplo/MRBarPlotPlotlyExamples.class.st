@@ -315,7 +315,7 @@ MRBarPlotPlotlyExamples class >> exampleBasic [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
-	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Missing: the title of the y axis ('USD (millions)'), the size and color of the tick labels, the legend at the top left."
+	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Missing: the size and color of the tick labels, the legend at the top left."
 
 	<example>
 	| bars chart figure |
@@ -325,6 +325,7 @@ MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
 	chart
 		addPlotter: bars;
 		title: 'US Export of Plastic Scrap';
+		yLabel: 'USD (millions)';
 		legend.
 
 	figure := MRFigure new.
@@ -440,7 +441,7 @@ MRBarPlotPlotlyExamples class >> exampleIndividualWidths [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleRelative [
-	"Plotly: Bar Chart with Relative Barmode: beStacked puts the positive values up from 0 and the negative ones down, on Plotly's zero line. Missing: the titles of the axes."
+	"Plotly: Bar Chart with Relative Barmode: beStacked puts the positive values up from 0 and the negative ones down, on Plotly's zero line."
 
 	<example>
 	| bars chart figure |
@@ -450,6 +451,8 @@ MRBarPlotPlotlyExamples class >> exampleRelative [
 	chart
 		addPlotter: bars;
 		title: 'Relative Barmode';
+		xLabel: 'X axis';
+		yLabel: 'Y axis';
 		showYZeroLine;
 		legend.
 

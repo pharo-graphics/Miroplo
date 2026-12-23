@@ -33,7 +33,7 @@ MRChartLayout class >> instanceOfHistogram [
 
 { #category : 'layout' }
 MRChartLayout >> layout: aChart in: aRectangle context: aBlElementBoundsUpdater [
-	"Place the plot area, the ticks around it, the title centered above it and the color bars beside it."
+	"Place the plot area, the ticks around it, the title centered above it, the axis titles, and the color bars beside it."
 
 	| plot title |
 	plot := aChart plotBounds.
@@ -44,6 +44,7 @@ MRChartLayout >> layout: aChart in: aRectangle context: aBlElementBoundsUpdater 
 		applyLayoutIn:
 		(plot center x - (title measuredExtent x / 2) @ (aChart titleBottom - title measuredExtent y) extent: title measuredExtent)
 		context: aBlElementBoundsUpdater.
+	aChart layoutAxisLabelsContext: aBlElementBoundsUpdater.
 	aChart layoutColorBarsContext: aBlElementBoundsUpdater.
 	aChart layoutLegendContext: aBlElementBoundsUpdater
 ]

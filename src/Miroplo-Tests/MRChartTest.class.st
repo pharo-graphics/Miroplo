@@ -8,6 +8,13 @@ Class {
 	#package : 'Miroplo-Tests'
 }
 
+{ #category : 'helpers' }
+MRChartTest >> boundsOf: anElement [
+	"Answer the bounds of anElement in its parent, its transformation applied."
+
+	^ anElement bounds inParent asRectangle
+]
+
 { #category : 'tests - zero lines' }
 MRChartTest >> chartWithNegativeBars [
 
@@ -34,6 +41,15 @@ MRChartTest >> newChart [
 	^ MRChart new
 		  extent: 400 @ 300;
 		  yourself
+]
+
+{ #category : 'tests - axis labels' }
+MRChartTest >> testAxisLabelsAreEmptyByDefault [
+
+	| chart |
+	chart := self newChart.
+	self assert: chart xLabel equals: ''.
+	self assert: chart yLabel equals: ''
 ]
 
 { #category : 'tests - box plot' }
@@ -675,6 +691,38 @@ MRChartTest >> testWhenPatchDoSurvivesARebuild [
 	self assert: clicked identicalTo: histogram patches first
 ]
 
+{ #category : 'tests - axis labels' }
+MRChartTest >> testXLabel [
+
+	| chart |
+	chart := self newChart.
+	chart xLabel: 'Body mass (g)'.
+	self assert: chart xLabel equals: 'Body mass (g)'
+]
+
+{ #category : 'tests - axis labels' }
+MRChartTest >> testXLabelIsBelowTheTickLabels [
+
+	| chart labels |
+	chart := self chartWithNegativeBars.
+	chart xLabel: 'Fruit'.
+	chart forceLayout.
+	labels := self tickLabelBoundsOn: #x of: chart.
+	self assert: (self boundsOf: chart xLabelElement) top >= (labels inject: 0 into: [ :max :each | max max: each bottom ])
+]
+
+{ #category : 'tests - axis labels' }
+MRChartTest >> testXLabelMakesRoomBelowThePlot [
+
+	| chart bottom |
+	chart := self chartWithNegativeBars.
+	chart forceLayout.
+	bottom := chart plotBounds bottom.
+	chart xLabel: 'Fruit'.
+	chart forceLayout.
+	self assert: chart plotBounds bottom < bottom
+]
+
 { #category : 'tests' }
 MRChartTest >> testXLimitsHaveFivePercentMargins [
 
@@ -718,6 +766,49 @@ MRChartTest >> testXTicksLabelsPlacesEachLabelAtItsNumber [
 	self assert: (self tickLabelsOf: chart on: #x) equals: {
 			(1 -> 'one').
 			(2 -> 'two') }
+]
+
+{ #category : 'tests - axis labels' }
+MRChartTest >> testYLabel [
+
+	| chart |
+	chart := self newChart.
+	chart yLabel: 'Count'.
+	self assert: chart yLabel equals: 'Count'
+]
+
+{ #category : 'tests - axis labels' }
+MRChartTest >> testYLabelIsLeftOfTheTickLabels [
+
+	| chart labels |
+	chart := self chartWithNegativeBars.
+	chart yLabel: 'Amount'.
+	chart forceLayout.
+	labels := self tickLabelBoundsOn: #y of: chart.
+	self assert: (self boundsOf: chart yLabelElement) right <= (labels inject: chart width into: [ :min :each | min min: each left ])
+]
+
+{ #category : 'tests - axis labels' }
+MRChartTest >> testYLabelIsVertical [
+
+	| chart bounds |
+	chart := self chartWithNegativeBars.
+	chart yLabel: 'Amount'.
+	chart forceLayout.
+	bounds := self boundsOf: chart yLabelElement.
+	self assert: bounds height > bounds width
+]
+
+{ #category : 'tests - axis labels' }
+MRChartTest >> testYLabelMakesRoomLeftOfThePlot [
+
+	| chart left |
+	chart := self chartWithNegativeBars.
+	chart forceLayout.
+	left := chart plotBounds left.
+	chart yLabel: 'Amount'.
+	chart forceLayout.
+	self assert: chart plotBounds left > left
 ]
 
 { #category : 'tests' }
@@ -793,6 +884,12 @@ MRChartTest >> testZeroLineOutsideTheLimitsIsNotDrawn [
 MRChartTest >> testZeroLinesAreHiddenByDefault [
 
 	self assertEmpty: self chartWithNegativeBars plotArea zeroLines
+]
+
+{ #category : 'helpers' }
+MRChartTest >> tickLabelBoundsOn: anAxis of: aChart [
+
+	^ aChart ticks select: [ :each | each axis = anAxis ] thenCollect: [ :each | self boundsOf: each label ]
 ]
 
 { #category : 'tests - ticks' }

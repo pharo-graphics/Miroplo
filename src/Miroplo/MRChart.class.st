@@ -1,5 +1,5 @@
 "
-I am a plot area with its ticks, title and legend. I hold plotters (`MRPlotter`), such as a `MRHistogram`, a `MRScatterPlot`, a `MRLine`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBar`, a `MRStairs`, a `MRFillBetween`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbin` or a `MRHeatmap` added by `addPlotter:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
+I am a plot area with its ticks, title, axis titles and legend. I hold plotters (`MRPlotter`), such as a `MRHistogram`, a `MRScatterPlot`, a `MRLine`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBar`, a `MRStairs`, a `MRFillBetween`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbin` or a `MRHeatmap` added by `addPlotter:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
 
 ## Examples
 
@@ -18,7 +18,7 @@ MRChart instanceLinePlotType
 - Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
 - My scales follow my plotters (`MRPlotter>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. A plotter can also turn an axis around (`MRPlotter>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
 - Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where a plotter manages them (`MRPlotter>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.
-- My title is a `MRText`, so a line break gives a title on several lines.
+- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left.
 - The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
 - I have one slot per setting, hence many slots.
 
@@ -27,7 +27,7 @@ MRChart instanceLinePlotType
 1. `MRFigure>>rows:columns:chartClass:` creates me, or I am built apart and placed with `MRFigure>>chartAtRow:column:put:`; I can also be shown alone.
 2. `addPlotter:` adds a plotter created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRFillBetween class>>x:y1:y2:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
 3. When a plotter changes, it sends me `plotterChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) after `grid: true`, grid lines (`MRGridLine`) and, after `showXZeroLine` or `showYZeroLine`, zero lines (`MRZeroLine`).
-4. `MRChartLayout` computes my plot bounds from the size of my tick labels, title and color bars, which gives its extent to my data transform.
+4. `MRChartLayout` computes my plot bounds from the size of my tick labels, title, axis titles and color bars, which gives its extent to my data transform.
 
 - Nil limits mean autoscaling, and a tick formatter is a block answering the label of a value.
 - I am mutable and keep my plotters, but each rebuild replaces the ticks, legend and patches I show.
@@ -66,7 +66,9 @@ Class {
 		'xTicksVisible',
 		'yTicksVisible',
 		'xZeroLineVisible',
-		'yZeroLineVisible'
+		'yZeroLineVisible',
+		'xLabelElement',
+		'yLabelElement'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -293,6 +295,13 @@ MRChart >> automaticTickLocationsOn: anAxis [
 		  ifFalse: [ MRTickLocator linearTicksFrom: limits min to: limits max count: (self tickCountOn: anAxis) ]
 ]
 
+{ #category : 'layout' }
+MRChart >> axisLabelMargin [
+	"Answer the space between an axis title and the edge of my bounds."
+
+	^ 4
+]
+
 { #category : 'plotting' }
 MRChart >> barXValues: aCollectionOrValue heightValues: aCollectionOrNumber [
 	"Add vertical bars at the positions aCollectionOrValue (numbers or category names), aCollectionOrNumber high, and answer them, to be configured with width:, bottom:, align:, color:, tickLabel:, ... (see `MRBarPlot`)."
@@ -323,13 +332,15 @@ MRChart >> colorBarsWidth [
 
 { #category : 'layout' }
 MRChart >> computePlotBoundsIn: anExtent [
-	"Compute the bounds of my plot area in anExtent, leaving room for the tick labels on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, title and color bars must be measured."
+	"Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured."
 
 	| leftTicks bottomTicks left bottom top right |
 	leftTicks := ticks select: [ :each | each axis = #y ].
 	bottomTicks := ticks select: [ :each | each axis = #x ].
-	left := (leftTicks inject: 0 into: [ :max :each | max max: each label measuredExtent x ]) + 10.
-	bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each label measuredExtent y ]) + 10.
+	left := (leftTicks inject: 0 into: [ :max :each | max max: each label measuredExtent x ]) + 10
+	        + (self roomForAxisLabel: yLabelElement).
+	bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each label measuredExtent y ]) + 10
+	          + (self roomForAxisLabel: xLabelElement).
 	top := self title isEmpty
 		       ifTrue: [ 10 ]
 		       ifFalse: [ titleElement measuredExtent y + 10 ].
@@ -438,6 +449,9 @@ MRChart >> initialize [
 		            dataTransform: transform;
 		            yourself.
 	titleElement := MRText new.
+	xLabelElement := MRText new.
+	yLabelElement := MRText new.
+	yLabelElement transformDo: [ :t | t rotateBy: -90 ].
 	self
 		layout: MRChartLayout new;
 		background: Color white;
@@ -446,7 +460,9 @@ MRChart >> initialize [
 			c vertical matchParent ];
 		addChildren: {
 			plotArea.
-			titleElement }.
+			titleElement.
+			xLabelElement.
+			yLabelElement }.
 	self rebuild
 ]
 
@@ -489,6 +505,20 @@ MRChart >> initializeSettings [
 MRChart >> isChart [
 
 	^ true
+]
+
+{ #category : 'layout' }
+MRChart >> layoutAxisLabelsContext: aBlElementBoundsUpdater [
+	"Place my x title centered below my plot area at my bottom edge, and my turned y title centered beside it at my left edge."
+
+	| extent center |
+	extent := xLabelElement measuredExtent.
+	xLabelElement
+		applyLayoutIn: (plotBounds center x - (extent x / 2) @ (self measuredExtent y - self axisLabelMargin - extent y) extent: extent)
+		context: aBlElementBoundsUpdater.
+	extent := yLabelElement measuredExtent.
+	center := self axisLabelMargin + (extent y / 2) @ plotBounds center y.
+	yLabelElement applyLayoutIn: (center - (extent / 2) extent: extent) context: aBlElementBoundsUpdater
 ]
 
 { #category : 'layout' }
@@ -741,6 +771,15 @@ MRChart >> rebuildTicks [
 	ticks do: [ :each | self addChildren: each elements ]
 ]
 
+{ #category : 'layout' }
+MRChart >> roomForAxisLabel: aText [
+	"Answer the room an axis title takes beside my tick labels: its height (the y title is turned) and a margin, or nothing when it is empty."
+
+	^ aText text isEmpty
+		  ifTrue: [ 0 ]
+		  ifFalse: [ aText measuredExtent y + self axisLabelMargin ]
+]
+
 { #category : 'private - building' }
 MRChart >> scaleOf: anAxis [
 
@@ -853,6 +892,25 @@ MRChart >> updateScales [
 ]
 
 { #category : 'accessing' }
+MRChart >> xLabel [
+
+	^ xLabelElement text asString
+]
+
+{ #category : 'options' }
+MRChart >> xLabel: aString [
+	"Set the title of my x axis, shown centered below my tick labels."
+
+	xLabelElement text: (aString asRopedText fontSize: 12)
+]
+
+{ #category : 'accessing' }
+MRChart >> xLabelElement [
+
+	^ xLabelElement
+]
+
+{ #category : 'accessing' }
 MRChart >> xLimits [
 	"Answer the data values shown at the left and right of my plot area."
 
@@ -925,6 +983,25 @@ MRChart >> xTicks: aCollectionOfNumbers labels: aCollectionOfStrings [
 
 	xTicks := MRLabeledTicks locations: aCollectionOfNumbers labels: aCollectionOfStrings.
 	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> yLabel [
+
+	^ yLabelElement text asString
+]
+
+{ #category : 'options' }
+MRChart >> yLabel: aString [
+	"Set the title of my y axis, shown turned a quarter left of my tick labels."
+
+	yLabelElement text: (aString asRopedText fontSize: 12)
+]
+
+{ #category : 'accessing' }
+MRChart >> yLabelElement [
+
+	^ yLabelElement
 ]
 
 { #category : 'accessing' }
