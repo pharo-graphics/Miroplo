@@ -18,7 +18,7 @@ MRBarPlot exampleInteraction
 
 - I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
-- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:` for a group or `barWidth:` for a bar, `barGap:`, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
+- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:` for a group or `barWidth:` for a bar, `barGap:`, `showValues` and `valueFormat:` for the labels of the bars, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
 - My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
 - `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
 - The bottoms of the bars of my first series are sticky on the value axis: autoscaling adds no margin below them.
@@ -56,7 +56,9 @@ Class {
 		'series',
 		'stacked',
 		'barGap',
-		'widthIsPerBar'
+		'widthIsPerBar',
+		'valuesShown',
+		'valueFormat'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -337,6 +339,12 @@ MRBarPlot class >> parametersOn: aBuilder [
 		step: 0.1;
 		showing: #( 0 0.1 0.3 );
 		baseExample: self class >> #basePenguinAttributes.
+	(aBuilder boolean: #valuesShown)
+		label: 'Values';
+		option: true send: #showValues;
+		option: false send: #hideValues;
+		default: false;
+		help: 'Write the value of each bar after its end, or in its middle when stacked.'.
 	(aBuilder choice: #align:)
 		choices: #( #center #edge );
 		default: #center.
@@ -390,11 +398,27 @@ MRBarPlot >> align: aSymbol [
 	self refresh
 ]
 
+{ #category : 'accessing' }
+MRBarPlot >> annotations [
+	"Answer the label of each of my bars when my values are shown."
+
+	valuesShown ifFalse: [ ^ #(  ) ].
+	^ self patches collect: [ :each | self newLabelOn: each ]
+]
+
 { #category : 'private - computing' }
 MRBarPlot >> barCount [
 	"Answer the number of bars of each series: one per category or position."
 
 	^ xValues size
+]
+
+{ #category : 'private - values' }
+MRBarPlot >> barEnds [
+	"Answer the bottom -> end of each of my bars on my value axis."
+
+	^ series flatCollect: [ :each |
+		  (1 to: positions size) collect: [ :index | (self bottomAt: index) -> ((self bottomAt: index) + (each heightAt: index)) ] ]
 ]
 
 { #category : 'accessing - options' }
@@ -507,6 +531,15 @@ MRBarPlot >> categoriesOf: aCollection [
 		   yourself) asArray
 ]
 
+{ #category : 'private - values' }
+MRBarPlot >> colorContrastingWith: aColor [
+	"Answer white on a dark bar, black on a light one."
+
+	^ aColor luminance < 0.5
+		  ifTrue: [ Color white ]
+		  ifFalse: [ Color black ]
+]
+
 { #category : 'axes' }
 MRBarPlot >> colorCount [
 	"Answer one color of the palette per series."
@@ -566,6 +599,13 @@ MRBarPlot >> groupWidthAt: anIndex [
 	^ (self slotAt: anIndex) * series size
 ]
 
+{ #category : 'options' }
+MRBarPlot >> hideValues [
+
+	valuesShown := false.
+	self refresh
+]
+
 { #category : 'initialization' }
 MRBarPlot >> initialize [
 
@@ -580,6 +620,8 @@ MRBarPlot >> initialize [
 	orientation := #vertical.
 	stacked := false.
 	log := false.
+	valuesShown := false.
+	valueFormat := [ :value | self textOfValue: value ].
 	positions := #(  )
 ]
 
@@ -702,6 +744,26 @@ MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
 	^ bar
 ]
 
+{ #category : 'private - values' }
+MRBarPlot >> newLabelOn: aBar [
+	"Answer the label of aBar: its text, or its value; inside it in a color contrasting with it when stacked, else after its end in dark gray."
+
+	| aSeries height text color |
+	aSeries := series at: aBar dataset.
+	height := aSeries heightAt: aBar bin.
+	text := aSeries textAt: aBar bin ifNone: [ valueFormat value: height ].
+	color := stacked
+		         ifTrue: [ self colorContrastingWith: aBar background paint color ]
+		         ifFalse: [ Color veryDarkGray ].
+	^ MRBarLabel
+		  patch: aBar
+		  text: (text asRopedText foreground: color)
+		  placement: (stacked
+			   ifTrue: [ #inside ]
+			   ifFalse: [ #outside ])
+		  side: (self sideOfHeight: height)
+]
+
 { #category : 'private - computing' }
 MRBarPlot >> newPatches [
 	"Answer the bars of my first series, then the ones of the next series."
@@ -764,11 +826,71 @@ MRBarPlot >> positions [
 	^ positions
 ]
 
+{ #category : 'axes' }
+MRBarPlot >> requiredValuesOn: anAxis [
+	"Answer, when my values are written after the ends of my bars, room for them beyond the highest and lowest ends."
+
+	(valuesShown and: [ stacked not and: [ log not and: [ anAxis = self valueAxis ] ] ]) ifFalse: [ ^ #(  ) ].
+	^ self roomForLabelsAround: self barEnds
+]
+
+{ #category : 'private - values' }
+MRBarPlot >> roomAbove: someEnds by: aDistance [
+	"Answer aDistance above the highest end of the bars going up, if any."
+
+	^ (someEnds select: [ :each | each value >= each key ] thenCollect: [ :each | each value ])
+		  ifEmpty: [ #(  ) ]
+		  ifNotEmpty: [ :ends | { (ends max + aDistance) } ]
+]
+
+{ #category : 'private - values' }
+MRBarPlot >> roomBelow: someEnds by: aDistance [
+	"Answer aDistance below the lowest end of the bars going down, if any."
+
+	^ (someEnds reject: [ :each | each value >= each key ] thenCollect: [ :each | each value ])
+		  ifEmpty: [ #(  ) ]
+		  ifNotEmpty: [ :ends | { (ends min - aDistance) } ]
+]
+
+{ #category : 'private - values' }
+MRBarPlot >> roomForLabelsAround: someEnds [
+	"Answer values a tenth of the range of someEnds (bottom -> end) beyond the highest end of the bars going up and the lowest of the bars going down."
+
+	| room |
+	someEnds ifEmpty: [ ^ #(  ) ].
+	room := (someEnds flatCollect: [ :each |
+		         {
+			         each key.
+			         each value } ]) in: [ :values | values max - values min / 10 ].
+	^ (self roomAbove: someEnds by: room) , (self roomBelow: someEnds by: room)
+]
+
 { #category : 'accessing - data' }
 MRBarPlot >> series [
 	"Answer my series, in the order they were added."
 
 	^ series
+]
+
+{ #category : 'options' }
+MRBarPlot >> showValues [
+	"Write the value of each bar on it: after its end when grouped, in its middle when stacked (hidden when it does not fit there)."
+
+	valuesShown := true.
+	self refresh
+]
+
+{ #category : 'private - values' }
+MRBarPlot >> sideOfHeight: aNumber [
+	"Answer the end of a bar of height aNumber: up or right when positive, down or left when negative."
+
+	orientation = #vertical ifTrue: [
+		^ aNumber negative
+			  ifTrue: [ #down ]
+			  ifFalse: [ #up ] ].
+	^ aNumber negative
+		  ifTrue: [ #left ]
+		  ifFalse: [ #right ]
 ]
 
 { #category : 'private - patches' }
@@ -788,6 +910,19 @@ MRBarPlot >> stickyValuesOn: anAxis [
 
 	anAxis = self valueAxis ifFalse: [ ^ #(  ) ].
 	^ ((1 to: positions size) collect: [ :index | self bottomAt: index ] as: Set) asArray
+]
+
+{ #category : 'private - values' }
+MRBarPlot >> textOfValue: aNumber [
+	"Answer aNumber as written on its bar: without a fraction when it has none, else with at most two decimals."
+
+	| text |
+	aNumber fractionPart isZero ifTrue: [ ^ aNumber asInteger printString ].
+	text := aNumber printShowingDecimalPlaces: 2.
+	text := text copyFrom: 1 to: (text findLast: [ :each | each ~= $0 ]).
+	^ text last = $.
+		  ifTrue: [ text allButLast ]
+		  ifFalse: [ text ]
 ]
 
 { #category : 'private - patches' }
@@ -818,6 +953,14 @@ MRBarPlot >> valueAxis [
 	^ self isHorizontal
 		  ifTrue: [ #x ]
 		  ifFalse: [ #y ]
+]
+
+{ #category : 'options' }
+MRBarPlot >> valueFormat: aBlock [
+	"Use aBlock to turn the value of a bar into the text shown by showValues. By default, integers and numbers without fraction show no decimals, the others at most two."
+
+	valueFormat := aBlock.
+	self refresh
 ]
 
 { #category : 'accessing - options' }

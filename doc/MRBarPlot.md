@@ -105,7 +105,7 @@ chart
 
 ### basePlotlyDirectLabels
 
-Plotly Bar Chart with Direct Labels: the sales of three products, translucent and outlined.
+Plotly Bar Chart with Direct Labels: the sales of three products, translucent and outlined, with their values.
 
 ![basePlotlyDirectLabels](images/MRBarPlotPlotlyExamples-basePlotlyDirectLabels.png)
 
@@ -114,7 +114,8 @@ Plotly Bar Chart with Direct Labels: the sales of three products, translucent an
 bars := MRBarPlot categories: #( 'Product A' 'Product B' 'Product C' ).
 bars
 	addSeries: 'sales' heightValues: #( 20 14 23 );
-	alpha: 0.6.
+	alpha: 0.6;
+	showValues.
 bars series first
 	color: (Color
 		 r: 158
@@ -153,7 +154,7 @@ chart
 
 ### basePlotlyGroupedDirectLabels
 
-Plotly Grouped Bar Chart with Direct Labels: two series of sales, translucent and outlined.
+Plotly Grouped Bar Chart with Direct Labels: two series of sales, translucent and outlined, with their values.
 
 ![basePlotlyGroupedDirectLabels](images/MRBarPlotPlotlyExamples-basePlotlyGroupedDirectLabels.png)
 
@@ -167,7 +168,8 @@ edge := Color
 bars := MRBarPlot categories: #( 'Product A' 'Product B' 'Product C' ).
 bars
 	addSeries: 'first' heightValues: #( 20 14 23 );
-	addSeries: 'second' heightValues: #( 24 16 20 ).
+	addSeries: 'second' heightValues: #( 24 16 20 );
+	showValues.
 bars series first
 	color: ((Color
 		  r: 158
@@ -334,7 +336,7 @@ chart
 
 ### basePlotlyWaterfall
 
-Plotly Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others.
+Plotly Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others, with the amount of each column written in it.
 
 ![basePlotlyWaterfall](images/MRBarPlotPlotlyExamples-basePlotlyWaterfall.png)
 
@@ -348,8 +350,14 @@ bars
 	addSeries: 'cost' heightValues: #( 0 0 0 120 200 320 0 );
 	addSeries: 'profit' heightValues: #( 0 0 0 0 0 0 370 );
 	barWidth: 0.8;
-	beStacked.
-bars series first color: Color transparent.
+	beStacked;
+	showValues.
+bars series first
+	color: Color transparent;
+	texts: #( '' '' '' '' '' '' '' ).
+(bars series at: 2) texts: #( '$430K' '$260K' '$690K' '' '' '' '' ).
+(bars series at: 3) texts: #( '' '' '' '$-120K' '$-200K' '$-320K' '' ).
+(bars series at: 4) texts: #( '' '' '' '' '' '' '$370K' ).
 {
 	(2 -> (Color
 		  r: 55
@@ -384,6 +392,7 @@ chart
 | Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the groups on the y axis. |
 | Width | `width:` | `0.8` | Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. |
 | Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. |
+| Values | `hideValues, showValues` | `false` | Write the value of each bar after its end, or in its middle when stacked. |
 | Align | `align:` | `#center` | Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions). |
 | Log | `log:` | `false` | When true, the value axis of my chart uses a log scale. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
@@ -419,6 +428,14 @@ Leave this fraction of the slot of each bar empty, half on each side, so that th
 | `barGap: 0` | `barGap: 0.1` | `barGap: 0.3` |
 | --- | --- | --- |
 | ![0](images/MRBarPlot-barGap-0.png) | ![0.1](images/MRBarPlot-barGap-0.1.png) | ![0.3](images/MRBarPlot-barGap-0.3.png) |
+
+### Values
+
+Write the value of each bar after its end, or in its middle when stacked. Shown on `baseFruitSupply`.
+
+| `hideValues` | `showValues` |
+| --- | --- |
+| ![false](images/MRBarPlot-valuesShown-false.png) | ![true](images/MRBarPlot-valuesShown-true.png) |
 
 ### Align
 

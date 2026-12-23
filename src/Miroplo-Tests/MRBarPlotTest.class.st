@@ -322,6 +322,15 @@ MRBarPlotTest >> testColorsGiveOneColorPerBar [
 				Color red }
 ]
 
+{ #category : 'tests - values' }
+MRBarPlotTest >> testEachLabelIsOnItsBar [
+
+	| bars |
+	bars := MRBarPlot basePenguinAttributes.
+	bars showValues.
+	self assert: (bars annotations collect: [ :each | each patch ] as: Array) equals: bars patches asArray
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testEachSeriesGivesALegendEntry [
 
@@ -376,6 +385,19 @@ MRBarPlotTest >> testEdgeColorAndLineWidthOutlineTheBars [
 	self assert: (bar border width closeTo: 0.7 * self ppp)
 ]
 
+{ #category : 'tests - values' }
+MRBarPlotTest >> testGroupedValuesAreOutsideAtTheEndOfTheBars [
+
+	| bars |
+	bars := MRBarPlot positions: #( 1 2 ).
+	bars
+		addSeries: 's' heightValues: #( 3 -2 );
+		showValues.
+	self assert: (bars annotations collect: [ :each | each placement -> each side ] as: Array) equals: {
+		(#outside -> #up).
+		(#outside -> #down) }
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testHandlersAreKeptWhenTheBarsAreRebuilt [
 
@@ -398,6 +420,17 @@ MRBarPlotTest >> testHeightsOfASeriesOfAnotherSizeRaiseError [
 MRBarPlotTest >> testHeightsOfAnotherSizeRaiseError [
 
 	self should: [ MRBarPlot new xValues: #( 1 2 3 ) heightValues: #( 1 2 ) ] raise: Error
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> testHideValuesRemovesTheLabels [
+
+	| bars |
+	bars := MRBarPlot basePenguinAttributes.
+	bars
+		showValues;
+		hideValues.
+	self assertEmpty: bars annotations
 ]
 
 { #category : 'tests' }
@@ -430,6 +463,18 @@ MRBarPlotTest >> testHorizontalTicksAreOnTheYAxis [
 		        yourself.
 	self assert: (bars managedTicksOn: #x) isNil.
 	self assert: (bars managedTicksOn: #y) size equals: 3
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> testHorizontalValuesAreRightOfTheBars [
+
+	| bars |
+	bars := MRBarPlot positions: #( 1 2 ).
+	bars
+		addSeries: 's' heightValues: #( 3 -2 );
+		beHorizontal;
+		showValues.
+	self assert: (bars annotations collect: [ :each | each side ] as: Array) equals: #( #right #left )
 ]
 
 { #category : 'tests - instances' }
@@ -503,6 +548,19 @@ MRBarPlotTest >> testLabelGivesOneLegendEntry [
 	bars := self bars.
 	bars series first label: 'data'.
 	self assert: (bars legendEntries collect: [ :each | each key ] as: Array) equals: #( 'data' )
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> testLabelsAreDrawnAboveThePatches [
+
+	| bars chart children lastPatch |
+	bars := MRBarPlot basePenguinAttributes.
+	bars showValues.
+	chart := MRChart new.
+	chart addPlotter: bars.
+	children := chart plotArea children asArray.
+	lastPatch := children indexOf: chart plotArea patches last.
+	chart plotArea annotations do: [ :each | self assert: (children indexOf: each) > lastPatch ]
 ]
 
 { #category : 'tests' }
@@ -649,6 +707,23 @@ MRBarPlotTest >> testOutlinedBarOfZeroHeightIsNotDrawn [
 	self deny: bar isVisible
 ]
 
+{ #category : 'tests - values' }
+MRBarPlotTest >> testOutsideValuesMakeRoomAboveTheBars [
+
+	| bars plain labeled |
+	bars := MRBarPlot positions: #( 1 2 ).
+	bars addSeries: 's' heightValues: #( 10 20 ).
+	plain := MRChart new.
+	plain addPlotter: bars.
+	bars := MRBarPlot positions: #( 1 2 ).
+	bars
+		addSeries: 's' heightValues: #( 10 20 );
+		showValues.
+	labeled := MRChart new.
+	labeled addPlotter: bars.
+	self assert: labeled yLimits last > plain yLimits last
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testPositionsAreThePlacesOfTheGroups [
 
@@ -677,6 +752,41 @@ MRBarPlotTest >> testSeriesShareTheWidthOfTheirGroup [
 	bars := self penguins.
 	self assert: bars patches first dataBounds equals: (-0.4 @ 0 corner: 0 @ 4).
 	self assert: bars patches fourth dataBounds equals: (0 @ 0 corner: 0.4 @ 3)
+]
+
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testSeriesTextsOfAnotherSizeRaiseError [
+
+	| bars |
+	bars := MRBarPlot categories: #( 'a' 'b' ).
+	bars addSeries: 's' heightValues: #( 20 14 ).
+	self
+		should: [ bars series first texts: #( 'one' ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A series needs one text per bar: 2 expected, 1 given' ]
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> testSeriesTextsReplaceTheValues [
+
+	| bars |
+	bars := MRBarPlot categories: #( 'a' 'b' ).
+	bars
+		addSeries: 's' heightValues: #( 20 14 );
+		showValues.
+	bars series first texts: #( 'high' 'low' ).
+	self assert: (self textsOf: bars) equals: #( 'high' 'low' )
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> testShowValuesLabelsEachBarWithItsHeight [
+
+	| bars |
+	bars := MRBarPlot categories: #( 'a' 'b' 'c' ).
+	bars
+		addSeries: 's' heightValues: #( 20 4.5 8.0 );
+		showValues.
+	self assert: (self textsOf: bars) equals: #( '20' '4.5' '8' )
 ]
 
 { #category : 'tests - stacking' }
@@ -772,6 +882,17 @@ MRBarPlotTest >> testStackedSeriesStartOnTheBottom [
 	self assert: (bars stickyValuesOn: #y) equals: #( 1 )
 ]
 
+{ #category : 'tests - values' }
+MRBarPlotTest >> testStackedValuesAreInsideTheSegments [
+
+	| bars |
+	bars := MRBarPlot basePenguinMasses.
+	bars
+		beStacked;
+		showValues.
+	self assert: (bars annotations collect: [ :each | each placement ] as: Set) asArray equals: #( #inside )
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testTickLabelLabelsTheBarsAtTheirPositions [
 
@@ -789,6 +910,24 @@ MRBarPlotTest >> testTickLabelLabelsTheBarsAtTheirPositions [
 MRBarPlotTest >> testUnknownAlignRaisesError [
 
 	self should: [ self bars align: #middle ] raise: Error
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> testValueFormatGivesTheTextOfEachValue [
+
+	| bars |
+	bars := MRBarPlot categories: #( 'a' 'b' ).
+	bars
+		addSeries: 's' heightValues: #( 20 14 );
+		valueFormat: [ :value | '${1}K' format: { value } ];
+		showValues.
+	self assert: (self textsOf: bars) equals: #( '$20K' '$14K' )
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> testValuesAreHiddenByDefault [
+
+	self assertEmpty: MRBarPlot basePenguinAttributes annotations
 ]
 
 { #category : 'tests - bar width' }
@@ -828,6 +967,12 @@ MRBarPlotTest >> testWidthAndBottomPerBar [
 MRBarPlotTest >> testXValuesHeightValuesWithSeveralSeriesRaisesError [
 
 	self should: [ self penguins xValues: #( 1 2 3 ) heightValues: #( 1 2 3 ) ] raise: Error
+]
+
+{ #category : 'tests - values' }
+MRBarPlotTest >> textsOf: aBarPlot [
+
+	^ aBarPlot annotations collect: [ :each | each text asString ] as: Array
 ]
 
 { #category : 'tests - bar width' }

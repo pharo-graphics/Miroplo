@@ -35,7 +35,8 @@ Class {
 		'colors',
 		'labels',
 		'edgeColor',
-		'lineWidth'
+		'lineWidth',
+		'texts'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -154,7 +155,8 @@ MRBarSeries >> heights: aCollectionOfNumbers [
 MRBarSeries >> initialize [
 
 	super initialize.
-	lineWidth := 1
+	lineWidth := 1.
+	texts := #(  )
 ]
 
 { #category : 'accessing - style' }
@@ -225,4 +227,23 @@ MRBarSeries >> size [
 	"Answer my number of bars."
 
 	^ heights size
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> textAt: anIndex ifNone: aBlock [
+	"Answer the text given for my bar at anIndex, or the value of aBlock when I have no texts."
+
+	^ texts ifEmpty: aBlock ifNotEmpty: [ texts at: anIndex ]
+]
+
+{ #category : 'accessing - style' }
+MRBarSeries >> texts: aCollectionOfStrings [
+	"Write these texts on my bars instead of their values, one per bar, when my plot shows its values (Plotly's text)."
+
+	aCollectionOfStrings size = heights size ifFalse: [
+		^ self error: ('A series needs one text per bar: {1} expected, {2} given' format: {
+			   heights size.
+			   aCollectionOfStrings size }) ].
+	texts := aCollectionOfStrings asArray.
+	plot refresh
 ]

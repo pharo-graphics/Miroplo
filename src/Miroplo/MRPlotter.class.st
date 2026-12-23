@@ -167,6 +167,13 @@ MRPlotter >> alpha: aNumberOrNil [
 ]
 
 { #category : 'accessing' }
+MRPlotter >> annotations [
+	"Answer the elements I show over my patches, such as the labels of bars, placed by the plot area after them."
+
+	^ #(  )
+]
+
+{ #category : 'accessing' }
 MRPlotter >> chart [
 
 	^ chart

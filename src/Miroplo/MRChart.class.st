@@ -712,7 +712,7 @@ MRChart >> plotters [
 
 { #category : 'private - building' }
 MRChart >> rebuild [
-	"Recompute my scales and limits from my plotters, then show their patches, my legend, my ticks, my grid, my zero lines and my color bars."
+	"Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars."
 
 	| patches |
 	self updateScales.
@@ -728,6 +728,7 @@ MRChart >> rebuild [
 	self rebuildTicks.
 	plotArea gridLines: self newGridLines.
 	plotArea zeroLines: self newZeroLines.
+	plotArea annotations: (plotters flatCollect: [ :each | each annotations ]).
 	colorBars do: [ :each | each refresh ]
 ]
 
