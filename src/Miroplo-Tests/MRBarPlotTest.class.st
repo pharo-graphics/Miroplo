@@ -594,6 +594,17 @@ MRBarPlotTest >> testOneHeightIsSharedByAllBars [
 		equals: #( 2 2 2 )
 ]
 
+{ #category : 'tests - bugs' }
+MRBarPlotTest >> testOutlinedBarOfZeroHeightIsNotDrawn [
+	"An outlined bar of height 0 has no area: its outline would be drawn as a line on the axis or on the bar below."
+
+	| f bar |
+	f := MRBarPlotPlotlyExamples exampleWaterfall.
+	bar := ((f chartAtRow: 1 column: 1) plotters first patches select: [ :each | each dataset = 4 ]) first.
+	self assert: bar amount equals: 0.
+	self deny: bar isVisible
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testPositionsAreThePlacesOfTheGroups [
 

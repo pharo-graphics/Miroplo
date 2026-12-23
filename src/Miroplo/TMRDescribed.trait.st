@@ -1,5 +1,5 @@
 "
-I describe the variation points of a class of Miroplo on its class side: what a user can set on its instances (`parametersOn:`, answered as `MRParameter`s by `parameters`) and the examples on which they are shown (class-side methods marked `<baseExample>`, answered by `baseExamples`).
+I describe the variation points of a class of Miroplo on its class side: what a user can set on its instances (`parametersOn:`, answered as `MRParameter`s by `parameters`) and the examples on which they are shown (class-side methods marked `<baseExample>`, and methods of other classes marked `<baseExampleOf: #MyClassName>`, such as the ones of `MRBarPlotPlotlyExamples`, all answered by `baseExamples`).
 
 `MRPlotter`, `MRChart` and the parts of plotters (`MRBarSeries`) use me. `MRChartConfiguration`, `MRDocumentationGenerator` and `MRStudioPresenter` are built entirely on what I answer, as the layout studio of Laymina is built on its layout classes.
 
@@ -30,10 +30,14 @@ Trait {
 
 { #category : 'description' }
 TMRDescribed classSide >> baseExamples [
-	"Answer my class-side methods marked <baseExample>, by selector."
+	"Answer my class-side methods marked <baseExample>, and the methods of other classes marked <baseExampleOf: #MyName>, sorted by selector."
 
-	^ (self class methods select: [ :each | each hasPragmaNamed: #baseExample ]) asSortedCollection: [ :a :b |
-		  a selector <= b selector ]
+	| mine elsewhere |
+	mine := self class methods select: [ :each | each hasPragmaNamed: #baseExample ].
+	elsewhere := (Pragma allNamed: #baseExampleOf:)
+		             select: [ :each | each arguments first = self instanceSide name ]
+		             thenCollect: [ :each | each method ].
+	^ mine , elsewhere asSortedCollection: [ :a :b | a selector <= b selector ]
 ]
 
 { #category : 'description' }

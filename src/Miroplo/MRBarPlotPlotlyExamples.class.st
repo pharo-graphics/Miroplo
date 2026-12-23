@@ -13,7 +13,7 @@ MRBarPlotPlotlyExamples exampleWaterfall
 
 ## Design Rationale
 
-- Each example is a complete script, from the data to the figure (`MRFigure`), like the ones of `MRBarPlotExamples`.
+- Each example builds its plot with a `basePlotly…` method, then its chart and figure (`MRFigure`). The `basePlotly…` methods are marked `<baseExampleOf: #MRBarPlot>`: they are listed among the base examples of `MRBarPlot`, in the studio (`MRStudioPresenter`) next to `MRBarPlot class>>baseFruitSupply`. They answer the plot only: the chart settings (title, legend) are set in the studio.
 - When Miroplo cannot yet draw everything Plotly shows (labels on bars, rotated tick labels, axis titles, relative stacking...), the example draws what it can and its comment says what is missing: the list of what remains to do.
 - Plotly's `bargap` is `1 - width:`, its `bargroupgap` is `barGap:`. A stacked column is as wide as one bar of a group, so stacked examples give a group width of the column width times the number of series.
 - The sections Individual Bar Base and Rounded Corners are left out on purpose.
@@ -30,29 +30,23 @@ Class {
 	#tag : 'Bar'
 }
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleBasic [
-	"Plotly: Basic Bar Chart. Complete."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyBasic [
+	"Plotly Basic Bar Chart: three animals."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot categories: #( 'giraffes' 'orangutans' 'monkeys' ).
 	bars addSeries: 'animals' heightValues: #( 20 14 23 ).
-
-	chart := MRChart new.
-	chart addPlotter: bars.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
-	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Missing: the title of the y axis ('USD (millions)'), the size and color of the tick labels, the legend at the top left."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyColoredAndStyled [
+	"Plotly Colored and Styled Bar Chart: the US export of plastic scrap per year, with gaps between and within the years."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot positions: (1995 to: 2012).
 	bars
 		addSeries: 'Rest of world' heightValues: #( 219 146 112 127 124 180 236 207 236 263 350 430 474 526 488 537 500 439 );
@@ -69,24 +63,15 @@ MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
 		 g: 118
 		 b: 255
 		 range: 255).
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		title: 'US Export of Plastic Scrap';
-		legend.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleDirectLabels [
-	"Plotly: Bar Chart with Direct Labels. Missing: the value written on each bar. Plotly stacks its single trace, which changes nothing."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyDirectLabels [
+	"Plotly Bar Chart with Direct Labels: the sales of three products, translucent and outlined."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot categories: #( 'Product A' 'Product B' 'Product C' ).
 	bars
 		addSeries: 'sales' heightValues: #( 20 14 23 );
@@ -103,44 +88,28 @@ MRBarPlotPlotlyExamples class >> exampleDirectLabels [
 			 b: 107
 			 range: 255);
 		lineWidth: 1.5.
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		title: 'January 2013 Sales Report'.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleGrouped [
-	"Plotly: Grouped Bar Chart. Complete."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyGrouped [
+	"Plotly Grouped Bar Chart: the animals of two zoos."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot categories: #( 'giraffes' 'orangutans' 'monkeys' ).
 	bars
 		addSeries: 'SF Zoo' heightValues: #( 20 14 23 );
 		addSeries: 'LA Zoo' heightValues: #( 12 18 29 ).
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		legend.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleGroupedDirectLabels [
-	"Plotly: Grouped Bar Chart with Direct Labels. The opacity of the first trace is in its color, since alpha: is the same for all the series of a plot. Missing: the value written on each bar."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyGroupedDirectLabels [
+	"Plotly Grouped Bar Chart with Direct Labels: two series of sales, translucent and outlined."
 
-	<example>
-	| bars chart figure edge |
+	<baseExampleOf: #MRBarPlot>
+	| bars edge |
 	edge := Color
 		        r: 8
 		        g: 48
@@ -166,23 +135,15 @@ MRBarPlotPlotlyExamples class >> exampleGroupedDirectLabels [
 			  range: 255) alpha: 0.5);
 		edgeColor: edge;
 		lineWidth: 1.5.
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		title: 'January 2013 Sales Report'.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleHoverText [
-	"Plotly: Bar Chart with Hover Text. Plotly's bargap of 0.05 is width: 0.95. Missing: the text shown when the mouse is over a bar ('4.17 below the mean'...), the names rotated by -45 degrees, the Raleway font, the grid width."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyHoverText [
+	"Plotly Bar Chart with Hover Text: the graphs made by six people, close bars."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot categories: #( 'Liam' 'Sophie' 'Jacob' 'Mia' 'William' 'Olivia' ).
 	bars
 		addSeries: 'graphs' heightValues: #( 8.0 8.0 12.0 12.0 13.0 20.0 );
@@ -192,23 +153,15 @@ MRBarPlotPlotlyExamples class >> exampleHoverText [
 		 g: 124
 		 b: 195
 		 range: 255).
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		title: 'Number of Graphs Made this Week'.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleIndividualColors [
-	"Plotly: Customizing Individual Bar Colors. Complete."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyIndividualColors [
+	"Plotly Customizing Individual Bar Colors: the least used feature in red."
 
-	<example>
-	| bars chart figure gray |
+	<baseExampleOf: #MRBarPlot>
+	| bars gray |
 	gray := Color
 		        r: 204
 		        g: 204
@@ -226,42 +179,28 @@ MRBarPlotPlotlyExamples class >> exampleIndividualColors [
 		gray.
 		gray.
 		gray }.
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		title: 'Least Used Feature'.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleIndividualWidths [
-	"Plotly: Customizing Individual Bar Widths. Complete: numbers place the bars, one width per bar."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyIndividualWidths [
+	"Plotly Customizing Individual Bar Widths: numbers place the bars, one width per bar."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot positions: #( 1 2 3 5.5 10 ).
 	bars
 		addSeries: 'values' heightValues: #( 10 8 6 4 2 );
 		width: #( 0.8 0.8 0.8 3.5 4 ).
-
-	chart := MRChart new.
-	chart addPlotter: bars.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleRelative [
-	"Plotly: Bar Chart with Relative Barmode. Not reproduced yet: Plotly stacks the positive values up from 0 and the negative ones down from 0; beStacked puts each series on the end of the previous one, whatever its sign. Missing too: the titles of the axes."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyRelative [
+	"Plotly Bar Chart with Relative Barmode: four traces with negative values, stacked (not yet as Plotly does)."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot positions: #( 1 2 3 4 ).
 	bars
 		addSeries: 'Trace1' heightValues: #( 1 4 9 16 );
@@ -270,24 +209,15 @@ MRBarPlotPlotlyExamples class >> exampleRelative [
 		addSeries: 'Trace4' heightValues: #( -1 3 -3 -4 );
 		width: 3.2;
 		beStacked.
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		title: 'Relative Barmode';
-		legend.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
-	"Plotly: Bar Chart with Rotated Labels. Missing: the month names rotated by -45 degrees."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyRotatedLabels [
+	"Plotly Bar Chart with Rotated Labels: the sales of two products per month."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot categories: #( 'Jan' 'Feb' 'Mar' 'Apr' 'May' 'Jun' 'Jul' 'Aug' 'Sep' 'Oct' 'Nov' 'Dec' ).
 	bars
 		addSeries: 'Primary Product' heightValues: #( 20 14 25 16 18 22 19 15 12 16 14 17 );
@@ -302,47 +232,30 @@ MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
 		  g: 204
 		  b: 204
 		  range: 255) alpha: 0.5).
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		title: '2013 Sales Report';
-		legend.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleStacked [
-	"Plotly: Stacked Bar Chart. Complete. A stacked column is as wide as one bar of a group: the group width of 1.6 gives columns of 0.8, as in Plotly."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyStacked [
+	"Plotly Stacked Bar Chart: the animals of two zoos, one on the other, in columns of 0.8."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot categories: #( 'giraffes' 'orangutans' 'monkeys' ).
 	bars
 		addSeries: 'SF Zoo' heightValues: #( 20 14 23 );
 		addSeries: 'LA Zoo' heightValues: #( 12 18 29 );
 		width: 1.6;
 		beStacked.
-
-	chart := MRChart new.
-	chart
-		addPlotter: bars;
-		legend.
-
-	figure := MRFigure new.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure
+	^ bars
 ]
 
-{ #category : 'examples' }
-MRBarPlotPlotlyExamples class >> exampleWaterfall [
-	"Plotly: Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others. The group width of 3.2 gives columns of 0.8, since the four series share it. Missing: the amounts written on the columns, the background color, the names on two lines."
+{ #category : 'base examples' }
+MRBarPlotPlotlyExamples class >> basePlotlyWaterfall [
+	"Plotly Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others."
 
-	<example>
-	| bars chart figure |
+	<baseExampleOf: #MRBarPlot>
+	| bars |
 	bars := MRBarPlot categories:
 		        #( 'Product Revenue' 'Services Revenue' 'Total Revenue' 'Fixed Costs' 'Variable Costs' 'Total Costs' 'Total' ).
 	bars
@@ -373,6 +286,213 @@ MRBarPlotPlotlyExamples class >> exampleWaterfall [
 				color: (each value alpha: 0.7);
 				edgeColor: each value;
 				lineWidth: 2 ].
+	^ bars
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleBasic [
+	"Plotly: Basic Bar Chart. Complete."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyBasic.
+
+	chart := MRChart new.
+	chart addPlotter: bars.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
+	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Missing: the title of the y axis ('USD (millions)'), the size and color of the tick labels, the legend at the top left."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyColoredAndStyled.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		title: 'US Export of Plastic Scrap';
+		legend.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleDirectLabels [
+	"Plotly: Bar Chart with Direct Labels. Missing: the value written on each bar. Plotly stacks its single trace, which changes nothing."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyDirectLabels.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		title: 'January 2013 Sales Report'.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleGrouped [
+	"Plotly: Grouped Bar Chart. Complete."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyGrouped.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		legend.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleGroupedDirectLabels [
+	"Plotly: Grouped Bar Chart with Direct Labels. The opacity of the first trace is in its color, since alpha: is the same for all the series of a plot. Missing: the value written on each bar."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyGroupedDirectLabels.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		title: 'January 2013 Sales Report'.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleHoverText [
+	"Plotly: Bar Chart with Hover Text. Plotly's bargap of 0.05 is width: 0.95. Missing: the text shown when the mouse is over a bar ('4.17 below the mean'...), the names rotated by -45 degrees, the Raleway font, the grid width."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyHoverText.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		title: 'Number of Graphs Made this Week'.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleIndividualColors [
+	"Plotly: Customizing Individual Bar Colors. Complete."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyIndividualColors.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		title: 'Least Used Feature'.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleIndividualWidths [
+	"Plotly: Customizing Individual Bar Widths. Complete: numbers place the bars, one width per bar."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyIndividualWidths.
+
+	chart := MRChart new.
+	chart addPlotter: bars.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleRelative [
+	"Plotly: Bar Chart with Relative Barmode. Not reproduced yet: Plotly stacks the positive values up from 0 and the negative ones down from 0; beStacked puts each series on the end of the previous one, whatever its sign. Missing too: the titles of the axes."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyRelative.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		title: 'Relative Barmode';
+		legend.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
+	"Plotly: Bar Chart with Rotated Labels. Missing: the month names rotated by -45 degrees."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyRotatedLabels.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		title: '2013 Sales Report';
+		legend.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleStacked [
+	"Plotly: Stacked Bar Chart. Complete. A stacked column is as wide as one bar of a group: the group width of 1.6 gives columns of 0.8, as in Plotly."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyStacked.
+
+	chart := MRChart new.
+	chart
+		addPlotter: bars;
+		legend.
+
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure
+]
+
+{ #category : 'examples' }
+MRBarPlotPlotlyExamples class >> exampleWaterfall [
+	"Plotly: Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others. The group width of 3.2 gives columns of 0.8, since the four series share it. Missing: the amounts written on the columns, the background color, the names on two lines."
+
+	<example>
+	| bars chart figure |
+	bars := self basePlotlyWaterfall.
 
 	chart := MRChart new.
 	chart

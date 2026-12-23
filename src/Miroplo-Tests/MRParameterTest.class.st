@@ -29,6 +29,19 @@ MRParameterTest >> testBarPlotDescribesItsParametersInOrder [
 		equals: #( #arrangement #orientation #width: #barGap: #align: #log: #alpha: )
 ]
 
+{ #category : 'tests - base examples' }
+MRParameterTest >> testBaseExamplesDeclaredForAnotherClassAreNotMine [
+
+	self deny: (MRChart baseExamples includes: MRBarPlotPlotlyExamples class >> #basePlotlyGrouped)
+]
+
+{ #category : 'tests - base examples' }
+MRParameterTest >> testBaseExamplesIncludeTheOnesDeclaredForMeElsewhere [
+
+	self assert: (MRBarPlot baseExamples includes: MRBarPlotPlotlyExamples class >> #basePlotlyGrouped).
+	self assert: (MRBarPlot baseExamples includes: MRBarPlot class >> #baseFruitSupply)
+]
+
 { #category : 'tests' }
 MRParameterTest >> testBooleanShowsBothValues [
 
@@ -110,6 +123,15 @@ MRParameterTest >> testOptionSendsItsMessage [
 	bars := MRBarPlot basePenguinMasses.
 	(self parameterNamed: #arrangement of: MRBarPlot) applyValue: #stacked to: bars.
 	self assert: bars isStacked
+]
+
+{ #category : 'tests - base examples' }
+MRParameterTest >> testPlotlyBaseExampleBuildsItsPlot [
+
+	| configuration |
+	configuration := MRChartConfiguration on: MRBarPlotPlotlyExamples class >> #basePlotlyGrouped.
+	self assert: configuration newPlot series size equals: 2.
+	self assert: (configuration code includesSubstring: 'SF Zoo')
 ]
 
 { #category : 'tests' }
