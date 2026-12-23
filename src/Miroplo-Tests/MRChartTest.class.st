@@ -15,6 +15,16 @@ MRChartTest >> boundsOf: anElement [
 	^ anElement bounds inParent asRectangle
 ]
 
+{ #category : 'tests - tick label angle' }
+MRChartTest >> chartWithLongXTickLabels [
+
+	| chart |
+	chart := self newChart.
+	chart addPlotter: (MRBarPlot new xValues: #( 1 2 3 ) heightValues: #( 20 14 23 )).
+	chart xTicks: #( 1 2 3 ) labels: #( 'Product Alpha' 'Product Beta' 'Product Gamma' ).
+	^ chart
+]
+
 { #category : 'tests - zero lines' }
 MRChartTest >> chartWithNegativeBars [
 
@@ -385,6 +395,15 @@ MRChartTest >> testLogTicksArePowersOfTen [
 ]
 
 { #category : 'tests - errors' }
+MRChartTest >> testNegativeXTickLabelAngleRaisesError [
+
+	self
+		should: [ self newChart xTickLabelAngle: -10 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A tick label angle is in degrees, from 0 to 90' ]
+]
+
+{ #category : 'tests - errors' }
 MRChartTest >> testNilTicksRaisesError [
 
 	self should: [ self newChart xTicks: nil ] raise: MessageNotUnderstood
@@ -650,6 +669,51 @@ MRChartTest >> testTitle [
 	self assert: chart title equals: 'stepfilled'
 ]
 
+{ #category : 'tests - tick label angle' }
+MRChartTest >> testTurnedXTickLabelsAreBelowThePlot [
+
+	| chart |
+	chart := self chartWithLongXTickLabels.
+	chart xTickLabelAngle: 45.
+	chart forceLayout.
+	(self tickLabelBoundsOn: #x of: chart) do: [ :each | self assert: each top > chart plotBounds bottom ]
+]
+
+{ #category : 'tests - tick label angle' }
+MRChartTest >> testTurnedXTickLabelsAreTallerThanWide [
+
+	| chart |
+	chart := self chartWithLongXTickLabels.
+	chart xTickLabelAngle: 60.
+	chart forceLayout.
+	(self tickLabelBoundsOn: #x of: chart) do: [ :each | self assert: each height > each width ]
+]
+
+{ #category : 'tests - tick label angle' }
+MRChartTest >> testTurnedXTickLabelsEndAtTheirTick [
+
+	| chart |
+	chart := self chartWithLongXTickLabels.
+	chart xTickLabelAngle: 45.
+	chart forceLayout.
+	chart ticks
+		select: [ :each | each axis = #x ]
+		thenDo: [ :each | self assert: ((self boundsOf: each label) right - (self boundsOf: each mark) center x) abs < 10 ]
+]
+
+{ #category : 'tests - tick label angle' }
+MRChartTest >> testTurnedXTickLabelsMakeRoomBelowThePlot [
+
+	| chart bottom |
+	chart := self chartWithLongXTickLabels.
+	chart forceLayout.
+	bottom := chart plotBounds bottom.
+	chart xTickLabelAngle: 45.
+	chart forceLayout.
+	self assert: chart plotBounds bottom < bottom.
+	(self tickLabelBoundsOn: #x of: chart) do: [ :each | self assert: each bottom <= chart height ]
+]
+
 { #category : 'tests - interaction' }
 MRChartTest >> testWhenPatchDoReceivesTheClickedBar [
 
@@ -730,6 +794,30 @@ MRChartTest >> testXLimitsHaveFivePercentMargins [
 	chart := self newChart.
 	(chart addPlotter: (MRHistogram xValues: #( 1 ))) bins: #( 0 10 ).
 	self assert: chart xLimits equals: #( -0.5 10.5 )
+]
+
+{ #category : 'tests - tick label angle' }
+MRChartTest >> testXTickLabelAngle [
+
+	| chart |
+	chart := self newChart.
+	chart xTickLabelAngle: 45.
+	self assert: chart xTickLabelAngle equals: 45
+]
+
+{ #category : 'tests - errors' }
+MRChartTest >> testXTickLabelAngleAboveRightAngleRaisesError [
+
+	self
+		should: [ self newChart xTickLabelAngle: 120 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A tick label angle is in degrees, from 0 to 90' ]
+]
+
+{ #category : 'tests - tick label angle' }
+MRChartTest >> testXTickLabelAngleIsZeroByDefault [
+
+	self assert: self newChart xTickLabelAngle equals: 0
 ]
 
 { #category : 'tests - ticks' }

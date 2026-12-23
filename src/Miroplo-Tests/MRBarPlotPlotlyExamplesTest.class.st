@@ -103,6 +103,12 @@ MRBarPlotPlotlyExamplesTest >> testHoverTextLeavesAGapOfAFiftiethBetweenBars [
 ]
 
 { #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testHoverTextTurnsItsNames [
+
+	self assert: (self chartOf: MRBarPlotPlotlyExamples exampleHoverText) xTickLabelAngle equals: 45
+]
+
+{ #category : 'tests' }
 MRBarPlotPlotlyExamplesTest >> testIndividualColorsHighlightsTheSecondBar [
 
 	| bars |
@@ -157,6 +163,12 @@ MRBarPlotPlotlyExamplesTest >> testRelativeTitlesItsAxes [
 MRBarPlotPlotlyExamplesTest >> testRotatedLabelsHasAGroupPerMonth [
 
 	self assert: (self barsOf: MRBarPlotPlotlyExamples exampleRotatedLabels) size equals: 24
+]
+
+{ #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testRotatedLabelsTurnsItsMonths [
+
+	self assert: (self chartOf: MRBarPlotPlotlyExamples exampleRotatedLabels) xTickLabelAngle equals: 45
 ]
 
 { #category : 'tests' }

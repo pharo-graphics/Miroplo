@@ -18,7 +18,7 @@ MRChart instanceLinePlotType
 - Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
 - My scales follow my plotters (`MRPlotter>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. A plotter can also turn an axis around (`MRPlotter>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
 - Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where a plotter manages them (`MRPlotter>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.
-- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left.
+- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap.
 - The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
 - I have one slot per setting, hence many slots.
 
@@ -68,7 +68,8 @@ Class {
 		'xZeroLineVisible',
 		'yZeroLineVisible',
 		'xLabelElement',
-		'yLabelElement'
+		'yLabelElement',
+		'xTickLabelAngle'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -337,14 +338,13 @@ MRChart >> computePlotBoundsIn: anExtent [
 	| leftTicks bottomTicks left bottom top right |
 	leftTicks := ticks select: [ :each | each axis = #y ].
 	bottomTicks := ticks select: [ :each | each axis = #x ].
-	left := (leftTicks inject: 0 into: [ :max :each | max max: each label measuredExtent x ]) + 10
-	        + (self roomForAxisLabel: yLabelElement).
-	bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each label measuredExtent y ]) + 10
+	left := (leftTicks inject: 0 into: [ :max :each | max max: each labelExtent x ]) + 10 + (self roomForAxisLabel: yLabelElement).
+	bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each labelExtent y ]) + 10
 	          + (self roomForAxisLabel: xLabelElement).
 	top := self title isEmpty
 		       ifTrue: [ 10 ]
 		       ifFalse: [ titleElement measuredExtent y + 10 ].
-	right := bottomTicks ifEmpty: [ 12 ] ifNotEmpty: [ bottomTicks last label measuredExtent x / 2 + 4 max: 12 ].
+	right := bottomTicks ifEmpty: [ 12 ] ifNotEmpty: [ bottomTicks last labelExtent x / 2 + 4 max: 12 ].
 	right := right max: self colorBarsWidth.
 	self plotBounds: (left @ top corner: (anExtent x - right max: left + 1) @ (anExtent y - bottom max: top + 1))
 ]
@@ -468,7 +468,7 @@ MRChart >> initialize [
 
 { #category : 'initialization' }
 MRChart >> initializeAxisSettings [
-	"Make both axes linear, with limits computed from the data and visible ticks chosen for them, and no zero line."
+	"Make both axes linear, with limits computed from the data and visible ticks chosen for them, horizontal tick labels, and no zero line."
 
 	xScale := #linear.
 	yScale := #linear.
@@ -480,6 +480,7 @@ MRChart >> initializeAxisSettings [
 	yTicks := MRAutomaticTicks new.
 	xTicksVisible := true.
 	yTicksVisible := true.
+	xTickLabelAngle := 0.
 	xZeroLineVisible := false.
 	yZeroLineVisible := false.
 	xTickFormatter := self defaultTickFormatter.
@@ -643,7 +644,10 @@ MRChart >> newLegend [
 { #category : 'private - building' }
 MRChart >> newTickOn: anAxis location: aNumber text: aString [
 
-	^ MRTick axis: anAxis location: aNumber text: aString
+	| tick |
+	tick := MRTick axis: anAxis location: aNumber text: aString.
+	anAxis = #x ifTrue: [ tick labelAngle: xTickLabelAngle ].
+	^ tick
 ]
 
 { #category : 'private - ticks' }
@@ -958,6 +962,21 @@ MRChart >> xTickFormatter: aBlock [
 	"Set a block answering the label of an x tick from its value."
 
 	xTickFormatter := self tickFormatterFor: aBlock.
+	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> xTickLabelAngle [
+
+	^ xTickLabelAngle
+]
+
+{ #category : 'options' }
+MRChart >> xTickLabelAngle: aNumber [
+	"Turn the labels of my x ticks aNumber degrees counterclockwise, from 0 to 90, each ending at its tick: long labels then do not overlap."
+
+	(aNumber between: 0 and: 90) ifFalse: [ self error: 'A tick label angle is in degrees, from 0 to 90' ].
+	xTickLabelAngle := aNumber.
 	self rebuild
 ]
 

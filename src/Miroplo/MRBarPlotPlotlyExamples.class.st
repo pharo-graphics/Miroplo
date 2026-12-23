@@ -389,7 +389,7 @@ MRBarPlotPlotlyExamples class >> exampleGroupedDirectLabels [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleHoverText [
-	"Plotly: Bar Chart with Hover Text. Plotly's bargap of 0.05 is width: 0.95. Missing: the text shown when the mouse is over a bar ('4.17 below the mean'...), the names rotated by -45 degrees, the Raleway font, the grid width."
+	"Plotly: Bar Chart with Hover Text. Plotly's bargap of 0.05 is width: 0.95, its tickangle of -45 is xTickLabelAngle: 45. Missing: the text shown when the mouse is over a bar ('4.17 below the mean'...), the Raleway font, the grid width."
 
 	<example>
 	| bars chart figure |
@@ -398,7 +398,8 @@ MRBarPlotPlotlyExamples class >> exampleHoverText [
 	chart := MRChart new.
 	chart
 		addPlotter: bars;
-		title: 'Number of Graphs Made this Week'.
+		title: 'Number of Graphs Made this Week';
+		xTickLabelAngle: 45.
 
 	figure := MRFigure new.
 	figure chartAtRow: 1 column: 1 put: chart.
@@ -463,7 +464,7 @@ MRBarPlotPlotlyExamples class >> exampleRelative [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
-	"Plotly: Bar Chart with Rotated Labels. Missing: the month names rotated by -45 degrees."
+	"Plotly: Bar Chart with Rotated Labels. Plotly's tickangle of -45 is xTickLabelAngle: 45."
 
 	<example>
 	| bars chart figure |
@@ -473,6 +474,7 @@ MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
 	chart
 		addPlotter: bars;
 		title: '2013 Sales Report';
+		xTickLabelAngle: 45;
 		legend.
 
 	figure := MRFigure new.

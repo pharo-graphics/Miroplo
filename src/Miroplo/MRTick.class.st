@@ -20,7 +20,8 @@ Class {
 		'axis',
 		'mark',
 		'label',
-		'location'
+		'location',
+		'labelAngle'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -54,6 +55,7 @@ MRTick >> axis: aSymbol location: aNumber text: aString [
 
 	axis := aSymbol.
 	location := aNumber.
+	labelAngle := 0.
 	mark := BlElement new
 		        background: Color black;
 		        extent: (aSymbol = #x
@@ -80,9 +82,34 @@ MRTick >> label [
 	^ label
 ]
 
+{ #category : 'accessing' }
+MRTick >> labelAngle [
+	"Answer the angle of my label, in degrees counterclockwise from the horizontal."
+
+	^ labelAngle
+]
+
+{ #category : 'accessing' }
+MRTick >> labelAngle: aNumber [
+	"Turn my label aNumber degrees counterclockwise."
+
+	labelAngle := aNumber.
+	label transformDo: [ :t | t rotateBy: aNumber negated ]
+]
+
+{ #category : 'layout' }
+MRTick >> labelExtent [
+	"Answer the extent my label covers once turned. It must be measured."
+
+	| size radians |
+	size := label measuredExtent.
+	radians := labelAngle degreesToRadians.
+	^ size x * radians cos + (size y * radians sin) @ (size x * radians sin + (size y * radians cos))
+]
+
 { #category : 'layout' }
 MRTick >> layoutIn: aChart context: aBlElementBoundsUpdater [
-	"Place my mark outside the plot area, against its side, and my label next to it."
+	"Place my mark outside the plot area, against its side, and my label next to it. A turned x label ends at my mark."
 
 	| plot position size |
 	plot := aChart plotBounds.
@@ -91,7 +118,7 @@ MRTick >> layoutIn: aChart context: aBlElementBoundsUpdater [
 		ifTrue: [
 			position := plot left + (aChart dataTransform pointFor: location @ aChart dataTransform yLimits first) x.
 			mark applyLayoutIn: (position - 0.5 @ plot bottom extent: 1 @ 3.5) context: aBlElementBoundsUpdater.
-			label applyLayoutIn: (position - (size x / 2) @ (plot bottom + 5) extent: size) context: aBlElementBoundsUpdater ]
+			label applyLayoutIn: (self xLabelBoundsAt: position below: plot bottom + 5) context: aBlElementBoundsUpdater ]
 		ifFalse: [
 			position := plot top + (aChart dataTransform pointFor: aChart dataTransform xLimits first @ location) y.
 			mark applyLayoutIn: (plot left - 3.5 @ (position - 0.5) extent: 3.5 @ 1) context: aBlElementBoundsUpdater.
@@ -109,4 +136,15 @@ MRTick >> location [
 MRTick >> mark [
 
 	^ mark
+]
+
+{ #category : 'layout' }
+MRTick >> xLabelBoundsAt: aPosition below: aTop [
+	"Answer the bounds of my label, before it is turned, so that once turned it starts at aTop and ends at aPosition, the middle of its last line there. Unturned, it is centered on aPosition."
+
+	| size extent center |
+	size := label measuredExtent.
+	extent := self labelExtent.
+	center := aPosition + (size y * labelAngle degreesToRadians sin / 2) - (extent x / 2) @ (aTop + (extent y / 2)).
+	^ center - (size / 2) extent: size
 ]
