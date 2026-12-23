@@ -317,7 +317,7 @@ MRBarPlotPlotlyExamples class >> exampleBasic [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
-	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Missing: the size and color of the tick labels."
+	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Complete."
 
 	<example>
 	| bars chart figure |
@@ -328,6 +328,12 @@ MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
 		addPlotter: bars;
 		title: 'US Export of Plastic Scrap';
 		yLabel: 'USD (millions)';
+		tickLabelFontSize: 14;
+		tickLabelColor: (Color
+			 r: 107
+			 g: 107
+			 b: 107
+			 range: 255);
 		legendLocation: #upperLeft;
 		legend.
 

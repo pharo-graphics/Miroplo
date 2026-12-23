@@ -66,6 +66,19 @@ MRBarPlotPlotlyExamplesTest >> testColoredAndStyledTitlesItsYAxis [
 ]
 
 { #category : 'tests' }
+MRBarPlotPlotlyExamplesTest >> testColoredAndStyledWritesItsTickLabelsInGray [
+
+	| chart |
+	chart := self chartOf: MRBarPlotPlotlyExamples exampleColoredAndStyled.
+	self assert: chart tickLabelFontSize equals: 14.
+	self assert: chart tickLabelColor equals: (Color
+		 r: 107
+		 g: 107
+		 b: 107
+		 range: 255)
+]
+
+{ #category : 'tests' }
 MRBarPlotPlotlyExamplesTest >> testDirectLabelsOutlinesTheBars [
 
 	| bar |

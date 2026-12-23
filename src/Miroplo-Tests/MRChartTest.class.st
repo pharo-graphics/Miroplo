@@ -706,6 +706,46 @@ MRChartTest >> testTickFormatterLabelsTheFixedTicks [
 			(2 -> '2 %') }
 ]
 
+{ #category : 'tests - tick label style' }
+MRChartTest >> testTickLabelColor [
+
+	| chart gray |
+	gray := Color gray: 0.4.
+	chart := self chartWithLongXTickLabels.
+	chart tickLabelColor: gray.
+	(self tickLabelAttributesOf: chart) do: [ :each |
+		self
+			assert:
+				(each select: [ :attribute | attribute isKindOf: BlTextForegroundAttribute ] thenCollect: [ :attribute | attribute paint ])
+					asArray
+			equals: { gray } ]
+]
+
+{ #category : 'tests - tick label style' }
+MRChartTest >> testTickLabelColorIsBlackByDefault [
+
+	self assert: self newChart tickLabelColor equals: Color black
+]
+
+{ #category : 'tests - tick label style' }
+MRChartTest >> testTickLabelFontSize [
+
+	| chart |
+	chart := self chartWithLongXTickLabels.
+	chart tickLabelFontSize: 14.
+	(self tickLabelAttributesOf: chart) do: [ :each |
+		self
+			assert:
+			(each select: [ :attribute | attribute isKindOf: BlFontSizeAttribute ] thenCollect: [ :attribute | attribute size ]) asArray
+			equals: #( 14 ) ]
+]
+
+{ #category : 'tests - tick label style' }
+MRChartTest >> testTickLabelFontSizeIsElevenByDefault [
+
+	self assert: self newChart tickLabelFontSize equals: 11
+]
+
 { #category : 'tests' }
 MRChartTest >> testTicksAreInsideTheLimits [
 
@@ -1051,6 +1091,21 @@ MRChartTest >> testZeroLineOutsideTheLimitsIsNotDrawn [
 MRChartTest >> testZeroLinesAreHiddenByDefault [
 
 	self assertEmpty: self chartWithNegativeBars plotArea zeroLines
+]
+
+{ #category : 'tests - errors' }
+MRChartTest >> testZeroTickLabelFontSizeRaisesError [
+
+	self
+		should: [ self newChart tickLabelFontSize: 0 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A font size is a positive number' ]
+]
+
+{ #category : 'helpers' }
+MRChartTest >> tickLabelAttributesOf: aChart [
+
+	^ aChart ticks collect: [ :each | each label text attributesAt: 1 ]
 ]
 
 { #category : 'helpers' }

@@ -18,7 +18,7 @@ MRChart instanceLinePlotType
 - Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
 - My scales follow my plotters (`MRPlotter>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. A plotter can also turn an axis around (`MRPlotter>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
 - Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where a plotter manages them (`MRPlotter>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.
-- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap. `legendLocation:` puts my legend in another corner of my plot area.
+- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap. `legendLocation:` puts my legend in another corner of my plot area. `tickLabelFontSize:` and `tickLabelColor:` style the labels of all my ticks.
 - The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
 - I have one slot per setting, hence many slots.
 
@@ -70,7 +70,9 @@ Class {
 		'xLabelElement',
 		'yLabelElement',
 		'xTickLabelAngle',
-		'legendLocation'
+		'legendLocation',
+		'tickLabelFontSize',
+		'tickLabelColor'
 	],
 	#category : 'Miroplo-Chart',
 	#package : 'Miroplo',
@@ -469,7 +471,7 @@ MRChart >> initialize [
 
 { #category : 'initialization' }
 MRChart >> initializeAxisSettings [
-	"Make both axes linear, with limits computed from the data and visible ticks chosen for them, horizontal tick labels, and no zero line."
+	"Make both axes linear, with limits computed from the data and visible ticks chosen for them, horizontal black tick labels of 11 points, and no zero line."
 
 	xScale := #linear.
 	yScale := #linear.
@@ -482,6 +484,8 @@ MRChart >> initializeAxisSettings [
 	xTicksVisible := true.
 	yTicksVisible := true.
 	xTickLabelAngle := 0.
+	tickLabelFontSize := 11.
+	tickLabelColor := Color black.
 	xZeroLineVisible := false.
 	yZeroLineVisible := false.
 	xTickFormatter := self defaultTickFormatter.
@@ -666,6 +670,7 @@ MRChart >> newTickOn: anAxis location: aNumber text: aString [
 
 	| tick |
 	tick := MRTick axis: anAxis location: aNumber text: aString.
+	tick labelFontSize: tickLabelFontSize color: tickLabelColor.
 	anAxis = #x ifTrue: [ tick labelAngle: xTickLabelAngle ].
 	^ tick
 ]
@@ -870,6 +875,35 @@ MRChart >> tickFormatterFor: aBlock [
 	"Answer a block labeling each tick location with aBlock."
 
 	^ [ :locations :labels | locations collect: [ :each | (aBlock value: each) asString ] ]
+]
+
+{ #category : 'accessing' }
+MRChart >> tickLabelColor [
+
+	^ tickLabelColor
+]
+
+{ #category : 'options' }
+MRChart >> tickLabelColor: aColor [
+	"Write the labels of my ticks in aColor."
+
+	tickLabelColor := aColor.
+	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> tickLabelFontSize [
+
+	^ tickLabelFontSize
+]
+
+{ #category : 'options' }
+MRChart >> tickLabelFontSize: aNumber [
+	"Write the labels of my ticks in aNumber points."
+
+	aNumber > 0 ifFalse: [ self error: 'A font size is a positive number' ].
+	tickLabelFontSize := aNumber.
+	self rebuild
 ]
 
 { #category : 'accessing' }

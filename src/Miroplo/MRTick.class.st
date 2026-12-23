@@ -107,6 +107,15 @@ MRTick >> labelExtent [
 	^ size x * radians cos + (size y * radians sin) @ (size x * radians sin + (size y * radians cos))
 ]
 
+{ #category : 'accessing' }
+MRTick >> labelFontSize: aNumber color: aColor [
+	"Write my label in aNumber points and aColor."
+
+	label text: (label text asString asRopedText
+		 fontSize: aNumber;
+		 foreground: aColor)
+]
+
 { #category : 'layout' }
 MRTick >> layoutIn: aChart context: aBlElementBoundsUpdater [
 	"Place my mark outside the plot area, against its side, and my label next to it. A turned x label ends at my mark."
