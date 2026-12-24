@@ -90,7 +90,11 @@ MRStrategyBinning >> binCountFor: aCollectionOfValues from: aFirst to: aLast [
 
 { #category : 'private - computing' }
 MRStrategyBinning >> binWidthFor: anArray [
-	"Answer the bin width my strategy computes for anArray, as numpy.histogram_bin_edges. A width of 0 means one bin."
+	"Answer the bin width my strategy computes for the values passed in anArray. A width of 0 means one bin.
+	Just a reminder:
+		given some edges, the binwidth is the distance between edges
+		  	edges     #(0  1  5  100)
+  			binWidths #(1  4  95) "
 
 	anArray size < 2 ifTrue: [ ^ 0 ].
 	^ self perform: (self class widthSelectors at: strategy) with: anArray
