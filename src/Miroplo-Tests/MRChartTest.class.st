@@ -130,7 +130,7 @@ MRChartTest >> testChangingTheHistogramUpdatesThePlotArea [
 	| chart histogram |
 	chart := self newChart.
 	histogram := chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
-	histogram bins: 3.
+	histogram binNumber: 3.
 	self assert: chart plotArea patches size equals: 3
 ]
 
@@ -315,7 +315,7 @@ MRChartTest >> testHorizontalHistogramsStickToZeroOnX [
 	| chart |
 	chart := self newChart.
 	(chart addPlotter: (MRHistogram xValues: #( 1 1 )))
-		bins: #( 0 10 );
+		binEdges: #( 0 10 );
 		orientation: #horizontal.
 	self assert: chart xLimits first equals: 0
 ]
@@ -666,7 +666,7 @@ MRChartTest >> testStepIsDrawnAsAnOutline [
 	| chart form |
 	chart := self newChart.
 	(chart addPlotter: (MRHistogram xValues: #( 1 1 1 3 )))
-		bins: #( 0 2 4 );
+		binEdges: #( 0 2 4 );
 		histType: #step;
 		color: Color red.
 	form := chart asForm.
@@ -841,7 +841,7 @@ MRChartTest >> testWhenPatchDoReceivesTheClickedBar [
 	chart := self newChart.
 	histogram := chart addPlotter: (MRHistogram xValues: #( 1 1 1 3 )).
 	histogram
-		bins: #( 0 2 4 );
+		binEdges: #( 0 2 4 );
 		whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
 	self click: chart atData: 3 @ 0.5.
 	self assert: clicked identicalTo: histogram patches second
@@ -869,7 +869,7 @@ MRChartTest >> testWhenPatchDoSurvivesARebuild [
 	chart := self newChart.
 	histogram := chart addPlotter: (MRHistogram xValues: #( 1 1 1 3 )).
 	histogram whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
-	histogram bins: #( 0 2 4 ).
+	histogram binEdges: #( 0 2 4 ).
 	self click: chart atData: 1 @ 0.5.
 	self assert: clicked identicalTo: histogram patches first
 ]
@@ -911,7 +911,7 @@ MRChartTest >> testXLimitsHaveFivePercentMargins [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 ))) bins: #( 0 10 ).
+	(chart addPlotter: (MRHistogram xValues: #( 1 ))) binEdges: #( 0 10 ).
 	self assert: chart xLimits equals: #( -0.5 10.5 )
 ]
 
@@ -1023,7 +1023,7 @@ MRChartTest >> testYLimitsStickToZero [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 1 ))) bins: #( 0 10 ).
+	(chart addPlotter: (MRHistogram xValues: #( 1 1 ))) binEdges: #( 0 10 ).
 	self assert: chart yLimits first equals: 0.
 	self assert: chart yLimits last closeTo: 2.1
 ]

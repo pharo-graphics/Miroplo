@@ -1,5 +1,5 @@
 "
-I am a histogram of a `MRChart`. I bin one or several datasets with a `MRHistogramBinning`, compute the values of the bins (density, stacking, cumulative sums), and build the patches that draw them: bars (`MRRectanglePatch`) or outlines (`MRPolygonPatch`). `whenPatch:do:` adds an interaction handler to all my patches.
+I am a histogram of a `MRChart`. I bin one or several datasets with a `MRHistogramBinning`, chosen by `binNumber:` (10 by default), `binEdges:` or `binStrategy:`, compute the values of the bins (density, stacking, cumulative sums), and build the patches that draw them: bars (`MRRectanglePatch`) or outlines (`MRPolygonPatch`). `whenPatch:do:` adds an interaction handler to all my patches.
 
 ## Examples
 
@@ -14,7 +14,7 @@ MRHistogram exampleInteraction
 
 ## Design Rationale
 
-- My settings take symbols (`histType: #stepfilled`, `bins: #auto`, `lineStyle: #dashed`). The results are `counts`, `binEdges` and `patches`.
+- My settings take symbols (`histType: #stepfilled`, `binStrategy: #auto`, `lineStyle: #dashed`). The results are `counts`, `binEdges` and `patches`.
 - The datasets share their edges; stacked values are running sums, normalized together when density is true; without `relativeWidth:`, side by side bars take 0.8 of their bin; an unfilled step is drawn with the color of its dataset, not with `faceColor:`.
 - I have one slot and setter per option, hence many slots and methods.
 
@@ -35,7 +35,6 @@ Class {
 	#instVars : [
 		'x',
 		'datasets',
-		'bins',
 		'range',
 		'density',
 		'weights',
@@ -54,7 +53,8 @@ Class {
 		'relativeWidth',
 		'lineStyle',
 		'histType',
-		'faceColor'
+		'faceColor',
+		'binning'
 	],
 	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
@@ -241,7 +241,7 @@ MRHistogram class >> exampleOptions [
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
 			 addPlotter: self instanceFreedmanDiaconisBins;
-			 title: 'bins: #fd';
+			 title: 'binStrategy: #fd';
 			 yourself);
 		chartAtRow: 2 column: 3 put: (MRChart new
 			 addPlotter: self instanceWeighted;
@@ -318,7 +318,7 @@ MRHistogram class >> instanceClickableBars [
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
-		  bins: 20;
+		  binNumber: 20;
 		  edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1);
 		  yourself
 ]
@@ -329,7 +329,7 @@ MRHistogram class >> instanceCumulative [
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
-		  bins: 30;
+		  binNumber: 30;
 		  density: true;
 		  cumulative: true;
 		  histType: #step;
@@ -345,7 +345,7 @@ MRHistogram class >> instanceDifferentSampleSizes [
 	random := self demoRandom.
 	self normalSamples: 3000 from: random.
 	^ (self xValues: (#( 10000 5000 2000 ) collect: [ :each | self normalSamples: each from: random ]))
-		  bins: 10;
+		  binNumber: 10;
 		  histType: #bar;
 		  yourself
 ]
@@ -356,7 +356,7 @@ MRHistogram class >> instanceEdgeColors [
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
-		  bins: 10;
+		  binNumber: 10;
 		  fill: false;
 		  histType: #step;
 		  stacked: true;
@@ -371,7 +371,7 @@ MRHistogram class >> instanceFaceColors [
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
-		  bins: 10;
+		  binNumber: 10;
 		  histType: #barstacked;
 		  faceColor: self stylesDemoColors;
 		  label: #( 'green' 'red' 'blue' );
@@ -380,11 +380,11 @@ MRHistogram class >> instanceFaceColors [
 
 { #category : 'instances' }
 MRHistogram class >> instanceFreedmanDiaconisBins [
-	"Answer a filled step histogram of 1000 standard normal samples whose bins come from the Freedman Diaconis strategy (bins: #fd), edged with the darkest grey."
+	"Answer a filled step histogram of 1000 standard normal samples whose bins come from the Freedman Diaconis strategy (binStrategy: #fd), edged with the darkest grey."
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
-		  bins: #fd;
+		  binStrategy: #fd;
 		  histType: #stepfilled;
 		  edgeColor: ((MRSequentialPalette greys: 9) colorAt: 9);
 		  yourself
@@ -396,7 +396,7 @@ MRHistogram class >> instanceHorizontal [
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
-		  bins: 15;
+		  binNumber: 15;
 		  orientation: #horizontal;
 		  relativeWidth: 0.9;
 		  yourself
@@ -408,7 +408,7 @@ MRHistogram class >> instanceLabeledDatasets [
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
-		  bins: 10;
+		  binNumber: 10;
 		  density: true;
 		  histType: #bar;
 		  color: (#( 1 7 3 ) collect: [ :each | MRQualitativePalette set1 colorAt: each ]);
@@ -422,7 +422,7 @@ MRHistogram class >> instanceLeftAligned [
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
-		  bins: #( -3 -2 -1 0 1 2 3 );
+		  binEdges: #( -3 -2 -1 0 1 2 3 );
 		  align: #left;
 		  relativeWidth: 0.5;
 		  bottom: 50;
@@ -435,7 +435,7 @@ MRHistogram class >> instanceLineStyles [
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
-		  bins: 10;
+		  binNumber: 10;
 		  fill: false;
 		  histType: #bar;
 		  lineStyle: #( #solid #dotted #dashed );
@@ -450,7 +450,7 @@ MRHistogram class >> instanceLineWidths [
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
-		  bins: 10;
+		  binNumber: 10;
 		  fill: false;
 		  histType: #bar;
 		  lineWidth: #( 1 2 3 );
@@ -465,7 +465,7 @@ MRHistogram class >> instanceLogScale [
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
-		  bins: 30;
+		  binNumber: 30;
 		  log: true;
 		  yourself
 ]
@@ -476,7 +476,7 @@ MRHistogram class >> instanceNormalSamples [
 
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
-		  bins: 20;
+		  binNumber: 20;
 		  yourself
 ]
 
@@ -486,7 +486,7 @@ MRHistogram class >> instanceReverseCumulative [
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
-		  bins: 30;
+		  binNumber: 30;
 		  density: true;
 		  cumulative: -1;
 		  histType: #step;
@@ -506,7 +506,7 @@ MRHistogram class >> instanceShiftedNormal [
 		    mean: 5
 		    deviation: 0.4
 		    from: random))
-		  bins: 20;
+		  binNumber: 20;
 		  yourself
 ]
 
@@ -516,7 +516,7 @@ MRHistogram class >> instanceStackedBars [
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
-		  bins: 10;
+		  binNumber: 10;
 		  density: true;
 		  histType: #bar;
 		  stacked: true;
@@ -529,7 +529,7 @@ MRHistogram class >> instanceStackedSteps [
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
-		  bins: 10;
+		  binNumber: 10;
 		  histType: #step;
 		  stacked: true;
 		  fill: false;
@@ -542,7 +542,7 @@ MRHistogram class >> instanceStandardNormal [
 
 	<sampleInstance>
 	^ (self xValues: self hundredThousandNormalSamples)
-		  bins: 20;
+		  binNumber: 20;
 		  yourself
 ]
 
@@ -552,7 +552,7 @@ MRHistogram class >> instanceStandardNormalDensity [
 
 	<sampleInstance>
 	^ (self xValues: self hundredThousandNormalSamples)
-		  bins: 20;
+		  binNumber: 20;
 		  density: true;
 		  yourself
 ]
@@ -563,7 +563,7 @@ MRHistogram class >> instanceStep [
 
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
-		  bins: 20;
+		  binNumber: 20;
 		  density: true;
 		  histType: #step;
 		  faceColor: (MRQualitativePalette set1 colorAt: 3);
@@ -577,7 +577,7 @@ MRHistogram class >> instanceStepFilled [
 
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
-		  bins: 20;
+		  binNumber: 20;
 		  density: true;
 		  histType: #stepfilled;
 		  faceColor: (MRQualitativePalette set1 colorAt: 3);
@@ -591,7 +591,7 @@ MRHistogram class >> instanceUnequalBins [
 
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
-		  bins: #( 100 150 180 195 205 220 250 300 );
+		  binEdges: #( 100 150 180 195 205 220 250 300 );
 		  density: true;
 		  histType: #bar;
 		  relativeWidth: 0.8;
@@ -606,7 +606,7 @@ MRHistogram class >> instanceWeighted [
 	| samples |
 	samples := self thousandNormalSamples.
 	^ (self xValues: samples)
-		  bins: 20;
+		  binNumber: 20;
 		  range: #( 0 3 );
 		  weights: (samples collect: [ :each | 0.5 ]);
 		  yourself
@@ -714,7 +714,6 @@ MRHistogram >> allPatches [
 { #category : 'private - computing' }
 MRHistogram >> allWeights [
 
-	weights ifNil: [ ^ nil ].
 	^ (1 to: datasets size) flatCollect: [ :index | self weightsAt: index ]
 ]
 
@@ -765,24 +764,41 @@ MRHistogram >> binEdges [
 	^ edges
 ]
 
+{ #category : 'options' }
+MRHistogram >> binEdges: aCollection [
+	"Put the bins between the increasing edges of aCollection, so they can have different widths; the range is then ignored. This replaces the number of bins or the strategy set before."
+
+	binning := MREdgeBinning edges: aCollection.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> binNumber: anInteger [
+	"Cut the values, or the range when one is set, into anInteger bins of equal width. A new histogram has 10. This replaces the edges or the strategy set before."
+
+	binning := MREqualBinning count: anInteger.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> binStrategy: aSymbol [
+	"Let a rule compute the bin width from the values, as numpy: #auto, #fd, #doane, #scott, #rice, #sturges or #sqrt (MRStrategyBinning strategies). It cannot be used with weights. This replaces the number of bins or the edges set before."
+
+	binning := MRStrategyBinning strategy: aSymbol.
+	self refresh
+]
+
 { #category : 'private - computing' }
 MRHistogram >> binWidths [
 
 	^ (1 to: edges size - 1) collect: [ :index | (edges at: index + 1) - (edges at: index) ]
 ]
 
-{ #category : 'accessing - options' }
-MRHistogram >> bins [
+{ #category : 'accessing' }
+MRHistogram >> binning [
+	"Answer how my bins are chosen: a `MREqualBinning`, a `MREdgeBinning` or a `MRStrategyBinning`."
 
-	^ bins
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> bins: anIntegerOrEdgesOrStrategy [
-	"Set the bins: a number of equal bins (10 by default), the edges, or a strategy name (#auto, #fd, #doane, #scott, #rice, #sturges, #sqrt). See MRHistogramBinning."
-
-	bins := anIntegerOrEdgesOrStrategy.
-	self refresh
+	^ binning
 ]
 
 { #category : 'accessing - options' }
@@ -843,11 +859,10 @@ MRHistogram >> compute [
 		edges := #(  ).
 		tops := #(  ).
 		^ self ].
-	edges := (MRHistogramBinning bins: bins)
-		         range: range;
-		         edgesFor: (datasets flatCollect: [ :each | each ]) weights: self allWeights.
+	edges := binning edgesFor: (datasets flatCollect: [ :each | each ]) weights: self allWeights range: range.
 	tops := datasets withIndexCollect: [ :each :index | MRHistogramBinning countsOf: each weights: (self weightsAt: index) in: edges ].
-	(density and: [ self isStacked not ]) ifTrue: [ tops := tops collect: [ :each | MRHistogramBinning density: each in: edges ] ].
+	(density and: [ self isStacked not ]) 
+		ifTrue: [ tops := tops collect: [ :each | MRHistogramBinning density: each in: edges ] ].
 	self isStacked ifTrue: [
 		tops := self runningSumsOf: tops.
 		density ifTrue: [ tops := self stackedDensityOf: tops ] ].
@@ -974,7 +989,7 @@ MRHistogram >> initialize [
 
 	super initialize.
 	datasets := #(  ).
-	bins := 10.
+	binning := MREqualBinning count: 10.
 	density := false.
 	cumulative := false.
 	histType := #bar.
@@ -1346,17 +1361,16 @@ MRHistogram >> weights [
 ]
 
 { #category : 'accessing - data' }
-MRHistogram >> weights: aCollectionOrNil [
+MRHistogram >> weights: aCollection [
 	"Set a weight for each value, shaped as x: each value counts for its weight instead of 1."
 
-	weights := aCollectionOrNil.
+	weights := aCollection.
 	self refresh
 ]
 
 { #category : 'private - computing' }
 MRHistogram >> weightsAt: anIndex [
 
-	weights ifNil: [ ^ nil ].
 	^ self isSingleDataset
 		  ifTrue: [ weights ]
 		  ifFalse: [ weights at: anIndex ]

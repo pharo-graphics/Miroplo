@@ -167,7 +167,7 @@ MRPolarChartTest >> testHistogramsAreRoses [
 	| chart histogram |
 	chart := self newChart.
 	histogram := (chart addPlotter: (MRHistogram xValues: #( 1 1 2 )))
-		             bins: #( 0 1.5 3 );
+		             binEdges: #( 0 1.5 3 );
 		             yourself.
 	self assert: (histogram patches allSatisfy: [ :each | each geometry isKindOf: BlAnnulusSectorGeometry ])
 ]

@@ -92,7 +92,7 @@ MRDensityPlot class >> exampleOptions [
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
 			 addPlotter: ((MRHistogram xValues: self twoGroups)
-				  bins: 25;
+				  binNumber: 25;
 				  density: true;
 				  color: ((MRSequentialPalette greys: 9) colorAt: 4);
 				  yourself);

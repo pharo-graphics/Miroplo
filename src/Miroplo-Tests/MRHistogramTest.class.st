@@ -15,11 +15,17 @@ MRHistogramTest >> stackedBarsWithBottom: aNumberOrCollection [
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( #( 0.5 0.5 0.5 ) #( 0.5 ) );
-		             bins: #( 0 1 );
+		             binEdges: #( 0 1 );
 		             stacked: true;
 		             bottom: aNumberOrCollection;
 		             yourself.
 	^ histogram patches collect: [ :each | each first dataBounds ] as: Array
+]
+
+{ #category : 'tests - bins' }
+MRHistogramTest >> testANewHistogramHasTenEqualBins [
+
+	self assert: (MRHistogram xValues: #( 0 10 )) binEdges size - 1 equals: 10
 ]
 
 { #category : 'tests - bars' }
@@ -28,7 +34,7 @@ MRHistogramTest >> testAlignLeftCentersBarsOnLeftEdges [
 	| bar |
 	bar := (MRHistogram new
 		        xValues: #( 1 );
-		        bins: #( 0 2 );
+		        binEdges: #( 0 2 );
 		        align: #left;
 		        yourself) patches first.
 	self assert: bar dataBounds equals: (-1 @ 0 corner: 1 @ 1)
@@ -49,7 +55,7 @@ MRHistogramTest >> testBarFillsItsBin [
 	| bar |
 	bar := (MRHistogram new
 		        xValues: #( 1 3 3 );
-		        bins: #( 0 2 4 );
+		        binEdges: #( 0 2 4 );
 		        yourself) patches second.
 	self assert: bar dataBounds equals: (2 @ 0 corner: 4 @ 2).
 	self assert: bar bin equals: 2.
@@ -62,7 +68,7 @@ MRHistogramTest >> testBarStackedStacks [
 	self
 		assert: (MRHistogram new
 			 xValues: #( #( 0 1 ) #( 9 10 ) );
-			 bins: 2;
+			 binNumber: 2;
 			 histType: #barstacked;
 			 yourself) counts
 		equals: #( #( 2 0 ) #( 2 2 ) )
@@ -86,13 +92,49 @@ MRHistogramTest >> testBarsUseTheFirstCycleColor [
 		equals: (MRPalette default colorAt: 1)
 ]
 
+{ #category : 'tests - bins' }
+MRHistogramTest >> testBinEdgesAreTheEdges [
+
+	| histogram |
+	histogram := MRHistogram xValues: #( 0 1 2 3 4 ).
+	histogram binEdges: #( 0 1 4 ).
+	self assert: histogram binEdges equals: #( 0 1 4 )
+]
+
+{ #category : 'tests - bins' }
+MRHistogramTest >> testBinNumberGivesEqualBins [
+
+	| histogram |
+	histogram := MRHistogram xValues: #( 0 1 2 3 4 ).
+	histogram binNumber: 2.
+	self assert: histogram binEdges equals: #( 0 2 4 )
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testBinNumberZeroRaisesError [
+
+	self
+		should: [ MRHistogram new binNumber: 0 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A number of bins is a positive integer' ]
+]
+
+{ #category : 'tests - bins' }
+MRHistogramTest >> testBinStrategyComputesTheEdges [
+
+	| histogram |
+	histogram := MRHistogram xValues: (1 to: 16).
+	histogram binStrategy: #sturges.
+	self assert: histogram binEdges size - 1 equals: 5
+]
+
 { #category : 'tests - bars' }
 MRHistogramTest >> testBottomDoesNotChangeTheAmountsOfTheStackedBars [
 
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( #( 1 1 1 3 ) #( 1 3 3 ) );
-		             bins: #( 0 2 4 );
+		             binEdges: #( 0 2 4 );
 		             stacked: true;
 		             bottom: #( 5 2 );
 		             yourself.
@@ -107,7 +149,7 @@ MRHistogramTest >> testBottomShiftsTheBars [
 	| bar |
 	bar := (MRHistogram new
 		        xValues: #( 1 );
-		        bins: #( 0 2 );
+		        binEdges: #( 0 2 );
 		        bottom: 5;
 		        yourself) patches first.
 	self assert: bar dataBounds equals: (0 @ 5 corner: 2 @ 6)
@@ -140,7 +182,7 @@ MRHistogramTest >> testCountsOfOneDataset [
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( 1 2 2 3 3 3 );
-		             bins: 3;
+		             binNumber: 3;
 		             yourself.
 	self assert: histogram counts equals: #( 1 2 3 ).
 	self assert: histogram binEdges equals: {
@@ -156,7 +198,7 @@ MRHistogramTest >> testCumulative [
 	self
 		assert: (MRHistogram new
 			 xValues: #( 1 2 2 3 3 3 );
-			 bins: 3;
+			 binNumber: 3;
 			 cumulative: true;
 			 yourself) counts
 		equals: #( 1 3 6 )
@@ -168,7 +210,7 @@ MRHistogramTest >> testCumulativeDensityEndsAtOne [
 	self
 		assert: (MRHistogram new
 			 xValues: #( 1 2 2 3 3 3 );
-			 bins: 3;
+			 binNumber: 3;
 			 density: true;
 			 cumulative: true;
 			 yourself) counts last
@@ -182,7 +224,7 @@ MRHistogramTest >> testDatasetsArePutSideBySide [
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( #( 1 ) #( 1 ) );
-		             bins: #( 0 5 10 );
+		             binEdges: #( 0 5 10 );
 		             yourself.
 	self assert: histogram patches first first dataBounds left closeTo: 0.5.
 	self assert: histogram patches first first dataBounds right closeTo: 2.5.
@@ -196,7 +238,7 @@ MRHistogramTest >> testDatasetsShareTheirEdges [
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( #( 0 1 ) #( 9 10 ) );
-		             bins: 2;
+		             binNumber: 2;
 		             yourself.
 	self assert: histogram binEdges equals: #( 0 5 10 ).
 	self assert: histogram counts equals: #( #( 2 0 ) #( 0 2 ) )
@@ -210,6 +252,15 @@ MRHistogramTest >> testDatasetsUseTheNextCycleColors [
 			 xValues: #( #( 1 ) #( 2 ) );
 			 yourself) patches second first background paint color
 		equals: (MRPalette default colorAt: 2)
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testDecreasingBinEdgesRaiseError [
+
+	self
+		should: [ MRHistogram new binEdges: #( 3 2 1 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'Bin edges must increase monotonically' ]
 ]
 
 { #category : 'tests - counts' }
@@ -228,7 +279,7 @@ MRHistogramTest >> testDensity [
 	self
 		assert: (MRHistogram new
 			 xValues: #( 1 2 2 3 );
-			 bins: #( 0 2 4 );
+			 binEdges: #( 0 2 4 );
 			 density: true;
 			 yourself) counts
 		equals: #( 0.125 0.375 )
@@ -277,7 +328,7 @@ MRHistogramTest >> testHorizontalSwapsTheAxes [
 	| bar |
 	bar := (MRHistogram new
 		        xValues: #( 1 3 3 );
-		        bins: #( 0 2 4 );
+		        binEdges: #( 0 2 4 );
 		        orientation: #horizontal;
 		        yourself) patches second.
 	self assert: bar dataBounds equals: (0 @ 2 corner: 2 @ 4)
@@ -342,7 +393,7 @@ MRHistogramTest >> testOneBarPerBin [
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( 1 2 2 3 3 3 );
-		             bins: 3;
+		             binNumber: 3;
 		             yourself.
 	self assert: histogram patches size equals: 3.
 	self assert: (histogram patches allSatisfy: [ :each | each class = MRRectanglePatch ])
@@ -355,7 +406,7 @@ MRHistogramTest >> testRange [
 		assert: (MRHistogram new
 			 xValues: #( 1 3 12 );
 			 range: #( 0 4 );
-			 bins: 2;
+			 binNumber: 2;
 			 yourself) counts
 		equals: #( 1 1 )
 ]
@@ -366,7 +417,7 @@ MRHistogramTest >> testRelativeWidthNarrowsTheBars [
 	| bar |
 	bar := (MRHistogram new
 		        xValues: #( 1 );
-		        bins: #( 0 10 );
+		        binEdges: #( 0 10 );
 		        relativeWidth: 0.8;
 		        yourself) patches first.
 	self assert: bar dataBounds left closeTo: 1.
@@ -379,7 +430,7 @@ MRHistogramTest >> testReverseCumulative [
 	self
 		assert: (MRHistogram new
 			 xValues: #( 1 2 2 3 3 3 );
-			 bins: 3;
+			 binNumber: 3;
 			 cumulative: -1;
 			 yourself) counts
 		equals: #( 6 5 3 )
@@ -399,7 +450,7 @@ MRHistogramTest >> testStackedBarsStartOnThePreviousTop [
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( #( 1 1 ) #( 1 ) );
-		             bins: #( 0 2 );
+		             binEdges: #( 0 2 );
 		             histType: #barstacked;
 		             yourself.
 	self assert: histogram patches second first dataBounds equals: (0 @ 2 corner: 2 @ 3)
@@ -411,7 +462,7 @@ MRHistogramTest >> testStackedCountsAreSummed [
 	self
 		assert: (MRHistogram new
 			 xValues: #( #( 0 1 ) #( 9 10 ) );
-			 bins: 2;
+			 binNumber: 2;
 			 stacked: true;
 			 yourself) counts
 		equals: #( #( 2 0 ) #( 2 2 ) )
@@ -423,7 +474,7 @@ MRHistogramTest >> testStackedDensityNormalizesTheSum [
 	self
 		assert: (MRHistogram new
 			 xValues: #( #( 1 ) #( 3 ) );
-			 bins: #( 0 2 4 );
+			 binEdges: #( 0 2 4 );
 			 stacked: true;
 			 density: true;
 			 yourself) counts
@@ -436,7 +487,7 @@ MRHistogramTest >> testStackedStepStartsOnThePreviousTop [
 	| patches |
 	patches := (MRHistogram new
 		            xValues: #( #( 1 ) #( 1 3 ) );
-		            bins: #( 0 2 4 );
+		            binEdges: #( 0 2 4 );
 		            histType: #step;
 		            stacked: true;
 		            yourself) patches.
@@ -464,7 +515,7 @@ MRHistogramTest >> testStepFilledFillsDownToThePreviousTop [
 	| patches |
 	patches := (MRHistogram new
 		            xValues: #( #( 1 ) #( 1 3 ) );
-		            bins: #( 0 2 4 );
+		            binEdges: #( 0 2 4 );
 		            histType: #stepfilled;
 		            stacked: true;
 		            yourself) patches.
@@ -480,7 +531,7 @@ MRHistogramTest >> testStepFilledIsClosed [
 
 	self assert: (MRHistogram new
 		 xValues: #( 1 3 3 );
-		 bins: #( 0 2 4 );
+		 binEdges: #( 0 2 4 );
 		 histType: #stepfilled;
 		 yourself) patches first isClosed
 ]
@@ -505,7 +556,7 @@ MRHistogramTest >> testStepIsOneOpenOutline [
 	| patches |
 	patches := (MRHistogram new
 		            xValues: #( 1 3 3 );
-		            bins: #( 0 2 4 );
+		            binEdges: #( 0 2 4 );
 		            histType: #step;
 		            yourself) patches.
 	self assert: patches size equals: 1.
@@ -517,6 +568,26 @@ MRHistogramTest >> testStepIsOneOpenOutline [
 		(2 @ 2).
 		(4 @ 2).
 		(4 @ 0) }
+]
+
+{ #category : 'tests - bins' }
+MRHistogramTest >> testTheLastBinSetterWins [
+
+	| histogram |
+	histogram := MRHistogram xValues: #( 0 1 2 3 4 ).
+	histogram
+		binEdges: #( 0 1 4 );
+		binNumber: 4.
+	self assert: histogram binEdges equals: #( 0 1 2 3 4 )
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testUnknownBinStrategyRaisesError [
+
+	self
+		should: [ MRHistogram new binStrategy: #unknown ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'Unknown bin strategy: #unknown' ]
 ]
 
 { #category : 'tests - errors' }
@@ -538,7 +609,7 @@ MRHistogramTest >> testWeights [
 		assert: (MRHistogram new
 			 xValues: #( 1 3 );
 			 weights: #( 2 0.5 );
-			 bins: #( 0 2 4 );
+			 binEdges: #( 0 2 4 );
 			 yourself) counts
 		equals: #( 2 0.5 )
 ]

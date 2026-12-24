@@ -1,31 +1,41 @@
 "
-I compute the bins of a histogram as numpy does: the edges (`numpy.histogram_bin_edges`), the count of values in each bin and the densities (`numpy.histogram`). My `bins` are a number of equal bins, explicit edges, or the name of a strategy computing the bin width (#auto, #fd, #doane, #scott, #rice, #sturges, #sqrt).
+I choose the bins of a `MRHistogram`: I answer their edges for the values of its datasets. 
+I am abstract; each of my subclasses is one way to choose the bins, set by one message of the histogram:
+
+- `MREqualBinning`, a number of equal bins (`MRHistogram>>binNumber:`);
+- `MREdgeBinning`, the edges themselves (`MRHistogram>>binEdges:`);
+- `MRStrategyBinning`, a rule computing the bin width from the values (`MRHistogram>>binStrategy:`).
+
+My class side counts the values in the bins (`countsOf:weights:in:`) and turns counts into densities (`density:in:`).
 
 ## Examples
 
 ```
-MRHistogramBinning instanceSturges
+MREqualBinning instanceTenBins.
+MREdgeBinning instanceUnequalBins.
+MRStrategyBinning instanceSturges
 ```
+
+## Design Rationale
+
+- One subclass per way of choosing the bins, rather than one `bins` slot holding a number, a collection or a symbol: no method has to find out what it holds, each subclass checks its value when it is created, and the rules that only apply to one case stay in that subclass (only a strategy refuses weights, only edges ignore the range).
+- Equal bins and strategies share the computation of the edges (`edgesFor:weights:range:`): they only differ in the number of bins (`binCountFor:from:to:`). Explicit edges override it.
 
 ## Usage
 
-1. `MRHistogram>>compute` creates me with `bins:` and `range:`, and asks me the edges of all its values.
-2. It then uses my class-side `countsOf:weights:in:` and `density:in:` for each dataset.
+1. `MRHistogram>>initialize` creates a `MREqualBinning` of 10 bins; `MRHistogram>>binNumber:`, `binEdges:` and `binStrategy:` replace it with a new instance of one of my subclasses.
+2. `MRHistogram>>compute` sends me `edgesFor:weights:range:` with all the values of its datasets, its weights and its range, then uses my class-side `countsOf:weights:in:` and `density:in:` for each dataset. `MRStairs` also uses `countsOf:weights:in:`.
 
-- I only hold my settings, so I can compute the edges of several datasets; I keep no result between calls.
+- My instances are immutable: they hold only how to choose the bins, never a result, so one instance computes the edges of any values.
 
 ## Invariants and Assumptions
 
 - Every bin is half-open except the last one, which is closed; values outside the edges are not counted.
-- Strategies cannot be used with weights, as in numpy.
+- The weights and the range given to `edgesFor:weights:range:` may be nil: no weights, and bins over the values.
 "
 Class {
 	#name : 'MRHistogramBinning',
 	#superclass : 'Object',
-	#instVars : [
-		'bins',
-		'range'
-	],
 	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
 	#tag : 'Histogram'
@@ -45,14 +55,6 @@ MRHistogramBinning class >> binIndexOf: aValue in: anArrayOfEdges [
 			ifTrue: [ low := middle ]
 			ifFalse: [ high := middle ] ].
 	^ low
-]
-
-{ #category : 'instance creation' }
-MRHistogramBinning class >> bins: anIntegerOrEdgesOrStrategy [
-
-	^ self new
-		  bins: anIntegerOrEdgesOrStrategy;
-		  yourself
 ]
 
 { #category : 'counting' }
@@ -80,103 +82,26 @@ MRHistogramBinning class >> density: anArrayOfCounts in: anArrayOfEdges [
 		  each / total / ((anArrayOfEdges at: index + 1) - (anArrayOfEdges at: index)) ]
 ]
 
-{ #category : 'instances' }
-MRHistogramBinning class >> instanceSturges [
-	"Answer a binning whose number of bins follows the Sturges rule."
-
-	<sampleInstance>
-	^ self bins: #sturges
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> autoWidth: anArray [
-	"Answer the smaller of the Freedman-Diaconis and Sturges widths, Sturges when Freedman-Diaconis gives 0, as numpy."
-
-	| fd |
-	fd := self freedmanDiaconisWidth: anArray.
-	^ fd > 0
-		  ifTrue: [ fd min: (self sturgesWidth: anArray) ]
-		  ifFalse: [ self sturgesWidth: anArray ]
-]
-
-{ #category : 'private' }
+{ #category : 'private - computing' }
 MRHistogramBinning >> binCountFor: aCollectionOfValues from: aFirst to: aLast [
-	"Answer the number of equal bins between aFirst and aLast: my bins when they are a number, otherwise the number of bins of the width my strategy computes from the values in range."
+	"Answer the number of equal bins between aFirst and aLast."
 
-	| width |
-	bins isString ifFalse: [ ^ bins ].
-	width := self binWidthFor: (aCollectionOfValues select: [ :each | each between: aFirst and: aLast ]) asArray.
-	width > 0 ifFalse: [ ^ 1 ].
-	^ (aLast - aFirst / width) ceiling max: 1
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> binWidthFor: anArray [
-	"Answer the bin width my strategy computes for anArray, as numpy.histogram_bin_edges. A width of 0 means one bin."
-
-	anArray size < 2 ifTrue: [ ^ 0 ].
-	bins = #sqrt ifTrue: [ ^ (self peakToPeak: anArray) / anArray size sqrt ].
-	bins = #sturges ifTrue: [ ^ self sturgesWidth: anArray ].
-	bins = #rice ifTrue: [ ^ (self peakToPeak: anArray) / (2 * (anArray size raisedTo: 1 / 3)) ].
-	bins = #scott ifTrue: [ ^ (24 * Float pi sqrt / anArray size raisedTo: 1 / 3) * (self standardDeviation: anArray) ].
-	bins = #fd ifTrue: [ ^ self freedmanDiaconisWidth: anArray ].
-	bins = #doane ifTrue: [ ^ self doaneWidth: anArray ].
-	bins = #auto ifTrue: [ ^ self autoWidth: anArray ].
-	^ self error: 'Unknown bin strategy: ' , bins printString
-]
-
-{ #category : 'accessing' }
-MRHistogramBinning >> bins [
-
-	^ bins
-]
-
-{ #category : 'accessing' }
-MRHistogramBinning >> bins: anIntegerOrEdgesOrStrategy [
-	"Set the bins as numpy does: a number of equal bins, a collection of edges, or the name of a strategy computing the bin width from the data (#auto, #fd, #doane, #scott, #rice, #sturges, #sqrt)."
-
-	bins := anIntegerOrEdgesOrStrategy
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> checkedEdges [
-	"Answer my bins, the edges given explicitly, once checked to be increasing."
-
-	bins size < 2 ifTrue: [ ^ self error: 'At least two bin edges are needed' ].
-	bins overlappingPairsDo: [ :a :b | a <= b ifFalse: [ ^ self error: 'Bin edges must increase monotonically' ] ].
-	^ bins asArray
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> doaneWidth: anArray [
-	"Answer the Doane width, Sturges corrected by the skewness of the data."
-
-	| n sigma mean skewness skewnessDeviation |
-	n := anArray size.
-	n > 2 ifFalse: [ ^ 0 ].
-	sigma := self standardDeviation: anArray.
-	sigma > 0 ifFalse: [ ^ 0 ].
-	mean := (anArray inject: 0 into: [ :sum :each | sum + each ]) / n.
-	skewness := (anArray inject: 0 into: [ :sum :each | sum + (each - mean / sigma raisedTo: 3) ]) / n.
-	skewnessDeviation := (6 * (n - 2) / (n + 1 * (n + 3))) sqrt.
-	^ (self peakToPeak: anArray) / (1 + (n log: 2) + (1 + (skewness abs / skewnessDeviation) log: 2))
+	^ self subclassResponsibility
 ]
 
 { #category : 'computing' }
 MRHistogramBinning >> edgesFor: aCollectionOfValues [
+	"Answer the bin edges of unweighted values, over the values themselves."
 
-	^ self edgesFor: aCollectionOfValues weights: nil
+	^ self edgesFor: aCollectionOfValues weights: nil range: nil
 ]
 
 { #category : 'computing' }
-MRHistogramBinning >> edgesFor: aCollectionOfValues weights: aCollectionOrNil [
-	"Answer the bin edges for aCollectionOfValues, as numpy.histogram_bin_edges."
+MRHistogramBinning >> edgesFor: aCollectionOfValues weights: aCollectionOrNil range: aRangeOrNil [
+	"Answer the bin edges for aCollectionOfValues, as numpy.histogram_bin_edges: equal bins between the first and last value of aRangeOrNil, or over the values without range, their number given by my subclass."
 
 	| limits |
-	bins isString ifTrue: [
-		aCollectionOrNil ifNotNil: [ ^ self error: 'Automated estimation of the number of bins is not supported for weighted data' ] ].
-	(bins isString not and: [ bins isCollection ]) ifTrue: [ ^ self checkedEdges ].
-	limits := self limitsFor: aCollectionOfValues.
+	limits := self limitsFor: aCollectionOfValues range: aRangeOrNil.
 	^ self edgesFrom: limits first to: limits last count: (self binCountFor: aCollectionOfValues from: limits first to: limits last)
 ]
 
@@ -189,25 +114,12 @@ MRHistogramBinning >> edgesFrom: aFirst to: aLast count: anInteger [
 			  ifFalse: [ aFirst + (index * (aLast - aFirst) / anInteger) ] ]
 ]
 
-{ #category : 'private' }
-MRHistogramBinning >> freedmanDiaconisWidth: anArray [
-
-	^ 2 * ((self percentile: 75 of: anArray) - (self percentile: 25 of: anArray)) * (anArray size raisedTo: -1 / 3)
-]
-
-{ #category : 'initialization' }
-MRHistogramBinning >> initialize [
-
-	super initialize.
-	bins := 10
-]
-
-{ #category : 'computing' }
-MRHistogramBinning >> limitsFor: aCollectionOfValues [
-	"Answer the first and last edges: my range, or the smallest and largest values (0 and 1 without values), widened by 0.5 on each side when they are equal."
+{ #category : 'private - computing' }
+MRHistogramBinning >> limitsFor: aCollectionOfValues range: aRangeOrNil [
+	"Answer the first and last edges: aRangeOrNil, or the smallest and largest values (0 and 1 without values), widened by 0.5 on each side when they are equal."
 
 	| limits |
-	limits := range ifNil: [
+	limits := aRangeOrNil ifNil: [
 		          aCollectionOfValues ifEmpty: [ #( 0 1 ) ] ifNotEmpty: [
 			          {
 				          aCollectionOfValues min.
@@ -219,51 +131,4 @@ MRHistogramBinning >> limitsFor: aCollectionOfValues [
 	^ {
 		  limits first.
 		  limits last }
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> peakToPeak: anArray [
-
-	^ anArray max - anArray min
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> percentile: aPercent of: anArray [
-	"Answer the percentile with linear interpolation between the closest values, as numpy.percentile."
-
-	| sorted position low fraction |
-	sorted := anArray asArray sorted.
-	position := aPercent / 100 * (sorted size - 1) + 1.
-	low := position floor.
-	fraction := position - low.
-	low >= sorted size ifTrue: [ ^ sorted last ].
-	^ (sorted at: low) + (fraction * ((sorted at: low + 1) - (sorted at: low)))
-]
-
-{ #category : 'accessing' }
-MRHistogramBinning >> range [
-
-	^ range
-]
-
-{ #category : 'accessing' }
-MRHistogramBinning >> range: aCollectionOrNil [
-	"Set the lower and upper values (first and last of aCollectionOrNil) covered by equal bins. Without range, the bins cover the data. Ignored when the bins are edges."
-
-	range := aCollectionOrNil
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> standardDeviation: anArray [
-	"Answer the population standard deviation, as numpy.std."
-
-	| mean |
-	mean := (anArray inject: 0 into: [ :sum :each | sum + each ]) / anArray size.
-	^ ((anArray inject: 0 into: [ :sum :each | sum + (each - mean) squared ]) / anArray size) sqrt
-]
-
-{ #category : 'private' }
-MRHistogramBinning >> sturgesWidth: anArray [
-
-	^ (self peakToPeak: anArray) / ((anArray size log: 2) + 1)
 ]

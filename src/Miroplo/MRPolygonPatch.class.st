@@ -31,7 +31,7 @@ MRPolygonPatch class >> instanceStep [
 	<sampleInstance>
 	^ (MRHistogram new
 		   xValues: #( 1 2 2 3 );
-		   bins: 3;
+		   binNumber: 3;
 		   histType: #step;
 		   yourself) patches first
 ]

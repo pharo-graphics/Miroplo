@@ -101,7 +101,7 @@ MRPolarChart class >> instanceWindRose [
 MRPolarChart class >> showHistogramIn: aPolarChart random: aRandom [
 
 	(aPolarChart addPlotter: (MRHistogram xValues: ((1 to: 300) collect: [ :each | Float pi + aRandom nextNormal ])))
-		bins: ((0 to: 16) collect: [ :each | each * Float pi / 8 ]);
+		binEdges: ((0 to: 16) collect: [ :each | each * Float pi / 8 ]);
 		edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1).
 	aPolarChart title: 'MRHistogram'
 ]

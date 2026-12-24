@@ -176,7 +176,7 @@ MRChart class >> instancePlottersInOneChart [
 	random := Random seed: 19680801.
 	chart := self new.
 	histogram := chart addPlotter: ((MRHistogram xValues: ((1 to: 500) collect: [ :each | random nextNormal ]))
-		              bins: 15;
+		              binNumber: 15;
 		              yourself).
 	edges := histogram binEdges.
 	chart addPlotter:
