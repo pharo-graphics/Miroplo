@@ -48,7 +48,7 @@ MREdgeBinning >> edges [
 ]
 
 { #category : 'computing' }
-MREdgeBinning >> edgesFor: aCollectionOfValues weights: aCollectionOrNil range: aRangeOrNil [
+MREdgeBinning >> edgesFor: aCollectionOfValues weights: someWeights range: aRangeOrNil [
 	"Answer my edges: given explicitly, they depend neither on the values nor on the range, and accept weights."
 
 	^ edges

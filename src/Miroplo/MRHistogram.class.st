@@ -711,12 +711,6 @@ MRHistogram >> allPatches [
 	^ patches flatCollect: [ :each | each ]
 ]
 
-{ #category : 'private - computing' }
-MRHistogram >> allWeights [
-
-	^ (1 to: datasets size) flatCollect: [ :index | self weightsAt: index ]
-]
-
 { #category : 'accessing - style' }
 MRHistogram >> alpha [
 
@@ -853,20 +847,15 @@ MRHistogram >> colorCount [
 
 { #category : 'private - computing' }
 MRHistogram >> compute [
-	"Compute the bin edges and the values of the bins (tops): counts of each dataset, normalized per dataset when not stacked, summed then normalized together when stacked, accumulated when cumulative."
+	"Compute the bin edges and the values of the bins (tops). Raise an error when the weights do not match the values."
 
 	datasets ifEmpty: [
 		edges := #(  ).
 		tops := #(  ).
 		^ self ].
-	edges := binning edgesFor: (datasets flatCollect: [ :each | each ]) weights: self allWeights range: range.
-	tops := datasets withIndexCollect: [ :each :index | MRHistogramBinning countsOf: each weights: (self weightsAt: index) in: edges ].
-	(density and: [ self isStacked not ]) 
-		ifTrue: [ tops := tops collect: [ :each | MRHistogramBinning density: each in: edges ] ].
-	self isStacked ifTrue: [
-		tops := self runningSumsOf: tops.
-		density ifTrue: [ tops := self stackedDensityOf: tops ] ].
-	self isCumulative ifTrue: [ tops := tops collect: [ :each | self accumulate: each ] ]
+	weights checkMatch: datasets.
+	edges := binning edgesFor: (datasets flatCollect: [ :each | each ]) weights: weights concatenated range: range.
+	tops := self topsIn: edges
 ]
 
 { #category : 'accessing - results' }
@@ -896,6 +885,15 @@ MRHistogram >> cumulative: aBooleanOrNumber [
 MRHistogram >> datasets [
 
 	^ datasets
+]
+
+{ #category : 'private - data' }
+MRHistogram >> datasetsOf: aCollection [
+	"Answer aCollection as an array of datasets, each an array: one dataset when it is flat, one per element otherwise.
+	A flat collection is wrapped in a one-element list, and a nested one is kept as it is. The values and the weights are both cut this way."
+
+	(self isFlat: aCollection) ifTrue: [ ^ { aCollection asArray } ].
+	^ aCollection asArray collect: [ :each | each asArray ]
 ]
 
 { #category : 'accessing - options' }
@@ -990,6 +988,7 @@ MRHistogram >> initialize [
 	super initialize.
 	datasets := #(  ).
 	binning := MREqualBinning count: 10.
+	weights := MRNoWeights new.
 	density := false.
 	cumulative := false.
 	histType := #bar.
@@ -1018,6 +1017,13 @@ MRHistogram >> isFilled [
 	^ fill ifNil: [ histType ~= #step ]
 ]
 
+{ #category : 'private - data' }
+MRHistogram >> isFlat: aCollection [
+	"Answer whether aCollection is one dataset, numbers, rather than a collection of datasets: empty, or starting with a number."
+
+	^ aCollection isEmpty or: [ aCollection first isNumber ]
+]
+
 { #category : 'accessing - options' }
 MRHistogram >> isHorizontal [
 
@@ -1028,7 +1034,7 @@ MRHistogram >> isHorizontal [
 MRHistogram >> isSingleDataset [
 	"Answer whether x is one collection of numbers rather than a collection of datasets."
 
-	^ x isNil or: [ x isEmpty or: [ x first isNumber ] ]
+	^ x isNil or: [ self isFlat: x ]
 ]
 
 { #category : 'accessing - options' }
@@ -1354,26 +1360,35 @@ MRHistogram >> style: aPatch [
 	patchHandlers do: [ :each | self addHandler: each to: aPatch ]
 ]
 
+{ #category : 'private - computing' }
+MRHistogram >> topsIn: anArrayOfEdges [
+	"Answer the values of the bins of each dataset in anArrayOfEdges: their counts, normalized per dataset when not stacked, summed then normalized together when stacked, accumulated when cumulative."
+
+	| result |
+	result := datasets withIndexCollect: [ :each :index |
+		          MRHistogramBinning countsOf: each weights: (weights ofDataset: index) in: anArrayOfEdges ].
+	(density and: [ self isStacked not ]) ifTrue: [
+		result := result collect: [ :each | MRHistogramBinning density: each in: anArrayOfEdges ] ].
+	self isStacked ifTrue: [
+		result := self runningSumsOf: result.
+		density ifTrue: [ result := self stackedDensityOf: result ] ].
+	self isCumulative ifTrue: [ result := result collect: [ :each | self accumulate: each ] ].
+	^ result
+]
+
 { #category : 'accessing - data' }
 MRHistogram >> weights [
+	"Answer the weights of my values, a `MRWeights`: `MRNoWeights` unless weights: was sent."
 
 	^ weights
 ]
 
 { #category : 'accessing - data' }
 MRHistogram >> weights: aCollection [
-	"Set a weight for each value, shaped as x: each value counts for its weight instead of 1."
+	"Set a weight for each value, shaped as x: one number per value of a single dataset, or one collection of numbers per dataset. Each value counts for its weight instead of 1."
 
-	weights := aCollection.
+	weights := MRGivenWeights perDataset: (self datasetsOf: aCollection).
 	self refresh
-]
-
-{ #category : 'private - computing' }
-MRHistogram >> weightsAt: anIndex [
-
-	^ self isSingleDataset
-		  ifTrue: [ weights ]
-		  ifFalse: [ weights at: anIndex ]
 ]
 
 { #category : 'accessing - data' }
@@ -1387,8 +1402,6 @@ MRHistogram >> xValues: aCollection [
 	"Set the data: a collection of numbers, or a collection of such collections (one dataset each, of any size)."
 
 	x := aCollection.
-	datasets := (aCollection isEmpty or: [ aCollection first isNumber ])
-		            ifTrue: [ { aCollection asArray } ]
-		            ifFalse: [ aCollection asArray collect: [ :each | each asArray ] ].
+	datasets := self datasetsOf: aCollection.
 	self refresh
 ]

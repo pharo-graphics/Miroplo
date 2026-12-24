@@ -22,6 +22,12 @@ MRHistogramTest >> stackedBarsWithBottom: aNumberOrCollection [
 	^ histogram patches collect: [ :each | each first dataBounds ] as: Array
 ]
 
+{ #category : 'tests - weights' }
+MRHistogramTest >> testANewHistogramHasNoWeights [
+
+	self deny: MRHistogram new weights isWeighted
+]
+
 { #category : 'tests - bins' }
 MRHistogramTest >> testANewHistogramHasTenEqualBins [
 
@@ -310,6 +316,18 @@ MRHistogramTest >> testFaceColorOverridesColorOfBars [
 		equals: Color blue
 ]
 
+{ #category : 'tests - errors' }
+MRHistogramTest >> testFewerWeightsThanValuesRaiseError [
+
+	self
+		should: [
+			MRHistogram new
+				xValues: #( 1 3 2 );
+				weights: #( 2 0.5 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'Dataset 1 has 3 values and 2 weights' ]
+]
+
 { #category : 'tests - styles' }
 MRHistogramTest >> testFillFalseLeavesBarsEmpty [
 
@@ -320,6 +338,18 @@ MRHistogramTest >> testFillFalseLeavesBarsEmpty [
 			 edgeColor: Color red;
 			 yourself) patches first background paint color
 		equals: Color transparent
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testFlatWeightsOfSeveralDatasetsRaiseError [
+
+	self
+		should: [
+			MRHistogram new
+				xValues: #( #( 1 3 ) #( 1 ) );
+				weights: #( 2 0.5 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'The values have 2 datasets, the weights 1' ]
 ]
 
 { #category : 'tests - bars' }
@@ -570,6 +600,20 @@ MRHistogramTest >> testStepIsOneOpenOutline [
 		(4 @ 0) }
 ]
 
+{ #category : 'tests - weights' }
+MRHistogramTest >> testStrategyRefusesTheWeightsOfAHistogram [
+
+	self
+		should: [
+			MRHistogram new
+				weights: #( 1 1 );
+				binStrategy: #sturges;
+				xValues: #( 1 2 ) ]
+		raise: Error
+		withExceptionDo: [ :error |
+		self assert: error messageText equals: 'Automated estimation of the number of bins is not supported for weighted data' ]
+]
+
 { #category : 'tests - bins' }
 MRHistogramTest >> testTheLastBinSetterWins [
 
@@ -612,4 +656,16 @@ MRHistogramTest >> testWeights [
 			 binEdges: #( 0 2 4 );
 			 yourself) counts
 		equals: #( 2 0.5 )
+]
+
+{ #category : 'tests - weights' }
+MRHistogramTest >> testWeightsOfSeveralDatasets [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 1 3 ) #( 1 ) );
+			 weights: #( #( 2 0.5 ) #( 4 ) );
+			 binEdges: #( 0 2 4 );
+			 yourself) counts
+		equals: #( #( 2 0.5 ) #( 4 0 ) )
 ]

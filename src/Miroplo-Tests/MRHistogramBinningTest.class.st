@@ -34,14 +34,14 @@ MRHistogramBinningTest >> testDensityIntegratesToOne [
 MRHistogramBinningTest >> testEdgesIgnoreTheRange [
 
 	self
-		assert: ((MREdgeBinning edges: #( 100 150 180 )) edgesFor: #( 1 2 ) weights: #( 1 1 ) range: #( 0 10 ))
+		assert: ((MREdgeBinning edges: #( 100 150 180 )) edgesFor: #( 1 2 ) weights: (MRGivenWeights perDataset: { #( 1 1 ) }) range: #( 0 10 ))
 		equals: #( 100 150 180 )
 ]
 
 { #category : 'tests - edges' }
 MRHistogramBinningTest >> testEqualBinsAcceptWeights [
 
-	self assert: ((MREqualBinning count: 2) edgesFor: #( 0 4 ) weights: #( 1 3 ) range: nil) equals: #( 0 2 4 )
+	self assert: ((MREqualBinning count: 2) edgesFor: #( 0 4 ) weights: (MRGivenWeights perDataset: { #( 1 3 ) }) range: nil) equals: #( 0 2 4 )
 ]
 
 { #category : 'tests - errors' }
@@ -74,13 +74,13 @@ MRHistogramBinningTest >> testIntegerBinsSpanTheData [
 { #category : 'tests - edges' }
 MRHistogramBinningTest >> testIntegerBinsSpanTheRange [
 
-	self assert: ((MREqualBinning count: 5) edgesFor: #( 3 4 ) weights: nil range: #( 0 10 )) equals: #( 0 2 4 6 8 10 )
+	self assert: ((MREqualBinning count: 5) edgesFor: #( 3 4 ) weights: MRNoWeights new range: #( 0 10 )) equals: #( 0 2 4 6 8 10 )
 ]
 
 { #category : 'tests - counts' }
 MRHistogramBinningTest >> testLastBinIsClosed [
 
-	self assert: (MRHistogramBinning countsOf: #( 1 2 3 4 5 ) weights: nil in: #( 1 2 3 4 5 )) equals: #( 1 1 1 2 )
+	self assert: (MRHistogramBinning countsOf: #( 1 2 3 4 5 ) weights: MRNoWeights new in: #( 1 2 3 4 5 )) equals: #( 1 1 1 2 )
 ]
 
 { #category : 'tests - errors' }
@@ -95,7 +95,7 @@ MRHistogramBinningTest >> testOneEdgeRaisesError [
 { #category : 'tests - counts' }
 MRHistogramBinningTest >> testOtherBinsAreHalfOpen [
 
-	self assert: (MRHistogramBinning countsOf: #( 0 0.5 1 2.9 3 ) weights: nil in: #( 0 1 3 )) equals: #( 2 3 )
+	self assert: (MRHistogramBinning countsOf: #( 0 0.5 1 2.9 3 ) weights: MRNoWeights new in: #( 0 1 3 )) equals: #( 2 3 )
 ]
 
 { #category : 'tests - edges' }
@@ -142,7 +142,7 @@ MRHistogramBinningTest >> testStrategyEdgesAreEquallySpaced [
 MRHistogramBinningTest >> testStrategyWithWeightsRaisesError [
 
 	self
-		should: [ (MRStrategyBinning strategy: #auto) edgesFor: #( 1 2 3 ) weights: #( 1 1 1 ) range: nil ]
+		should: [ (MRStrategyBinning strategy: #auto) edgesFor: #( 1 2 3 ) weights: (MRGivenWeights perDataset: { #( 1 1 1 ) }) range: nil ]
 		raise: Error
 		withExceptionDo: [ :error |
 		self assert: error messageText equals: 'Automated estimation of the number of bins is not supported for weighted data' ]
@@ -166,13 +166,13 @@ MRHistogramBinningTest >> testUnknownStrategyRaisesError [
 { #category : 'tests - counts' }
 MRHistogramBinningTest >> testValuesOutsideTheEdgesAreIgnored [
 
-	self assert: (MRHistogramBinning countsOf: #( -1 1 11 ) weights: nil in: #( 0 5 10 )) equals: #( 1 0 )
+	self assert: (MRHistogramBinning countsOf: #( -1 1 11 ) weights: MRNoWeights new in: #( 0 5 10 )) equals: #( 1 0 )
 ]
 
 { #category : 'tests - counts' }
 MRHistogramBinningTest >> testWeightsReplaceTheCount [
 
-	self assert: (MRHistogramBinning countsOf: #( 1 2 ) weights: #( 0.5 2 ) in: #( 0 3 )) equals: #( 2.5 )
+	self assert: (MRHistogramBinning countsOf: #( 1 2 ) weights: (MRGivenWeights perDataset: { #( 0.5 2 ) }) in: #( 0 3 )) equals: #( 2.5 )
 ]
 
 { #category : 'tests - errors' }

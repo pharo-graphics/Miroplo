@@ -250,7 +250,7 @@ MRStairs class >> stepHistogramCounts [
 	random := Random seed: 0.
 	^ MRHistogramBinning
 		  countsOf: ((1 to: 5000) collect: [ :each | random nextNormalMean: 5 deviation: 3 ])
-		  weights: nil
+		  weights: MRNoWeights new
 		  in: self stepHistogramEdges
 ]
 

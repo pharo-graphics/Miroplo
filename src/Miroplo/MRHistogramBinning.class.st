@@ -31,7 +31,7 @@ MRStrategyBinning instanceSturges
 ## Invariants and Assumptions
 
 - Every bin is half-open except the last one, which is closed; values outside the edges are not counted.
-- The weights and the range given to `edgesFor:weights:range:` may be nil: no weights, and bins over the values.
+- The weights given to `edgesFor:weights:range:` and `countsOf:weights:in:` are a `MRWeights`, never nil; the range may be nil, for bins over the values.
 "
 Class {
 	#name : 'MRHistogramBinning',
@@ -58,8 +58,8 @@ MRHistogramBinning class >> binIndexOf: aValue in: anArrayOfEdges [
 ]
 
 { #category : 'counting' }
-MRHistogramBinning class >> countsOf: aCollectionOfValues weights: aCollectionOrNil in: anArrayOfEdges [
-	"Answer the number of values (or the sum of their weights) in each bin, as numpy.histogram: every bin is half-open except the last one, which is closed. Values outside the edges are ignored."
+MRHistogramBinning class >> countsOf: aCollectionOfValues weights: someWeights in: anArrayOfEdges [
+	"Answer the sum of the weights (a `MRWeights`) of the values in each bin, the number of values when each counts for 1, as numpy.histogram: every bin is half-open except the last one, which is closed. Values outside the edges are ignored."
 
 	| counts |
 	counts := Array new: anArrayOfEdges size - 1 withAll: 0.
@@ -67,7 +67,7 @@ MRHistogramBinning class >> countsOf: aCollectionOfValues weights: aCollectionOr
 		(each between: anArrayOfEdges first and: anArrayOfEdges last) ifTrue: [
 			| bin |
 			bin := self binIndexOf: each in: anArrayOfEdges.
-			counts at: bin put: (counts at: bin) + (aCollectionOrNil ifNil: [ 1 ] ifNotNil: [ aCollectionOrNil at: index ]) ] ].
+			counts at: bin put: (counts at: bin) + (someWeights weightAt: index) ] ].
 	^ counts
 ]
 
@@ -93,12 +93,12 @@ MRHistogramBinning >> binCountFor: aCollectionOfValues from: aFirst to: aLast [
 MRHistogramBinning >> edgesFor: aCollectionOfValues [
 	"Answer the bin edges of unweighted values, over the values themselves."
 
-	^ self edgesFor: aCollectionOfValues weights: nil range: nil
+	^ self edgesFor: aCollectionOfValues weights: MRNoWeights new range: nil
 ]
 
 { #category : 'computing' }
-MRHistogramBinning >> edgesFor: aCollectionOfValues weights: aCollectionOrNil range: aRangeOrNil [
-	"Answer the bin edges for aCollectionOfValues, as numpy.histogram_bin_edges: equal bins between the first and last value of aRangeOrNil, or over the values without range, their number given by my subclass."
+MRHistogramBinning >> edgesFor: aCollectionOfValues weights: someWeights range: aRangeOrNil [
+	"Answer the bin edges for aCollectionOfValues weighed by someWeights (a `MRWeights`), as numpy.histogram_bin_edges: equal bins between the first and last value of aRangeOrNil, or over the values without range, their number given by my subclass."
 
 	| limits |
 	limits := self limitsFor: aCollectionOfValues range: aRangeOrNil.

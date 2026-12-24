@@ -116,11 +116,11 @@ MRStrategyBinning >> doaneWidth: anArray [
 ]
 
 { #category : 'computing' }
-MRStrategyBinning >> edgesFor: aCollectionOfValues weights: aCollectionOrNil range: aRangeOrNil [
+MRStrategyBinning >> edgesFor: aCollectionOfValues weights: someWeights range: aRangeOrNil [
 	"Refuse weights, as numpy: my strategy computes the bin width from statistics of the values that do not take weights into account."
 
-	aCollectionOrNil ifNotNil: [ ^ self error: 'Automated estimation of the number of bins is not supported for weighted data' ].
-	^ super edgesFor: aCollectionOfValues weights: aCollectionOrNil range: aRangeOrNil
+	someWeights isWeighted ifTrue: [ ^ self error: 'Automated estimation of the number of bins is not supported for weighted data' ].
+	^ super edgesFor: aCollectionOfValues weights: someWeights range: aRangeOrNil
 ]
 
 { #category : 'private - widths' }
