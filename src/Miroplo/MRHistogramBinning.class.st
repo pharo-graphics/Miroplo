@@ -71,17 +71,6 @@ MRHistogramBinning class >> countsOf: aCollectionOfValues weights: someWeights i
 	^ counts
 ]
 
-{ #category : 'counting' }
-MRHistogramBinning class >> density: anArrayOfCounts in: anArrayOfEdges [
-	"Answer the counts divided by their total and by the width of their bin, so that the area of the histogram is 1, as numpy.histogram with density=True."
-
-	| total |
-	total := anArrayOfCounts inject: 0 into: [ :sum :each | sum + each ].
-	total = 0 ifTrue: [ ^ anArrayOfCounts collect: [ :each | 0 ] ].
-	^ anArrayOfCounts withIndexCollect: [ :each :index |
-		  each / total / ((anArrayOfEdges at: index + 1) - (anArrayOfEdges at: index)) ]
-]
-
 { #category : 'private - computing' }
 MRHistogramBinning >> binCountFor: aCollectionOfValues from: aFirst to: aLast [
 	"Answer the number of equal bins between aFirst and aLast."

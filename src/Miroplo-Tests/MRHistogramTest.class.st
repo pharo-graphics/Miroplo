@@ -32,6 +32,12 @@ MRHistogramTest >> testANewHistogramDrawsGroupedBars [
 ]
 
 { #category : 'tests - bars' }
+MRHistogramTest >> testANewHistogramFillsItsBins [
+
+	self assert: MRHistogram new width equals: 1
+]
+
+{ #category : 'tests - bars' }
 MRHistogramTest >> testANewHistogramHasNoBarGap [
 
 	self assert: MRHistogram new barGap equals: 0
@@ -47,6 +53,18 @@ MRHistogramTest >> testANewHistogramHasNoWeights [
 MRHistogramTest >> testANewHistogramHasTenEqualBins [
 
 	self assert: (MRHistogram xValues: #( 0 10 )) binEdges size - 1 equals: 10
+]
+
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testANewHistogramShowsCounts [
+
+	| histogram |
+	histogram := MRHistogram new
+		             xValues: #( 1 2 2 3 );
+		             binEdges: #( 0 2 4 );
+		             yourself.
+	self assert: histogram normalization equals: #counts.
+	self assert: histogram counts equals: #( 1 3 )
 ]
 
 { #category : 'tests - bars' }
@@ -134,12 +152,13 @@ MRHistogramTest >> testBarGapSeparatesStackedBars [
 
 { #category : 'tests - bars' }
 MRHistogramTest >> testBarGapSeparatesTheBarsOfAGroup [
-	"Two datasets side by side take 0.8 of the bin: a slot of 4 each, from 1. A gap of 0.5 leaves 1 on each side of the bar in its slot."
+	"Two datasets side by side in 0.8 of the bin: a slot of 4 each, from 1. A gap of 0.5 leaves 1 on each side of the bar in its slot."
 
 	| bar |
 	bar := (MRHistogram new
 		        xValues: #( #( 1 ) #( 1 ) );
 		        binEdges: #( 0 10 );
+		        width: 0.8;
 		        barGap: 0.5;
 		        yourself) patches first first.
 	self assert: bar dataBounds left closeTo: 2.
@@ -333,20 +352,34 @@ MRHistogramTest >> testCumulativeDensityEndsAtOne [
 		assert: (MRHistogram new
 			 xValues: #( 1 2 2 3 3 3 );
 			 binNumber: 3;
-			 density: true;
+			 normalizedAsDensity;
 			 cumulative: true;
 			 yourself) counts last
 		closeTo: 1
 ]
 
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testCumulativeProbabilitiesEndAtOne [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 );
+			 binEdges: #( 0 2 4 );
+			 normalizedAsProbabilities;
+			 cumulative: true;
+			 yourself) counts last
+		equals: 1
+]
+
 { #category : 'tests - bars' }
 MRHistogramTest >> testDatasetsArePutSideBySide [
-	"Two datasets: the bars take 0.8 of the bin, 0.4 each."
+	"Two datasets with width: 0.8: the bars take 0.8 of the bin, 0.4 each."
 
 	| histogram |
 	histogram := MRHistogram new
 		             xValues: #( #( 1 ) #( 1 ) );
 		             binEdges: #( 0 5 10 );
+		             width: 0.8;
 		             yourself.
 	self assert: histogram patches first first dataBounds left closeTo: 0.5.
 	self assert: histogram patches first first dataBounds right closeTo: 2.5.
@@ -402,7 +435,7 @@ MRHistogramTest >> testDensity [
 		assert: (MRHistogram new
 			 xValues: #( 1 2 2 3 );
 			 binEdges: #( 0 2 4 );
-			 density: true;
+			 normalizedAsDensity;
 			 yourself) counts
 		equals: #( 0.125 0.375 )
 ]
@@ -454,6 +487,18 @@ MRHistogramTest >> testFlatWeightsOfSeveralDatasetsRaiseError [
 				weights: #( 2 0.5 ) ]
 		raise: Error
 		withExceptionDo: [ :error | self assert: error messageText equals: 'The values have 2 datasets, the weights 1' ]
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testGroupedDatasetsFillTheirBinByDefault [
+
+	| bars |
+	bars := (MRHistogram new
+		         xValues: #( #( 1 ) #( 1 ) );
+		         binEdges: #( 0 10 );
+		         yourself) patches.
+	self assert: bars first first dataBounds left closeTo: 0.
+	self assert: bars second first dataBounds right closeTo: 10
 ]
 
 { #category : 'tests - arrangement and shape' }
@@ -522,6 +567,19 @@ MRHistogramTest >> testLineStyleDashesTheBorder [
 		 yourself) patches first border style dashArray isNotEmpty
 ]
 
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testNormalizedAsCountsUndoesAnotherNormalization [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 );
+			 binEdges: #( 0 2 4 );
+			 normalizedAsPercents;
+			 normalizedAsCounts;
+			 yourself) counts
+		equals: #( 1 3 )
+]
+
 { #category : 'tests - bars' }
 MRHistogramTest >> testOneBarPerBin [
 
@@ -582,6 +640,32 @@ MRHistogramTest >> testOverlaidBarsCoverTheirWholeBins [
 	self assert: bar dataBounds origin y closeTo: 0
 ]
 
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testPercentsSumToAHundred [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 );
+			 binEdges: #( 0 2 4 );
+			 normalizedAsPercents;
+			 yourself) counts
+		equals: #( 25 75 )
+]
+
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testProbabilitiesSumToOne [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( 1 2 2 3 );
+			 binEdges: #( 0 2 4 );
+			 normalizedAsProbabilities;
+			 yourself) counts
+		equals: {
+			(1 / 4).
+			(3 / 4) }
+]
+
 { #category : 'tests - counts' }
 MRHistogramTest >> testRange [
 
@@ -604,6 +688,18 @@ MRHistogramTest >> testReverseCumulative [
 			 cumulative: -1;
 			 yourself) counts
 		equals: #( 6 5 3 )
+]
+
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testSideBySidePercentsNormalizeEachDataset [
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 1 3 ) #( 3 3 3 3 ) );
+			 binEdges: #( 0 2 4 );
+			 normalizedAsPercents;
+			 yourself) counts
+		equals: #( #( 50 50 ) #( 0 100 ) )
 ]
 
 { #category : 'tests - bars' }
@@ -646,7 +742,7 @@ MRHistogramTest >> testStackedDensityNormalizesTheSum [
 			 xValues: #( #( 1 ) #( 3 ) );
 			 binEdges: #( 0 2 4 );
 			 beStacked;
-			 density: true;
+			 normalizedAsDensity;
 			 yourself) counts
 		equals: #( #( 0.25 0 ) #( 0.25 0.25 ) )
 ]
@@ -668,6 +764,20 @@ MRHistogramTest >> testStackedOutlinesStartOnThePreviousTop [
 		(2 @ 1).
 		(4 @ 1).
 		(4 @ 0) }
+]
+
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testStackedPercentsNormalizeTheSum [
+	"Stacked, the datasets are normalized together, by the 4 values of the top row: 1 and 1 below, 1 and 3 on top."
+
+	self
+		assert: (MRHistogram new
+			 xValues: #( #( 1 3 ) #( 3 3 ) );
+			 binEdges: #( 0 2 4 );
+			 beStacked;
+			 normalizedAsPercents;
+			 yourself) counts
+		equals: #( #( 25 25 ) #( 25 75 ) )
 ]
 
 { #category : 'tests - steps' }
@@ -718,6 +828,21 @@ MRHistogramTest >> testStrategyRefusesTheWeightsOfAHistogram [
 		raise: Error
 		withExceptionDo: [ :error |
 		self assert: error messageText equals: 'Automated estimation of the number of bins is not supported for weighted data' ]
+]
+
+{ #category : 'tests - normalization' }
+MRHistogramTest >> testStudioOffersTheNormalizationAsOneChoice [
+
+	| names |
+	names := MRHistogram parameters collect: [ :each | each name ].
+	self assert: (names includes: #normalization).
+	self deny: (names includes: #density:)
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testStudioOffersTheWidth [
+
+	self assert: ((MRHistogram parameters collect: [ :each | each name ]) includes: #width:)
 ]
 
 { #category : 'tests - bins' }
@@ -773,6 +898,15 @@ MRHistogramTest >> testWeightsOfSeveralDatasets [
 			 binEdges: #( 0 2 4 );
 			 yourself) counts
 		equals: #( #( 2 0.5 ) #( 4 0 ) )
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testWidthAboveOneRaisesError [
+
+	self
+		should: [ MRHistogram new width: 1.5 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'The width is a fraction of a bin, from more than 0 to 1' ]
 ]
 
 { #category : 'tests - bars' }

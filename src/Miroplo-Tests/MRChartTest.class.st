@@ -688,7 +688,7 @@ MRChartTest >> testTickFormatterGivesTheLabels [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 2 3 ))) density: true.
+	(chart addPlotter: (MRHistogram xValues: #( 1 2 3 ))) normalizedAsDensity.
 	chart yTickFormatter: [ :value | (value * 100) rounded printString , '%' ].
 	self assert: (chart ticks detect: [ :each | each axis = #y ]) label text asString equals: '0%'
 ]

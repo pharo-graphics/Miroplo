@@ -24,12 +24,6 @@ MRHistogramBinningTest >> testDecreasingEdgesRaiseError [
 		withExceptionDo: [ :error | self assert: error messageText equals: 'Bin edges must increase monotonically' ]
 ]
 
-{ #category : 'tests - counts' }
-MRHistogramBinningTest >> testDensityIntegratesToOne [
-
-	self assert: (MRHistogramBinning density: #( 1 3 ) in: #( 0 2 4 )) equals: #( 0.125 0.375 )
-]
-
 { #category : 'tests - edges' }
 MRHistogramBinningTest >> testEdgesIgnoreTheRange [
 

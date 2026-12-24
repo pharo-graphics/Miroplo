@@ -1,5 +1,5 @@
 "
-I am a histogram of a `MRChart`. I bin one or several datasets with a `MRHistogramBinning`, chosen by `binNumber:` (10 by default), `binEdges:` or `binStrategy:`, compute the values of the bins (density, stacking, cumulative sums), and build the patches that draw them. Two independent choices say how: the arrangement of the datasets in the bins (`beGrouped`, the default, `beStacked` or `beOverlaid`) and the shape of each (`displayedAsBars`, the default, one `MRRectanglePatch` per bin; `displayedAsAreas` or `displayedAsOutlines`, one `MRPolygonPatch` per dataset, closed and filled or open). `whenPatch:do:` adds an interaction handler to all my patches.
+I am a histogram of a `MRChart`. I bin one or several datasets with a `MRHistogramBinning`, chosen by `binNumber:` (10 by default), `binEdges:` or `binStrategy:`, compute the values of the bins (normalization, stacking, cumulative sums), and build the patches that draw them. Two independent choices say how: the arrangement of the datasets in the bins (`beGrouped`, the default, `beStacked` or `beOverlaid`) and the shape of each (`displayedAsBars`, the default, one `MRRectanglePatch` per bin; `displayedAsAreas` or `displayedAsOutlines`, one `MRPolygonPatch` per dataset, closed and filled or open). `whenPatch:do:` adds an interaction handler to all my patches.
 
 ## Examples
 
@@ -22,8 +22,9 @@ MRHistogram exampleOutlines
 
 - Each configuration has one spelling: matplotlib's histtype #bar is the default, #barstacked is `beStacked`, #stepfilled is `beOverlaid; displayedAsAreas` and #step is `displayedAsOutlines`. Areas and outlines cannot be split within a bin, so grouped they are overlaid: `displayedAsOutlines` alone draws matplotlib's #step. Nothing is filled but bars and areas, so there is no fill: setting.
 - Bar-like plotters share their vocabulary: as `MRBarPlot`, I answer `beGrouped`, `beStacked`, `beHorizontal`, `beVertical`, `width:` (the part of its bin a group takes, a fraction since bins can have different widths) and `barGap:` (the part of the slot of each bar left empty).
+- The normalization is one choice among four messages, `normalizedAsCounts` (the default), `normalizedAsProbabilities`, `normalizedAsPercents` and `normalizedAsDensity`, rather than booleans that could contradict each other; doc/histogramNormalisation.md explains them.
 - Some settings take symbols (`binStrategy: #auto`, `lineStyle: #dashed`). The results are `counts`, `binEdges` and `patches`.
-- The datasets share their edges; stacked values are running sums, normalized together when density is true; without `width:`, side by side bars take 0.8 of their bin; an outline is drawn with the color of its dataset, not with `faceColor:`.
+- The datasets share their edges; stacked values are running sums, normalized together (by the total of the top of the stack), while side by side or overlaid datasets are normalized each on its own; a group of bars fills its bin unless `width:` says otherwise; an outline is drawn with the color of its dataset, not with `faceColor:`.
 - I have one slot and setter per option, hence many slots and methods.
 
 ## Usage
@@ -44,7 +45,6 @@ Class {
 		'x',
 		'datasets',
 		'range',
-		'density',
 		'weights',
 		'cumulative',
 		'bottom',
@@ -62,7 +62,8 @@ Class {
 		'arrangement',
 		'shape',
 		'barGap',
-		'width'
+		'width',
+		'normalization'
 	],
 	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
@@ -401,8 +402,7 @@ MRHistogram class >> instanceBarStacked [
 	"Gallery: Demo of the histogram function's different histtype settings (histogram_histtypes), third chart, first histogram: the barstacked density of 100 normal samples (deviation 25)."
 
 	<sampleInstance>
-	^ (self xValues: self histTypesSamples)
-		  density: true;
+	^ (self xValues: self histTypesSamples) normalizedAsDensity;
 		  beStacked;
 		  width: 0.8;
 		  yourself
@@ -413,8 +413,7 @@ MRHistogram class >> instanceBarStackedNarrow [
 	"Gallery: Demo of the histogram function's different histtype settings (histogram_histtypes), third chart, second histogram: the barstacked density of 100 normal samples of a smaller deviation (10)."
 
 	<sampleInstance>
-	^ (self xValues: self histTypesNarrowSamples)
-		  density: true;
+	^ (self xValues: self histTypesNarrowSamples) normalizedAsDensity;
 		  beStacked;
 		  width: 0.8;
 		  yourself
@@ -438,7 +437,7 @@ MRHistogram class >> instanceCumulative [
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
 		  binNumber: 30;
-		  density: true;
+		  normalizedAsDensity;
 		  cumulative: true;
 		  displayedAsOutlines;
 		  yourself
@@ -528,7 +527,7 @@ MRHistogram class >> instanceLabeledDatasets [
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
-		  density: true;
+		  normalizedAsDensity;
 		  displayedAsBars;
 		  color: (#( 1 7 3 ) collect: [ :each | MRQualitativePalette set1 colorAt: each ]);
 		  label: #( 'red' 'brown' 'green' );
@@ -629,7 +628,7 @@ MRHistogram class >> instanceReverseCumulative [
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
 		  binNumber: 30;
-		  density: true;
+		  normalizedAsDensity;
 		  cumulative: -1;
 		  displayedAsOutlines;
 		  yourself
@@ -659,7 +658,7 @@ MRHistogram class >> instanceStackedBars [
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
-		  density: true;
+		  normalizedAsDensity;
 		  displayedAsBars;
 		  beStacked;
 		  yourself
@@ -706,7 +705,7 @@ MRHistogram class >> instanceStandardNormalDensity [
 	<sampleInstance>
 	^ (self xValues: self hundredThousandNormalSamples)
 		  binNumber: 20;
-		  density: true;
+		  normalizedAsDensity;
 		  yourself
 ]
 
@@ -717,7 +716,7 @@ MRHistogram class >> instanceStep [
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
 		  binNumber: 20;
-		  density: true;
+		  normalizedAsDensity;
 		  displayedAsOutlines;
 		  faceColor: (MRQualitativePalette set1 colorAt: 3);
 		  alpha: 0.75;
@@ -731,7 +730,7 @@ MRHistogram class >> instanceStepFilled [
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
 		  binNumber: 20;
-		  density: true;
+		  normalizedAsDensity;
 		  displayedAsAreas;
 		  faceColor: (MRQualitativePalette set1 colorAt: 3);
 		  alpha: 0.75;
@@ -745,7 +744,7 @@ MRHistogram class >> instanceUnequalBins [
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
 		  binEdges: #( 100 150 180 195 205 220 250 300 );
-		  density: true;
+		  normalizedAsDensity;
 		  displayedAsBars;
 		  width: 0.8;
 		  yourself
@@ -802,6 +801,14 @@ MRHistogram class >> parametersOn: aBuilder [
 		option: #horizontal send: #beHorizontal;
 		default: #vertical;
 		help: 'Stand the bars up, or lay them along the x axis with the bins on the y axis.'.
+	(aBuilder number: #width:)
+		default: 1;
+		minimum: 0.1;
+		maximum: 1;
+		step: 0.1;
+		showing: #( 0.5 0.8 1 );
+		baseExample: self class >> #baseShiftedDistributions;
+		help: 'Give each group of bars this part of its bin.'.
 	(aBuilder number: #barGap:)
 		default: 0;
 		minimum: 0;
@@ -816,9 +823,14 @@ MRHistogram class >> parametersOn: aBuilder [
 		step: 1;
 		showing: #( 5 40 );
 		help: 'Cut the values into this number of bins of equal width.'.
-	(aBuilder boolean: #density:)
-		default: false;
-		help: 'Divide the counts so that the area of each histogram is 1.'.
+	(aBuilder choice: #normalization)
+		option: #counts send: #normalizedAsCounts;
+		option: #probabilities send: #normalizedAsProbabilities;
+		option: #percents send: #normalizedAsPercents;
+		option: #density send: #normalizedAsDensity;
+		default: #counts;
+		help:
+			'Show in each bin the number of values, their fraction, their percentage, or their fraction divided by the bin width so that the area is 1.'.
 	(aBuilder boolean: #cumulative:)
 		default: false;
 		help: 'Show in each bin the count of the values up to its end.'.
@@ -888,8 +900,8 @@ MRHistogram >> accumulate: aRow [
 	"Answer the running sums of aRow, from the last bin when cumulative is negative. Densities are first multiplied by the bin widths, so that the last sum is 1."
 
 	| values sum sums |
-	values := density
-		          ifTrue: [ aRow with: self binWidths collect: [ :value :width | value * width ] ]
+	values := normalization = #density
+		          ifTrue: [ aRow with: self binWidths collect: [ :value :binWidth | value * binWidth ] ]
 		          ifFalse: [ aRow ].
 	self accumulatesBackward ifTrue: [ values := values reversed ].
 	sum := 0.
@@ -990,12 +1002,9 @@ MRHistogram >> barGeometry [
 
 { #category : 'private - patches' }
 MRHistogram >> barWidthRatio [
-	"Answer the part of its bin a bar group takes: my width when set, otherwise 0.8 for several datasets side by side, 1 otherwise."
+	"Answer the part of its bin a bar group takes."
 
-	width ifNotNil: [ ^ width min: 1 max: 0 ].
-	^ (datasets size > 1 and: [ self isSideBySide ])
-		  ifTrue: [ 0.8 ]
-		  ifFalse: [ 1 ]
+	^ width
 ]
 
 { #category : 'options' }
@@ -1183,20 +1192,6 @@ MRHistogram >> datasetsOf: aCollection [
 	^ aCollection asArray collect: [ :each | each asArray ]
 ]
 
-{ #category : 'accessing - options' }
-MRHistogram >> density [
-
-	^ density
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> density: aBoolean [
-	"When true, show a probability density: each bin is divided by the total count and by its width, so that the area is 1."
-
-	density := aBoolean.
-	self refresh
-]
-
 { #category : 'options' }
 MRHistogram >> displayedAsAreas [
 	"Draw each dataset as one filled shape under the tops of its bins, with a single contour."
@@ -1271,13 +1266,14 @@ MRHistogram >> initialize [
 	datasets := #(  ).
 	binning := MREqualBinning count: 10.
 	weights := MRNoWeights new.
-	density := false.
+	normalization := #counts.
 	cumulative := false.
 	arrangement := #grouped.
 	shape := #bars.
 	align := #mid.
 	orientation := #vertical.
 	barGap := 0.
+	width := 1.
 	log := false.
 	lineWidth := 1.
 	lineStyle := #solid.
@@ -1522,6 +1518,56 @@ MRHistogram >> newSwatchFor: aDatasetIndex [
 	^ swatch
 ]
 
+{ #category : 'accessing' }
+MRHistogram >> normalization [
+	"Answer how the bins are normalized: #counts, #probabilities, #percents or #density."
+
+	^ normalization
+]
+
+{ #category : 'computing' }
+MRHistogram >> normalize: aRow total: aNumber [
+	"Answer the values of aRow, one per bin, normalized as I am told, aNumber being the count of all the values."
+
+	aNumber = 0 ifTrue: [ ^ aRow ].
+	normalization = #probabilities ifTrue: [ ^ aRow collect: [ :each | each / aNumber ] ].
+	normalization = #percents ifTrue: [ ^ aRow collect: [ :each | each * 100 / aNumber ] ].
+	normalization = #density ifTrue: [ ^ aRow with: self binWidths collect: [ :each :binWidth | each / aNumber / binWidth ] ].
+	^ aRow
+]
+
+{ #category : 'options - normalization' }
+MRHistogram >> normalizedAsCounts [
+	"Give each bin the number of values in it, the default. Plotly's histnorm=''."
+
+	normalization := #counts.
+	self refresh
+]
+
+{ #category : 'options - normalization' }
+MRHistogram >> normalizedAsDensity [
+	"Give each bin the fraction of the values in it divided by its width, so that the area of the histogram is 1 and a density curve can be drawn over it. Plotly's histnorm='probability density', numpy's and matplotlib's density=True."
+
+	normalization := #density.
+	self refresh
+]
+
+{ #category : 'options - normalization' }
+MRHistogram >> normalizedAsPercents [
+	"Give each bin the percentage of the values in it, so that the bins sum to 100. Plotly's histnorm='percent'."
+
+	normalization := #percents.
+	self refresh
+]
+
+{ #category : 'options - normalization' }
+MRHistogram >> normalizedAsProbabilities [
+	"Give each bin the fraction of the values in it, so that the bins sum to 1. Plotly's histnorm='probability'."
+
+	normalization := #probabilities.
+	self refresh
+]
+
 { #category : 'accessing - options' }
 MRHistogram >> orientation [
 
@@ -1592,17 +1638,6 @@ MRHistogram >> shape [
 	^ shape
 ]
 
-{ #category : 'private - computing' }
-MRHistogram >> stackedDensityOf: aCollectionOfRows [
-	"Normalize stacked rows so that the area of their sum (the last row) is 1."
-
-	| total widths |
-	total := aCollectionOfRows last inject: 0 into: [ :sum :each | sum + each ].
-	total = 0 ifTrue: [ ^ aCollectionOfRows ].
-	widths := self binWidths.
-	^ aCollectionOfRows collect: [ :row | row with: widths collect: [ :value :width | value / width / total ] ]
-]
-
 { #category : 'axes' }
 MRHistogram >> stickyValuesOn: anAxis [
 	"Answer the values autoscaling margins must not go past on anAxis: the bottoms of the bins on the value axis."
@@ -1622,16 +1657,18 @@ MRHistogram >> style: aPatch [
 
 { #category : 'private - computing' }
 MRHistogram >> topsIn: anArrayOfEdges [
-	"Answer the values of the bins of each dataset in anArrayOfEdges: their counts, normalized per dataset when not stacked, summed then normalized together when stacked, accumulated when cumulative."
+	"Answer the values of the bins of each dataset in anArrayOfEdges: their counts, summed when stacked, then normalized (per dataset when not stacked, together when stacked: by the total of the top row), then accumulated when cumulative."
 
 	| result |
 	result := datasets withIndexCollect: [ :each :index |
 		          MRHistogramBinning countsOf: each weights: (weights ofDataset: index) in: anArrayOfEdges ].
-	(density and: [ self isStacked not ]) ifTrue: [
-		result := result collect: [ :each | MRHistogramBinning density: each in: anArrayOfEdges ] ].
-	self isStacked ifTrue: [
-		result := self runningSumsOf: result.
-		density ifTrue: [ result := self stackedDensityOf: result ] ].
+	self isStacked
+		ifTrue: [
+			| total |
+			result := self runningSumsOf: result.
+			total := result last sum: [ :each | each ].
+			result := result collect: [ :each | self normalize: each total: total ] ]
+		ifFalse: [ result := result collect: [ :each | self normalize: each total: (each sum: [ :count | count ]) ] ].
 	self isCumulative ifTrue: [ result := result collect: [ :each | self accumulate: each ] ].
 	^ result
 ]
@@ -1659,8 +1696,9 @@ MRHistogram >> width [
 
 { #category : 'accessing - options' }
 MRHistogram >> width: aNumber [
-	"Set the part of its bin a group of bars takes, from 0 to 1. Without it, a group fills its bin, or 0.8 of it when several datasets are side by side. As MRBarPlot>>width:, in fractions of a bin since bins can have different widths."
+	"Set the part of its bin a group of bars takes, from more than 0 to 1 (1 by default: the bins touch, as in a classic histogram). As MRBarPlot>>width:, in fractions of a bin since bins can have different widths."
 
+	(aNumber > 0 and: [ aNumber <= 1 ]) ifFalse: [ ^ self error: 'The width is a fraction of a bin, from more than 0 to 1' ].
 	width := aNumber.
 	self refresh
 ]
