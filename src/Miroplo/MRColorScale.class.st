@@ -29,9 +29,9 @@ Class {
 		'low',
 		'high'
 	],
-	#category : 'Miroplo-Color',
+	#category : 'Miroplo-Core-ColorBar',
 	#package : 'Miroplo',
-	#tag : 'Color'
+	#tag : 'Core-ColorBar'
 }
 
 { #category : 'instances' }

@@ -25,9 +25,9 @@ Class {
 		'pixelBounds',
 		'plotter'
 	],
-	#category : 'Miroplo-Chart',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Chart'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'examples' }

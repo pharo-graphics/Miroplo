@@ -126,7 +126,7 @@ MRChartConfiguration >> changesThePlot [
 
 { #category : 'code' }
 MRChartConfiguration >> code [
-	"Answer the code building my chart: the statements of my base example, or the bar plot of my table, then my changes, plot, parts and chart."
+	"Answer the code building my chart: the statements of my base example as written, comments included, or the bar plot of my table, then my changes, plot, parts and chart."
 
 	| ast isChart temporaries |
 	self isTableBased ifTrue: [ ^ self codeOfTable ].
@@ -138,8 +138,8 @@ MRChartConfiguration >> code [
 		  ifFalse: [ #( 'plot' 'chart' ) ]) reject: [ :each | temporaries includes: each ]).
 	^ String cr join: (OrderedCollection new
 		   add: ('| {1} |' format: { (' ' join: temporaries) });
-		   addAll: (ast statements allButLast collect: [ :each | each formattedCode , '.' ]);
-		   addAll: (self codeOfThePlotAfter: ast statements last value formattedCode isChart: isChart);
+		   addAll: (ast statements allButLast collect: [ :each | (self sourceOf: each) , '.' ]);
+		   addAll: (self codeOfThePlotAfter: (self sourceOf: ast statements last value) isChart: isChart);
 		   addAll: (self codeOf: (self changesOf: #chart) sentTo: 'chart');
 		   add: 'chart';
 		   yourself)
@@ -267,6 +267,16 @@ MRChartConfiguration >> partsSelector [
 MRChartConfiguration >> reset [
 
 	changes removeAll
+]
+
+{ #category : 'private - code' }
+MRChartConfiguration >> sourceOf: aNode [
+	"Answer the code of aNode as written in my base example, with its comments, moved one tab left: a statement of a method is indented by one tab."
+
+	^ String cr join: (aNode sourceCode lines collect: [ :each |
+		   (each beginsWith: String tab)
+			   ifTrue: [ each allButFirst ]
+			   ifFalse: [ each ] ])
 ]
 
 { #category : 'accessing' }

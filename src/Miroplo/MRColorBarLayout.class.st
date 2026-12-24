@@ -19,9 +19,9 @@ MRColorBarLayout instanceOfHarvest
 Class {
 	#name : 'MRColorBarLayout',
 	#superclass : 'BlLayout',
-	#category : 'Miroplo-ColorBar',
+	#category : 'Miroplo-Core-ColorBar',
 	#package : 'Miroplo',
-	#tag : 'ColorBar'
+	#tag : 'Core-ColorBar'
 }
 
 { #category : 'instances' }

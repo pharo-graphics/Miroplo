@@ -23,9 +23,9 @@ MRFixedLimits instanceZeroToEight
 Class {
 	#name : 'MRAxisLimits',
 	#superclass : 'Object',
-	#category : 'Miroplo-Chart',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Chart'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'limits' }

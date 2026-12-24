@@ -37,9 +37,9 @@ Class {
 		'label',
 		'chart'
 	],
-	#category : 'Miroplo-Chart',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Chart'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'private - demo' }

@@ -14,9 +14,9 @@ I have no instances: `MRChart>>newTicksOn:` and `MRChart>>defaultLabelsFor:on:` 
 Class {
 	#name : 'MRTickLocator',
 	#superclass : 'Object',
-	#category : 'Miroplo-Chart',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Chart'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'ticks' }

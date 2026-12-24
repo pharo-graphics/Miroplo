@@ -14,9 +14,9 @@ MRColorBarTick instanceOfHarvest
 Class {
 	#name : 'MRColorBarTick',
 	#superclass : 'MRTick',
-	#category : 'Miroplo-ColorBar',
+	#category : 'Miroplo-Core-ColorBar',
 	#package : 'Miroplo',
-	#tag : 'ColorBar'
+	#tag : 'Core-ColorBar'
 }
 
 { #category : 'instances' }

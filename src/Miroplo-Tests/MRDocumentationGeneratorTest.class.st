@@ -113,6 +113,12 @@ MRDocumentationGeneratorTest >> testPagesAreWrittenWithLinefeeds [
 ]
 
 { #category : 'tests' }
+MRDocumentationGeneratorTest >> testTheHistogramHasItsPage [
+
+	self assert: (MRDocumentationGenerator new index includesSubstring: '[MRHistogram](MRHistogram.md)')
+]
+
+{ #category : 'tests' }
 MRDocumentationGeneratorTest >> testWriteAllWritesAPageAnIndexAndAnImagePerVariation [
 
 	self generator writeAll.

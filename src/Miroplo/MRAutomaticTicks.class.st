@@ -14,9 +14,9 @@ I hold nothing: the chart answers `managedTicksOn:ifNone:` and `automaticTickLoc
 Class {
 	#name : 'MRAutomaticTicks',
 	#superclass : 'MRAxisTicks',
-	#category : 'Miroplo-Chart',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Chart'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'instances' }

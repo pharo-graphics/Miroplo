@@ -144,6 +144,16 @@ MRChartConfigurationTest >> testCodeEndsWithTheChangesOfEachLevel [
 			   'chart := MRChart new.' 'chart addPlotter: plot.' 'chart grid: true.' 'chart' )
 ]
 
+{ #category : 'tests' }
+MRChartConfigurationTest >> testCodeKeepsTheCommentsOfTheBaseExampleOnTheirOwnLines [
+
+	| lines |
+	lines := (MRChartConfiguration on: MRHistogramPlotlyExamples class >> #basePlotlyStyled) code lines collect: [ :each |
+		         each trimBoth ].
+	self assert: (lines includes: '"histnorm=''percent'': each dataset sums to 100."').
+	self assert: (lines includes: 'normalizedAsPercents;')
+]
+
 { #category : 'tests - code' }
 MRChartConfigurationTest >> testCodeOfAChartBaseExampleChangesTheChart [
 

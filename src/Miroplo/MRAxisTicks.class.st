@@ -30,9 +30,9 @@ Instances are not changed once created.
 Class {
 	#name : 'MRAxisTicks',
 	#superclass : 'Object',
-	#category : 'Miroplo-Chart',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Chart'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'ticks' }
