@@ -34,9 +34,9 @@ I have no instances: evaluate and inspect my class-side examples, or send `show:
 Class {
 	#name : 'MRHistogramPlotlyExamples',
 	#superclass : 'Object',
-	#category : 'Miroplo-Examples',
+	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
-	#tag : 'Examples'
+	#tag : 'Histogram'
 }
 
 { #category : 'base examples' }
