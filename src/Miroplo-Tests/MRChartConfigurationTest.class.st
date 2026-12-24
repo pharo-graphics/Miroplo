@@ -197,6 +197,18 @@ MRChartConfigurationTest >> testEveryBaseExampleRuns [
 		each baseExamples do: [ :method | self assert: ((MRChartConfiguration on: method) newChart isKindOf: MRChart) ] ]
 ]
 
+{ #category : 'tests - histogram' }
+MRChartConfigurationTest >> testHistogramCodeDrawsTheChosenArrangementAndShape [
+
+	| configuration plot |
+	configuration := MRChartConfiguration on: MRHistogram class >> #baseShiftedDistributions.
+	configuration at: #plot set: (self parameterNamed: #shape of: MRHistogram) to: #outlines.
+	configuration at: #plot set: (self parameterNamed: #arrangement of: MRHistogram) to: #stacked.
+	plot := (self class compiler evaluate: configuration code) plotters first.
+	self assert: plot shape equals: #outlines.
+	self assert: plot arrangement equals: #stacked
+]
+
 { #category : 'tests' }
 MRChartConfigurationTest >> testPlotChangeIsSentToAFreshPlot [
 

@@ -667,7 +667,7 @@ MRChartTest >> testStepIsDrawnAsAnOutline [
 	chart := self newChart.
 	(chart addPlotter: (MRHistogram xValues: #( 1 1 1 3 )))
 		binEdges: #( 0 2 4 );
-		histType: #step;
+		displayedAsOutlines;
 		color: Color red.
 	form := chart asForm.
 	self assert: (form colorAt: (chart plotBounds origin + (chart dataTransform pointFor: 1 @ 1.5)) rounded) equals: Color white.

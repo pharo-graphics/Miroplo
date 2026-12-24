@@ -64,6 +64,7 @@ MRDocumentationGeneratorTest >> testEveryParameterHasValuesToShow [
 	{
 		MRBarPlot.
 		MRBarSeries.
+		MRHistogram.
 		MRChart } do: [ :class | class parameters do: [ :each | self denyEmpty: each shownValues ] ]
 ]
 

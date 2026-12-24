@@ -1,5 +1,5 @@
 "
-I am a histogram of a `MRChart`. I bin one or several datasets with a `MRHistogramBinning`, chosen by `binNumber:` (10 by default), `binEdges:` or `binStrategy:`, compute the values of the bins (density, stacking, cumulative sums), and build the patches that draw them: bars (`MRRectanglePatch`) or outlines (`MRPolygonPatch`). `whenPatch:do:` adds an interaction handler to all my patches.
+I am a histogram of a `MRChart`. I bin one or several datasets with a `MRHistogramBinning`, chosen by `binNumber:` (10 by default), `binEdges:` or `binStrategy:`, compute the values of the bins (density, stacking, cumulative sums), and build the patches that draw them. Two independent choices say how: the arrangement of the datasets in the bins (`beGrouped`, the default, `beStacked` or `beOverlaid`) and the shape of each (`displayedAsBars`, the default, one `MRRectanglePatch` per bin; `displayedAsAreas` or `displayedAsOutlines`, one `MRPolygonPatch` per dataset, closed and filled or open). `whenPatch:do:` adds an interaction handler to all my patches.
 
 ## Examples
 
@@ -9,13 +9,20 @@ MRHistogram exampleMultiHist.
 MRHistogram exampleMultiHistStyles.
 MRHistogram exampleHist.
 MRHistogram exampleOptions.
-MRHistogram exampleInteraction
+MRHistogram exampleInteraction.
+MRHistogram exampleArrangementsAndShapes.
+MRHistogram exampleGrouped.
+MRHistogram exampleStacked.
+MRHistogram exampleOverlaid.
+MRHistogram exampleAreas.
+MRHistogram exampleOutlines
 ```
 
 ## Design Rationale
 
-- My settings take symbols (`histType: #stepfilled`, `binStrategy: #auto`, `lineStyle: #dashed`). The results are `counts`, `binEdges` and `patches`.
-- The datasets share their edges; stacked values are running sums, normalized together when density is true; without `relativeWidth:`, side by side bars take 0.8 of their bin; an unfilled step is drawn with the color of its dataset, not with `faceColor:`.
+- Each configuration has one spelling: matplotlib's histtype #bar is the default, #barstacked is `beStacked`, #stepfilled is `beOverlaid; displayedAsAreas` and #step is `displayedAsOutlines`. Areas and outlines cannot be split within a bin, so grouped they are overlaid: `displayedAsOutlines` alone draws matplotlib's #step. Nothing is filled but bars and areas, so there is no fill: setting.
+- Some settings take symbols (`binStrategy: #auto`, `lineStyle: #dashed`). The results are `counts`, `binEdges` and `patches`.
+- The datasets share their edges; stacked values are running sums, normalized together when density is true; without `relativeWidth:`, side by side bars take 0.8 of their bin; an outline is drawn with the color of its dataset, not with `faceColor:`.
 - I have one slot and setter per option, hence many slots and methods.
 
 ## Usage
@@ -44,22 +51,42 @@ Class {
 		'orientation',
 		'log',
 		'color',
-		'stacked',
-		'fill',
 		'edges',
 		'tops',
 		'lineWidth',
 		'edgeColor',
 		'relativeWidth',
 		'lineStyle',
-		'histType',
 		'faceColor',
-		'binning'
+		'binning',
+		'arrangement',
+		'shape'
 	],
 	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
 	#tag : 'Histogram'
 }
+
+{ #category : 'base examples' }
+MRHistogram class >> baseOneDistribution [
+	"1000 standard normal samples in 20 bins."
+
+	<baseExample>
+	^ (MRHistogram xValues: MRHistogram thousandNormalSamples)
+		  binNumber: 20;
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRHistogram class >> baseShiftedDistributions [
+	"Three overlapping distributions: how they share the bins and what they are drawn as."
+
+	<baseExample>
+	^ (MRHistogram xValues: MRHistogram shiftedDatasets)
+		  binNumber: 20;
+		  label: #( 'A' 'B' 'C' );
+		  yourself
+]
 
 { #category : 'constants' }
 MRHistogram class >> dashArrays [
@@ -71,6 +98,54 @@ MRHistogram class >> dashArrays [
 		  at: #dotted put: #( 1.5 2.5 );
 		  at: #dashdot put: #( 6 2.5 1.5 2.5 );
 		  yourself
+]
+
+{ #category : 'examples' }
+MRHistogram class >> exampleAreas [
+	"Show three distributions as half transparent areas (displayedAsAreas)."
+
+	<example>
+	^ self show: self instanceAreaDistributions titled: 'displayedAsAreas; alpha: 0.5'
+]
+
+{ #category : 'examples' }
+MRHistogram class >> exampleArrangementsAndShapes [
+	"Show the nine combinations of an arrangement (rows: beGrouped, beStacked, beOverlaid) and a shape (columns: displayedAsBars, displayedAsAreas, displayedAsOutlines) on the same three distributions. Grouped areas and outlines are overlaid, since they cannot be split within a bin."
+
+	<example>
+	| figure arrangements shapes |
+	arrangements := {
+		                ('beGrouped' -> [ :histogram | histogram beGrouped ]).
+		                ('beStacked' -> [ :histogram | histogram beStacked ]).
+		                ('beOverlaid' -> [ :histogram | histogram beOverlaid ]) }.
+	shapes := {
+		          ('displayedAsBars' -> [ :histogram | histogram displayedAsBars ]).
+		          ('displayedAsAreas' -> [ :histogram | histogram displayedAsAreas ]).
+		          ('displayedAsOutlines' -> [ :histogram | histogram displayedAsOutlines ]) }.
+	figure := MRFigure rows: 3 columns: 3.
+	figure extent: 1200 @ 900.
+	arrangements withIndexDo: [ :arrangement :row |
+		shapes withIndexDo: [ :shape :column |
+			| histogram |
+			histogram := self instanceGroupedDistributions.
+			arrangement value value: histogram.
+			shape value value: histogram.
+			histogram alpha: 0.6.
+			figure chartAtRow: row column: column put: (MRChart new
+				 addPlotter: histogram;
+				 title: ('{1}; {2}' format: {
+					  arrangement key.
+					  shape key });
+				 yourself) ] ].
+	^ figure show: 'Histogram arrangements and shapes'
+]
+
+{ #category : 'examples' }
+MRHistogram class >> exampleGrouped [
+	"Show three distributions as bars side by side in each bin (beGrouped, the default)."
+
+	<example>
+	^ self show: self instanceGroupedDistributions titled: 'beGrouped'
 ]
 
 { #category : 'examples' }
@@ -114,20 +189,20 @@ MRHistogram class >> exampleHistTypes [
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
 			 addPlotter: self instanceStepFilled;
-			 title: 'stepfilled';
+			 title: 'displayedAsAreas';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
 			 addPlotter: self instanceStep;
-			 title: 'step';
+			 title: 'displayedAsOutlines';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
 			 addPlotter: self instanceBarStacked;
 			 addPlotter: self instanceBarStackedNarrow;
-			 title: 'barstacked';
+			 title: 'beStacked';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
 			 addPlotter: self instanceUnequalBins;
-			 title: 'bar, unequal bins';
+			 title: 'displayedAsBars, unequal bins';
 			 yourself).
 	^ figure show: 'histogram_histtypes'
 ]
@@ -169,11 +244,11 @@ MRHistogram class >> exampleMultiHist [
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
 			 addPlotter: self instanceStackedBars;
-			 title: 'stacked bar';
+			 title: 'beStacked';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
 			 addPlotter: self instanceStackedSteps;
-			 title: 'stack step (unfilled)';
+			 title: 'displayedAsOutlines; beStacked';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
 			 addPlotter: self instanceDifferentSampleSizes;
@@ -250,10 +325,28 @@ MRHistogram class >> exampleOptions [
 	^ figure show: 'hist options'
 ]
 
-{ #category : 'constants' }
-MRHistogram class >> histTypes [
+{ #category : 'examples' }
+MRHistogram class >> exampleOutlines [
+	"Show three distributions as outlines (displayedAsOutlines)."
 
-	^ #( #bar #barstacked #step #stepfilled )
+	<example>
+	^ self show: self instanceOutlineDistributions titled: 'displayedAsOutlines'
+]
+
+{ #category : 'examples' }
+MRHistogram class >> exampleOverlaid [
+	"Show three distributions as half transparent bars over whole bins (beOverlaid)."
+
+	<example>
+	^ self show: self instanceOverlaidDistributions titled: 'beOverlaid; alpha: 0.5'
+]
+
+{ #category : 'examples' }
+MRHistogram class >> exampleStacked [
+	"Show three distributions as bars stacked on each other (beStacked)."
+
+	<example>
+	^ self show: self instanceStackedDistributions titled: 'beStacked'
 ]
 
 { #category : 'private - demo' }
@@ -289,13 +382,26 @@ MRHistogram class >> hundredThousandNormalSamples [
 ]
 
 { #category : 'instances' }
+MRHistogram class >> instanceAreaDistributions [
+	"Answer three distributions as half transparent areas, each with a single contour."
+
+	<sampleInstance>
+	^ (self xValues: self shiftedDatasets)
+		  binNumber: 20;
+		  label: #( 'A' 'B' 'C' );
+		  displayedAsAreas;
+		  alpha: 0.5;
+		  yourself
+]
+
+{ #category : 'instances' }
 MRHistogram class >> instanceBarStacked [
 	"Gallery: Demo of the histogram function's different histtype settings (histogram_histtypes), third chart, first histogram: the barstacked density of 100 normal samples (deviation 25)."
 
 	<sampleInstance>
 	^ (self xValues: self histTypesSamples)
 		  density: true;
-		  histType: #barstacked;
+		  beStacked;
 		  relativeWidth: 0.8;
 		  yourself
 ]
@@ -307,7 +413,7 @@ MRHistogram class >> instanceBarStackedNarrow [
 	<sampleInstance>
 	^ (self xValues: self histTypesNarrowSamples)
 		  density: true;
-		  histType: #barstacked;
+		  beStacked;
 		  relativeWidth: 0.8;
 		  yourself
 ]
@@ -332,7 +438,7 @@ MRHistogram class >> instanceCumulative [
 		  binNumber: 30;
 		  density: true;
 		  cumulative: true;
-		  histType: #step;
+		  displayedAsOutlines;
 		  yourself
 ]
 
@@ -346,20 +452,19 @@ MRHistogram class >> instanceDifferentSampleSizes [
 	self normalSamples: 3000 from: random.
 	^ (self xValues: (#( 10000 5000 2000 ) collect: [ :each | self normalSamples: each from: random ]))
 		  binNumber: 10;
-		  histType: #bar;
+		  displayedAsBars;
 		  yourself
 ]
 
 { #category : 'instances' }
 MRHistogram class >> instanceEdgeColors [
-	"Gallery: Plot multiple data sets as histograms (histogram_multihist), style settings, first chart: stacked unfilled steps, one edge color per dataset."
+	"Gallery: Plot multiple data sets as histograms (histogram_multihist), style settings, first chart: stacked outlines, one edge color per dataset."
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
-		  fill: false;
-		  histType: #step;
-		  stacked: true;
+		  displayedAsOutlines;
+		  beStacked;
 		  edgeColor: self stylesDemoColors;
 		  label: #( 'green' 'red' 'blue' );
 		  yourself
@@ -372,7 +477,7 @@ MRHistogram class >> instanceFaceColors [
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
-		  histType: #barstacked;
+		  beStacked;
 		  faceColor: self stylesDemoColors;
 		  label: #( 'green' 'red' 'blue' );
 		  yourself
@@ -385,8 +490,20 @@ MRHistogram class >> instanceFreedmanDiaconisBins [
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
 		  binStrategy: #fd;
-		  histType: #stepfilled;
+		  displayedAsAreas;
 		  edgeColor: ((MRSequentialPalette greys: 9) colorAt: 9);
+		  yourself
+]
+
+{ #category : 'instances' }
+MRHistogram class >> instanceGroupedDistributions [
+	"Answer three distributions as bars side by side in each bin, the default arrangement."
+
+	<sampleInstance>
+	^ (self xValues: self shiftedDatasets)
+		  binNumber: 20;
+		  label: #( 'A' 'B' 'C' );
+		  beGrouped;
 		  yourself
 ]
 
@@ -410,7 +527,7 @@ MRHistogram class >> instanceLabeledDatasets [
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
 		  density: true;
-		  histType: #bar;
+		  displayedAsBars;
 		  color: (#( 1 7 3 ) collect: [ :each | MRQualitativePalette set1 colorAt: each ]);
 		  label: #( 'red' 'brown' 'green' );
 		  yourself
@@ -431,13 +548,12 @@ MRHistogram class >> instanceLeftAligned [
 
 { #category : 'instances' }
 MRHistogram class >> instanceLineStyles [
-	"Gallery: Plot multiple data sets as histograms (histogram_multihist), style settings, fourth chart: unfilled bars, one line style per dataset."
+	"Gallery: Plot multiple data sets as histograms (histogram_multihist), style settings, fourth chart: one line style per dataset. The gallery draws empty bars; outlines show the styles as well."
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
-		  fill: false;
-		  histType: #bar;
+		  displayedAsOutlines;
 		  lineStyle: #( #solid #dotted #dashed );
 		  edgeColor: self stylesDemoColors;
 		  label: #( '-' ':' '--' );
@@ -446,13 +562,12 @@ MRHistogram class >> instanceLineStyles [
 
 { #category : 'instances' }
 MRHistogram class >> instanceLineWidths [
-	"Gallery: Plot multiple data sets as histograms (histogram_multihist), style settings, third chart: unfilled bars, one line width per dataset."
+	"Gallery: Plot multiple data sets as histograms (histogram_multihist), style settings, third chart: one line width per dataset. The gallery draws empty bars; outlines show the widths as well."
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
-		  fill: false;
-		  histType: #bar;
+		  displayedAsOutlines;
 		  lineWidth: #( 1 2 3 );
 		  edgeColor: self stylesDemoColors;
 		  label: #( '1' '2' '3' );
@@ -481,6 +596,31 @@ MRHistogram class >> instanceNormalSamples [
 ]
 
 { #category : 'instances' }
+MRHistogram class >> instanceOutlineDistributions [
+	"Answer three distributions as outlines: nothing is filled, so none hides the others."
+
+	<sampleInstance>
+	^ (self xValues: self shiftedDatasets)
+		  binNumber: 20;
+		  label: #( 'A' 'B' 'C' );
+		  displayedAsOutlines;
+		  yourself
+]
+
+{ #category : 'instances' }
+MRHistogram class >> instanceOverlaidDistributions [
+	"Answer three distributions as bars over whole bins, half transparent so that the earlier ones show through."
+
+	<sampleInstance>
+	^ (self xValues: self shiftedDatasets)
+		  binNumber: 20;
+		  label: #( 'A' 'B' 'C' );
+		  beOverlaid;
+		  alpha: 0.5;
+		  yourself
+]
+
+{ #category : 'instances' }
 MRHistogram class >> instanceReverseCumulative [
 	"Answer the reversed cumulative density of 1000 standard normal samples (cumulative: -1), drawn as a step."
 
@@ -489,7 +629,7 @@ MRHistogram class >> instanceReverseCumulative [
 		  binNumber: 30;
 		  density: true;
 		  cumulative: -1;
-		  histType: #step;
+		  displayedAsOutlines;
 		  yourself
 ]
 
@@ -518,21 +658,32 @@ MRHistogram class >> instanceStackedBars [
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
 		  density: true;
-		  histType: #bar;
-		  stacked: true;
+		  displayedAsBars;
+		  beStacked;
+		  yourself
+]
+
+{ #category : 'instances' }
+MRHistogram class >> instanceStackedDistributions [
+	"Answer three distributions as bars stacked on each other: the top is the count of all."
+
+	<sampleInstance>
+	^ (self xValues: self shiftedDatasets)
+		  binNumber: 20;
+		  label: #( 'A' 'B' 'C' );
+		  beStacked;
 		  yourself
 ]
 
 { #category : 'instances' }
 MRHistogram class >> instanceStackedSteps [
-	"Gallery: Plot multiple data sets as histograms (histogram_multihist), third chart: three datasets stacked as unfilled steps."
+	"Gallery: Plot multiple data sets as histograms (histogram_multihist), third chart: three datasets stacked as outlines."
 
 	<sampleInstance>
 	^ (self xValues: self threeDatasets)
 		  binNumber: 10;
-		  histType: #step;
-		  stacked: true;
-		  fill: false;
+		  displayedAsOutlines;
+		  beStacked;
 		  yourself
 ]
 
@@ -565,7 +716,7 @@ MRHistogram class >> instanceStep [
 	^ (self xValues: self histTypesSamples)
 		  binNumber: 20;
 		  density: true;
-		  histType: #step;
+		  displayedAsOutlines;
 		  faceColor: (MRQualitativePalette set1 colorAt: 3);
 		  alpha: 0.75;
 		  yourself
@@ -579,7 +730,7 @@ MRHistogram class >> instanceStepFilled [
 	^ (self xValues: self histTypesSamples)
 		  binNumber: 20;
 		  density: true;
-		  histType: #stepfilled;
+		  displayedAsAreas;
 		  faceColor: (MRQualitativePalette set1 colorAt: 3);
 		  alpha: 0.75;
 		  yourself
@@ -593,7 +744,7 @@ MRHistogram class >> instanceUnequalBins [
 	^ (self xValues: self histTypesSamples)
 		  binEdges: #( 100 150 180 195 205 220 250 300 );
 		  density: true;
-		  histType: #bar;
+		  displayedAsBars;
 		  relativeWidth: 0.8;
 		  yourself
 ]
@@ -624,6 +775,68 @@ MRHistogram class >> normalSamples: aCount mean: aMean deviation: aDeviation fro
 	"Answer aCount samples of the normal distribution of aMean and aDeviation drawn from aRandom."
 
 	^ (1 to: aCount) collect: [ :each | aRandom nextNormalMean: aMean deviation: aDeviation ]
+]
+
+{ #category : 'description' }
+MRHistogram class >> parametersOn: aBuilder [
+
+	(aBuilder choice: #arrangement)
+		option: #grouped send: #beGrouped;
+		option: #stacked send: #beStacked;
+		option: #overlaid send: #beOverlaid;
+		default: #grouped;
+		baseExample: self class >> #baseShiftedDistributions;
+		help: 'Put the bars of the datasets side by side in each bin, on top of each other, or over each other on whole bins.'.
+	(aBuilder choice: #shape)
+		option: #bars send: #displayedAsBars;
+		option: #areas send: #displayedAsAreas;
+		option: #outlines send: #displayedAsOutlines;
+		default: #bars;
+		baseExample: self class >> #baseShiftedDistributions;
+		help:
+			'Draw a box per bin, one filled shape per dataset, or one open line per dataset. Areas and outlines cannot be grouped: they are then overlaid.'.
+	(aBuilder number: #binNumber:)
+		default: 10;
+		minimum: 1;
+		step: 1;
+		showing: #( 5 40 );
+		help: 'Cut the values into this number of bins of equal width.'.
+	(aBuilder boolean: #density:)
+		default: false;
+		help: 'Divide the counts so that the area of each histogram is 1.'.
+	(aBuilder boolean: #cumulative:)
+		default: false;
+		help: 'Show in each bin the count of the values up to its end.'.
+	(aBuilder choice: #orientation:)
+		choices: #( #vertical #horizontal );
+		default: #vertical.
+	(aBuilder boolean: #log:)
+		default: false;
+		help: 'Use a logarithmic scale for the counts.'.
+	super parametersOn: aBuilder
+]
+
+{ #category : 'private - demo' }
+MRHistogram class >> shiftedDatasets [
+	"Answer three datasets of 1000 normal samples centered on 0, 1.5 and 3, so that they overlap in part."
+
+	| random |
+	random := self demoRandom.
+	^ #( 0 1.5 3 ) collect: [ :center | (self normalSamples: 1000 from: random) collect: [ :each | each + center ] ]
+]
+
+{ #category : 'private - demo' }
+MRHistogram class >> show: aHistogram titled: aString [
+	"Show aHistogram alone in a chart with a legend, titled aString, in its own figure."
+
+	| figure |
+	figure := MRFigure new.
+	figure chartAtRow: 1 column: 1 put: (MRChart new
+		 addPlotter: aHistogram;
+		 title: aString;
+		 legend;
+		 yourself).
+	^ figure show: aString
 ]
 
 { #category : 'private - demo' }
@@ -717,15 +930,22 @@ MRHistogram >> alpha [
 	^ alpha
 ]
 
+{ #category : 'accessing' }
+MRHistogram >> arrangement [
+	"Answer how my datasets share the bins: #grouped, #stacked or #overlaid."
+
+	^ arrangement
+]
+
 { #category : 'private - patches' }
 MRHistogram >> barGeometry [
-	"Answer, per bin, the width of the bars (#widths), the shift from one dataset to the next (#steps, 0 when stacked) and the offset of the center of the first bar from the left edge (#offsets)."
+	"Answer, per bin, the width of the bars (#widths), the shift from one dataset to the next (#steps, 0 unless side by side) and the offset of the center of the first bar from the left edge (#offsets)."
 
 	| count ratio totals widths steps offsets |
 	count := datasets size.
 	ratio := self barWidthRatio.
 	totals := self binWidths.
-	(histType = #bar and: [ self isStacked not ])
+	self isSideBySide
 		ifTrue: [
 			widths := totals collect: [ :each | ratio * each / count ].
 			steps := widths.
@@ -746,9 +966,33 @@ MRHistogram >> barWidthRatio [
 	"Answer the part of its bin a bar group takes: my relative width, or 0.8 for several datasets side by side, 1 otherwise."
 
 	relativeWidth ifNotNil: [ ^ relativeWidth min: 1 max: 0 ].
-	^ (datasets size > 1 and: [ self isStacked not ])
+	^ (datasets size > 1 and: [ self isSideBySide ])
 		  ifTrue: [ 0.8 ]
 		  ifFalse: [ 1 ]
+]
+
+{ #category : 'options' }
+MRHistogram >> beGrouped [
+	"Put the bars of my datasets side by side in each bin, the default. Areas and outlines cannot be split within a bin: grouped, they are overlaid."
+
+	arrangement := #grouped.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> beOverlaid [
+	"Draw each dataset over whole bins and from the bottom, over the previous one: later datasets can hide earlier ones, which alpha: can make visible."
+
+	arrangement := #overlaid.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> beStacked [
+	"Draw each dataset on top of the previous one, so that the top of the last one is the sum of all."
+
+	arrangement := #stacked.
+	self refresh
 ]
 
 { #category : 'accessing - results' }
@@ -910,6 +1154,30 @@ MRHistogram >> density: aBoolean [
 	self refresh
 ]
 
+{ #category : 'options' }
+MRHistogram >> displayedAsAreas [
+	"Draw each dataset as one filled shape under the tops of its bins, with a single contour."
+
+	shape := #areas.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> displayedAsBars [
+	"Draw one filled box per bin and dataset, the default."
+
+	shape := #bars.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> displayedAsOutlines [
+	"Draw each dataset as one open line along the tops of its bins, in its color, with nothing filled: several datasets stay visible over each other."
+
+	shape := #outlines.
+	self refresh
+]
+
 { #category : 'accessing - style' }
 MRHistogram >> edgeColor [
 
@@ -926,9 +1194,9 @@ MRHistogram >> edgeColor: aColorOrCollection [
 
 { #category : 'private - style' }
 MRHistogram >> edgeColorAt: aDatasetIndex [
-	"Answer the outline color of a dataset, nil for none: steps are outlined with their color, bars only when edgeColor: is given."
+	"Answer the outline color of a dataset, nil for none: outlines are drawn with their color, bars and areas only when edgeColor: is given."
 
-	^ (self setting: edgeColor at: aDatasetIndex) ifNil: [ histType = #step ifTrue: [ self colorAt: aDatasetIndex ] ]
+	^ (self setting: edgeColor at: aDatasetIndex) ifNil: [ self isFilled ifFalse: [ self colorAt: aDatasetIndex ] ]
 ]
 
 { #category : 'accessing - style' }
@@ -953,35 +1221,6 @@ MRHistogram >> faceColorAt: aDatasetIndex [
 	^ (self setting: faceColor at: aDatasetIndex) ifNil: [ self colorAt: aDatasetIndex ]
 ]
 
-{ #category : 'accessing - style' }
-MRHistogram >> fill [
-
-	^ fill
-]
-
-{ #category : 'accessing - style' }
-MRHistogram >> fill: aBooleanOrNil [
-	"Set whether the patches are filled. By default steps are not filled, the other types are."
-
-	fill := aBooleanOrNil.
-	self refresh
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> histType [
-
-	^ histType
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> histType: aSymbol [
-	"Set how the histogram is drawn: #bar (side by side bars), #barstacked (stacked bars), #step (an outline) or #stepfilled (a filled outline)."
-
-	(self class histTypes includes: aSymbol) ifFalse: [ ^ self error: 'Unknown histtype: ' , aSymbol printString ].
-	histType := aSymbol.
-	self refresh
-]
-
 { #category : 'initialization' }
 MRHistogram >> initialize [
 
@@ -991,11 +1230,11 @@ MRHistogram >> initialize [
 	weights := MRNoWeights new.
 	density := false.
 	cumulative := false.
-	histType := #bar.
+	arrangement := #grouped.
+	shape := #bars.
 	align := #mid.
 	orientation := #vertical.
 	log := false.
-	stacked := false.
 	lineWidth := 1.
 	lineStyle := #solid.
 	edges := #(  ).
@@ -1012,9 +1251,9 @@ MRHistogram >> isCumulative [
 
 { #category : 'private - style' }
 MRHistogram >> isFilled [
-	"Answer whether my patches are filled: as asked by fill, otherwise all types but #step."
+	"Answer whether my patches are filled: all shapes but outlines."
 
-	^ fill ifNil: [ histType ~= #step ]
+	^ shape ~= #outlines
 ]
 
 { #category : 'private - data' }
@@ -1030,6 +1269,13 @@ MRHistogram >> isHorizontal [
 	^ orientation = #horizontal
 ]
 
+{ #category : 'testing' }
+MRHistogram >> isSideBySide [
+	"Answer whether the bars of my datasets share each bin side by side: only bars can be grouped."
+
+	^ arrangement = #grouped and: [ shape = #bars ]
+]
+
 { #category : 'accessing - data' }
 MRHistogram >> isSingleDataset [
 	"Answer whether x is one collection of numbers rather than a collection of datasets."
@@ -1040,7 +1286,7 @@ MRHistogram >> isSingleDataset [
 { #category : 'accessing - options' }
 MRHistogram >> isStacked [
 
-	^ stacked or: [ histType = #barstacked ]
+	^ arrangement = #stacked
 ]
 
 { #category : 'accessing - style' }
@@ -1162,10 +1408,10 @@ MRHistogram >> newBars [
 
 { #category : 'private - computing' }
 MRHistogram >> newPatches [
-	"Answer, for each dataset, the patches drawing it: one bar per bin, or one outline."
+	"Answer, for each dataset, the patches drawing it: one bar per bin, or one area or outline."
 
 	tops ifEmpty: [ ^ #(  ) ].
-	^ (#( #bar #barstacked ) includes: histType)
+	^ shape = #bars
 		  ifTrue: [ self newBars ]
 		  ifFalse: [ self newSteps ]
 ]
@@ -1318,18 +1564,11 @@ MRHistogram >> runningSumsOf: aCollectionOfRows [
 	^ aCollectionOfRows collect: [ :each | sum := sum ifNil: [ each copy ] ifNotNil: [ sum with: each collect: [ :a :b | a + b ] ] ]
 ]
 
-{ #category : 'accessing - options' }
-MRHistogram >> stacked [
+{ #category : 'accessing' }
+MRHistogram >> shape [
+	"Answer what each dataset is drawn as: #bars, #areas or #outlines."
 
-	^ stacked
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> stacked: aBoolean [
-	"When true, the datasets are drawn on top of each other."
-
-	stacked := aBoolean.
-	self refresh
+	^ shape
 ]
 
 { #category : 'private - computing' }

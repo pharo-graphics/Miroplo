@@ -218,6 +218,27 @@ MRStudioPresenterTest >> testFormHasAnEditorPerParameterOfTheChartThePlotAndEach
 	self assert: (self editorOf: #color: at: 2) parameter describedClass equals: MRBarSeries
 ]
 
+{ #category : 'tests - histogram' }
+MRStudioPresenterTest >> testHistogramDescribesItsArrangementAndShape [
+
+	self assertCollection: (MRHistogram parameters collect: [ :each | each name ]) includesAll: #( #arrangement #shape )
+]
+
+{ #category : 'tests - histogram' }
+MRStudioPresenterTest >> testHistogramIsAPlotterOfTheStudio [
+
+	self assert: (MRStudioPresenter new describedPlotters includes: MRHistogram)
+]
+
+{ #category : 'tests - histogram' }
+MRStudioPresenterTest >> testHistogramShapeParameterDrawsOutlines [
+
+	| histogram |
+	histogram := MRHistogram new.
+	(MRHistogram parameters detect: [ :each | each name = #shape ]) applyValue: #outlines to: histogram.
+	self assert: histogram shape equals: #outlines
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testListsThePlottersWithBaseExamples [
 
