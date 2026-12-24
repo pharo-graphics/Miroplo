@@ -166,6 +166,8 @@ MRHistogramPlotlyExamples class >> basePlotlySharedBins [
 		beOverlaid;
 		"bargap=0.1."
 		width: 0.9;
+		"Plotly names the traces it is not given a name for: shown in the legend."
+		label: #( 'trace 0' 'trace 1' );
 		yourself
 ]
 

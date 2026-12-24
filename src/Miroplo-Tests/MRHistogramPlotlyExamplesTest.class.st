@@ -114,6 +114,14 @@ MRHistogramPlotlyExamplesTest >> testSharedBinsGivesBothTracesTheSameIntegerBins
 ]
 
 { #category : 'tests' }
+MRHistogramPlotlyExamplesTest >> testSharedBinsNamesItsTracesInTheLegend [
+
+	self
+		assert: (MRHistogramPlotlyExamples basePlotlySharedBins legendEntries collect: [ :each | each key ] as: Array)
+		equals: #( 'trace 0' 'trace 1' )
+]
+
+{ #category : 'tests' }
 MRHistogramPlotlyExamplesTest >> testStackedStacksTwoTracesOfTwoThousand [
 
 	| histogram |
