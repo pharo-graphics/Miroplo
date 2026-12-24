@@ -304,8 +304,8 @@ MRChartTest >> testHorizontalBoxPlotPutsTheTicksOnTheYAxis [
 	| chart |
 	chart := MRChart new.
 	(chart addPlotter: (MRBoxPlot new
-	  x: #( #( 1 2 3 ) );
-	  yourself)) orientation: #horizontal.
+		  x: #( #( 1 2 3 ) );
+		  yourself)) orientation: #horizontal.
 	self assert: ((chart ticks select: [ :each | each axis = #y ]) collect: [ :each | each location ] as: Array) equals: #( 1 )
 ]
 
@@ -316,7 +316,7 @@ MRChartTest >> testHorizontalHistogramsStickToZeroOnX [
 	chart := self newChart.
 	(chart addPlotter: (MRHistogram xValues: #( 1 1 )))
 		binEdges: #( 0 10 );
-		orientation: #horizontal.
+		beHorizontal.
 	self assert: chart xLimits first equals: 0
 ]
 

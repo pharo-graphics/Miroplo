@@ -31,6 +31,12 @@ MRHistogramTest >> testANewHistogramDrawsGroupedBars [
 	self assert: histogram shape equals: #bars
 ]
 
+{ #category : 'tests - bars' }
+MRHistogramTest >> testANewHistogramHasNoBarGap [
+
+	self assert: MRHistogram new barGap equals: 0
+]
+
 { #category : 'tests - weights' }
 MRHistogramTest >> testANewHistogramHasNoWeights [
 
@@ -90,6 +96,56 @@ MRHistogramTest >> testBarFillsItsBin [
 	self assert: bar amount equals: 2
 ]
 
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBarGapNarrowsEachBarInItsSlot [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 );
+		        binEdges: #( 0 10 );
+		        barGap: 0.2;
+		        yourself) patches first.
+	self assert: bar dataBounds left closeTo: 1.
+	self assert: bar dataBounds right closeTo: 9
+]
+
+{ #category : 'tests - errors' }
+MRHistogramTest >> testBarGapOfOneRaisesError [
+
+	self
+		should: [ MRHistogram new barGap: 1 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'The bar gap is a fraction of a slot, from 0 to less than 1' ]
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBarGapSeparatesStackedBars [
+
+	| patches |
+	patches := (MRHistogram new
+		            xValues: #( #( 1 ) #( 1 ) );
+		            binEdges: #( 0 10 );
+		            beStacked;
+		            barGap: 0.2;
+		            yourself) patches.
+	self assert: patches second first dataBounds left closeTo: 1.
+	self assert: patches second first dataBounds right closeTo: 9
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBarGapSeparatesTheBarsOfAGroup [
+	"Two datasets side by side take 0.8 of the bin: a slot of 4 each, from 1. A gap of 0.5 leaves 1 on each side of the bar in its slot."
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( #( 1 ) #( 1 ) );
+		        binEdges: #( 0 10 );
+		        barGap: 0.5;
+		        yourself) patches first first.
+	self assert: bar dataBounds left closeTo: 2.
+	self assert: bar dataBounds right closeTo: 4
+]
+
 { #category : 'tests - styles' }
 MRHistogramTest >> testBarsHaveNoBorderByDefault [
 
@@ -121,6 +177,18 @@ MRHistogramTest >> testBeGroupedAfterBeStackedPutsTheBarsSideBySide [
 	self assert: histogram patches second first dataBounds left closeTo: 2.5
 ]
 
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBeHorizontalSwapsTheAxes [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 3 3 );
+		        binEdges: #( 0 2 4 );
+		        beHorizontal;
+		        yourself) patches second.
+	self assert: bar dataBounds equals: (0 @ 2 corner: 2 @ 4)
+]
+
 { #category : 'tests - arrangement and shape' }
 MRHistogramTest >> testBeStackedPutsTheBarsOnThePreviousOnes [
 
@@ -131,6 +199,19 @@ MRHistogramTest >> testBeStackedPutsTheBarsOnThePreviousOnes [
 			 beStacked;
 			 yourself) counts
 		equals: #( #( 2 0 ) #( 2 2 ) )
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testBeVerticalAfterBeHorizontalStandsTheBarsUp [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 3 3 );
+		        binEdges: #( 0 2 4 );
+		        beHorizontal;
+		        beVertical;
+		        yourself) patches second.
+	self assert: bar dataBounds equals: (2 @ 0 corner: 4 @ 2)
 ]
 
 { #category : 'tests - bins' }
@@ -388,18 +469,6 @@ MRHistogramTest >> testGroupedOutlinesAreOverlaid [
 	self assert: patches second first dataVertices asArray first equals: 0 @ 0
 ]
 
-{ #category : 'tests - bars' }
-MRHistogramTest >> testHorizontalSwapsTheAxes [
-
-	| bar |
-	bar := (MRHistogram new
-		        xValues: #( 1 3 3 );
-		        binEdges: #( 0 2 4 );
-		        orientation: #horizontal;
-		        yourself) patches second.
-	self assert: bar dataBounds equals: (0 @ 2 corner: 2 @ 4)
-]
-
 { #category : 'tests - instances' }
 MRHistogramTest >> testInstanceBarStackedNarrowDrawsOtherSamples [
 
@@ -523,19 +592,6 @@ MRHistogramTest >> testRange [
 			 binNumber: 2;
 			 yourself) counts
 		equals: #( 1 1 )
-]
-
-{ #category : 'tests - bars' }
-MRHistogramTest >> testRelativeWidthNarrowsTheBars [
-
-	| bar |
-	bar := (MRHistogram new
-		        xValues: #( 1 );
-		        binEdges: #( 0 10 );
-		        relativeWidth: 0.8;
-		        yourself) patches first.
-	self assert: bar dataBounds left closeTo: 1.
-	self assert: bar dataBounds right closeTo: 9
 ]
 
 { #category : 'tests - counts' }
@@ -695,12 +751,6 @@ MRHistogramTest >> testUnknownBinStrategyRaisesError [
 		withExceptionDo: [ :error | self assert: error messageText equals: 'Unknown bin strategy: #unknown' ]
 ]
 
-{ #category : 'tests - errors' }
-MRHistogramTest >> testUnknownOrientationRaisesError [
-
-	self should: [ MRHistogram new orientation: #diagonal ] raise: Error
-]
-
 { #category : 'tests - counts' }
 MRHistogramTest >> testWeights [
 
@@ -723,4 +773,17 @@ MRHistogramTest >> testWeightsOfSeveralDatasets [
 			 binEdges: #( 0 2 4 );
 			 yourself) counts
 		equals: #( #( 2 0.5 ) #( 4 0 ) )
+]
+
+{ #category : 'tests - bars' }
+MRHistogramTest >> testWidthNarrowsTheBars [
+
+	| bar |
+	bar := (MRHistogram new
+		        xValues: #( 1 );
+		        binEdges: #( 0 10 );
+		        width: 0.8;
+		        yourself) patches first.
+	self assert: bar dataBounds left closeTo: 1.
+	self assert: bar dataBounds right closeTo: 9
 ]

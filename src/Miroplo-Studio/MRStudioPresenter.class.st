@@ -111,6 +111,12 @@ MRStudioPresenter >> chart [
 ]
 
 { #category : 'accessing' }
+MRStudioPresenter >> chartPresenter [
+
+	^ chartPresenter
+]
+
+{ #category : 'accessing' }
 MRStudioPresenter >> codePresenter [
 
 	^ codePresenter
@@ -355,11 +361,14 @@ MRStudioPresenter >> plotterList [
 
 { #category : 'private' }
 MRStudioPresenter >> refresh [
-	"Draw the chart of my configuration again and show its code."
+	"Draw the chart of my configuration again and show its code. The figure fills the chart pane, so that the whole chart, legend included, is seen whatever the size of the pane."
 
 	| figure |
 	chart := configuration newChart.
 	figure := MRFigure new.
+	figure constraintsDo: [ :constraints |
+		constraints horizontal matchParent.
+		constraints vertical matchParent ].
 	figure chartAtRow: 1 column: 1 put: chart.
 	chartPresenter blocElement: figure.
 	codePresenter text: configuration code

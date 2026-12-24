@@ -21,8 +21,9 @@ MRHistogram exampleOutlines
 ## Design Rationale
 
 - Each configuration has one spelling: matplotlib's histtype #bar is the default, #barstacked is `beStacked`, #stepfilled is `beOverlaid; displayedAsAreas` and #step is `displayedAsOutlines`. Areas and outlines cannot be split within a bin, so grouped they are overlaid: `displayedAsOutlines` alone draws matplotlib's #step. Nothing is filled but bars and areas, so there is no fill: setting.
+- Bar-like plotters share their vocabulary: as `MRBarPlot`, I answer `beGrouped`, `beStacked`, `beHorizontal`, `beVertical`, `width:` (the part of its bin a group takes, a fraction since bins can have different widths) and `barGap:` (the part of the slot of each bar left empty).
 - Some settings take symbols (`binStrategy: #auto`, `lineStyle: #dashed`). The results are `counts`, `binEdges` and `patches`.
-- The datasets share their edges; stacked values are running sums, normalized together when density is true; without `relativeWidth:`, side by side bars take 0.8 of their bin; an outline is drawn with the color of its dataset, not with `faceColor:`.
+- The datasets share their edges; stacked values are running sums, normalized together when density is true; without `width:`, side by side bars take 0.8 of their bin; an outline is drawn with the color of its dataset, not with `faceColor:`.
 - I have one slot and setter per option, hence many slots and methods.
 
 ## Usage
@@ -55,12 +56,13 @@ Class {
 		'tops',
 		'lineWidth',
 		'edgeColor',
-		'relativeWidth',
 		'lineStyle',
 		'faceColor',
 		'binning',
 		'arrangement',
-		'shape'
+		'shape',
+		'barGap',
+		'width'
 	],
 	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
@@ -304,7 +306,7 @@ MRHistogram class >> exampleOptions [
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
 			 addPlotter: self instanceHorizontal;
-			 title: 'orientation: #horizontal';
+			 title: 'beHorizontal';
 			 yourself);
 		chartAtRow: 1 column: 3 put: (MRChart new
 			 addPlotter: self instanceLogScale;
@@ -402,7 +404,7 @@ MRHistogram class >> instanceBarStacked [
 	^ (self xValues: self histTypesSamples)
 		  density: true;
 		  beStacked;
-		  relativeWidth: 0.8;
+		  width: 0.8;
 		  yourself
 ]
 
@@ -414,7 +416,7 @@ MRHistogram class >> instanceBarStackedNarrow [
 	^ (self xValues: self histTypesNarrowSamples)
 		  density: true;
 		  beStacked;
-		  relativeWidth: 0.8;
+		  width: 0.8;
 		  yourself
 ]
 
@@ -509,13 +511,13 @@ MRHistogram class >> instanceGroupedDistributions [
 
 { #category : 'instances' }
 MRHistogram class >> instanceHorizontal [
-	"Answer a horizontal histogram of 1000 standard normal samples (see `MRHistogram>>orientation:`)."
+	"Answer a horizontal histogram of 1000 standard normal samples (see `MRHistogram>>beHorizontal`)."
 
 	<sampleInstance>
 	^ (self xValues: self thousandNormalSamples)
 		  binNumber: 15;
-		  orientation: #horizontal;
-		  relativeWidth: 0.9;
+		  beHorizontal;
+		  width: 0.9;
 		  yourself
 ]
 
@@ -541,7 +543,7 @@ MRHistogram class >> instanceLeftAligned [
 	^ (self xValues: self thousandNormalSamples)
 		  binEdges: #( -3 -2 -1 0 1 2 3 );
 		  align: #left;
-		  relativeWidth: 0.5;
+		  width: 0.5;
 		  bottom: 50;
 		  yourself
 ]
@@ -745,7 +747,7 @@ MRHistogram class >> instanceUnequalBins [
 		  binEdges: #( 100 150 180 195 205 220 250 300 );
 		  density: true;
 		  displayedAsBars;
-		  relativeWidth: 0.8;
+		  width: 0.8;
 		  yourself
 ]
 
@@ -795,6 +797,19 @@ MRHistogram class >> parametersOn: aBuilder [
 		baseExample: self class >> #baseShiftedDistributions;
 		help:
 			'Draw a box per bin, one filled shape per dataset, or one open line per dataset. Areas and outlines cannot be grouped: they are then overlaid.'.
+	(aBuilder choice: #orientation)
+		option: #vertical send: #beVertical;
+		option: #horizontal send: #beHorizontal;
+		default: #vertical;
+		help: 'Stand the bars up, or lay them along the x axis with the bins on the y axis.'.
+	(aBuilder number: #barGap:)
+		default: 0;
+		minimum: 0;
+		maximum: 0.9;
+		step: 0.1;
+		showing: #( 0 0.1 0.3 );
+		baseExample: self class >> #baseShiftedDistributions;
+		help: 'Leave this fraction of the slot of each bar empty, so that the bars do not touch.'.
 	(aBuilder number: #binNumber:)
 		default: 10;
 		minimum: 1;
@@ -807,9 +822,6 @@ MRHistogram class >> parametersOn: aBuilder [
 	(aBuilder boolean: #cumulative:)
 		default: false;
 		help: 'Show in each bin the count of the values up to its end.'.
-	(aBuilder choice: #orientation:)
-		choices: #( #vertical #horizontal );
-		default: #vertical.
 	(aBuilder boolean: #log:)
 		default: false;
 		help: 'Use a logarithmic scale for the counts.'.
@@ -937,25 +949,40 @@ MRHistogram >> arrangement [
 	^ arrangement
 ]
 
+{ #category : 'accessing' }
+MRHistogram >> barGap [
+
+	^ barGap
+]
+
+{ #category : 'options' }
+MRHistogram >> barGap: aNumber [
+	"Leave this fraction of the slot of each bar empty, half on each side, so that the bars do not touch (0 by default): side by side, the bars of a bin; stacked or overlaid, the columns of neighbouring bins. width: sets the part of its bin a group of bars takes. As MRBarPlot>>barGap:."
+
+	(aNumber >= 0 and: [ aNumber < 1 ]) ifFalse: [ ^ self error: 'The bar gap is a fraction of a slot, from 0 to less than 1' ].
+	barGap := aNumber.
+	self refresh
+]
+
 { #category : 'private - patches' }
 MRHistogram >> barGeometry [
-	"Answer, per bin, the width of the bars (#widths), the shift from one dataset to the next (#steps, 0 unless side by side) and the offset of the center of the first bar from the left edge (#offsets)."
+	"Answer, per bin, the width of the bars (#widths: their slot less the bar gap), the shift from one dataset to the next (#steps: a slot when side by side, 0 otherwise) and the offset of the center of the first bar from the left edge (#offsets)."
 
-	| count ratio totals widths steps offsets |
+	| count ratio totals slots steps offsets |
 	count := datasets size.
 	ratio := self barWidthRatio.
 	totals := self binWidths.
 	self isSideBySide
 		ifTrue: [
-			widths := totals collect: [ :each | ratio * each / count ].
-			steps := widths.
+			slots := totals collect: [ :each | ratio * each / count ].
+			steps := slots.
 			offsets := totals collect: [ :each | -0.5 * ratio * each * (1 - (1 / count)) ] ]
 		ifFalse: [
-			widths := totals collect: [ :each | ratio * each ].
+			slots := totals collect: [ :each | ratio * each ].
 			steps := totals collect: [ :each | 0 ].
 			offsets := totals collect: [ :each | 0 ] ].
 	^ Dictionary new
-		  at: #widths put: widths;
+		  at: #widths put: (slots collect: [ :each | each * (1 - barGap) ]);
 		  at: #steps put: steps;
 		  at: #offsets put: (offsets with: totals collect: [ :offset :each | offset + (self alignOffsetFor: each) ]);
 		  yourself
@@ -963,9 +990,9 @@ MRHistogram >> barGeometry [
 
 { #category : 'private - patches' }
 MRHistogram >> barWidthRatio [
-	"Answer the part of its bin a bar group takes: my relative width, or 0.8 for several datasets side by side, 1 otherwise."
+	"Answer the part of its bin a bar group takes: my width when set, otherwise 0.8 for several datasets side by side, 1 otherwise."
 
-	relativeWidth ifNotNil: [ ^ relativeWidth min: 1 max: 0 ].
+	width ifNotNil: [ ^ width min: 1 max: 0 ].
 	^ (datasets size > 1 and: [ self isSideBySide ])
 		  ifTrue: [ 0.8 ]
 		  ifFalse: [ 1 ]
@@ -976,6 +1003,14 @@ MRHistogram >> beGrouped [
 	"Put the bars of my datasets side by side in each bin, the default. Areas and outlines cannot be split within a bin: grouped, they are overlaid."
 
 	arrangement := #grouped.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> beHorizontal [
+	"Lay the bars along the x axis, the bins on the y axis. As MRBarPlot>>beHorizontal."
+
+	orientation := #horizontal.
 	self refresh
 ]
 
@@ -992,6 +1027,14 @@ MRHistogram >> beStacked [
 	"Draw each dataset on top of the previous one, so that the top of the last one is the sum of all."
 
 	arrangement := #stacked.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHistogram >> beVertical [
+	"Stand the bars up, the bins on the x axis, the default. As MRBarPlot>>beVertical."
+
+	orientation := #vertical.
 	self refresh
 ]
 
@@ -1234,6 +1277,7 @@ MRHistogram >> initialize [
 	shape := #bars.
 	align := #mid.
 	orientation := #vertical.
+	barGap := 0.
 	log := false.
 	lineWidth := 1.
 	lineStyle := #solid.
@@ -1484,15 +1528,6 @@ MRHistogram >> orientation [
 	^ orientation
 ]
 
-{ #category : 'accessing - options' }
-MRHistogram >> orientation: aSymbol [
-	"Set #vertical bars (the default) or #horizontal ones."
-
-	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol.
-	self refresh
-]
-
 { #category : 'private - patches' }
 MRHistogram >> oriented: aPoint [
 	"Answer aPoint, given as (bin position @ value), in data coordinates: swapped for horizontal histograms."
@@ -1539,20 +1574,6 @@ MRHistogram >> range: aCollectionOrNil [
 	"Set the lower and upper values covered by the bins; values outside are ignored."
 
 	range := aCollectionOrNil.
-	self refresh
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> relativeWidth [
-
-	^ relativeWidth
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> relativeWidth: aNumberOrNil [
-	"Set the width of the bars as a fraction of their bin. Without it, bars fill their bin, or 0.8 of it when several datasets are side by side."
-
-	relativeWidth := aNumberOrNil.
 	self refresh
 ]
 
@@ -1627,6 +1648,20 @@ MRHistogram >> weights: aCollection [
 	"Set a weight for each value, shaped as x: one number per value of a single dataset, or one collection of numbers per dataset. Each value counts for its weight instead of 1."
 
 	weights := MRGivenWeights perDataset: (self datasetsOf: aCollection).
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRHistogram >> width [
+
+	^ width
+]
+
+{ #category : 'accessing - options' }
+MRHistogram >> width: aNumber [
+	"Set the part of its bin a group of bars takes, from 0 to 1. Without it, a group fills its bin, or 0.8 of it when several datasets are side by side. As MRBarPlot>>width:, in fractions of a bin since bins can have different widths."
+
+	width := aNumber.
 	self refresh
 ]
 

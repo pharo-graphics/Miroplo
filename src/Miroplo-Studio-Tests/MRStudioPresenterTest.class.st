@@ -239,6 +239,18 @@ MRStudioPresenterTest >> testHistogramShapeParameterDrawsOutlines [
 	self assert: histogram shape equals: #outlines
 ]
 
+{ #category : 'tests - histogram' }
+MRStudioPresenterTest >> testHistogramSpeaksTheVocabularyOfTheBarPlot [
+	"Bar-like plotters describe the same settings under the same names."
+
+	| barPlot histogram |
+	barPlot := MRBarPlot parameters collect: [ :each | each name ].
+	histogram := MRHistogram parameters collect: [ :each | each name ].
+	#( #arrangement #orientation #barGap: ) do: [ :each |
+		self assert: (barPlot includes: each).
+		self assert: (histogram includes: each) ]
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testListsThePlottersWithBaseExamples [
 
@@ -278,4 +290,14 @@ MRStudioPresenterTest >> testResetKeepsMyData [
 	self applyData: self fruitTableSource.
 	studio resetButton click.
 	self assert: studio chart plotters first categories equals: #( 'apple' 'cherry' )
+]
+
+{ #category : 'tests - chart' }
+MRStudioPresenterTest >> testTheFigureFillsTheChartPane [
+	"A figure of a fixed size was cut by a narrower pane, hiding the legend in the upper right corner."
+
+	| figure |
+	figure := studio chartPresenter blocElement.
+	self assert: figure constraints horizontal resizer isMatchParent.
+	self assert: figure constraints vertical resizer isMatchParent
 ]
