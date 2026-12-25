@@ -17,9 +17,8 @@ MRMarker exampleAllMarkers
 
 ## Usage
 
-1. Users give me to `MRLine>>marker:` and `MRScatterPlot>>marker:`; `MRScatterPlot>>initialize` uses `MRMarker circle`. `MRErrorBar>>capOn:` and `MRKiviatRow` use named markers too.
-2. `on:` still reads the symbol strings of the format strings of `MRLine>>format:`, `MRStemPlot` and `MRBoxPlot`.
-3. Each `MRMarkerPatch` asks me `geometryWithSide:`, `extentWithSide:` and `offsetWithSide:` to take my shape at its size.
+1. Users give me to `MRLine>>marker:` and `MRScatterPlot>>marker:`; `MRScatterPlot>>initialize` uses `MRMarker circle`. `MRStemPlot>>marker:` and `MRBoxPlot>>flierMarker:` take me as well; `MRErrorBar>>capOn:`, `MRKiviatRow` and the means of `MRBoxPlot` use named markers.
+2. Each `MRMarkerPatch` asks me `geometryWithSide:`, `extentWithSide:` and `offsetWithSide:` to take my shape at its size.
 
 - I am immutable: the named markers are shared by every plot.
 
@@ -29,7 +28,7 @@ MRMarker exampleAllMarkers
 
 ## Invariants and Assumptions
 
-- An unknown symbol string or tuple style raises an error.
+- An unknown tuple style raises an error.
 "
 Class {
 	#name : 'MRMarker',
@@ -344,22 +343,6 @@ MRMarker class >> octagon [
 	^ self markerNamed: #octagon
 ]
 
-{ #category : 'instance creation' }
-MRMarker class >> on: aSpecification [
-	"Answer the marker of a matplotlib marker specification, as the format strings still give it: a symbol string such as 'o' or '^', a text between dollars such as '$f$', a tuple (see tuple:) or the vertices of a path."
-
-	aSpecification isString ifTrue: [
-		self symbolNames at: aSpecification asString ifPresent: [ :selector | ^ self markerNamed: selector ].
-		(aSpecification size > 2 and: [ aSpecification first = $$ and: [ aSpecification last = $$ ] ]) ifTrue: [
-			^ self text: (aSpecification copyFrom: 2 to: aSpecification size - 1) ].
-		^ self error: 'Unknown marker: ' , aSpecification printString ].
-	(aSpecification allSatisfy: [ :each | each isNumber ]) ifTrue: [ ^ self tuple: aSpecification ].
-	^ self vertices: (aSpecification collect: [ :each |
-		   each isPoint
-			   ifTrue: [ each ]
-			   ifFalse: [ each first @ each second ] ])
-]
-
 { #category : 'named markers' }
 MRMarker class >> pentagon [
 	"Answer the pentagon marker."
@@ -453,38 +436,6 @@ MRMarker class >> stem [
 			  #L.
 			  (0.15 @ -0.5) }.
 		  { #Z } }
-]
-
-{ #category : 'private - markers' }
-MRMarker class >> symbolNames [
-	"Answer the name of the marker of each matplotlib marker symbol, still read by the format strings."
-
-	^ Dictionary new
-		  at: 'o' put: #circle;
-		  at: '.' put: #point;
-		  at: 's' put: #square;
-		  at: '^' put: #triangleUp;
-		  at: 'v' put: #triangleDown;
-		  at: '<' put: #triangleLeft;
-		  at: '>' put: #triangleRight;
-		  at: 'D' put: #diamond;
-		  at: 'd' put: #thinDiamond;
-		  at: 'p' put: #pentagon;
-		  at: 'h' put: #hexagon;
-		  at: 'H' put: #flatHexagon;
-		  at: '8' put: #octagon;
-		  at: '*' put: #star;
-		  at: 'P' put: #filledPlus;
-		  at: 'X' put: #filledCross;
-		  at: '+' put: #plus;
-		  at: 'x' put: #cross;
-		  at: '|' put: #verticalLine;
-		  at: '_' put: #horizontalLine;
-		  at: '$\clubsuit$' put: #clubSuit;
-		  at: '$\spadesuit$' put: #spadeSuit;
-		  at: '$\heartsuit$' put: #heartSuit;
-		  at: '$\diamondsuit$' put: #diamondSuit;
-		  yourself
 ]
 
 { #category : 'instance creation' }

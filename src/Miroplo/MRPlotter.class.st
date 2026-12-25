@@ -69,26 +69,6 @@ MRPlotter class >> demoRandom [
 ]
 
 { #category : 'private - constants' }
-MRPlotter class >> lineStyleNames [
-	"Answer the line style of each line style string."
-
-	^ Dictionary new
-		  at: '-' put: #solid;
-		  at: '--' put: #dashed;
-		  at: '-.' put: #dashdot;
-		  at: ':' put: #dotted;
-		  at: 'solid' put: #solid;
-		  at: 'dashed' put: #dashed;
-		  at: 'dashdot' put: #dashdot;
-		  at: 'dotted' put: #dotted;
-		  at: 'None' put: #none;
-		  at: 'none' put: #none;
-		  at: '' put: #none;
-		  at: ' ' put: #none;
-		  yourself
-]
-
-{ #category : 'private - constants' }
 MRPlotter class >> lineStyleOf: aSymbol [
 	"Answer the line style aSymbol, #solid, #dashed, #dashdot, #dotted or #none, checking that it is one."
 
@@ -195,6 +175,13 @@ MRPlotter >> chart [
 MRPlotter >> chart: aChart [
 
 	chart := aChart
+]
+
+{ #category : 'private - checking' }
+MRPlotter >> checkMarker: aMarker [
+	"Raise an error unless aMarker is an MRMarker."
+
+	(aMarker isKindOf: MRMarker) ifFalse: [ self error: 'A marker must be an MRMarker, such as MRMarker circle' ]
 ]
 
 { #category : 'axes' }

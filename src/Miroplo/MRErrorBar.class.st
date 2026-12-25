@@ -1,5 +1,5 @@
 "
-I am a line plot with error bars, in a `MRChart`: around each point, a bar on y (`yErr:`), on x (`xErr:`) or both shows the uncertainty of the measure. As a `MRLine`, I draw the points with my line and markers (`format:`, `color:`, `marker:`, ...; `format: 'none'` draws only the bars). The bars can end with caps (`capSize:`), and a value can be marked as a limit, which draws its bar on one side only with an arrow (`lowerLimits:`, `upperLimits:`, `xLowerLimits:`, `xUpperLimits:`).
+I am a line plot with error bars, in a `MRChart`: around each point, a bar on y (`yErr:`), on x (`xErr:`) or both shows the uncertainty of the measure. As a `MRLine`, I draw the points with my line and markers (`color:`, `marker:`, `lineStyleDashed`, ...; `hideLine` and `hideMarkers` draw only the bars). The bars can end with caps (`capSize:`), and a value can be marked as a limit, which draws its bar on one side only with an arrow (`lowerLimits:`, `upperLimits:`, `xLowerLimits:`, `xUpperLimits:`).
 
 ## Examples
 
@@ -14,7 +14,7 @@ MRErrorBar exampleInteraction
 
 ## Design Rationale
 
-- I am a `MRLine` rather than a plotter holding one: the points keep all the settings, the format string and the legend of a line plot, and I only add the bars.
+- I am a `MRLine` rather than a plotter holding one: the points keep all the settings, the line style, the markers and the legend of a line plot, and I only add the bars.
 - An error is a number for every point, one number per point, or two collections, the lower errors then the upper ones; they are lengths, never negative.
 - A lower limit means the true value is above the point: its bar goes only up and ends with an arrow pointing up (`caret:`); an upper limit is the opposite. Limits are booleans for all points or one per point.
 - The bars, caps and arrows take the color and width of my line unless `errorColor:` and `errorLineWidth:` are given, and are drawn below my line and markers unless `barsAbove: true`. Caps and arrows are 1 point thick (`capThick:`).
@@ -272,7 +272,8 @@ MRErrorBar class >> instanceAsymmetricErrors [
 		  xErr: {
 			  (self decayErrors collect: [ :each | each * 0.4 ]).
 			  self decayErrors };
-		  format: 'o';
+		  marker: MRMarker circle;
+		  hideLine;
 		  yourself
 ]
 
@@ -311,7 +312,8 @@ MRErrorBar class >> instanceMeasures [
 	<sampleInstance>
 	^ (self xValues: (1 to: 5) yValues: self demoMeasures)
 		  yErr: self demoMeasureErrors;
-		  format: 'o';
+		  marker: MRMarker circle;
+		  hideLine;
 		  capSize: 4;
 		  yourself
 ]
@@ -362,7 +364,7 @@ MRErrorBar class >> instanceSymmetricErrors [
 	<sampleInstance>
 	^ self decayCurve
 		  yErr: self decayErrors;
-		  format: '-o';
+		  marker: MRMarker circle;
 		  yourself
 ]
 
@@ -373,7 +375,8 @@ MRErrorBar class >> instanceThreeCircles [
 	<sampleInstance>
 	^ (self xValues: #( 2 4 6 ) yValues: #( 3.6 5 4.2 ))
 		  yErr: #( 0.9 1.2 0.5 );
-		  format: 'o';
+		  marker: MRMarker circle;
+		  hideLine;
 		  lineWidth: 2;
 		  capSize: 6;
 		  yourself
@@ -637,16 +640,6 @@ MRErrorBar >> errorsOf: anErrorOrNil named: aString [
 		  {
 			  lower.
 			  upper } ]
-]
-
-{ #category : 'accessing - format' }
-MRErrorBar >> format: aString [
-	"Set my format as `MRLine>>format:` does; 'none' draws neither line nor markers, only the error bars."
-
-	aString = 'none' ifFalse: [ ^ super format: aString ].
-	marker := nil.
-	lineStyle := #none.
-	self refresh
 ]
 
 { #category : 'initialization' }

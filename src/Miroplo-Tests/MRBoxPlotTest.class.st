@@ -152,14 +152,6 @@ MRBoxPlotTest >> testDemoInstancesShareTheirData [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testEmptyFlierSymbolHidesThem [
-
-	self assert: ((self boxPlot
-		  flierSymbol: '';
-		  yourself) parts at: #fliers) isEmpty
-]
-
-{ #category : 'tests' }
 MRBoxPlotTest >> testFillBoxesFillsTheBoxWithTheFirstColorOfTheCycle [
 
 	| box |
@@ -169,23 +161,32 @@ MRBoxPlotTest >> testFillBoxesFillsTheBoxWithTheFirstColorOfTheCycle [
 	self assert: box background paint color equals: (MRPalette default colorAt: 1)
 ]
 
-{ #category : 'tests' }
-MRBoxPlotTest >> testFlierSymbolGivesTheMarker [
+{ #category : 'tests - errors' }
+MRBoxPlotTest >> testFlierMarkerGivenAsAStringRaisesError [
 
 	self
-		assert: ((self boxPlot
-			  flierSymbol: 'D';
-			  yourself) parts at: #fliers) first marker vertices size
-		equals: 4
+		should: [ self boxPlot flierMarker: 'D' ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A marker must be an MRMarker, such as MRMarker circle' ]
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testFlierSymbolKeepsTheColorsOfTheFlierProperties [
+MRBoxPlotTest >> testFlierMarkerGivesTheMarker [
+
+	self
+		assert: ((self boxPlot
+			  flierMarker: MRMarker diamond;
+			  yourself) parts at: #fliers) first marker
+		identicalTo: MRMarker diamond
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testFlierMarkerKeepsTheColorsOfTheFlierProperties [
 
 	self
 		assert: ((self boxPlot
 			  flierProperties: { (#markerFaceColor -> Color green) } asDictionary;
-			  flierSymbol: 'D';
+			  flierMarker: MRMarker diamond;
 			  yourself) parts at: #fliers) first background paint color
 		equals: Color green
 ]

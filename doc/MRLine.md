@@ -1,6 +1,6 @@
 # MRLine
 
-I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. The line style is chosen by a message (`lineStyleSolid`, `lineStyleDashed`, `lineStyleDotted`, `lineStyleDashdot`, see `TMRLineStyled`), and `hideLine` draws only the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
+I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. The setters (`color:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. The line style is chosen by a message (`lineStyleSolid`, `lineStyleDashed`, `lineStyleDotted`, `lineStyleDashdot`, see `TMRLineStyled`), and `hideLine` draws only the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
 
 ## Examples
 
@@ -13,7 +13,6 @@ MRLine exampleFormats
 ## Design Rationale
 
 - My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
-- A format string sets the same slots as the setters, so a setter sent afterwards wins over the format. A marker without a line style draws no line ('o' draws only circles). It gives no color: `color:` does, else I take the next color of the palette of my chart.
 - My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
 - Like all patches, mine are drawn above the grid.
 
@@ -438,17 +437,9 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API
 
-### format (class side)
-
-- `formatPartsOf: aString`: Answer the parts of the format string aString, as a dictionary with the keys #marker and #lineStyle.
-
 ### instance creation (class side)
 
 - `xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers`: Answer a line through the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size.
-
-### accessing - format
-
-- `format: aString`: Set my marker and line style from a format string '[marker][line]', in any order ('o-', '--', '^:', 'D'). A marker without a line style draws no line. Setters sent afterwards win.
 
 ### accessing - results
 

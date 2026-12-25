@@ -119,12 +119,11 @@ MRFillBetween class >> exampleConfidenceBand [
 	band := self confidenceBandOf: self confidenceX and: self confidenceY.
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addPlotter: ((MRLine xValues: self confidenceX yValues: (band first with: band last collect: [ :low :high | low + high / 2 ]))
-		 format: '-';
-		 yourself).
+	chart addPlotter: (MRLine xValues: self confidenceX yValues: (band first with: band last collect: [ :low :high | low + high / 2 ])).
 	chart addPlotter: self instanceConfidenceBand.
 	(chart addPlotter: ((MRLine xValues: self confidenceX yValues: self confidenceY)
-		  format: 'o';
+		  marker: MRMarker circle;
+		  hideLine;
 		  yourself)) color: (chart palette colorAt: 6).
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'fill_between confidence band'
@@ -245,7 +244,8 @@ MRFillBetween class >> exampleSelectiveFill [
 				self selectiveY1.
 				self selectiveY2 } do: [ :y |
 					chart addPlotter: ((MRLine xValues: self selectiveX yValues: y)
-						 format: 'o--';
+						 marker: MRMarker circle;
+						 lineStyleDashed;
 						 yourself) ].
 			each value do: [ :fill | chart addPlotter: fill ].
 			figure chartAtRow: row column: 1 put: chart ].
@@ -268,7 +268,8 @@ MRFillBetween class >> exampleSteps [
 			chart := MRChart new.
 			chart addPlotter: each value.
 			chart addPlotter: ((MRLine xValues: self stepDemoX yValues: self stepDemoY)
-				 format: 'o';
+				 marker: MRMarker circle;
+				 hideLine;
 				 yourself).
 			chart title: each key.
 			figure chartAtRow: 1 column: column put: chart ].

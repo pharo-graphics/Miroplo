@@ -337,23 +337,23 @@ MRChartTest >> testInstanceGroupedBarsHasASeriesPerAttribute [
 ]
 
 { #category : 'tests - instances' }
-MRChartTest >> testInstanceLineFormatsDrawsThreeLinesInTheColorsOfSet1 [
-
-	| chart |
-	chart := MRChart instanceLineFormats.
-	self assert: chart palette name equals: 'set1'.
-	self
-		assert: ((chart plotters flatCollect: [ :each | each legendEntries ]) collect: [ :each | each key ] as: Array)
-		equals: #( 'linear' 'quadratic' 'cubic' )
-]
-
-{ #category : 'tests - instances' }
 MRChartTest >> testInstanceLinePlotTypeDrawsThreeLinesInFixedLimits [
 
 	| chart |
 	chart := MRChart instanceLinePlotType.
 	self assert: chart plotters size equals: 3.
 	self assert: chart xLimits equals: #( 0 8 )
+]
+
+{ #category : 'tests - instances' }
+MRChartTest >> testInstanceLineStylesDrawsThreeLinesInTheColorsOfSet1 [
+
+	| chart |
+	chart := MRChart instanceLineStyles.
+	self assert: chart palette name equals: 'set1'.
+	self
+		assert: ((chart plotters flatCollect: [ :each | each legendEntries ]) collect: [ :each | each key ] as: Array)
+		equals: #( 'linear' 'quadratic' 'cubic' )
 ]
 
 { #category : 'tests - instances' }

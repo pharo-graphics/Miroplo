@@ -221,7 +221,7 @@ MRFigure class >> exampleOptions [
 
 { #category : 'examples' }
 MRFigure class >> examplePlot [
-	"Show the figure of the plot type page: lines and markers drawn with format strings (see `MRLine`)."
+	"Show the figure of the plot type page: lines and markers (see `MRLine`)."
 
 	<example>
 	^ MRLine examplePlotType

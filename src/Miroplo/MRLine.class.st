@@ -1,5 +1,5 @@
 "
-I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. The line style is chosen by a message (`lineStyleSolid`, `lineStyleDashed`, `lineStyleDotted`, `lineStyleDashdot`, see `TMRLineStyled`), and `hideLine` draws only the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
+I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. The setters (`color:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. The line style is chosen by a message (`lineStyleSolid`, `lineStyleDashed`, `lineStyleDotted`, `lineStyleDashdot`, see `TMRLineStyled`), and `hideLine` draws only the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
 
 ## Examples
 
@@ -12,7 +12,6 @@ MRLine exampleFormats
 ## Design Rationale
 
 - My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
-- A format string sets the same slots as the setters, so a setter sent afterwards wins over the format. A marker without a line style draws no line ('o' draws only circles). It gives no color: `color:` does, else I take the next color of the palette of my chart.
 - My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
 - Like all patches, mine are drawn above the grid.
 
@@ -109,26 +108,6 @@ MRLine class >> defaultMarkerSize [
 ]
 
 { #category : 'examples' }
-MRLine class >> exampleFormats [
-	"Show three curves drawn with format strings (see `MRLine>>format:`) in the colors of the palette set1, and their legend."
-
-	<example>
-	| figure chart |
-	figure := MRFigure new.
-	chart := MRChart new.
-	chart palette: MRQualitativePalette set1.
-	chart
-		addPlotter: self instanceLinearDashed;
-		addPlotter: self instanceQuadraticSquares;
-		addPlotter: self instanceCubicTriangles.
-	chart
-		title: 'Format strings';
-		legend.
-	figure chartAtRow: 1 column: 1 put: chart.
-	^ figure show: 'plot format strings'
-]
-
-{ #category : 'examples' }
 MRLine class >> examplePlotType [
 	"Show the figure of the plot type page: markers only, a line, and a line with markers."
 
@@ -163,42 +142,45 @@ MRLine class >> exampleSine [
 	^ figure show: 'sine'
 ]
 
-{ #category : 'format' }
-MRLine class >> formatPartsOf: aString [
-	"Answer the parts of the format string aString, as a dictionary with the keys #marker and #lineStyle."
+{ #category : 'examples' }
+MRLine class >> exampleStyles [
+	"Show three curves told apart by their line style and markers, in the colors of the palette set1, and their legend."
 
-	| stream parts |
-	parts := Dictionary new.
-	stream := aString readStream.
-	[ stream atEnd ] whileFalse: [ self readFormatPartFrom: stream into: parts ].
-	^ parts
-]
-
-{ #category : 'private - demo' }
-MRLine class >> formatStringsX [
-	"Answer the 25 x values of the format strings demo, from 0 to 4.8."
-
-	^ (0 to: 24) collect: [ :index | index / 5 ]
+	<example>
+	| figure chart |
+	figure := MRFigure new.
+	chart := MRChart new.
+	chart palette: MRQualitativePalette set1.
+	chart
+		addPlotter: self instanceLinearDashed;
+		addPlotter: self instanceQuadraticSquares;
+		addPlotter: self instanceCubicTriangles.
+	chart
+		title: 'Line styles and markers';
+		legend.
+	figure chartAtRow: 1 column: 1 put: chart.
+	^ figure show: 'line styles and markers'
 ]
 
 { #category : 'instances' }
 MRLine class >> instanceCubicTriangles [
-	"Answer triangles without line (format '^') along a cubic, labeled cubic."
+	"Answer triangles without line along a cubic, labeled cubic."
 
 	<sampleInstance>
-	^ (self xValues: self formatStringsX yValues: (self formatStringsX collect: [ :each | each raisedTo: 3 ]))
-		  format: '^';
+	^ (self xValues: self styleDemoX yValues: (self styleDemoX collect: [ :each | each raisedTo: 3 ]))
+		  marker: MRMarker triangleUp;
+		  hideLine;
 		  label: 'cubic';
 		  yourself
 ]
 
 { #category : 'instances' }
 MRLine class >> instanceLinearDashed [
-	"Answer a dashed straight line (format '--'), labeled linear."
+	"Answer a dashed straight line, labeled linear."
 
 	<sampleInstance>
-	^ (self xValues: self formatStringsX yValues: self formatStringsX)
-		  format: '--';
+	^ (self xValues: self styleDemoX yValues: self styleDemoX)
+		  lineStyleDashed;
 		  label: 'linear';
 		  yourself
 ]
@@ -217,37 +199,39 @@ MRLine class >> instancePlotTypeLine [
 
 { #category : 'instances' }
 MRLine class >> instancePlotTypeLineMarkers [
-	"Plot types: a line with circle markers (format 'o-'), 2.5 below the sine."
+	"Plot types: a line with circle markers, 2.5 below the sine."
 
 	<sampleInstance>
 	| x |
 	x := self plotTypeX: 25.
 	^ (self xValues: x yValues: ((self plotTypeSineOf: x) collect: [ :each | each - 2.5 ]))
-		  format: 'o-';
+		  marker: MRMarker circle;
 		  lineWidth: 2;
 		  yourself
 ]
 
 { #category : 'instances' }
 MRLine class >> instancePlotTypeMarkers [
-	"Plot types: x markers only (format 'x'), 2.5 above the sine."
+	"Plot types: cross markers only, 2.5 above the sine."
 
 	<sampleInstance>
 	| x |
 	x := self plotTypeX: 25.
 	^ (self xValues: x yValues: ((self plotTypeSineOf: x) collect: [ :each | each + 2.5 ]))
-		  format: 'x';
+		  marker: MRMarker cross;
+		  hideLine;
 		  markerEdgeWidth: 2;
 		  yourself
 ]
 
 { #category : 'instances' }
 MRLine class >> instanceQuadraticSquares [
-	"Answer squares without line (format 's') along a parabola, labeled quadratic."
+	"Answer squares without line along a parabola, labeled quadratic."
 
 	<sampleInstance>
-	^ (self xValues: self formatStringsX yValues: (self formatStringsX collect: [ :each | each squared ]))
-		  format: 's';
+	^ (self xValues: self styleDemoX yValues: (self styleDemoX collect: [ :each | each squared ]))
+		  marker: MRMarker square;
+		  hideLine;
 		  label: 'quadratic';
 		  yourself
 ]
@@ -260,7 +244,7 @@ MRLine class >> instanceSine [
 	^ (self
 		   xValues: ((0 to: 24) collect: [ :index | index * 10 / 24.0 ])
 		   yValues: ((0 to: 24) collect: [ :index | 4 + (2 * index * 10 / 24.0) sin ]))
-		  format: 'o-';
+		  marker: MRMarker circle;
 		  yourself
 ]
 
@@ -331,17 +315,11 @@ MRLine class >> plotTypeX: aCount [
 	^ (0 to: aCount - 1) collect: [ :index | index * 10 / (aCount - 1.0) ]
 ]
 
-{ #category : 'private - format' }
-MRLine class >> readFormatPartFrom: aStream into: aDictionary [
+{ #category : 'private - demo' }
+MRLine class >> styleDemoX [
+	"Answer the 25 x values of the styles demo, from 0 to 4.8."
 
-	| char |
-	char := aStream next.
-	('-:' includes: char) ifTrue: [
-		^ aDictionary at: #lineStyle put: (self lineStyleNames at: ((char = $- and: [ '-.' includes: aStream peek ])
-			    ifTrue: [ String with: char with: aStream next ]
-			    ifFalse: [ String with: char ])) ].
-	(MRMarker symbolNames includesKey: (String with: char)) ifTrue: [ ^ aDictionary at: #marker put: (String with: char) ].
-	^ self error: 'Unknown format character: ' , char printString
+	^ (0 to: 24) collect: [ :index | index / 5 ]
 ]
 
 { #category : 'private - constants' }
@@ -385,20 +363,6 @@ MRLine >> edgeColor [
 MRLine >> faceColor [
 
 	^ markerFaceColor ifNil: [ self lineColor ] ifNotNil: [ self colorOf: markerFaceColor ]
-]
-
-{ #category : 'accessing - format' }
-MRLine >> format: aString [
-	"Set my marker and line style from a format string '[marker][line]', in any order ('o-', '--', '^:', 'D'). A marker without a line style draws no line. Setters sent afterwards win."
-
-	| parts |
-	parts := self class formatPartsOf: aString.
-	parts at: #marker ifPresent: [ :each | marker := MRMarker on: each ].
-	lineStyle := parts at: #lineStyle ifAbsent: [
-		             (parts includesKey: #marker)
-			             ifTrue: [ #none ]
-			             ifFalse: [ #solid ] ].
-	self refresh
 ]
 
 { #category : 'options' }

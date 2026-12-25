@@ -1,5 +1,5 @@
 "
-I check `MRErrorBar`, as `MRLine class>>xValues:yValues:` creates it and `xErr:` and `yErr:` give its errors: the bars for each way of giving errors, caps, limits and their arrows, `errorEvery:`, colors and widths, the drawing order, the format, the legend swatch and handlers, and the sample instances.
+I check `MRErrorBar`, as `MRLine class>>xValues:yValues:` creates it and `xErr:` and `yErr:` give its errors: the bars for each way of giving errors, caps, limits and their arrows, `errorEvery:`, colors and widths, the drawing order, hiding the line and the markers, the legend swatch and handlers, and the sample instances.
 
 ## Implementation Notes
 
@@ -208,25 +208,6 @@ MRErrorBarTest >> testEverySixthInstanceHasFewerBars [
 ]
 
 { #category : 'tests' }
-MRErrorBarTest >> testFormatMarkerDrawsMarkersWithoutLine [
-
-	| errorBar |
-	errorBar := self errorBarWith: [ :bars | bars format: 'o' ].
-	self assert: errorBar linePatch isNil.
-	self assert: errorBar markerPatches size equals: 3
-]
-
-{ #category : 'tests' }
-MRErrorBarTest >> testFormatNoneDrawsOnlyTheBars [
-
-	| errorBar |
-	errorBar := self errorBarWith: [ :bars | bars format: 'none' ].
-	self assert: errorBar linePatch isNil.
-	self assert: errorBar markerPatches isEmpty.
-	self assert: errorBar patches size equals: 3
-]
-
-{ #category : 'tests' }
 MRErrorBarTest >> testHandlersAreKeptWhenTheBarsAreRebuilt [
 
 	| errorBar clicked |
@@ -236,6 +217,31 @@ MRErrorBarTest >> testHandlersAreKeptWhenTheBarsAreRebuilt [
 	errorBar capSize: 4.
 	BlEvent fireEvent: BlClickEvent new target: errorBar barPatches first.
 	self assert: clicked identicalTo: errorBar barPatches first
+]
+
+{ #category : 'tests' }
+MRErrorBarTest >> testHideLineAndMarkersDrawsOnlyTheBars [
+
+	| errorBar |
+	errorBar := self errorBarWith: [ :bars |
+		            bars
+			            hideLine;
+			            hideMarkers ].
+	self assert: errorBar linePatch isNil.
+	self assertEmpty: errorBar markerPatches.
+	self assert: errorBar patches size equals: 3
+]
+
+{ #category : 'tests' }
+MRErrorBarTest >> testHideLineDrawsMarkersWithoutLine [
+
+	| errorBar |
+	errorBar := self errorBarWith: [ :bars |
+		            bars
+			            marker: MRMarker circle;
+			            hideLine ].
+	self assert: errorBar linePatch isNil.
+	self assert: errorBar markerPatches size equals: 3
 ]
 
 { #category : 'tests - instances' }

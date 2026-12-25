@@ -386,7 +386,7 @@ MRScatterPlot >> lineWidths: aNumberOrCollection [
 MRScatterPlot >> marker: aMarker [
 	"Set the marker of all points, such as MRMarker circle."
 
-	(aMarker isKindOf: MRMarker) ifFalse: [ ^ self error: 'A marker must be an MRMarker, such as MRMarker circle' ].
+	self checkMarker: aMarker.
 	marker := aMarker.
 	self refresh
 ]

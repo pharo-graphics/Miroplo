@@ -11,7 +11,7 @@ MRBoxPlot examplePlotType
 
 ## Design Rationale
 
-- My settings are `notch:`, `whiskers:` (a factor of the interquartile range or a pair of percentiles), `positions:`, `widths:`, `capWidths:`, `orientation:` (`#vertical` or `#horizontal`), `flierSymbol:` (a marker such as `'D'`, `''` hides the fliers), `fillBoxes:`, `showMeans:`, `meanLine:`, `showFliers:`, `showCaps:`, `showBox:`, `tickLabels:`.
+- My settings are `notch:`, `whiskers:` (a factor of the interquartile range or a pair of percentiles), `positions:`, `widths:`, `capWidths:`, `orientation:` (`#vertical` or `#horizontal`), `flierMarker:` (an `MRMarker` such as `MRMarker diamond`), `fillBoxes:`, `showMeans:`, `meanLine:`, `showFliers:`, `showCaps:`, `showBox:`, `tickLabels:`.
 - Styles are dictionaries over defaults (`boxProperties:`, `medianProperties:`, `whiskerProperties:`, `capProperties:`, `flierProperties:` and `meanProperties:`): keys such as `#color`, `#faceColor`, `#edgeColor`, `#lineWidth`, `#lineStyle`, `#marker`, `#markerSize`. The defaults are a black box and whiskers, the face, the median and the mean in the first, second and third colors of the palette of my chart.
 - I keep the patches of each part apart (`parts` at `#boxes`, `#medians`, `#whiskers`, `#caps`, `#fliers`, `#means`) and draw them in that layered order: whiskers and caps under the boxes, medians and means over them.
 - I work in (position @ value) and swap the coordinates once, in `oriented:`, so horizontal boxes need no other code.
@@ -45,7 +45,6 @@ Class {
 		'whiskers',
 		'notch',
 		'orientation',
-		'flierSymbol',
 		'showMeans',
 		'meanLine',
 		'showFliers',
@@ -59,7 +58,8 @@ Class {
 		'capProperties',
 		'boxProperties',
 		'whiskerProperties',
-		'fillBoxes'
+		'fillBoxes',
+		'flierMarker'
 	],
 	#category : 'Miroplo-Box',
 	#package : 'Miroplo',
@@ -168,11 +168,11 @@ MRBoxPlot class >> instanceBasic [
 
 { #category : 'instances' }
 MRBoxPlot class >> instanceDiamondFliers [
-	"Gallery: Boxplots (boxplot_demo), third chart: the same data with the outliers drawn as filled diamonds (see `MRBoxPlot>>flierSymbol:`)."
+	"Gallery: Boxplots (boxplot_demo), third chart: the same data with the outliers drawn as filled diamonds (see `MRBoxPlot>>flierMarker:`)."
 
 	<sampleInstance>
 	^ self outlierDemoBox
-		  flierSymbol: 'D';
+		  flierMarker: MRMarker diamond;
 		  flierProperties: (self filledFlierPropertiesOf: 3);
 		  yourself
 ]
@@ -216,7 +216,7 @@ MRBoxPlot class >> instanceHorizontal [
 
 	<sampleInstance>
 	^ self outlierDemoBox
-		  flierSymbol: 's';
+		  flierMarker: MRMarker square;
 		  flierProperties: (self filledFlierPropertiesOf: 1);
 		  orientation: #horizontal;
 		  yourself
@@ -268,11 +268,11 @@ MRBoxPlot class >> instanceThreeBoxes [
 
 { #category : 'instances' }
 MRBoxPlot class >> instanceWithoutFliers [
-	"Gallery: Boxplots (boxplot_demo), fourth chart: the same data without the outliers (an empty flier symbol)."
+	"Gallery: Boxplots (boxplot_demo), fourth chart: the same data without the outliers."
 
 	<sampleInstance>
 	^ self outlierDemoBox
-		  flierSymbol: '';
+		  showFliers: false;
 		  yourself
 ]
 
@@ -415,10 +415,9 @@ MRBoxPlot >> defaultCapProperties [
 
 { #category : 'private - style' }
 MRBoxPlot >> defaultFlierProperties [
-	"Answer the style of the fliers: unfilled black circles."
+	"Answer the style of the fliers: unfilled black markers."
 
 	^ {
-		  (#marker -> 'o').
 		  (#markerFaceColor -> Color transparent).
 		  (#markerEdgeColor -> Color black).
 		  (#markerSize -> 6).
@@ -432,7 +431,7 @@ MRBoxPlot >> defaultMeanProperties [
 	| color |
 	color := self paletteColorAt: 3.
 	^ {
-		  (#marker -> '^').
+		  (#marker -> MRMarker triangleUp).
 		  (#markerFaceColor -> color).
 		  (#markerEdgeColor -> color).
 		  (#markerSize -> 6).
@@ -464,8 +463,23 @@ MRBoxPlot >> fillBoxes: aBoolean [
 ]
 
 { #category : 'accessing' }
+MRBoxPlot >> flierMarker [
+
+	^ flierMarker
+]
+
+{ #category : 'accessing' }
+MRBoxPlot >> flierMarker: aMarker [
+	"Set the marker of the fliers, such as MRMarker diamond; MRMarker circle by default. showFliers: false hides them."
+
+	self checkMarker: aMarker.
+	flierMarker := aMarker.
+	self refresh
+]
+
+{ #category : 'accessing' }
 MRBoxPlot >> flierProperties: aDictionary [
-	"Set the style of the fliers: #marker, #markerFaceColor, #markerEdgeColor, #markerSize and #markerEdgeWidth (points)."
+	"Set the style of the fliers: #markerFaceColor, #markerEdgeColor, #markerSize and #markerEdgeWidth (points). flierMarker: sets their marker."
 
 	flierProperties := aDictionary.
 	self refresh
@@ -473,27 +487,17 @@ MRBoxPlot >> flierProperties: aDictionary [
 
 { #category : 'private - style' }
 MRBoxPlot >> flierStyle [
-	"Answer the style of the fliers: my flier properties, with the marker of my flier symbol if any."
+	"Answer the style of the fliers: my flier properties, with my flier marker."
 
-	| style |
-	style := self properties: flierProperties defaults: self defaultFlierProperties.
-	flierSymbol ifNil: [ ^ style ].
-	(MRLine formatPartsOf: flierSymbol) at: #marker ifPresent: [ :each | style at: #marker put: each ].
-	^ style
-]
-
-{ #category : 'accessing' }
-MRBoxPlot >> flierSymbol: aString [
-	"Set the marker of the fliers with a format string such as 'D' or 's' (see `MRLine>>format:`); '' hides the fliers."
-
-	flierSymbol := aString.
-	self refresh
+	^ (self properties: flierProperties defaults: self defaultFlierProperties)
+		  at: #marker put: flierMarker;
+		  yourself
 ]
 
 { #category : 'private - computing' }
 MRBoxPlot >> hasFliers [
 
-	^ showFliers and: [ flierSymbol ~= '' ]
+	^ showFliers
 ]
 
 { #category : 'initialization' }
@@ -511,6 +515,7 @@ MRBoxPlot >> initialize [
 	showFliers := true.
 	showCaps := true.
 	showBox := true.
+	flierMarker := MRMarker circle.
 	boxProperties := Dictionary new.
 	medianProperties := Dictionary new.
 	whiskerProperties := Dictionary new.
@@ -625,7 +630,7 @@ MRBoxPlot >> newLine: somePoints properties: aStyle dataset: anIndex [
 MRBoxPlot >> newMarkerAt: aPoint properties: aStyle dataset: anIndex [
 
 	| marker patch |
-	marker := MRMarker on: (aStyle at: #marker).
+	marker := aStyle at: #marker.
 	patch := MRMarkerPatch new
 		         plotter: self;
 		         dataset: anIndex;

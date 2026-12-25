@@ -1,5 +1,5 @@
 "
-I test `MRLine`: its line and markers, the default widths, sizes and colors, the dashes of the line styles, format strings and their errors, and legend entries.
+I test `MRLine`: its line and markers, the default widths, sizes and colors, the dashes of the line styles, hiding the line or the markers, the refused markers, and legend entries.
 "
 Class {
 	#name : 'MRLineTest',
@@ -24,7 +24,7 @@ MRLineTest >> ppp [
 MRLineTest >> testAlphaKeepsATransparentColorTransparent [
 
 	self assert: (self line
-		 format: 'o';
+		 marker: MRMarker circle;
 		 alpha: 0.5;
 		 markerFaceColor: Color transparent;
 		 yourself) markerPatches first background paint color isTransparent
@@ -97,27 +97,6 @@ MRLineTest >> testDefaultMarkerSizeIsSixPoints [
 		equals: 36
 ]
 
-{ #category : 'tests - format' }
-MRLineTest >> testFormatDashedLine [
-
-	self
-		assert: (self line
-			 format: '--';
-			 yourself) linePatch border style dashArray size
-		equals: 2
-]
-
-{ #category : 'tests - format' }
-MRLineTest >> testFormatInAnyOrder [
-
-	| line |
-	line := self line
-		        format: ':^';
-		        yourself.
-	self assert: line markerPatches first marker vertices size equals: 3.
-	self deny: line linePatch border style dashArray isEmpty
-]
-
 { #category : 'tests - instances' }
 MRLineTest >> testFormatInstancesAreLabeledLines [
 
@@ -127,61 +106,6 @@ MRLineTest >> testFormatInstancesAreLabeledLines [
 			 MRLine instanceQuadraticSquares.
 			 MRLine instanceCubicTriangles } collect: [ :each | each legendEntries first key ])
 		equals: #( 'linear' 'quadratic' 'cubic' )
-]
-
-{ #category : 'tests - format' }
-MRLineTest >> testFormatKeepsTheColor [
-
-	self
-		assert: (self line
-			 color: Color black;
-			 format: 'o--';
-			 yourself) linePatch border paint color
-		equals: Color black
-]
-
-{ #category : 'tests - format' }
-MRLineTest >> testFormatReadsDashDotBeforeDash [
-
-	self
-		assert: (self line
-			 format: '-.';
-			 yourself) linePatch border style dashArray size
-		equals: 4
-]
-
-{ #category : 'tests - errors' }
-MRLineTest >> testFormatWithAColorLetterRaisesError [
-
-	self should: [ self line format: 'r--' ] raise: Error
-]
-
-{ #category : 'tests - errors' }
-MRLineTest >> testFormatWithACycleNameRaisesError [
-
-	self should: [ self line format: 'C1' ] raise: Error
-]
-
-{ #category : 'tests - format' }
-MRLineTest >> testFormatWithAMarkerOnlyDrawsNoLine [
-
-	| line |
-	line := self line
-		        format: 'o';
-		        yourself.
-	self assert: line linePatch isNil.
-	self assert: line markerPatches size equals: 3
-]
-
-{ #category : 'tests - format' }
-MRLineTest >> testFormatWithMarkerAndLine [
-
-	| line |
-	line := self line
-		        format: 'o-';
-		        yourself.
-	self assert: line linePatch isNotNil.
-	self assert: line markerPatches size equals: 3
 ]
 
 { #category : 'tests' }
@@ -372,12 +296,6 @@ MRLineTest >> testPlotTypeInstancesAreOneLineEach [
 MRLineTest >> testSolidLineHasNoDashes [
 
 	self assert: self line linePatch border style dashArray isEmpty
-]
-
-{ #category : 'tests - errors' }
-MRLineTest >> testUnknownFormatCharacterRaisesError [
-
-	self should: [ self line format: '-z' ] raise: Error
 ]
 
 { #category : 'tests - errors' }

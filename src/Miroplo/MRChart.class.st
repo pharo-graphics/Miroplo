@@ -130,24 +130,6 @@ MRChart class >> instanceHistogram [
 ]
 
 { #category : 'instances' }
-MRChart class >> instanceLineFormats [
-	"Answer a chart of three curves drawn with format strings (see `MRLine`) in the colors of the palette set1, with a legend."
-
-	<sampleInstance>
-	| chart |
-	chart := self new.
-	chart palette: MRQualitativePalette set1.
-	chart
-		addPlotter: MRLine instanceLinearDashed;
-		addPlotter: MRLine instanceQuadraticSquares;
-		addPlotter: MRLine instanceCubicTriangles.
-	chart
-		title: 'Format strings';
-		legend.
-	^ chart
-]
-
-{ #category : 'instances' }
 MRChart class >> instanceLinePlotType [
 	"Answer the chart of the plot type of `MRLine`: markers only, a line, and a line with markers, with fixed limits and ticks."
 
@@ -164,6 +146,24 @@ MRChart class >> instanceLinePlotType [
 		yLimits: #( 0 8 );
 		yTicks: (1 to: 7);
 		grid: true.
+	^ chart
+]
+
+{ #category : 'instances' }
+MRChart class >> instanceLineStyles [
+	"Answer a chart of three curves told apart by their line style and markers (see `MRLine`) in the colors of the palette set1, with a legend."
+
+	<sampleInstance>
+	| chart |
+	chart := self new.
+	chart palette: MRQualitativePalette set1.
+	chart
+		addPlotter: MRLine instanceLinearDashed;
+		addPlotter: MRLine instanceQuadraticSquares;
+		addPlotter: MRLine instanceCubicTriangles.
+	chart
+		title: 'Line styles and markers';
+		legend.
 	^ chart
 ]
 

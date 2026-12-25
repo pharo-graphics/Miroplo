@@ -178,12 +178,6 @@ MRMarkerTest >> testTriangleUpHasItsTipAtTheTop [
 	self assert: vertices first isCloseTo: 0 @ 0.5
 ]
 
-{ #category : 'tests - errors' }
-MRMarkerTest >> testUnknownMarkerRaisesError [
-
-	self should: [ MRMarker on: 'unknown' ] raise: Error
-]
-
 { #category : 'tests' }
 MRMarkerTest >> testVerticesAreScaledIntoTheUnitCell [
 

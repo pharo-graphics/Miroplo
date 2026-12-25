@@ -1,5 +1,5 @@
 "
-I am a stem plot of a `MRChart`. For each location I draw a vertical line (a stem) from a baseline to its head, and a marker on the head; a horizontal baseline joins the first and the last location. Three format strings style these parts: `lineFormat:` the stems, `markerFormat:` the markers and `baseFormat:` the baseline.
+I am a stem plot of a `MRChart`. For each location I draw a vertical line (a stem) from a baseline to its head, and a marker on the head; a horizontal baseline joins the first and the last location. Messages style these parts: the line style messages of `TMRLineStyled` (`lineStyleDashed`, ...) the stems, `marker:` the markers (an `MRMarker`, `MRMarker circle` by default), and `baseLineStyleDashed`, ... or `hideBaseLine` the baseline.
 
 ## Examples
 
@@ -13,7 +13,7 @@ MRStemPlot exampleInteraction
 
 - My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid.
 - I take no color of the palette in turn (`colorCount` is 0): stems and markers are drawn in its first color and the baseline in its fourth, unless `lineColor:`, `markerColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
-- The formats are read by `MRLine class>>formatPartsOf:`, so they accept what `MRLine>>format:` accepts; a blank base format (' ') hides the baseline.
+- The styles are chosen by messages, not by matplotlib format strings: nothing has to be parsed.
 - `markerFaceColor:` sets the fill of the markers, the only part style the gallery changes; `Color transparent` gives hollow markers.
 
 ## Usage
@@ -23,8 +23,6 @@ MRStemPlot exampleInteraction
 
 ## Implementation Notes
 
-- The line style of the marker format is ignored: I never join the markers with a line, even with a format such as 'o-'.
-- A marker in the line or base format is ignored.
 - I have one slot and setter per option, hence many slots.
 
 ## Invariants and Assumptions
@@ -34,11 +32,10 @@ MRStemPlot exampleInteraction
 Class {
 	#name : 'MRStemPlot',
 	#superclass : 'MRPlotter',
+	#traits : 'TMRLineStyled',
+	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
 		'heads',
-		'lineFormat',
-		'markerFormat',
-		'baseFormat',
 		'bottom',
 		'orientation',
 		'markerFaceColor',
@@ -48,7 +45,10 @@ Class {
 		'locations',
 		'lineColor',
 		'markerColor',
-		'baseColor'
+		'baseColor',
+		'lineStyle',
+		'marker',
+		'baseLineStyle'
 	],
 	#category : 'Miroplo-Stem',
 	#package : 'Miroplo',
@@ -132,7 +132,7 @@ MRStemPlot class >> instanceExpSineStyled [
 	greys := MRSequentialPalette greys: 9.
 	^ self instanceExpSine
 		  lineColor: (greys colorAt: 6);
-		  markerFormat: 'D';
+		  marker: MRMarker diamond;
 		  bottom: 1.1;
 		  markerFaceColor: (greys colorAt: 1);
 		  yourself
@@ -156,7 +156,7 @@ MRStemPlot class >> instanceStems [
 
 { #category : 'instance creation' }
 MRStemPlot class >> stem: aCollection [
-	"Answer a stem plot of the heads aCollection, located at 0, 1, 2, ..., to be configured with lineFormat:, markerFormat:, baseFormat:, bottom:, orientation:, ... (see `MRStemPlot`)."
+	"Answer a stem plot of the heads aCollection, located at 0, 1, 2, ..., to be configured with marker:, lineStyleDashed, baseLineStyleDotted, hideBaseLine, bottom:, orientation:, ... (see `MRStemPlot`)."
 
 	^ self new
 		  heads: aCollection;
@@ -187,25 +187,45 @@ MRStemPlot >> baseColor: aColor [
 	self refresh
 ]
 
-{ #category : 'accessing - options' }
-MRStemPlot >> baseFormat [
-
-	^ baseFormat
-]
-
-{ #category : 'accessing - options' }
-MRStemPlot >> baseFormat: aString [
-	"Set the line style of the baseline with a format string ('-' by default, see `MRLine>>format:`); a blank string hides it."
-
-	baseFormat := aString.
-	self refresh
-]
-
 { #category : 'accessing - results' }
 MRStemPlot >> baseLine [
 	"Answer my baseline patch, nil when hidden."
 
 	^ baseLine
+]
+
+{ #category : 'accessing' }
+MRStemPlot >> baseLineStyle [
+
+	^ baseLineStyle
+]
+
+{ #category : 'options - base line' }
+MRStemPlot >> baseLineStyleDashdot [
+	"Draw the baseline with dashes and dots in turn."
+
+	self setBaseLineStyle: #dashdot
+]
+
+{ #category : 'options - base line' }
+MRStemPlot >> baseLineStyleDashed [
+	"Draw the baseline with dashes."
+
+	self setBaseLineStyle: #dashed
+]
+
+{ #category : 'options - base line' }
+MRStemPlot >> baseLineStyleDotted [
+	"Draw the baseline with dots."
+
+	self setBaseLineStyle: #dotted
+]
+
+{ #category : 'options - base line' }
+MRStemPlot >> baseLineStyleSolid [
+	"Draw the baseline solid, the default."
+
+	self setBaseLineStyle: #solid
 ]
 
 { #category : 'accessing - options' }
@@ -231,11 +251,9 @@ MRStemPlot >> colorCount [
 
 { #category : 'private - computing' }
 MRStemPlot >> compute [
-	"Check my formats, so that a wrong one fails when it is set."
+	"Nothing to compute: my patches are built from my data and my options."
 
-	MRLine formatPartsOf: lineFormat.
-	MRLine formatPartsOf: markerFormat.
-	self isBaseLineHidden ifFalse: [ MRLine formatPartsOf: baseFormat ]
+	
 ]
 
 { #category : 'private - style' }
@@ -257,13 +275,20 @@ MRStemPlot >> heads: aCollection [
 	self locations: nil heads: aCollection
 ]
 
+{ #category : 'options - base line' }
+MRStemPlot >> hideBaseLine [
+	"Draw no baseline."
+
+	self setBaseLineStyle: #none
+]
+
 { #category : 'initialization' }
 MRStemPlot >> initialize [
 
 	super initialize.
-	lineFormat := '-'.
-	markerFormat := 'o'.
-	baseFormat := '-'.
+	lineStyle := #solid.
+	marker := MRMarker circle.
+	baseLineStyle := #solid.
 	bottom := 0.
 	orientation := #vertical.
 	stemLines := #(  ).
@@ -273,7 +298,7 @@ MRStemPlot >> initialize [
 { #category : 'private - style' }
 MRStemPlot >> isBaseLineHidden [
 
-	^ baseFormat isAllSeparators
+	^ baseLineStyle = #none
 ]
 
 { #category : 'accessing - options' }
@@ -298,18 +323,10 @@ MRStemPlot >> lineColor: aColor [
 	self refresh
 ]
 
-{ #category : 'accessing - options' }
-MRStemPlot >> lineFormat [
+{ #category : 'accessing' }
+MRStemPlot >> lineStyle [
 
-	^ lineFormat
-]
-
-{ #category : 'accessing - options' }
-MRStemPlot >> lineFormat: aString [
-	"Set the line style of the stems with a format string ('-' by default, see `MRLine>>format:`)."
-
-	lineFormat := aString.
-	self refresh
+	^ lineStyle
 ]
 
 { #category : 'accessing - data' }
@@ -330,6 +347,21 @@ MRStemPlot >> locations: aCollectionOrNil heads: anotherCollection [
 			   anotherCollection size }) ].
 	locations := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
 	heads := anotherCollection asArray.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRStemPlot >> marker [
+
+	^ marker
+]
+
+{ #category : 'accessing' }
+MRStemPlot >> marker: aMarker [
+	"Set the marker drawn on each head, such as MRMarker circle (the default)."
+
+	self checkMarker: aMarker.
+	marker := aMarker.
 	self refresh
 ]
 
@@ -355,31 +387,11 @@ MRStemPlot >> markerFaceColor: aColor [
 	self refresh
 ]
 
-{ #category : 'accessing - options' }
-MRStemPlot >> markerFormat [
-
-	^ markerFormat
-]
-
-{ #category : 'accessing - options' }
-MRStemPlot >> markerFormat: aString [
-	"Set the marker and its color with a format string ('o' by default, see `MRLine>>format:`)."
-
-	markerFormat := aString.
-	self refresh
-]
-
 { #category : 'accessing - results' }
 MRStemPlot >> markerLine [
 	"Answer my markers, one patch per head."
 
 	^ markerLine
-]
-
-{ #category : 'private - style' }
-MRStemPlot >> markerShape [
-
-	^ MRMarker on: ((MRLine formatPartsOf: markerFormat) at: #marker ifAbsent: [ 'o' ])
 ]
 
 { #category : 'private - computing' }
@@ -394,7 +406,7 @@ MRStemPlot >> newBaseLine [
 			  (allLocations min @ bottom).
 			  (allLocations max @ bottom) }
 		  color: (self colorOf: (baseColor ifNil: [ self paletteColorAt: 4 ]))
-		  style: ((MRLine formatPartsOf: baseFormat) at: #lineStyle ifAbsent: [ #solid ])
+		  style: baseLineStyle
 ]
 
 { #category : 'private - computing' }
@@ -436,11 +448,9 @@ MRStemPlot >> newMarkerAt: aPoint index: anIndex marker: aMarker color: aColor [
 MRStemPlot >> newPatches [
 	"Answer my stems, then my markers, then my baseline, in drawing order."
 
-	| allLocations color style marker headColor |
+	| allLocations color headColor |
 	allLocations := self locations.
 	color := self stemColor.
-	style := self stemStyle.
-	marker := self markerShape.
 	headColor := self headColor.
 	stemLines := allLocations with: (heads ifNil: [ #(  ) ]) collect: [ :location :head |
 		             self
@@ -448,7 +458,7 @@ MRStemPlot >> newPatches [
 				             (location @ bottom).
 				             (location @ head) }
 			             color: color
-			             style: style ].
+			             style: lineStyle ].
 	markerLine := allLocations withIndexCollect: [ :location :index |
 		              self
 			              newMarkerAt: location @ (heads at: index)
@@ -462,7 +472,7 @@ MRStemPlot >> newPatches [
 { #category : 'axes' }
 MRStemPlot >> newSwatch [
 
-	| width height swatch marker side |
+	| width height swatch head side |
 	width := 28.
 	height := 14.
 	swatch := BlElement new
@@ -470,18 +480,18 @@ MRStemPlot >> newSwatch [
 		          yourself.
 	baseLine ifNotNil: [ swatch addChild: (self newSwatchLineFrom: 0 @ height to: width @ height border: baseLine border) ].
 	swatch addChild: (self newSwatchLineFrom: width / 2 @ height to: width / 2 @ (height / 2) border: stemLines first border).
-	marker := MRMarkerPatch new
-		          index: 1;
-		          area: MRLine defaultMarkerSize squared;
-		          marker: self markerShape;
-		          yourself.
-	marker updateShape.
-	self style: marker color: self headColor.
-	side := marker marker extentWithSide: marker side.
-	marker
+	head := MRMarkerPatch new
+		        index: 1;
+		        area: MRLine defaultMarkerSize squared;
+		        marker: marker;
+		        yourself.
+	head updateShape.
+	self style: head color: self headColor.
+	side := marker extentWithSide: head side.
+	head
 		extent: side;
 		position: width / 2 @ (height / 2) - (side / 2).
-	swatch addChild: marker.
+	swatch addChild: head.
 	^ swatch
 ]
 
@@ -520,6 +530,20 @@ MRStemPlot >> oriented: aPoint [
 ]
 
 { #category : 'private - style' }
+MRStemPlot >> setBaseLineStyle: aSymbol [
+
+	baseLineStyle := aSymbol.
+	self refresh
+]
+
+{ #category : 'private - style' }
+MRStemPlot >> setLineStyle: aSymbol [
+
+	lineStyle := aSymbol.
+	self refresh
+]
+
+{ #category : 'private - style' }
 MRStemPlot >> stemColor [
 
 	^ self colorOf: (lineColor ifNil: [ self paletteColorAt: 1 ])
@@ -530,12 +554,6 @@ MRStemPlot >> stemLines [
 	"Answer my stems, one line patch per head."
 
 	^ stemLines
-]
-
-{ #category : 'private - style' }
-MRStemPlot >> stemStyle [
-
-	^ (MRLine formatPartsOf: lineFormat) at: #lineStyle ifAbsent: [ #solid ]
 ]
 
 { #category : 'private - style' }

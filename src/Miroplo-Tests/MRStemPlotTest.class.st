@@ -1,5 +1,5 @@
 "
-I check `MRStemPlot`: the stems from the bottom to the heads, the markers on the heads, the baseline across the locations, the default colors and widths, the three format strings, horizontal stems, the legend entry and the colors of the palette.
+I check `MRStemPlot`: the stems from the bottom to the heads, the markers on the heads, the baseline across the locations, the default colors and widths, the styles of the stems, markers and baseline, horizontal stems, the legend entry and the colors of the palette.
 
 ## Implementation Notes
 
@@ -49,15 +49,15 @@ MRStemPlotTest >> testAddPlotterGivesTheChartToAStemPlotAtItsLocations [
 ]
 
 { #category : 'tests' }
-MRStemPlotTest >> testBaseFormatAndColorStyleTheBaseline [
+MRStemPlotTest >> testBaseLineStyleAndColorStyleTheBaseline [
 
 	| baseline |
 	baseline := (self stems
-		             baseFormat: ':';
+		             baseLineStyleDotted;
 		             baseColor: Color black;
 		             yourself) baseLine.
 	self assert: baseline border paint color equals: Color black.
-	self deny: baseline border style dashArray isEmpty
+	self denyEmpty: baseline border style dashArray
 ]
 
 { #category : 'tests' }
@@ -66,17 +66,6 @@ MRStemPlotTest >> testBaselineJoinsTheFirstAndTheLastLocations [
 	self assert: self stems baseLine dataVertices equals: {
 		(1 @ 0).
 		(3 @ 0) }
-]
-
-{ #category : 'tests' }
-MRStemPlotTest >> testBlankBaseFormatHidesTheBaseline [
-
-	| stems |
-	stems := self stems
-		         baseFormat: ' ';
-		         yourself.
-	self assert: stems baseLine isNil.
-	self assert: stems patches size equals: 6
 ]
 
 { #category : 'tests' }
@@ -140,7 +129,7 @@ MRStemPlotTest >> testHandlersAreKeptWhenTheStemsAreRebuilt [
 	stems := self stems.
 	clicked := nil.
 	stems whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
-	stems lineFormat: '--'.
+	stems lineStyleDashed.
 	BlEvent fireEvent: BlClickEvent new target: stems markerLine second.
 	self assert: clicked identicalTo: stems markerLine second
 ]
@@ -155,6 +144,17 @@ MRStemPlotTest >> testHeadsAloneAreLocatedFromZero [
 		equals: {
 			(0 @ 5).
 			(1 @ 6) }
+]
+
+{ #category : 'tests' }
+MRStemPlotTest >> testHideBaseLineHidesTheBaseline [
+
+	| stems |
+	stems := self stems
+		         hideBaseLine;
+		         yourself.
+	self assert: stems baseLine isNil.
+	self assert: stems patches size equals: 6
 ]
 
 { #category : 'tests' }
@@ -218,11 +218,11 @@ MRStemPlotTest >> testLineColorColorsTheStemsAndTheMarkers [
 ]
 
 { #category : 'tests' }
-MRStemPlotTest >> testLineFormatStylesTheStems [
+MRStemPlotTest >> testLineStyleStylesTheStems [
 
-	self deny: (self stems
-		 lineFormat: '--';
-		 yourself) stemLines first border style dashArray isEmpty
+	self denyEmpty: (self stems
+		 lineStyleDashed;
+		 yourself) stemLines first border style dashArray
 ]
 
 { #category : 'tests - errors' }
@@ -253,14 +253,23 @@ MRStemPlotTest >> testMarkerFaceColorTransparentMakesHollowMarkers [
 	self assert: marker border paint color equals: (MRPalette default colorAt: 1)
 ]
 
+{ #category : 'tests - errors' }
+MRStemPlotTest >> testMarkerGivenAsAStringRaisesError [
+
+	self
+		should: [ self stems marker: 'D' ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A marker must be an MRMarker, such as MRMarker circle' ]
+]
+
 { #category : 'tests' }
-MRStemPlotTest >> testMarkerFormatGivesTheMarker [
+MRStemPlotTest >> testMarkerGivesTheMarker [
 
 	self
 		assert: (self stems
-			 markerFormat: 'D';
-			 yourself) markerLine first marker vertices size
-		equals: 4
+			 marker: MRMarker diamond;
+			 yourself) markerLine first marker
+		identicalTo: MRMarker diamond
 ]
 
 { #category : 'tests' }
@@ -325,12 +334,6 @@ MRStemPlotTest >> testStemsTakeNoColorOfTheCycle [
 	chart := MRChart new.
 	chart addPlotter: (MRStemPlot stem: #( 1 2 )).
 	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
-]
-
-{ #category : 'tests - errors' }
-MRStemPlotTest >> testUnknownFormatCharacterRaisesError [
-
-	self should: [ self stems lineFormat: 'q' ] raise: Error
 ]
 
 { #category : 'tests - errors' }
