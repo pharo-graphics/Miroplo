@@ -42,9 +42,12 @@ TMRDescribed classSide >> baseExamples [
 
 { #category : 'description' }
 TMRDescribed classSide >> defaultBaseExample [
-	"Answer the base example on which my parameters are shown, unless they name another one."
+	"Answer the base example on which my parameters are shown, unless they name another one: my first own base example, else the first one marked for me elsewhere."
 
-	^ self baseExamples ifEmpty: [ self error: self name , ' has no base example' ] ifNotEmpty: [ :examples | examples first ]
+	| examples |
+	examples := self baseExamples.
+	examples ifEmpty: [ self error: ('{1} has no base example' format: { self name }) ].
+	^ examples detect: [ :each | each methodClass = self class ] ifNone: [ examples first ]
 ]
 
 { #category : 'description' }

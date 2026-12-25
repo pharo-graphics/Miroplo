@@ -1,5 +1,5 @@
 "
-I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineStyle:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each.
+I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineStyle:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
 
 ## Examples
 
@@ -47,6 +47,46 @@ Class {
 	#package : 'Miroplo',
 	#tag : 'Plot'
 }
+
+{ #category : 'base examples' }
+MRLine class >> baseSine [
+	"A sine over one period, sampled at 25 points."
+
+	<baseExample>
+	^ MRLine x: (0 to: 2 * Float pi by: Float pi / 12) asArray y: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ])
+]
+
+{ #category : 'base examples' }
+MRLine class >> baseSineWithMarkers [
+	"The sine with a circle at each point."
+
+	<baseExample>
+	^ (MRLine x: (0 to: 2 * Float pi by: Float pi / 12) asArray y: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]))
+		marker: 'o';
+		yourself
+]
+
+{ #category : 'base examples' }
+MRLine class >> baseThreeCurves [
+	"Three curves in one chart, told apart by their color, line style and markers, with a legend."
+
+	<baseExample>
+	^ MRChart new
+		addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: (0 to: 2 by: 0.25) asArray)
+			label: 'linear';
+			yourself);
+		addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: ((0 to: 2 by: 0.25) collect: [ :each | each squared ]))
+			label: 'quadratic';
+			lineStyle: #dashed;
+			yourself);
+		addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
+			label: 'cubic';
+			marker: '^';
+			yourself);
+		legend;
+		legendLocation: #upperLeft;
+		yourself
+]
 
 { #category : 'private - constants' }
 MRLine class >> defaultLineWidth [
@@ -222,6 +262,53 @@ MRLine class >> instanceSine [
 		  yourself
 ]
 
+{ #category : 'description' }
+MRLine class >> parametersOn: aBuilder [
+
+	(aBuilder choice: #lineStyle:)
+		choices: #( #solid #dashed #dotted #dashdot );
+		default: #solid;
+		help: 'Draw the line solid, with dashes, dots, or both.'.
+	(aBuilder number: #lineWidth:)
+		default: 1.5;
+		minimum: 0.5;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 1.5 4 );
+		help: 'Set the width of the line, in points.'.
+	(aBuilder color: #color:)
+		showing: { Color orange. Color gray };
+		help: 'Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart.'.
+	(aBuilder choice: #marker)
+		option: #none send: #hideMarkers;
+		option: 'o' send: #marker:;
+		option: 's' send: #marker:;
+		option: '^' send: #marker:;
+		default: #none;
+		help: 'Draw no marker, or a circle, a square or a triangle at each point.'.
+	(aBuilder number: #markerSize:)
+		default: 6;
+		minimum: 1;
+		maximum: 20;
+		step: 1;
+		showing: #( 6 12 );
+		baseExample: self class >> #baseSineWithMarkers;
+		help: 'Set the size of the markers, in points.'.
+	(aBuilder color: #markerFaceColor:)
+		showing: { Color white };
+		baseExample: self class >> #baseSineWithMarkers;
+		help: 'Fill the markers with another color than the line.'.
+	(aBuilder number: #markerEdgeWidth:)
+		default: 1;
+		minimum: 0;
+		maximum: 5;
+		step: 0.5;
+		showing: #( 1 3 );
+		baseExample: self class >> #baseSineWithMarkers;
+		help: 'Set the width of the edges of the markers, in points.'.
+	super parametersOn: aBuilder
+]
+
 { #category : 'private - demo' }
 MRLine class >> plotTypeSineOf: xValues [
 	"Answer the sine of the plot type demo at xValues, around 4."
@@ -236,7 +323,7 @@ MRLine class >> plotTypeX: aCount [
 	^ (0 to: aCount - 1) collect: [ :index | index * 10 / (aCount - 1.0) ]
 ]
 
-{ #category : 'format' }
+{ #category : 'private - format' }
 MRLine class >> readFormatPartFrom: aStream into: aDictionary [
 
 	| char |
@@ -258,6 +345,7 @@ MRLine class >> swatchExtent [
 
 { #category : 'instance creation' }
 MRLine class >> x: aCollectionOfNumbers y: anotherCollectionOfNumbers [
+	"Answer a line through the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size."
 
 	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new
@@ -265,7 +353,7 @@ MRLine class >> x: aCollectionOfNumbers y: anotherCollectionOfNumbers [
 		  yourself
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> color: aColor [
 	"Set the color of my line and, by default, of my markers."
 
@@ -305,6 +393,14 @@ MRLine >> format: aString [
 	self refresh
 ]
 
+{ #category : 'options' }
+MRLine >> hideMarkers [
+	"Draw no marker at my points, the default."
+
+	marker := nil.
+	self refresh
+]
+
 { #category : 'initialization' }
 MRLine >> initialize [
 
@@ -339,13 +435,13 @@ MRLine >> lineColor [
 	^ self colorOf: (color ifNil: [ defaultColors first ])
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - results' }
 MRLine >> linePatch [
 
 	^ linePatch
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> lineStyle: aSymbolOrString [
 	"Set my line style: #solid, #dashed, #dashdot, #dotted or #none, or a string ('-', '--', '-.', ':', 'None', ...)."
 
@@ -353,7 +449,7 @@ MRLine >> lineStyle: aSymbolOrString [
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> lineWidth: aNumber [
 	"Set the width of my line, in points."
 
@@ -361,22 +457,24 @@ MRLine >> lineWidth: aNumber [
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> marker: aMarkerSpec [
-	"Set the marker drawn at each point, as `MRMarker class>>on:` accepts it ('o', 's', '^', ...); nil draws none."
+	"Set the marker drawn at each point, as `MRMarker class>>on:` accepts it ('o', 's', '^', ...). hideMarkers removes them."
 
-	marker := aMarkerSpec ifNotNil: [ MRMarker on: aMarkerSpec ].
+	aMarkerSpec ifNil: [ ^ self error: 'A marker cannot be nil: send hideMarkers to draw none' ].
+	marker := MRMarker on: aMarkerSpec.
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> markerEdgeColor: aColor [
+	"Set the color of the edges of my markers; by default it is the color of my line."
 
 	markerEdgeColor := aColor.
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> markerEdgeWidth: aNumber [
 	"Set the width of the edges of my markers, in points."
 
@@ -384,20 +482,21 @@ MRLine >> markerEdgeWidth: aNumber [
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> markerFaceColor: aColor [
+	"Set the fill color of my markers; by default it is the color of my line."
 
 	markerFaceColor := aColor.
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - results' }
 MRLine >> markerPatches [
 
 	^ markerPatches
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - style' }
 MRLine >> markerSize: aNumber [
 	"Set the size of my markers, in points."
 
@@ -481,7 +580,7 @@ MRLine >> newSwatch [
 	^ swatch
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - results' }
 MRLine >> points [
 
 	^ points

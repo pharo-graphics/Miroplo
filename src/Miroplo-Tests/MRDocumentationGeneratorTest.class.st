@@ -73,6 +73,7 @@ MRDocumentationGeneratorTest >> testEveryParameterHasValuesToShow [
 		MRBarPlot.
 		MRBarSeries.
 		MRHistogram.
+		MRLine.
 		MRChart } do: [ :class | class parameters do: [ :each | self denyEmpty: each shownValues ] ]
 ]
 
@@ -186,6 +187,12 @@ MRDocumentationGeneratorTest >> testPublicMethodsOfTheDocumentedClassesHaveAComm
 MRDocumentationGeneratorTest >> testTheHistogramHasItsPage [
 
 	self assert: (MRDocumentationGenerator new index includesSubstring: '[MRHistogram](MRHistogram.md)')
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testTheLineHasItsPage [
+
+	self assert: (MRDocumentationGenerator new index includesSubstring: '[MRLine](MRLine.md)')
 ]
 
 { #category : 'tests' }

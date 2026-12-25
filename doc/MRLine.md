@@ -1,0 +1,517 @@
+# MRLine
+
+I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineStyle:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
+
+## Examples
+
+```
+MRLine exampleSine.
+MRLine examplePlotType.
+MRLine exampleFormats
+```
+
+## Design Rationale
+
+- My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
+- A format string sets the same slots as the setters, so a setter sent afterwards wins over the format. A marker without a line style draws no line ('o' draws only circles). It gives no color: `color:` does, else I take the next color of the palette of my chart.
+- My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
+- Like all patches, mine are drawn above the grid.
+
+## Usage
+
+1. `MRLine class>>x:y:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
+2. My legend entry (`legendEntries`) is a short piece of my line with one marker in its middle.
+
+## Invariants and Assumptions
+
+- x and y have the same size (`x:y:` raises an error otherwise). Marker sizes are diameters in points, so a marker patch has an area of `markerSize squared`, as the `s` of `MRScatterPlot`.
+
+## Base examples
+
+### basePlotlyBasic
+
+Plotly Basic Line Plot: two traces over the same four x values.
+
+![basePlotlyBasic](images/MRLinePlotlyExamples-basePlotlyBasic.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	"type: 'scatter' with its default mode, lines: one MRLine per trace."
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		"Plotly names unnamed traces trace 0, trace 1..."
+		label: 'trace 0';
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 16 5 11 9 ))
+		label: 'trace 1';
+		yourself);
+	legend;
+	yourself.
+chart
+```
+
+### basePlotlyLabelledLines
+
+Plotly Labelling Lines with Annotations, partly: the main source for news from 2001 to 2013, the Internet line thicker. Missing: the annotations giving the name and the first value at the left end of each line and the last value at its right end, the markers at the ends, and the hidden y axis.
+
+![basePlotlyLabelledLines](images/MRLinePlotlyExamples-basePlotlyLabelledLines.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	"Plotly skips 2012 in its x values."
+	addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 74 82 80 74 73 72 74 70 70 66 66 69 ))
+		color: (Color r: 67 g: 67 b: 67 range: 255);
+		lineWidth: 2;
+		label: 'Television';
+		yourself);
+	addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 45 42 50 46 36 36 34 35 32 31 31 28 ))
+		color: (Color r: 115 g: 115 b: 115 range: 255);
+		lineWidth: 2;
+		label: 'Newspaper';
+		yourself);
+	addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 13 14 20 24 20 24 24 40 35 41 43 50 ))
+		"The line to look at: in blue and twice as wide."
+		color: (Color r: 49 g: 130 b: 189 range: 255);
+		lineWidth: 4;
+		label: 'Internet';
+		yourself);
+	addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 18 21 18 21 16 14 13 18 17 16 19 23 ))
+		color: (Color r: 189 g: 189 b: 189 range: 255);
+		lineWidth: 2;
+		label: 'Radio';
+		yourself);
+	title: 'Main Source for News';
+	legend;
+	yourself.
+chart
+```
+
+### basePlotlyLineAndScatter
+
+Plotly Line and Scatter Plot, with the names of Adding Names to Line and Scatter Plot: markers, lines, and both.
+
+![basePlotlyLineAndScatter](images/MRLinePlotlyExamples-basePlotlyLineAndScatter.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		"mode: 'markers': a marker and no line."
+		marker: 'o';
+		lineStyle: #none;
+		label: 'Scatter';
+		yourself);
+	"mode: 'lines': the default of a line."
+	addPlotter: ((MRLine x: #( 2 3 4 5 ) y: #( 16 5 11 9 ))
+		label: 'Lines';
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		"mode: 'lines+markers'."
+		marker: 'o';
+		label: 'Scatter + Lines';
+		yourself);
+	title: 'Line and Scatter Plot';
+	legend;
+	yourself.
+chart
+```
+
+### basePlotlyLineAndScatterStyling
+
+Plotly Line and Scatter Styling: the colors and sizes of the markers and the lines.
+
+![basePlotlyLineAndScatterStyling](images/MRLinePlotlyExamples-basePlotlyLineAndScatterStyling.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		marker: 'o';
+		lineStyle: #none;
+		"marker: { color: 'rgb(219, 64, 82)', size: 12 }."
+		color: (Color r: 219 g: 64 b: 82 range: 255);
+		markerSize: 12;
+		yourself);
+	addPlotter: ((MRLine x: #( 2 3 4 5 ) y: #( 16 5 11 9 ))
+		"line: { color: 'rgb(55, 128, 191)', width: 3 }."
+		color: (Color r: 55 g: 128 b: 191 range: 255);
+		lineWidth: 3;
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		marker: 'o';
+		"The marker and the line in rgb(128, 0, 128), markers of 8, a line of 1."
+		color: (Color r: 128 g: 0 b: 128 range: 255);
+		markerSize: 8;
+		lineWidth: 1;
+		yourself);
+	yourself.
+chart
+```
+
+### basePlotlyLineDash
+
+Plotly Line Dash: four lines of width 4, solid, dash-dotted, solid and dotted, in fixed axis ranges.
+
+![basePlotlyLineDash](images/MRLinePlotlyExamples-basePlotlyLineDash.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 1 3 2 3 1 ))
+		"dash: 'solid'."
+		lineStyle: #solid;
+		lineWidth: 4;
+		label: 'Solid';
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 6 8 7 8 6 ))
+		"dash: 'dashdot'."
+		lineStyle: #dashdot;
+		lineWidth: 4;
+		label: 'dashdot';
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 11 13 12 13 11 ))
+		lineStyle: #solid;
+		lineWidth: 4;
+		label: 'Solid';
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 16 18 17 18 16 ))
+		"dash: 'dot'."
+		lineStyle: #dotted;
+		lineWidth: 4;
+		label: 'dot';
+		yourself);
+	"xaxis range [0.75, 5.25] and yaxis range [0, 18.5], autorange false."
+	xLimits: #( 0.75 5.25 );
+	yLimits: #( 0 18.5 );
+	legend;
+	yourself.
+chart
+```
+
+### basePlotlyStyledTemperatures
+
+Plotly (Python) Style Line Plots: the average high and low temperatures in New York in 2014, 2007 and 2000, a year per line style.
+
+![basePlotlyStyledTemperatures](images/MRLinePlotlyExamples-basePlotlyStyledTemperatures.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	"2014: solid lines, firebrick for the highs and royalblue for the lows, all of width 4."
+	addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 28.8 28.5 37.0 56.8 69.7 79.7 78.5 77.8 74.1 62.6 45.3 39.9 ))
+		color: (Color r: 178 g: 34 b: 34 range: 255);
+		lineWidth: 4;
+		label: 'High 2014';
+		yourself);
+	addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 12.7 14.3 18.6 35.5 49.9 58.0 60.0 58.6 51.7 45.2 32.2 29.1 ))
+		color: (Color r: 65 g: 105 b: 225 range: 255);
+		lineWidth: 4;
+		label: 'Low 2014';
+		yourself);
+	"2007: dash='dash'."
+	addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 36.5 26.6 43.6 52.3 71.5 81.4 80.5 82.2 76.0 67.3 46.1 35.0 ))
+		color: (Color r: 178 g: 34 b: 34 range: 255);
+		lineWidth: 4;
+		lineStyle: #dashed;
+		label: 'High 2007';
+		yourself);
+	addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 23.6 14.0 27.0 36.8 47.6 57.7 58.9 61.2 53.3 48.5 31.0 23.6 ))
+		color: (Color r: 65 g: 105 b: 225 range: 255);
+		lineWidth: 4;
+		lineStyle: #dashed;
+		label: 'Low 2007';
+		yourself);
+	"2000: dash='dot'."
+	addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 32.5 37.6 49.9 53.0 69.1 75.4 76.5 76.6 70.7 60.6 45.1 29.3 ))
+		color: (Color r: 178 g: 34 b: 34 range: 255);
+		lineWidth: 4;
+		lineStyle: #dotted;
+		label: 'High 2000';
+		yourself);
+	addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 13.8 22.3 32.5 37.2 49.9 56.1 57.7 58.3 51.2 42.8 31.6 15.9 ))
+		color: (Color r: 65 g: 105 b: 225 range: 255);
+		lineWidth: 4;
+		lineStyle: #dotted;
+		label: 'Low 2000';
+		yourself);
+	"The months are the x values, named by the tick labels; Plotly turns them when they do not fit."
+	xTicks: (1 to: 12) asArray labels: #( 'January' 'February' 'March' 'April' 'May' 'June' 'July' 'August' 'September' 'October' 'November' 'December' );
+	xTickLabelAngle: 45;
+	title: 'Average High and Low Temperatures in New York';
+	xLabel: 'Month';
+	yLabel: 'Temperature (degrees F)';
+	legend;
+	yourself.
+chart
+```
+
+### basePlotlyStylingLinePlot
+
+Plotly Styling Line Plot: a thick red line and a thin blue one.
+
+![basePlotlyStylingLinePlot](images/MRLinePlotlyExamples-basePlotlyStylingLinePlot.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		"line: { color: 'rgb(219, 64, 82)', width: 3 }."
+		color: (Color r: 219 g: 64 b: 82 range: 255);
+		lineWidth: 3;
+		label: 'Red';
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		"line: { color: 'rgb(55, 128, 191)', width: 1 }."
+		color: (Color r: 55 g: 128 b: 191 range: 255);
+		lineWidth: 1;
+		label: 'Blue';
+		yourself);
+	legend;
+	yourself.
+chart
+```
+
+### basePlotlyTitles
+
+Plotly Graph and Axes Titles: the three traces of Line and Scatter Plot under a title and axis titles.
+
+![basePlotlyTitles](images/MRLinePlotlyExamples-basePlotlyTitles.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		marker: 'o';
+		lineStyle: #none;
+		label: 'Scatter';
+		yourself);
+	addPlotter: ((MRLine x: #( 2 3 4 5 ) y: #( 16 5 11 9 ))
+		label: 'Lines';
+		yourself);
+	addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		marker: 'o';
+		label: 'Scatter and Lines';
+		yourself);
+	"layout title, xaxis title and yaxis title."
+	title: 'Title of the Graph';
+	xLabel: 'x-axis title';
+	yLabel: 'y-axis title';
+	legend;
+	yourself.
+chart
+```
+
+### baseSine
+
+A sine over one period, sampled at 25 points.
+
+![baseSine](images/MRLine-baseSine.png)
+
+```smalltalk
+| plot chart |
+plot := MRLine x: (0 to: 2 * Float pi by: Float pi / 12) asArray y: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]).
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseSineWithMarkers
+
+The sine with a circle at each point.
+
+![baseSineWithMarkers](images/MRLine-baseSineWithMarkers.png)
+
+```smalltalk
+| plot chart |
+plot := (MRLine x: (0 to: 2 * Float pi by: Float pi / 12) asArray y: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]))
+	marker: 'o';
+	yourself.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseThreeCurves
+
+Three curves in one chart, told apart by their color, line style and markers, with a legend.
+
+![baseThreeCurves](images/MRLine-baseThreeCurves.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: (0 to: 2 by: 0.25) asArray)
+		label: 'linear';
+		yourself);
+	addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: ((0 to: 2 by: 0.25) collect: [ :each | each squared ]))
+		label: 'quadratic';
+		lineStyle: #dashed;
+		yourself);
+	addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
+		label: 'cubic';
+		marker: '^';
+		yourself);
+	legend;
+	legendLocation: #upperLeft;
+	yourself.
+chart
+```
+
+## Parameters of MRLine
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Line style | `lineStyle:` | `#solid` | Draw the line solid, with dashes, dots, or both. |
+| Line width | `lineWidth:` | `1.5` | Set the width of the line, in points. |
+| Color | `color:` | `-` | Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart. |
+| Marker | `hideMarkers, marker:` | `#none` | Draw no marker, or a circle, a square or a triangle at each point. |
+| Marker size | `markerSize:` | `6` | Set the size of the markers, in points. |
+| Marker face color | `markerFaceColor:` | `-` | Fill the markers with another color than the line. |
+| Marker edge width | `markerEdgeWidth:` | `1` | Set the width of the edges of the markers, in points. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Line style
+
+Draw the line solid, with dashes, dots, or both. Shown on `baseSine`.
+
+| `lineStyle: #solid` | `lineStyle: #dashed` | `lineStyle: #dotted` | `lineStyle: #dashdot` |
+| --- | --- | --- | --- |
+| ![solid](images/MRLine-lineStyle-solid.png) | ![dashed](images/MRLine-lineStyle-dashed.png) | ![dotted](images/MRLine-lineStyle-dotted.png) | ![dashdot](images/MRLine-lineStyle-dashdot.png) |
+
+### Line width
+
+Set the width of the line, in points. Shown on `baseSine`.
+
+| `lineWidth: 1.5` | `lineWidth: 4` |
+| --- | --- |
+| ![1.5](images/MRLine-lineWidth-1.5.png) | ![4](images/MRLine-lineWidth-4.png) |
+
+### Color
+
+Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart. Shown on `baseSine`.
+
+| `color: Color orange` | `color: Color gray` |
+| --- | --- |
+| ![orange](images/MRLine-color-orange.png) | ![gray](images/MRLine-color-gray.png) |
+
+### Marker
+
+Draw no marker, or a circle, a square or a triangle at each point. Shown on `baseSine`.
+
+| `hideMarkers` | `marker: 'o'` | `marker: 's'` | `marker: '^'` |
+| --- | --- | --- | --- |
+| ![none](images/MRLine-marker-none.png) | ![o](images/MRLine-marker-o.png) | ![s](images/MRLine-marker-s.png) | ![char94](images/MRLine-marker-char94.png) |
+
+### Marker size
+
+Set the size of the markers, in points. Shown on `baseSineWithMarkers`.
+
+| `markerSize: 6` | `markerSize: 12` |
+| --- | --- |
+| ![6](images/MRLine-markerSize-6.png) | ![12](images/MRLine-markerSize-12.png) |
+
+### Marker face color
+
+Fill the markers with another color than the line. Shown on `baseSineWithMarkers`.
+
+| `markerFaceColor: Color white` |
+| --- |
+| ![white](images/MRLine-markerFaceColor-white.png) |
+
+### Marker edge width
+
+Set the width of the edges of the markers, in points. Shown on `baseSineWithMarkers`.
+
+| `markerEdgeWidth: 1` | `markerEdgeWidth: 3` |
+| --- | --- |
+| ![1](images/MRLine-markerEdgeWidth-1.png) | ![3](images/MRLine-markerEdgeWidth-3.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseSine`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRLine-alpha-0.4.png) | ![1](images/MRLine-alpha-1.png) |
+
+## API
+
+### format (class side)
+
+- `formatPartsOf: aString`: Answer the parts of the format string aString, as a dictionary with the keys #marker and #lineStyle.
+
+### instance creation (class side)
+
+- `x: aCollectionOfNumbers y: anotherCollectionOfNumbers`: Answer a line through the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size.
+
+### accessing - format
+
+- `format: aString`: Set my marker and line style from a format string '[marker][line]', in any order ('o-', '--', '^:', 'D'). A marker without a line style draws no line. Setters sent afterwards win.
+
+### accessing - results
+
+- `linePatch`
+- `markerPatches`
+- `points`
+
+### accessing - style
+
+- `color: aColor`: Set the color of my line and, by default, of my markers.
+- `lineStyle: aSymbolOrString`: Set my line style: #solid, #dashed, #dashdot, #dotted or #none, or a string ('-', '--', '-.', ':', 'None', ...).
+- `lineWidth: aNumber`: Set the width of my line, in points.
+- `marker: aMarkerSpec`: Set the marker drawn at each point, as `MRMarker class>>on:` accepts it ('o', 's', '^', ...). hideMarkers removes them.
+- `markerEdgeColor: aColor`: Set the color of the edges of my markers; by default it is the color of my line.
+- `markerEdgeWidth: aNumber`: Set the width of the edges of my markers, in points.
+- `markerFaceColor: aColor`: Set the fill color of my markers; by default it is the color of my line.
+- `markerSize: aNumber`: Set the size of my markers, in points.
+
+### axes
+
+- `legendEntries`: Answer my label with a short piece of my line, with one marker in its middle.
+
+### options
+
+- `hideMarkers`: Draw no marker at my points, the default.
+
+## API inherited from MRPlotter
+
+### testing (class side)
+
+- `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
+
+### accessing
+
+- `alpha`: Answer the opacity of my patches, from 0 to 1.
+- `annotations`: Answer the elements I show over my patches, such as the labels of bars, placed by the plot area after them.
+- `chart`
+- `chart: aChart`
+- `patches`: Answer the patches I currently draw.
+
+### accessing - style
+
+- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
+
+### axes
+
+- `allPatches`: Answer all my patches, as a flat collection.
+- `colorCount`: Answer how many colors of the palette of my chart I take.
+- `defaultColors: aCollectionOfColors`: Set the colors my chart gives me from its palette, one per color I need (colorCount).
+- `invertedAxes`: Answer the axes (#x, #y) I turn around: their values go down to the left or to the top, unless the limits of my chart are given.
+- `legendEntries`: Answer my legend entries: associations from a label to a swatch element.
+- `logAxes`: Answer the axes (#x, #y) I put on a log scale.
+- `managedTicksOn: anAxis`: Answer the ticks I place on anAxis, as location -> label associations, or nil to let my chart choose them.
+- `palette`: Answer the palette of my chart, or the default one while I am in no chart.
+- `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
+- `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
+- `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
+
+### interaction
+
+- `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### testing
+
+- `isBelowGrid`: Answer whether the grid of my chart is drawn over my patches. By default it is not: the grid stays behind the plot.
+- `isChart`: Answer false: I am a plotter, drawn inside a chart.

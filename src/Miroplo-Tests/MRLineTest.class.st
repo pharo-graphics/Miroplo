@@ -184,6 +184,19 @@ MRLineTest >> testFormatWithMarkerAndLine [
 	self assert: line markerPatches size equals: 3
 ]
 
+{ #category : 'tests' }
+MRLineTest >> testHideMarkersRemovesTheMarkers [
+
+	| line |
+	line := (MRLine x: #( 1 2 3 ) y: #( 4 5 6 ))
+		        marker: 'o';
+		        hideMarkers;
+		        yourself.
+	line compute.
+	self assertEmpty: line markerPatches.
+	self assert: line patches size equals: 1
+]
+
 { #category : 'tests - instances' }
 MRLineTest >> testInstanceQuadraticSquaresDrawsOnlySquares [
 
@@ -299,6 +312,15 @@ MRLineTest >> testMarkersTakeTheColorOfTheLine [
 		           yourself) markerPatches first.
 	self assert: marker background paint color equals: Color green.
 	self assert: marker border paint color equals: Color green
+]
+
+{ #category : 'tests - errors' }
+MRLineTest >> testNilMarkerRaisesError [
+
+	self
+		should: [ (MRLine x: #( 1 2 ) y: #( 3 4 )) marker: nil ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A marker cannot be nil: send hideMarkers to draw none' ]
 ]
 
 { #category : 'tests' }

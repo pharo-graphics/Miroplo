@@ -116,12 +116,28 @@ MRParameterTest >> testCodeOfAnOptionIsItsMessage [
 ]
 
 { #category : 'tests' }
+MRParameterTest >> testDefaultBaseExampleIsOneOfTheClassItself [
+
+	self assert: MRLine defaultBaseExample selector equals: #baseSine.
+	self assert: MRLine defaultBaseExample methodClass equals: MRLine class
+]
+
+{ #category : 'tests' }
 MRParameterTest >> testDefaultValue [
 
 	| width |
 	width := self parameterNamed: #width: of: MRBarPlot.
 	self assert: (width isDefault: 0.8).
 	self deny: (width isDefault: 0.5)
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testFileNameOfAValueWithoutLettersNamesItsCharacters [
+
+	| parameter |
+	parameter := self parameterNamed: #marker of: MRLine.
+	self assert: (parameter fileNameOf: '^') equals: 'char94'.
+	self assert: (parameter fileNameOf: 'o') equals: 'o'
 ]
 
 { #category : 'tests' }
@@ -154,6 +170,44 @@ MRParameterTest >> testLegendLocationParameterMovesTheLegend [
 	chart := MRChart new.
 	(self parameterNamed: #legendLocation: of: MRChart) applyValue: #lowerLeft to: chart.
 	self assert: chart legendLocation equals: #lowerLeft
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testLineDescribesItsStyleAndMarkers [
+
+	self
+		assertCollection: (MRLine parameters collect: [ :each | each name ])
+		includesAll: #( #lineStyle: #lineWidth: #color: #marker #markerSize: #markerFaceColor: #markerEdgeWidth: #alpha: )
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testLineHasBaseExamples [
+
+	self
+		assertCollection: (MRLine baseExamples collect: [ :each | each selector ])
+		includesAll: #( #baseSine #baseSineWithMarkers #baseThreeCurves )
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testMarkerParameterGivesTheMarker [
+
+	| line |
+	line := MRLine x: #( 1 2 3 ) y: #( 4 5 6 ).
+	(self parameterNamed: #marker of: MRLine) applyValue: 's' to: line.
+	line compute.
+	self assert: line markerPatches size equals: 3
+]
+
+{ #category : 'tests' }
+MRParameterTest >> testMarkerParameterNoneHidesTheMarkers [
+
+	| line |
+	line := (MRLine x: #( 1 2 3 ) y: #( 4 5 6 ))
+		        marker: 'o';
+		        yourself.
+	(self parameterNamed: #marker of: MRLine) applyValue: #none to: line.
+	line compute.
+	self assertEmpty: line markerPatches
 ]
 
 { #category : 'tests' }

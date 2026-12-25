@@ -159,6 +159,7 @@ MRDocumentationGenerator >> initialize [
 	describedClasses := {
 		                    MRBarPlot.
 		                    MRHistogram.
+		                    MRLine.
 		                    MRChart }
 ]
 
