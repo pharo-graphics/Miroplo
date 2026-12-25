@@ -560,11 +560,24 @@ MRHistogramTest >> testInstancesOfTheMultiHistDemosShareTheirDatasets [
 { #category : 'tests - styles' }
 MRHistogramTest >> testLineStyleDashesTheBorder [
 
-	self assert: (MRHistogram new
+	self denyEmpty: (MRHistogram new
 		 xValues: #( 1 );
 		 edgeColor: Color red;
-		 lineStyle: #dashed;
-		 yourself) patches first border style dashArray isNotEmpty
+		 lineStyleDashed;
+		 yourself) patches first border style dashArray
+]
+
+{ #category : 'tests - styles' }
+MRHistogramTest >> testLineStylesGiveOneStylePerDataset [
+
+	| histogram |
+	histogram := (MRHistogram xValues: #( #( 1 2 ) #( 1 2 ) ))
+		             edgeColor: Color red;
+		             displayedAsOutlines;
+		             lineStyles: #( #solid #dashed );
+		             yourself.
+	self assertEmpty: histogram patches first first border style dashArray.
+	self denyEmpty: histogram patches last first border style dashArray
 ]
 
 { #category : 'tests - normalization' }

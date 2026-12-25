@@ -132,6 +132,12 @@ MRParameterTest >> testDefaultValue [
 ]
 
 { #category : 'tests' }
+MRParameterTest >> testFileNameOfANamedMarkerIsItsName [
+
+	self assert: ((self parameterNamed: #marker of: MRLine) fileNameOf: MRMarker triangleUp) equals: 'triangleUp'
+]
+
+{ #category : 'tests' }
 MRParameterTest >> testFileNameOfAValueWithoutLettersNamesItsCharacters [
 
 	| parameter |
@@ -177,7 +183,7 @@ MRParameterTest >> testLineDescribesItsStyleAndMarkers [
 
 	self
 		assertCollection: (MRLine parameters collect: [ :each | each name ])
-		includesAll: #( #lineStyle: #lineWidth: #color: #marker #markerSize: #markerFaceColor: #markerEdgeWidth: #alpha: )
+		includesAll: #( #lineStyle #lineWidth: #color: #marker #markerSize: #markerFaceColor: #markerEdgeWidth: #alpha: )
 ]
 
 { #category : 'tests' }

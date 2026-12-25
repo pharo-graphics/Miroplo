@@ -1,6 +1,6 @@
 # MRLine
 
-I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineStyle:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
+I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. The line style is chosen by a message (`lineStyleSolid`, `lineStyleDashed`, `lineStyleDotted`, `lineStyleDashdot`, see `TMRLineStyled`), and `hideLine` draws only the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
 
 ## Examples
 
@@ -99,7 +99,7 @@ chart := MRChart new
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 		"mode: 'markers': a marker and no line."
 		marker: MRMarker circle;
-		lineStyle: #none;
+		hideLine;
 		label: 'Scatter';
 		yourself);
 	"mode: 'lines': the default of a line."
@@ -128,7 +128,8 @@ Plotly Line and Scatter Styling: the colors and sizes of the markers and the lin
 chart := MRChart new
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 		marker: MRMarker circle;
-		lineStyle: #none;
+		"mode: 'markers': a marker and no line."
+		hideLine;
 		"marker: { color: 'rgb(219, 64, 82)', size: 12 }."
 		color: (Color r: 219 g: 64 b: 82 range: 255);
 		markerSize: 12;
@@ -160,24 +161,24 @@ Plotly Line Dash: four lines of width 4, solid, dash-dotted, solid and dotted, i
 chart := MRChart new
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 1 3 2 3 1 ))
 		"dash: 'solid'."
-		lineStyle: #solid;
+		lineStyleSolid;
 		lineWidth: 4;
 		label: 'Solid';
 		yourself);
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 6 8 7 8 6 ))
 		"dash: 'dashdot'."
-		lineStyle: #dashdot;
+		lineStyleDashdot;
 		lineWidth: 4;
 		label: 'dashdot';
 		yourself);
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 11 13 12 13 11 ))
-		lineStyle: #solid;
+		lineStyleSolid;
 		lineWidth: 4;
 		label: 'Solid';
 		yourself);
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 16 18 17 18 16 ))
 		"dash: 'dot'."
-		lineStyle: #dotted;
+		lineStyleDotted;
 		lineWidth: 4;
 		label: 'dot';
 		yourself);
@@ -213,26 +214,26 @@ chart := MRChart new
 	addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 36.5 26.6 43.6 52.3 71.5 81.4 80.5 82.2 76.0 67.3 46.1 35.0 ))
 		color: (Color r: 178 g: 34 b: 34 range: 255);
 		lineWidth: 4;
-		lineStyle: #dashed;
+		lineStyleDashed;
 		label: 'High 2007';
 		yourself);
 	addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 23.6 14.0 27.0 36.8 47.6 57.7 58.9 61.2 53.3 48.5 31.0 23.6 ))
 		color: (Color r: 65 g: 105 b: 225 range: 255);
 		lineWidth: 4;
-		lineStyle: #dashed;
+		lineStyleDashed;
 		label: 'Low 2007';
 		yourself);
 	"2000: dash='dot'."
 	addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 32.5 37.6 49.9 53.0 69.1 75.4 76.5 76.6 70.7 60.6 45.1 29.3 ))
 		color: (Color r: 178 g: 34 b: 34 range: 255);
 		lineWidth: 4;
-		lineStyle: #dotted;
+		lineStyleDotted;
 		label: 'High 2000';
 		yourself);
 	addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 13.8 22.3 32.5 37.2 49.9 56.1 57.7 58.3 51.2 42.8 31.6 15.9 ))
 		color: (Color r: 65 g: 105 b: 225 range: 255);
 		lineWidth: 4;
-		lineStyle: #dotted;
+		lineStyleDotted;
 		label: 'Low 2000';
 		yourself);
 	"The months are the x values, named by the tick labels; Plotly turns them when they do not fit."
@@ -283,7 +284,7 @@ Plotly Graph and Axes Titles: the three traces of Line and Scatter Plot under a 
 chart := MRChart new
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 		marker: MRMarker circle;
-		lineStyle: #none;
+		hideLine;
 		label: 'Scatter';
 		yourself);
 	addPlotter: ((MRLine xValues: #( 2 3 4 5 ) yValues: #( 16 5 11 9 ))
@@ -346,7 +347,7 @@ chart := MRChart new
 		yourself);
 	addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each squared ]))
 		label: 'quadratic';
-		lineStyle: #dashed;
+		lineStyleDashed;
 		yourself);
 	addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
 		label: 'cubic';
@@ -362,7 +363,7 @@ chart
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
-| Line style | `lineStyle:` | `#solid` | Draw the line solid, with dashes, dots, or both. |
+| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the line solid, with dashes, dots, or both. |
 | Line width | `lineWidth:` | `1.5` | Set the width of the line, in points. |
 | Color | `color:` | `-` | Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart. |
 | Marker | `hideMarkers, marker:` | `#none` | Draw no marker, or a circle, a square or a triangle at each point. |
@@ -375,7 +376,7 @@ chart
 
 Draw the line solid, with dashes, dots, or both. Shown on `baseSine`.
 
-| `lineStyle: #solid` | `lineStyle: #dashed` | `lineStyle: #dotted` | `lineStyle: #dashdot` |
+| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
 | --- | --- | --- | --- |
 | ![solid](images/MRLine-lineStyle-solid.png) | ![dashed](images/MRLine-lineStyle-dashed.png) | ![dotted](images/MRLine-lineStyle-dotted.png) | ![dashdot](images/MRLine-lineStyle-dashdot.png) |
 
@@ -401,7 +402,7 @@ Draw no marker, or a circle, a square or a triangle at each point. Shown on `bas
 
 | `hideMarkers` | `marker: MRMarker circle` | `marker: MRMarker square` | `marker: MRMarker triangleUp` |
 | --- | --- | --- | --- |
-| ![none](images/MRLine-marker-none.png) | ![MRMarkercircle](images/MRLine-marker-MRMarkercircle.png) | ![MRMarkersquare](images/MRLine-marker-MRMarkersquare.png) | ![MRMarkertriangleUp](images/MRLine-marker-MRMarkertriangleUp.png) |
+| ![none](images/MRLine-marker-none.png) | ![circle](images/MRLine-marker-circle.png) | ![square](images/MRLine-marker-square.png) | ![triangleUp](images/MRLine-marker-triangleUp.png) |
 
 ### Marker size
 
@@ -458,7 +459,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### accessing - style
 
 - `color: aColor`: Set the color of my line and, by default, of my markers.
-- `lineStyle: aSymbolOrString`: Set my line style: #solid, #dashed, #dashdot, #dotted or #none, or a string ('-', '--', '-.', ':', 'None', ...).
 - `lineWidth: aNumber`: Set the width of my line, in points.
 - `marker: aMarker`: Set the marker drawn at each point, such as MRMarker circle. hideMarkers removes them.
 - `markerEdgeColor: aColor`: Set the color of the edges of my markers; by default it is the color of my line.
@@ -472,6 +472,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### options
 
+- `hideLine`: Draw no line between the points, only the markers: Plotly's mode 'markers'.
 - `hideMarkers`: Draw no marker at my points, the default.
 
 ## API inherited from MRPlotter

@@ -1,5 +1,5 @@
 "
-I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineStyle:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
+I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. `format:` reads a format string such as 'o-' or '--'; the setters (`color:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. The line style is chosen by a message (`lineStyleSolid`, `lineStyleDashed`, `lineStyleDotted`, `lineStyleDashdot`, see `TMRLineStyled`), and `hideLine` draws only the markers. `MRLinePlotlyExamples` draws the line charts of the Plotly gallery with me.
 
 ## Examples
 
@@ -28,6 +28,8 @@ MRLine exampleFormats
 Class {
 	#name : 'MRLine',
 	#superclass : 'MRPlotter',
+	#traits : 'TMRLineStyled',
+	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
 		'x',
 		'y',
@@ -77,7 +79,7 @@ MRLine class >> baseThreeCurves [
 			yourself);
 		addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each squared ]))
 			label: 'quadratic';
-			lineStyle: #dashed;
+			lineStyleDashed;
 			yourself);
 		addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
 			label: 'cubic';
@@ -265,8 +267,11 @@ MRLine class >> instanceSine [
 { #category : 'description' }
 MRLine class >> parametersOn: aBuilder [
 
-	(aBuilder choice: #lineStyle:)
-		choices: #( #solid #dashed #dotted #dashdot );
+	(aBuilder choice: #lineStyle)
+		option: #solid send: #lineStyleSolid;
+		option: #dashed send: #lineStyleDashed;
+		option: #dotted send: #lineStyleDotted;
+		option: #dashdot send: #lineStyleDashdot;
 		default: #solid;
 		help: 'Draw the line solid, with dashes, dots, or both.'.
 	(aBuilder number: #lineWidth:)
@@ -397,6 +402,13 @@ MRLine >> format: aString [
 ]
 
 { #category : 'options' }
+MRLine >> hideLine [
+	"Draw no line between the points, only the markers: Plotly's mode 'markers'."
+
+	self setLineStyle: #none
+]
+
+{ #category : 'options' }
 MRLine >> hideMarkers [
 	"Draw no marker at my points, the default."
 
@@ -442,14 +454,6 @@ MRLine >> lineColor [
 MRLine >> linePatch [
 
 	^ linePatch
-]
-
-{ #category : 'accessing - style' }
-MRLine >> lineStyle: aSymbolOrString [
-	"Set my line style: #solid, #dashed, #dashdot, #dotted or #none, or a string ('-', '--', '-.', ':', 'None', ...)."
-
-	lineStyle := self class lineStyleOf: aSymbolOrString.
-	self refresh
 ]
 
 { #category : 'accessing - style' }
@@ -588,6 +592,13 @@ MRLine >> newSwatch [
 MRLine >> points [
 
 	^ points
+]
+
+{ #category : 'private - style' }
+MRLine >> setLineStyle: aSymbol [
+
+	lineStyle := aSymbol.
+	self refresh
 ]
 
 { #category : 'initialization' }

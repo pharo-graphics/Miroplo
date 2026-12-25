@@ -59,7 +59,7 @@ MRLineTest >> testDashesGrowWithTheLineWidth [
 
 	self
 		assert: (self line
-			 lineStyle: #dashed;
+			 lineStyleDashed;
 			 lineWidth: 2;
 			 yourself) linePatch border style dashArray
 		equals: {
@@ -185,6 +185,18 @@ MRLineTest >> testFormatWithMarkerAndLine [
 ]
 
 { #category : 'tests' }
+MRLineTest >> testHideLineDrawsOnlyTheMarkers [
+
+	| line |
+	line := self line
+		        marker: MRMarker circle;
+		        hideLine;
+		        yourself.
+	self assert: line linePatch isNil.
+	self assert: line markerPatches size equals: 3
+]
+
+{ #category : 'tests' }
 MRLineTest >> testHideMarkersRemovesTheMarkers [
 
 	| line |
@@ -226,27 +238,25 @@ MRLineTest >> testLinePatchGoesThroughThePoints [
 ]
 
 { #category : 'tests' }
-MRLineTest >> testLineStyleAcceptsStrings [
+MRLineTest >> testLineStyleDottedDotsTheLine [
 
-	| dashed |
-	dashed := self line
-		          lineStyle: '--';
-		          yourself.
-	self assert: dashed linePatch border style dashArray equals: (self line
-		 lineStyle: #dashed;
-		 yourself) linePatch border style dashArray
+	self
+		assert: (self line
+			 lineStyleDotted;
+			 lineWidth: 1;
+			 yourself) linePatch border style dashArray
+		equals: {
+			(1 * self ppp).
+			(1.65 * self ppp) }
 ]
 
 { #category : 'tests' }
-MRLineTest >> testLineStyleNoneDrawsOnlyTheMarkers [
+MRLineTest >> testLineStyleSolidAfterDashedDrawsAPlainLine [
 
-	| line |
-	line := self line
-		        marker: MRMarker circle;
-		        lineStyle: #none;
-		        yourself.
-	self assert: line linePatch isNil.
-	self assert: line markerPatches size equals: 3
+	self assertEmpty: (self line
+			 lineStyleDashed;
+			 lineStyleSolid;
+			 yourself) linePatch border style dashArray
 ]
 
 { #category : 'tests' }
@@ -368,12 +378,6 @@ MRLineTest >> testSolidLineHasNoDashes [
 MRLineTest >> testUnknownFormatCharacterRaisesError [
 
 	self should: [ self line format: '-z' ] raise: Error
-]
-
-{ #category : 'tests - errors' }
-MRLineTest >> testUnknownLineStyleRaisesError [
-
-	self should: [ self line lineStyle: #wavy ] raise: Error
 ]
 
 { #category : 'tests - errors' }

@@ -35,6 +35,8 @@ MRStairs exampleInteraction
 Class {
 	#name : 'MRStairs',
 	#superclass : 'MRPlotter',
+	#traits : 'TMRLineStyled',
+	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
 		'values',
 		'edges',
@@ -378,14 +380,6 @@ MRStairs >> legendEntries [
 ]
 
 { #category : 'accessing' }
-MRStairs >> lineStyle: aSymbolOrString [
-	"Set the line style of the outline: #solid, #dashed, #dashdot, #dotted, or a string such as '--'."
-
-	lineStyle := self class lineStyleOf: aSymbolOrString.
-	self refresh
-]
-
-{ #category : 'accessing' }
 MRStairs >> lineWidth: aNumberOfPointsOrNil [
 	"Set the width of the outline in points; nil, the default, gives 1 point when I am not filled and no outline when I am."
 
@@ -456,6 +450,13 @@ MRStairs >> paint: anElement [
 		 ifFalse: [ Color transparent ]).
 	self outlineWidth isZero ifTrue: [ ^ self ].
 	anElement border: (self strokeColor: (self paintOf: self outlineColor) width: self outlineWidth style: lineStyle)
+]
+
+{ #category : 'private - style' }
+MRStairs >> setLineStyle: aSymbol [
+
+	lineStyle := aSymbol.
+	self refresh
 ]
 
 { #category : 'axes' }

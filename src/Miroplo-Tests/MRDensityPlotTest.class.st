@@ -237,7 +237,7 @@ MRDensityPlotTest >> testLineWidthAndStyle [
 	plot := self newPlot.
 	plot
 		lineWidth: 3;
-		lineStyle: '--'.
+		lineStyleDashed.
 	border := (self curvesOf: plot) first border.
 	self assert: border width equals: 3 * MRPlotter pixelsPerPoint.
 	self deny: border style dashArray isEmpty
@@ -276,18 +276,6 @@ MRDensityPlotTest >> testPoints [
 	plot := self newPlot.
 	plot points: 50.
 	self assert: (self curvesOf: plot) first dataVertices size equals: 50
-]
-
-{ #category : 'tests - errors' }
-MRDensityPlotTest >> testUnknownLineStyleRaisesError [
-
-	| plot |
-	plot := self newPlot.
-	self
-		should: [ plot lineStyle: 'wavy' ]
-		raise: Error
-		whoseDescriptionIncludes: 'Unknown line style'
-		description: 'the line style is unknown'
 ]
 
 { #category : 'tests - errors' }

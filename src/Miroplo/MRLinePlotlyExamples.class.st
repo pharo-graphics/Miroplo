@@ -19,7 +19,7 @@ MRLinePlotlyExamples exampleLabelledLines
 - Each example builds its chart with a `basePlotly…` method, then its figure (`MRFigure`). The `basePlotly…` methods are marked `<baseExampleOf: #MRLine>`: they are listed among the base examples of `MRLine`, in the studio (`MRStudioPresenter`) next to `MRLine class>>baseSine`. A Plotly trace is one `MRLine`, so they answer a chart holding one line per trace, and name their classes, since the studio copies their body as code.
 - The data are Plotly's literal arrays. Plotly names unnamed traces `trace 0`, `trace 1`…: the examples give these names with `label:`.
 - When Miroplo cannot yet draw everything Plotly shows, the example draws what it can and its comment says what is missing: the list of what remains to do.
-- Plotly's `mode` 'lines' is the default of a line, 'markers' is `marker:` with `lineStyle: #none`, 'lines+markers' is `marker:`; `line.dash` 'dash', 'dot' and 'dashdot' are `lineStyle:` #dashed, #dotted and #dashdot; `line.width`, `marker.size` and the colors are `lineWidth:`, `markerSize:` and `color:`; a fixed axis `range` is `xLimits:` and `yLimits:`.
+- Plotly's `mode` 'lines' is the default of a line, 'markers' is `marker:` with `hideLine`, 'lines+markers' is `marker:`; `line.dash` 'dash', 'dot' and 'dashdot' are `lineStyleDashed`, `lineStyleDotted` and `lineStyleDashdot`; `line.width`, `marker.size` and the colors are `lineWidth:`, `markerSize:` and `color:`; a fixed axis `range` is `xLimits:` and `yLimits:`.
 - Left out: the Python sections on Plotly Express datasets (gapminder, stocks: data frames and date axes), sparklines (facets), the Colored and Styled Scatter Plot (a scatter plot), Line Shape Options (spline, hv, vh, hvh and vhv interpolation), Connect Gaps Between Data (missing values), Filled Lines (bands around a line), and Dash.
 
 ## Usage
@@ -94,7 +94,7 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatter [
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			"mode: 'markers': a marker and no line."
 			marker: MRMarker circle;
-			lineStyle: #none;
+			hideLine;
 			label: 'Scatter';
 			yourself);
 		"mode: 'lines': the default of a line."
@@ -119,7 +119,8 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatterStyling [
 	^ MRChart new
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			marker: MRMarker circle;
-			lineStyle: #none;
+			"mode: 'markers': a marker and no line."
+			hideLine;
 			"marker: { color: 'rgb(219, 64, 82)', size: 12 }."
 			color: (Color r: 219 g: 64 b: 82 range: 255);
 			markerSize: 12;
@@ -147,24 +148,24 @@ MRLinePlotlyExamples class >> basePlotlyLineDash [
 	^ MRChart new
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 1 3 2 3 1 ))
 			"dash: 'solid'."
-			lineStyle: #solid;
+			lineStyleSolid;
 			lineWidth: 4;
 			label: 'Solid';
 			yourself);
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 6 8 7 8 6 ))
 			"dash: 'dashdot'."
-			lineStyle: #dashdot;
+			lineStyleDashdot;
 			lineWidth: 4;
 			label: 'dashdot';
 			yourself);
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 11 13 12 13 11 ))
-			lineStyle: #solid;
+			lineStyleSolid;
 			lineWidth: 4;
 			label: 'Solid';
 			yourself);
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 16 18 17 18 16 ))
 			"dash: 'dot'."
-			lineStyle: #dotted;
+			lineStyleDotted;
 			lineWidth: 4;
 			label: 'dot';
 			yourself);
@@ -196,26 +197,26 @@ MRLinePlotlyExamples class >> basePlotlyStyledTemperatures [
 		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 36.5 26.6 43.6 52.3 71.5 81.4 80.5 82.2 76.0 67.3 46.1 35.0 ))
 			color: (Color r: 178 g: 34 b: 34 range: 255);
 			lineWidth: 4;
-			lineStyle: #dashed;
+			lineStyleDashed;
 			label: 'High 2007';
 			yourself);
 		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 23.6 14.0 27.0 36.8 47.6 57.7 58.9 61.2 53.3 48.5 31.0 23.6 ))
 			color: (Color r: 65 g: 105 b: 225 range: 255);
 			lineWidth: 4;
-			lineStyle: #dashed;
+			lineStyleDashed;
 			label: 'Low 2007';
 			yourself);
 		"2000: dash='dot'."
 		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 32.5 37.6 49.9 53.0 69.1 75.4 76.5 76.6 70.7 60.6 45.1 29.3 ))
 			color: (Color r: 178 g: 34 b: 34 range: 255);
 			lineWidth: 4;
-			lineStyle: #dotted;
+			lineStyleDotted;
 			label: 'High 2000';
 			yourself);
 		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 13.8 22.3 32.5 37.2 49.9 56.1 57.7 58.3 51.2 42.8 31.6 15.9 ))
 			color: (Color r: 65 g: 105 b: 225 range: 255);
 			lineWidth: 4;
-			lineStyle: #dotted;
+			lineStyleDotted;
 			label: 'Low 2000';
 			yourself);
 		"The months are the x values, named by the tick labels; Plotly turns them when they do not fit."
@@ -258,7 +259,7 @@ MRLinePlotlyExamples class >> basePlotlyTitles [
 	^ MRChart new
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			marker: MRMarker circle;
-			lineStyle: #none;
+			hideLine;
 			label: 'Scatter';
 			yourself);
 		addPlotter: ((MRLine xValues: #( 2 3 4 5 ) yValues: #( 16 5 11 9 ))
@@ -294,7 +295,7 @@ MRLinePlotlyExamples class >> exampleLabelledLines [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleLineAndScatter [
-	"Plotly: Line and Scatter Plot, and Adding Names to Line and Scatter Plot. mode 'markers' is marker: with lineStyle: #none. Complete."
+	"Plotly: Line and Scatter Plot, and Adding Names to Line and Scatter Plot. mode 'markers' is marker: with hideLine. Complete."
 
 	<example>
 	^ self figureOf: self basePlotlyLineAndScatter

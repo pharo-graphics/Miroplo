@@ -208,7 +208,7 @@ MRStairsTest >> testLabelGivesALegendEntry [
 { #category : 'tests' }
 MRStairsTest >> testLineStyleDashesTheOutline [
 
-	self deny: (self stairsWith: [ :stairs | stairs lineStyle: '--' ]) patches first border style dashArray isEmpty
+	self deny: (self stairsWith: [ :stairs | stairs lineStyleDashed ]) patches first border style dashArray isEmpty
 ]
 
 { #category : 'tests' }

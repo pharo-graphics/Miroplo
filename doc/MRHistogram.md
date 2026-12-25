@@ -24,7 +24,7 @@ MRHistogram exampleOutlines
 - Each configuration has one spelling: matplotlib's histtype #bar is the default, #barstacked is `beStacked`, #stepfilled is `beOverlaid; displayedAsAreas` and #step is `displayedAsOutlines`. Areas and outlines cannot be split within a bin, so grouped they are overlaid: `displayedAsOutlines` alone draws matplotlib's #step. Nothing is filled but bars and areas, so there is no fill: setting.
 - Bar-like plotters share their vocabulary: as `MRBarPlot`, I answer `beGrouped`, `beStacked`, `beHorizontal`, `beVertical`, `width:` (the part of its bin a group takes, a fraction since bins can have different widths) and `barGap:` (the part of the slot of each bar left empty).
 - The normalization is one choice among four messages, `normalizedAsCounts` (the default), `normalizedAsProbabilities`, `normalizedAsPercents` and `normalizedAsDensity`, rather than booleans that could contradict each other; doc/histogramNormalisation.md explains them.
-- Some settings take symbols (`binStrategy: #auto`, `lineStyle: #dashed`). The results are `counts`, `binEdges` and `patches`.
+- Some settings take symbols (`binStrategy: #auto`, `lineStyles: #( #solid #dashed )`); the line style of all datasets is chosen by a message (`lineStyleDashed`, see `TMRLineStyled`). The results are `counts`, `binEdges` and `patches`.
 - The datasets share their edges; stacked values are running sums, normalized together (by the total of the top of the stack), while side by side or overlaid datasets are normalized each on its own; a group of bars fills its bin unless `width:` says otherwise; an outline is drawn with the color of its dataset, not with `faceColor:`.
 - I have one slot and setter per option, hence many slots and methods.
 
@@ -465,7 +465,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `faceColor: aColorOrCollection`: Set the fill color of the patches, one or one per dataset, instead of their color.
 - `label`
 - `lineStyle`
-- `lineStyle: aSymbolOrCollection`: Set the style of the outlines, one or one per dataset: #solid, #dashed, #dotted or #dashdot.
+- `lineStyles: aCollectionOfSymbols`: Give each dataset its line style, in order: #solid, #dashed, #dotted or #dashdot. The lineStyle... messages give all of them the same style.
 - `lineWidth`
 - `lineWidth: aNumberOrCollection`: Set the width of the outlines in points (1 by default), one or one per dataset.
 

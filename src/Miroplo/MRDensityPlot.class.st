@@ -27,6 +27,8 @@ MRDensityPlot exampleInteraction
 Class {
 	#name : 'MRDensityPlot',
 	#superclass : 'MRPlotter',
+	#traits : 'TMRLineStyled',
+	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
 		'datasets',
 		'bandwidth',
@@ -84,7 +86,7 @@ MRDensityPlot class >> exampleOptions [
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
 			 addPlotter: self instanceCutAtTheValues;
-			 title: 'cut: 0, lineStyle: ''--''';
+			 title: 'cut: 0, lineStyleDashed';
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
 			 addPlotter: self instanceHorizontal;
@@ -124,7 +126,7 @@ MRDensityPlot class >> instanceCutAtTheValues [
 	<sampleInstance>
 	^ (self of: self twoGroups)
 		  cut: 0;
-		  lineStyle: '--';
+		  lineStyleDashed;
 		  yourself
 ]
 
@@ -381,14 +383,6 @@ MRDensityPlot >> legendEntries [
 ]
 
 { #category : 'accessing - options' }
-MRDensityPlot >> lineStyle: aSymbolOrString [
-	"Set the line style of the curves: #solid (the default), #dashed, #dashdot, #dotted, or a string such as '--'."
-
-	lineStyle := self class lineStyleOf: aSymbolOrString.
-	self refresh
-]
-
-{ #category : 'accessing - options' }
 MRDensityPlot >> lineWidth: aNumberOfPoints [
 	"Set the width of the curves in points (1.5 by default)."
 
@@ -480,6 +474,13 @@ MRDensityPlot >> setDatasets: aCollection [
 	datasets := (aCollection isEmpty or: [ aCollection first isNumber ])
 		            ifTrue: [ { aCollection asArray } ]
 		            ifFalse: [ aCollection collect: [ :each | each asArray ] as: Array ].
+	self refresh
+]
+
+{ #category : 'private - style' }
+MRDensityPlot >> setLineStyle: aSymbol [
+
+	lineStyle := aSymbol.
 	self refresh
 ]
 

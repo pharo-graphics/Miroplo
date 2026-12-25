@@ -89,16 +89,14 @@ MRPlotter class >> lineStyleNames [
 ]
 
 { #category : 'private - constants' }
-MRPlotter class >> lineStyleOf: aSymbolOrString [
-	"Answer the line style #solid, #dashed, #dashdot, #dotted or #none named by aSymbolOrString, a symbol or a string ('-', '--', '-.', ':', 'None', ...)."
+MRPlotter class >> lineStyleOf: aSymbol [
+	"Answer the line style aSymbol, #solid, #dashed, #dashdot, #dotted or #none, checking that it is one."
 
+	aSymbol = #none ifTrue: [ ^ aSymbol ].
 	^ self dashPatterns
-		  at: aSymbolOrString asSymbol
-		  ifPresent: [ :pattern | aSymbolOrString asSymbol ]
-		  ifAbsent: [
-		  self lineStyleNames
-			  at: aSymbolOrString asString
-			  ifAbsent: [ self error: 'Unknown line style: ' , aSymbolOrString printString ] ]
+		  at: aSymbol
+		  ifPresent: [ :pattern | aSymbol ]
+		  ifAbsent: [ self error: 'Unknown line style: ' , aSymbol printString ]
 ]
 
 { #category : 'private - demo' }

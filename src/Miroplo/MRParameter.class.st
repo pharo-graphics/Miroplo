@@ -142,7 +142,7 @@ MRParameter >> describedClass [
 
 { #category : 'accessing' }
 MRParameter >> fileNameOf: aValue [
-	"Answer a name for a file showing aValue: a color by its name, a number or a symbol by its digits or letters. A value with none, such as the marker '^', is named by the codes of its characters."
+	"Answer a name for a file showing aValue: a color by its name, a value printed as a message (such as MRMarker circle) by its last word, a number or a symbol by its digits or letters. A value with none, such as the string '^', is named by the codes of its characters."
 
 	| text kept |
 	text := (aValue isColor and: [ aValue name isNotNil ])
@@ -150,9 +150,14 @@ MRParameter >> fileNameOf: aValue [
 		        ifFalse: [
 			        aValue isString
 				        ifTrue: [ aValue asString ]
-				        ifFalse: [ aValue printString ] ].
+				        ifFalse: [ (aValue printString substrings: ' ') last ] ].
 	kept := text select: [ :each | each isAlphaNumeric or: [ each = $. ] ].
-	^ kept ifEmpty: [ String streamContents: [ :stream | text do: [ :each | stream nextPutAll: 'char'; print: each asInteger ] ] ]
+	^ kept ifEmpty: [
+		  String streamContents: [ :stream |
+			  text do: [ :each |
+				  stream
+					  nextPutAll: 'char';
+					  print: each asInteger ] ] ]
 ]
 
 { #category : 'testing' }
