@@ -110,8 +110,8 @@ MRPolarChart class >> showHistogramIn: aPolarChart random: aRandom [
 MRPolarChart class >> showPointsIn: aPolarChart random: aRandom [
 
 	(aPolarChart addPlotter: (MRScatterPlot
-		  x: ((1 to: 80) collect: [ :each | Float twoPi * aRandom next ])
-		  y: ((1 to: 80) collect: [ :each | 2 * aRandom next ])))
+		  xValues: ((1 to: 80) collect: [ :each | Float twoPi * aRandom next ])
+		  yValues: ((1 to: 80) collect: [ :each | 2 * aRandom next ])))
 		s: 40;
 		alpha: 0.7.
 	aPolarChart title: 'MRScatterPlot'

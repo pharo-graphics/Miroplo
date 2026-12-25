@@ -81,7 +81,7 @@ MRColorBarTest >> testBarLeavesRoomInAPolarChart [
 	chart := MRPolarChart new
 		         extent: 300 @ 300;
 		         yourself.
-	scatter := chart addPlotter: (MRScatterPlot x: #( 0 1 ) y: #( 1 2 )).
+	scatter := chart addPlotter: (MRScatterPlot xValues: #( 0 1 ) yValues: #( 1 2 )).
 	scatter c: #( 1 2 ).
 	bar := chart addColorBarFor: scatter.
 	chart asForm.
@@ -112,7 +112,7 @@ MRColorBarTest >> testHexbinHasAColorBar [
 
 	| chart hexbin |
 	chart := self newChart.
-	hexbin := chart addPlotter: (MRHexbin x: #( 1 1 2 ) y: #( 1 1 2 )).
+	hexbin := chart addPlotter: (MRHexbin xValues: #( 1 1 2 ) yValues: #( 1 1 2 )).
 	hexbin gridSize: 2.
 	self assert: (chart addColorBarFor: hexbin) ticks last location equals: 2
 ]
@@ -201,7 +201,7 @@ MRColorBarTest >> testPlotterWithoutNumbersRaisesError [
 
 	| chart line |
 	chart := self newChart.
-	line := chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 )).
+	line := chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 )).
 	self
 		should: [ chart addColorBarFor: line ]
 		raise: Error
@@ -214,7 +214,7 @@ MRColorBarTest >> testScatterOfNumbersHasAColorBar [
 
 	| chart scatter |
 	chart := self newChart.
-	scatter := chart addPlotter: (MRScatterPlot x: #( 1 2 ) y: #( 1 2 )).
+	scatter := chart addPlotter: (MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 )).
 	scatter c: #( 0 100 ).
 	self assert: (chart addColorBarFor: scatter) ticks last location equals: 100
 ]
@@ -224,7 +224,7 @@ MRColorBarTest >> testScatterOfOneColorRaisesError [
 
 	| chart scatter |
 	chart := self newChart.
-	scatter := chart addPlotter: (MRScatterPlot x: #( 1 2 ) y: #( 1 2 )).
+	scatter := chart addPlotter: (MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 )).
 	self
 		should: [ chart addColorBarFor: scatter ]
 		raise: Error

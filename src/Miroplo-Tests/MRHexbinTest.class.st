@@ -21,7 +21,7 @@ MRHexbinTest >> hexbinOf: aCollectionOfPoints [
 	^ (MRChart new
 		   extent: 400 @ 400;
 		   addPlotter:
-			   (MRHexbin x: (aCollectionOfPoints collect: [ :each | each x ]) y: (aCollectionOfPoints collect: [ :each | each y ])))
+			   (MRHexbin xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])))
 		  region: (0 @ 0 corner: 4 @ 2);
 		  gridSize: 4 @ 2;
 		  yourself
@@ -46,7 +46,7 @@ MRHexbinTest >> testAllPointsAreCountedByDefault [
 
 	| random hexbin |
 	random := Random seed: 42.
-	hexbin := MRHexbin x: ((1 to: 200) collect: [ :each | random next ]) y: ((1 to: 200) collect: [ :each | random next ]).
+	hexbin := MRHexbin xValues: ((1 to: 200) collect: [ :each | random next ]) yValues: ((1 to: 200) collect: [ :each | random next ]).
 	self assert: (hexbin patches inject: 0 into: [ :sum :each | sum + each count ]) equals: 200
 ]
 
@@ -112,7 +112,7 @@ MRHexbinTest >> testCReducesTheValuesOfEachHexagonToTheirMean [
 { #category : 'tests' }
 MRHexbinTest >> testClassSideAnswersAHexbin [
 
-	self assert: (MRHexbin x: #( 1 2 ) y: #( 3 4 )) class equals: MRHexbin
+	self assert: (MRHexbin xValues: #( 1 2 ) yValues: #( 3 4 )) class equals: MRHexbin
 ]
 
 { #category : 'tests' }
@@ -162,7 +162,7 @@ MRHexbinTest >> testCountsThePointsOfEachHexagon [
 MRHexbinTest >> testDifferentSizesRaiseError [
 
 	self
-		should: [ MRHexbin x: #( 1 2 ) y: #( 1 ) ]
+		should: [ MRHexbin xValues: #( 1 2 ) yValues: #( 1 ) ]
 		raise: Error
 		whoseDescriptionIncludes: 'same size'
 		description: 'the sizes differ'
@@ -237,7 +237,7 @@ MRHexbinTest >> testHexagonIsPaintedAroundItsCenter [
 { #category : 'tests' }
 MRHexbinTest >> testHexbinOfNoDataHasTheUnitRegion [
 
-	self assert: (MRHexbin x: #(  ) y: #(  )) grid region equals: (0 @ 0 corner: 1 @ 1)
+	self assert: (MRHexbin xValues: #(  ) yValues: #(  )) grid region equals: (0 @ 0 corner: 1 @ 1)
 ]
 
 { #category : 'tests' }
@@ -245,8 +245,8 @@ MRHexbinTest >> testHexbinTakesNoColorOfThePalette [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRHexbin x: #( 1 2 ) y: #( 1 2 )).
-	self assert: (chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
+	chart addPlotter: (MRHexbin xValues: #( 1 2 ) yValues: #( 1 2 )).
+	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
 ]
 
 { #category : 'tests - instances' }
@@ -274,7 +274,7 @@ MRHexbinTest >> testLimitsOfRandomDataAreTheRegion [
 	| random hexbin region chart |
 	random := Random seed: 7.
 	chart := MRChart new.
-	hexbin := chart addPlotter: (MRHexbin x: ((1 to: 50) collect: [ :each | random next ]) y: ((1 to: 50) collect: [ :each | random next ])).
+	hexbin := chart addPlotter: (MRHexbin xValues: ((1 to: 50) collect: [ :each | random next ]) yValues: ((1 to: 50) collect: [ :each | random next ])).
 	region := hexbin grid region.
 	self assert: chart xLimits first equals: region left.
 	self assert: chart xLimits last closeTo: region right.
@@ -306,7 +306,7 @@ MRHexbinTest >> testLogBinsHideTheEmptyHexagons [
 MRHexbinTest >> testLogScaleBinsTheLogarithms [
 
 	| hexbin |
-	hexbin := MRHexbin x: #( 1 10 100 ) y: #( 0 1 2 ).
+	hexbin := MRHexbin xValues: #( 1 10 100 ) yValues: #( 0 1 2 ).
 	hexbin
 		gridSize: 2 @ 2;
 		xScale: #log.
@@ -319,7 +319,7 @@ MRHexbinTest >> testLogScaleBinsTheLogarithms [
 MRHexbinTest >> testLogScaleOfNegativeValuesRaisesError [
 
 	| hexbin |
-	hexbin := MRHexbin x: #( 0 1 ) y: #( 1 2 ).
+	hexbin := MRHexbin xValues: #( 0 1 ) yValues: #( 1 2 ).
 	self
 		should: [ hexbin xScale: #log ]
 		raise: Error
@@ -332,7 +332,7 @@ MRHexbinTest >> testLogScalePutsTheChartOnALogScale [
 
 	| chart hexbin |
 	chart := MRChart new.
-	hexbin := chart addPlotter: (MRHexbin x: #( 1 10 100 ) y: #( 1 2 3 )).
+	hexbin := chart addPlotter: (MRHexbin xValues: #( 1 10 100 ) yValues: #( 1 2 3 )).
 	hexbin xScale: #log.
 	self assert: chart xScale equals: #log.
 	self assert: chart yScale equals: #linear
@@ -342,7 +342,7 @@ MRHexbinTest >> testLogScalePutsTheChartOnALogScale [
 MRHexbinTest >> testLogScaleRegionIsInDataCoordinates [
 
 	| hexbin |
-	hexbin := MRHexbin x: #( 1 10 100 ) y: #( 0 1 2 ).
+	hexbin := MRHexbin xValues: #( 1 10 100 ) yValues: #( 0 1 2 ).
 	hexbin
 		region: (10 @ 0 corner: 1000 @ 2);
 		gridSize: 2 @ 2;
@@ -381,7 +381,7 @@ MRHexbinTest >> testNoSeamBetweenHexagonsOfTheSameColor [
 	chart := MRChart new
 		         extent: 400 @ 400;
 		         yourself.
-	hexbin := chart addPlotter: (MRHexbin x: #( 0 4 ) y: #( 0 2 )).
+	hexbin := chart addPlotter: (MRHexbin xValues: #( 0 4 ) yValues: #( 0 2 )).
 	hexbin
 		gridSize: 7 @ 3;
 		colorMap: [ :fraction | color ].
@@ -425,7 +425,7 @@ MRHexbinTest >> testReductionReplacesTheMean [
 MRHexbinTest >> testRegionIsTheOneOfTheDataByDefault [
 
 	| hexbin |
-	hexbin := MRHexbin x: #( 1 2 5 ) y: #( -1 3 2 ).
+	hexbin := MRHexbin xValues: #( 1 2 5 ) yValues: #( -1 3 2 ).
 	self assert: hexbin grid region equals: (1 @ -1 corner: 5 @ 3)
 ]
 
@@ -433,7 +433,7 @@ MRHexbinTest >> testRegionIsTheOneOfTheDataByDefault [
 MRHexbinTest >> testRegionOfEqualValuesIsWidened [
 
 	| hexbin |
-	hexbin := MRHexbin x: #( 10 10 ) y: #( 0 0 ).
+	hexbin := MRHexbin xValues: #( 10 10 ) yValues: #( 0 0 ).
 	self assert: hexbin grid region equals: (9 @ -0.1 corner: 11 @ 0.1)
 ]
 
@@ -441,7 +441,7 @@ MRHexbinTest >> testRegionOfEqualValuesIsWidened [
 MRHexbinTest >> testUnknownScaleRaisesError [
 
 	| hexbin |
-	hexbin := MRHexbin x: #( 0 1 ) y: #( 1 2 ).
+	hexbin := MRHexbin xValues: #( 0 1 ) yValues: #( 1 2 ).
 	self
 		should: [ hexbin yScale: #cubic ]
 		raise: Error

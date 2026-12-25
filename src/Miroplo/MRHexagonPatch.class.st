@@ -30,7 +30,7 @@ MRHexagonPatch class >> instanceHexagon [
 	"Answer the hexagon holding two points out of three."
 
 	<sampleInstance>
-	^ (MRHexbin x: #( 0 1 1 ) y: #( 0 1 1 )) patches detect: [ :each | each count = 2 ]
+	^ (MRHexbin xValues: #( 0 1 1 ) yValues: #( 0 1 1 )) patches detect: [ :each | each count = 2 ]
 ]
 
 { #category : 'accessing' }

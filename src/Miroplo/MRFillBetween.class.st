@@ -119,11 +119,11 @@ MRFillBetween class >> exampleConfidenceBand [
 	band := self confidenceBandOf: self confidenceX and: self confidenceY.
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addPlotter: ((MRLine x: self confidenceX y: (band first with: band last collect: [ :low :high | low + high / 2 ]))
+	chart addPlotter: ((MRLine xValues: self confidenceX yValues: (band first with: band last collect: [ :low :high | low + high / 2 ]))
 		 format: '-';
 		 yourself).
 	chart addPlotter: self instanceConfidenceBand.
-	(chart addPlotter: ((MRLine x: self confidenceX y: self confidenceY)
+	(chart addPlotter: ((MRLine xValues: self confidenceX yValues: self confidenceY)
 		  format: 'o';
 		  yourself)) color: (chart palette colorAt: 6).
 	figure chartAtRow: 1 column: 1 put: chart.
@@ -213,7 +213,7 @@ MRFillBetween class >> examplePlotType [
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart addPlotter: self instanceNoisyBand.
-	(chart addPlotter: (MRLine x: curves first y: (curves second with: curves third collect: [ :a :b | a + b / 2 ]))) lineWidth: 2.
+	(chart addPlotter: (MRLine xValues: curves first yValues: (curves second with: curves third collect: [ :a :b | a + b / 2 ]))) lineWidth: 2.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -244,7 +244,7 @@ MRFillBetween class >> exampleSelectiveFill [
 			{
 				self selectiveY1.
 				self selectiveY2 } do: [ :y |
-					chart addPlotter: ((MRLine x: self selectiveX y: y)
+					chart addPlotter: ((MRLine xValues: self selectiveX yValues: y)
 						 format: 'o--';
 						 yourself) ].
 			each value do: [ :fill | chart addPlotter: fill ].
@@ -267,7 +267,7 @@ MRFillBetween class >> exampleSteps [
 			| chart |
 			chart := MRChart new.
 			chart addPlotter: each value.
-			chart addPlotter: ((MRLine x: self stepDemoX y: self stepDemoY)
+			chart addPlotter: ((MRLine xValues: self stepDemoX yValues: self stepDemoY)
 				 format: 'o';
 				 yourself).
 			chart title: each key.

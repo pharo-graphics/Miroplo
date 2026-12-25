@@ -921,3 +921,9 @@ MRHistogramTest >> testWidthNarrowsTheBars [
 	self assert: bar dataBounds left closeTo: 1.
 	self assert: bar dataBounds right closeTo: 9
 ]
+
+{ #category : 'tests' }
+MRHistogramTest >> testXValuesAnswersTheData [
+
+	self assert: (MRHistogram xValues: #( 1 2 2 3 )) xValues equals: #( 1 2 2 3 )
+]

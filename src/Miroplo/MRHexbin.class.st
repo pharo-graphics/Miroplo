@@ -20,7 +20,7 @@ MRHexbin exampleInteraction
 
 ## Usage
 
-1. `MRHexbin class>>x:y:` creates me with my points, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
+1. `MRHexbin class>>xValues:yValues:` creates me with my points, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
 2. `MRChart>>addColorBarFor:` tells my counts with a `MRColorBar`.
 3. My patches answer their `center`, `count` and `amount`, which interaction handlers given to `whenPatch:do:` use. `counts` and `amounts` hold the ones of the whole grid.
 
@@ -276,7 +276,7 @@ MRHexbin class >> instanceMinCount [
 MRHexbin class >> ofPoints: aCollectionOfPoints [
 	"Answer a hexbin of aCollectionOfPoints."
 
-	^ self x: (aCollectionOfPoints collect: [ :each | each x ]) y: (aCollectionOfPoints collect: [ :each | each y ])
+	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
 ]
 
 { #category : 'private - demo' }
@@ -287,7 +287,8 @@ MRHexbin class >> optionPoints [
 ]
 
 { #category : 'instance creation' }
-MRHexbin class >> x: aCollectionOfNumbers y: anotherCollectionOfNumbers [
+MRHexbin class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
+	"Answer a hexagonal binning of the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size."
 
 	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new

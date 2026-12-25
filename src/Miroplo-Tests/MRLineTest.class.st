@@ -11,7 +11,7 @@ Class {
 { #category : 'tests' }
 MRLineTest >> line [
 
-	^ MRLine x: #( 0 1 2 ) y: #( 0 1 4 )
+	^ MRLine xValues: #( 0 1 2 ) yValues: #( 0 1 4 )
 ]
 
 { #category : 'tests' }
@@ -188,7 +188,7 @@ MRLineTest >> testFormatWithMarkerAndLine [
 MRLineTest >> testHideMarkersRemovesTheMarkers [
 
 	| line |
-	line := (MRLine x: #( 1 2 3 ) y: #( 4 5 6 ))
+	line := (MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ))
 		        marker: 'o';
 		        hideMarkers;
 		        yourself.
@@ -318,7 +318,7 @@ MRLineTest >> testMarkersTakeTheColorOfTheLine [
 MRLineTest >> testNilMarkerRaisesError [
 
 	self
-		should: [ (MRLine x: #( 1 2 ) y: #( 3 4 )) marker: nil ]
+		should: [ (MRLine xValues: #( 1 2 ) yValues: #( 3 4 )) marker: nil ]
 		raise: Error
 		withExceptionDo: [ :error | self assert: error messageText equals: 'A marker cannot be nil: send hideMarkers to draw none' ]
 ]
@@ -374,5 +374,5 @@ MRLineTest >> testUnknownLineStyleRaisesError [
 { #category : 'tests - errors' }
 MRLineTest >> testXAndYOfDifferentSizesRaiseError [
 
-	self should: [ MRLine x: #( 1 2 ) y: #( 1 ) ] raise: Error
+	self should: [ MRLine xValues: #( 1 2 ) yValues: #( 1 ) ] raise: Error
 ]

@@ -11,7 +11,7 @@ Class {
 { #category : 'tests' }
 MRScatterPlotTest >> scatter [
 
-	^ MRScatterPlot x: #( 1 2 3 ) y: #( 4 5 6 )
+	^ MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 4 5 6 )
 ]
 
 { #category : 'tests' }
@@ -316,5 +316,5 @@ MRScatterPlotTest >> testVMinAndVMaxClipTheColorMap [
 { #category : 'tests - errors' }
 MRScatterPlotTest >> testXAndYOfDifferentSizesRaiseError [
 
-	self should: [ MRScatterPlot x: #( 1 2 ) y: #( 1 ) ] raise: Error
+	self should: [ MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 ) ] raise: Error
 ]

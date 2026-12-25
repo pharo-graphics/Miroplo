@@ -71,7 +71,7 @@ MRParameterTest >> testChartDescribesItsZeroLine [
 	| parameter chart |
 	parameter := MRChart parameters detect: [ :each | each name = #yZeroLineShown ].
 	chart := MRChart new.
-	chart addPlotter: (MRLine x: #( 1 2 ) y: #( -1 1 )).
+	chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( -1 1 )).
 	parameter applyValue: true to: chart.
 	self assert: chart plotArea zeroLines size equals: 1
 ]
@@ -192,7 +192,7 @@ MRParameterTest >> testLineHasBaseExamples [
 MRParameterTest >> testMarkerParameterGivesTheMarker [
 
 	| line |
-	line := MRLine x: #( 1 2 3 ) y: #( 4 5 6 ).
+	line := MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ).
 	(self parameterNamed: #marker of: MRLine) applyValue: 's' to: line.
 	line compute.
 	self assert: line markerPatches size equals: 3
@@ -202,7 +202,7 @@ MRParameterTest >> testMarkerParameterGivesTheMarker [
 MRParameterTest >> testMarkerParameterNoneHidesTheMarkers [
 
 	| line |
-	line := (MRLine x: #( 1 2 3 ) y: #( 4 5 6 ))
+	line := (MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ))
 		        marker: 'o';
 		        yourself.
 	(self parameterNamed: #marker of: MRLine) applyValue: #none to: line.

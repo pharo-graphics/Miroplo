@@ -96,7 +96,7 @@ MRFillBetweenTest >> testFillTakesTheNextColorOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 0 1 )).
+	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
 	self assert: (chart addPlotter: (MRFillBetween x: #( 0 1 ) y1: #( 1 2 ))) patches first background paint color equals: (MRPalette default colorAt: 2)
 ]
 

@@ -25,7 +25,7 @@ MRChart instanceLinePlotType
 ## Usage
 
 1. `MRFigure>>rows:columns:chartClass:` creates me, or I am built apart and placed with `MRFigure>>chartAtRow:column:put:`; I can also be shown alone.
-2. `addPlotter:` adds a plotter created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRFillBetween class>>x:y1:y2:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
+2. `addPlotter:` adds a plotter created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>xValues:yValues:`, `MRLine class>>xValues:yValues:`, `MRFillBetween class>>x:y1:y2:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
 3. When a plotter changes, it sends me `plotterChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) after `grid: true`, grid lines (`MRGridLine`) and, after `showXZeroLine` or `showYZeroLine`, zero lines (`MRZeroLine`).
 4. `MRChartLayout` computes my plot bounds from the size of my tick labels, title, axis titles and color bars, which gives its extent to my data transform.
 
@@ -180,7 +180,7 @@ MRChart class >> instancePlottersInOneChart [
 		              yourself).
 	edges := histogram binEdges.
 	chart addPlotter:
-		((MRScatterPlot x: ((1 to: 15) collect: [ :index | (edges at: index) + (edges at: index + 1) / 2 ]) y: histogram counts)
+		((MRScatterPlot xValues: ((1 to: 15) collect: [ :index | (edges at: index) + (edges at: index + 1) / 2 ]) yValues: histogram counts)
 			 marker: 'D';
 			 s: 50;
 			 label: 'counts';

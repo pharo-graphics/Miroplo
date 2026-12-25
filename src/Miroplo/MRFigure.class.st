@@ -88,7 +88,7 @@ MRFigure class >> addColorBarsFirstRowTo: aFigure [
 		           yourself).
 	(aFigure charts first addColorBarFor: hexbin) label: 'points'.
 	aFigure charts first title: 'log scale, label:'.
-	scatter := aFigure charts second addPlotter: (MRScatterPlot x: (1 to: 60) y: ((1 to: 60) collect: [ :each | each * 17 \\ 61 ])).
+	scatter := aFigure charts second addPlotter: (MRScatterPlot xValues: (1 to: 60) yValues: ((1 to: 60) collect: [ :each | each * 17 \\ 61 ])).
 	scatter
 		c: (1 to: 60);
 		s: 80;
@@ -113,7 +113,7 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 	heatmap := aFigure charts fourth addPlotter: ((MRHeatmap matrix: #( #( 1 2 3 ) #( 4 5 6 ) #( 7 8 9 ) ))
 		            colorMap: (MRInterpolatedPalette name: 'Greys' anchors: (MRSequentialPalette greys: 9) colors);
 		            yourself).
-	scatter := aFigure charts fourth addPlotter: (MRScatterPlot x: #( 1 2 3 ) y: #( 1 2 3 )).
+	scatter := aFigure charts fourth addPlotter: (MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 1 2 3 )).
 	scatter
 		c: #( 10 50 100 );
 		s: 200;
@@ -303,7 +303,7 @@ MRFigure class >> instanceAllMarkers [
 	figure extent: 1000 @ 220.
 	chart := figure charts first.
 	specifications withIndexDo: [ :each :index |
-		(chart addPlotter: (MRScatterPlot x: { index } y: #( 0 )))
+		(chart addPlotter: (MRScatterPlot xValues: { index } yValues: #( 0 )))
 			s: 200;
 			c: ((MRSequentialPalette greys: 9) colorAt: 9);
 			marker: each ].
@@ -384,7 +384,7 @@ MRFigure class >> instancePolarPlotters [
 	figure extent: 800 @ 800.
 	angles := (0 to: 360) collect: [ :each | each degreesToRadians ].
 	(figure chartAtRow: 1 column: 1)
-		addPlotter: (MRLine x: angles y: (angles collect: [ :each | 1 + (4 * each) cos ]));
+		addPlotter: (MRLine xValues: angles yValues: (angles collect: [ :each | 1 + (4 * each) cos ]));
 		title: 'MRLine'.
 	MRPolarChart showPointsIn: (figure chartAtRow: 1 column: 2) random: random.
 	MRPolarChart showHistogramIn: (figure chartAtRow: 2 column: 1) random: random.

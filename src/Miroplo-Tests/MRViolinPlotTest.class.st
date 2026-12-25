@@ -350,7 +350,7 @@ MRViolinPlotTest >> testViolinsTakeTheNextColorOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 0 1 )).
+	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
 	self assert: ((chart addPlotter: (MRViolinPlot x: #( 1 2 3 ))) parts at: #bars) first border paint color equals: (MRPalette default colorAt: 2)
 ]
 

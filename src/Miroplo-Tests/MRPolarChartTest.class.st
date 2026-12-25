@@ -228,7 +228,7 @@ MRPolarChartTest >> testNegativeRadiiMoveTheCenter [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRLine x: #( 0 1 ) y: #( -5 10 )).
+	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( -5 10 )).
 	self assert: chart yLimits first equals: -5
 ]
 
@@ -266,7 +266,7 @@ MRPolarChartTest >> testRadiiStartAtZero [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 5 10 )).
+	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 5 10 )).
 	self assert: chart yLimits first equals: 0
 ]
 

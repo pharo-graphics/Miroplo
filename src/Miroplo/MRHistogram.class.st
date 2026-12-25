@@ -1320,7 +1320,7 @@ MRHistogram >> isSideBySide [
 
 { #category : 'accessing - data' }
 MRHistogram >> isSingleDataset [
-	"Answer whether x is one collection of numbers rather than a collection of datasets."
+	"Answer whether my values (xValues) are one collection of numbers rather than a collection of datasets."
 
 	^ x isNil or: [ self isFlat: x ]
 ]
@@ -1685,7 +1685,7 @@ MRHistogram >> weights [
 
 { #category : 'accessing - data' }
 MRHistogram >> weights: aCollection [
-	"Set a weight for each value, shaped as x: one number per value of a single dataset, or one collection of numbers per dataset. Each value counts for its weight instead of 1."
+	"Set a weight for each value, shaped as my values (xValues:): one number per value of a single dataset, or one collection of numbers per dataset. Each value counts for its weight instead of 1."
 
 	weights := MRGivenWeights perDataset: (self datasetsOf: aCollection).
 	self refresh
@@ -1707,7 +1707,7 @@ MRHistogram >> width: aNumber [
 ]
 
 { #category : 'accessing - data' }
-MRHistogram >> x [
+MRHistogram >> xValues [
 
 	^ x
 ]

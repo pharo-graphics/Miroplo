@@ -324,7 +324,7 @@ MRStemPlotTest >> testStemsTakeNoColorOfTheCycle [
 	| chart |
 	chart := MRChart new.
 	chart addPlotter: (MRStemPlot stem: #( 1 2 )).
-	self assert: (chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
+	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
 ]
 
 { #category : 'tests - errors' }

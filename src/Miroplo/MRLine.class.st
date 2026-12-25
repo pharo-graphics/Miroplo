@@ -18,12 +18,12 @@ MRLine exampleFormats
 
 ## Usage
 
-1. `MRLine class>>x:y:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
+1. `MRLine class>>xValues:yValues:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
 2. My legend entry (`legendEntries`) is a short piece of my line with one marker in its middle.
 
 ## Invariants and Assumptions
 
-- x and y have the same size (`x:y:` raises an error otherwise). Marker sizes are diameters in points, so a marker patch has an area of `markerSize squared`, as the `s` of `MRScatterPlot`.
+- x and y have the same size (`xValues:yValues:` raises an error otherwise). Marker sizes are diameters in points, so a marker patch has an area of `markerSize squared`, as the `s` of `MRScatterPlot`.
 "
 Class {
 	#name : 'MRLine',
@@ -53,7 +53,7 @@ MRLine class >> baseSine [
 	"A sine over one period, sampled at 25 points."
 
 	<baseExample>
-	^ MRLine x: (0 to: 2 * Float pi by: Float pi / 12) asArray y: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ])
+	^ MRLine xValues: (0 to: 2 * Float pi by: Float pi / 12) asArray yValues: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ])
 ]
 
 { #category : 'base examples' }
@@ -61,7 +61,7 @@ MRLine class >> baseSineWithMarkers [
 	"The sine with a circle at each point."
 
 	<baseExample>
-	^ (MRLine x: (0 to: 2 * Float pi by: Float pi / 12) asArray y: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]))
+	^ (MRLine xValues: (0 to: 2 * Float pi by: Float pi / 12) asArray yValues: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]))
 		marker: 'o';
 		yourself
 ]
@@ -72,14 +72,14 @@ MRLine class >> baseThreeCurves [
 
 	<baseExample>
 	^ MRChart new
-		addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: (0 to: 2 by: 0.25) asArray)
+		addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: (0 to: 2 by: 0.25) asArray)
 			label: 'linear';
 			yourself);
-		addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: ((0 to: 2 by: 0.25) collect: [ :each | each squared ]))
+		addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each squared ]))
 			label: 'quadratic';
 			lineStyle: #dashed;
 			yourself);
-		addPlotter: ((MRLine x: (0 to: 2 by: 0.25) asArray y: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
+		addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
 			label: 'cubic';
 			marker: '^';
 			yourself);
@@ -184,7 +184,7 @@ MRLine class >> instanceCubicTriangles [
 	"Answer triangles without line (format '^') along a cubic, labeled cubic."
 
 	<sampleInstance>
-	^ (self x: self formatStringsX y: (self formatStringsX collect: [ :each | each raisedTo: 3 ]))
+	^ (self xValues: self formatStringsX yValues: (self formatStringsX collect: [ :each | each raisedTo: 3 ]))
 		  format: '^';
 		  label: 'cubic';
 		  yourself
@@ -195,7 +195,7 @@ MRLine class >> instanceLinearDashed [
 	"Answer a dashed straight line (format '--'), labeled linear."
 
 	<sampleInstance>
-	^ (self x: self formatStringsX y: self formatStringsX)
+	^ (self xValues: self formatStringsX yValues: self formatStringsX)
 		  format: '--';
 		  label: 'linear';
 		  yourself
@@ -208,7 +208,7 @@ MRLine class >> instancePlotTypeLine [
 	<sampleInstance>
 	| x |
 	x := self plotTypeX: 100.
-	^ (self x: x y: (self plotTypeSineOf: x))
+	^ (self xValues: x yValues: (self plotTypeSineOf: x))
 		  lineWidth: 2;
 		  yourself
 ]
@@ -220,7 +220,7 @@ MRLine class >> instancePlotTypeLineMarkers [
 	<sampleInstance>
 	| x |
 	x := self plotTypeX: 25.
-	^ (self x: x y: ((self plotTypeSineOf: x) collect: [ :each | each - 2.5 ]))
+	^ (self xValues: x yValues: ((self plotTypeSineOf: x) collect: [ :each | each - 2.5 ]))
 		  format: 'o-';
 		  lineWidth: 2;
 		  yourself
@@ -233,7 +233,7 @@ MRLine class >> instancePlotTypeMarkers [
 	<sampleInstance>
 	| x |
 	x := self plotTypeX: 25.
-	^ (self x: x y: ((self plotTypeSineOf: x) collect: [ :each | each + 2.5 ]))
+	^ (self xValues: x yValues: ((self plotTypeSineOf: x) collect: [ :each | each + 2.5 ]))
 		  format: 'x';
 		  markerEdgeWidth: 2;
 		  yourself
@@ -244,7 +244,7 @@ MRLine class >> instanceQuadraticSquares [
 	"Answer squares without line (format 's') along a parabola, labeled quadratic."
 
 	<sampleInstance>
-	^ (self x: self formatStringsX y: (self formatStringsX collect: [ :each | each squared ]))
+	^ (self xValues: self formatStringsX yValues: (self formatStringsX collect: [ :each | each squared ]))
 		  format: 's';
 		  label: 'quadratic';
 		  yourself
@@ -256,8 +256,8 @@ MRLine class >> instanceSine [
 
 	<sampleInstance>
 	^ (self
-		   x: ((0 to: 24) collect: [ :index | index * 10 / 24.0 ])
-		   y: ((0 to: 24) collect: [ :index | 4 + (2 * index * 10 / 24.0) sin ]))
+		   xValues: ((0 to: 24) collect: [ :index | index * 10 / 24.0 ])
+		   yValues: ((0 to: 24) collect: [ :index | 4 + (2 * index * 10 / 24.0) sin ]))
 		  format: 'o-';
 		  yourself
 ]
@@ -344,7 +344,7 @@ MRLine class >> swatchExtent [
 ]
 
 { #category : 'instance creation' }
-MRLine class >> x: aCollectionOfNumbers y: anotherCollectionOfNumbers [
+MRLine class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
 	"Answer a line through the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size."
 
 	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].

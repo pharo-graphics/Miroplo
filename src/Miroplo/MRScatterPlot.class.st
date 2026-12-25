@@ -19,7 +19,7 @@ MRScatterPlot exampleColoredPoints
 
 ## Usage
 
-1. `MRScatterPlot class>>x:y:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRPlotter`).
+1. `MRScatterPlot class>>xValues:yValues:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRPlotter`).
 2. `MRChart>>addColorBarFor:` tells the numbers of `c:` with a `MRColorBar`.
 3. My patches answer their `index`, `dataPoint`, `area` and `amount` (the number of `c:`), which interaction handlers given to `whenPatch:do:` use.
 
@@ -30,7 +30,7 @@ MRScatterPlot exampleColoredPoints
 
 ## Invariants and Assumptions
 
-- x and y have the same size; `x:y:` raises an error otherwise.
+- x and y have the same size; `xValues:yValues:` raises an error otherwise.
 "
 Class {
 	#name : 'MRScatterPlot',
@@ -167,7 +167,7 @@ MRScatterPlot class >> instanceClickablePoints [
 	random := self demoRandom.
 	x := self next: 50 from: random.
 	y := self next: 50 from: random.
-	^ (self x: x y: y)
+	^ (self xValues: x yValues: y)
 		  c: (self next: 50 from: random);
 		  s: 150;
 		  lineWidths: 0;
@@ -179,7 +179,7 @@ MRScatterPlot class >> instanceColoredPoints [
 	"Answer a scatter of five points colored by a number through viridis, with growing sizes."
 
 	<sampleInstance>
-	^ (self x: #( 1 2 3 4 5 ) y: #( 2 4 3 5 1 ))
+	^ (self xValues: #( 1 2 3 4 5 ) yValues: #( 2 4 3 5 1 ))
 		  c: #( 1 2 3 4 5 );
 		  s: #( 20 40 80 160 320 );
 		  yourself
@@ -203,7 +203,7 @@ MRScatterPlot class >> instanceMarkerPoints [
 	x := self next: 10 from: random.
 	y := self next: 10 from: random.
 	distances := x with: y collect: [ :eachX :eachY | (eachX squared + eachY squared) sqrt ].
-	^ (self x: x y: y)
+	^ (self xValues: x yValues: y)
 		  s: 80;
 		  c: distances;
 		  yourself
@@ -228,7 +228,7 @@ MRScatterPlot class >> instanceRandomPoints [
 	y := self next: 50 from: random.
 	colors := self next: 50 from: random.
 	sizes := (self next: 50 from: random) collect: [ :each | (30 * each) squared ].
-	^ (self x: x y: y)
+	^ (self xValues: x yValues: y)
 		  s: sizes;
 		  c: colors;
 		  alpha: 0.5;
@@ -246,7 +246,7 @@ MRScatterPlot class >> legendScatterAt: anIndex label: aString [
 	x := self next: count from: random.
 	y := self next: count from: random.
 	sizes := (self next: count from: random) collect: [ :each | 200.0 * each ].
-	^ (self x: x y: y)
+	^ (self xValues: x yValues: y)
 		  s: sizes;
 		  label: aString;
 		  alpha: 0.3;
@@ -268,7 +268,8 @@ MRScatterPlot class >> markerDemoMarkers [
 ]
 
 { #category : 'instance creation' }
-MRScatterPlot class >> x: aCollectionOfNumbers y: anotherCollectionOfNumbers [
+MRScatterPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
+	"Answer a scatter plot of the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size."
 
 	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new

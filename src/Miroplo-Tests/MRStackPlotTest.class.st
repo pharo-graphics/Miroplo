@@ -108,7 +108,7 @@ MRStackPlotTest >> testEachLayerTakesTheNextColorOfTheCycle [
 	chart := MRChart new.
 	stack := chart addPlotter: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
 	self assert: (stack patches collect: [ :each | each background paint color ] as: Array) equals: (MRPalette default colors first: 2).
-	self assert: (chart addPlotter: (MRLine x: #( 1 2 ) y: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 3)
+	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 3)
 ]
 
 { #category : 'tests' }

@@ -22,7 +22,7 @@ MRErrorBar exampleInteraction
 
 ## Usage
 
-1. `MRLine class>>x:y:` creates me with my points, `yErr:` and `xErr:` give my errors, and `MRChart>>addPlotter:` adds me to a chart, as `MRErrorBar class>>exampleLimits` does with four series; see `MRPlotter` for the rest of the life cycle.
+1. `MRLine class>>xValues:yValues:` creates me with my points, `yErr:` and `xErr:` give my errors, and `MRChart>>addPlotter:` adds me to a chart, as `MRErrorBar class>>exampleLimits` does with four series; see `MRPlotter` for the rest of the life cycle.
 2. Each setter rebuilds my patches: `barPatches` (`MRPolygonPatch`es whose `dataset` is the index of their point) and `capPatches` (`MRMarkerPatch`es for caps and arrows), then those of my line.
 3. My legend entry is the swatch of my line crossed by an error bar.
 
@@ -83,7 +83,7 @@ MRErrorBar class >> caret: aSymbol [
 MRErrorBar class >> decayCurve [
 	"Answer the points of exp(-x) at the x of the gallery error bar demos, without errors yet."
 
-	^ self x: self decayX y: (self decayX collect: [ :each | each negated exp ])
+	^ self xValues: self decayX yValues: (self decayX collect: [ :each | each negated exp ])
 ]
 
 { #category : 'private - demo' }
@@ -246,7 +246,7 @@ MRErrorBar class >> fastDecaySeries [
 
 	| x |
 	x := self subsampleX.
-	^ (self x: x y: (x collect: [ :each | each negated exp ]))
+	^ (self xValues: x yValues: (x collect: [ :each | each negated exp ]))
 		  yErr: (x collect: [ :each | 0.1 * each sqrt + 0.1 ]);
 		  yourself
 ]
@@ -309,7 +309,7 @@ MRErrorBar class >> instanceMeasures [
 	"Answer five measures drawn as circles with error bars and caps."
 
 	<sampleInstance>
-	^ (self x: (1 to: 5) y: self demoMeasures)
+	^ (self xValues: (1 to: 5) yValues: self demoMeasures)
 		  yErr: self demoMeasureErrors;
 		  format: 'o';
 		  capSize: 4;
@@ -371,7 +371,7 @@ MRErrorBar class >> instanceThreeCircles [
 	"Plot types: errorbar(x, y, yerr, xerr), three circles with 2 point wide error bars and caps."
 
 	<sampleInstance>
-	^ (self x: #( 2 4 6 ) y: #( 3.6 5 4.2 ))
+	^ (self xValues: #( 2 4 6 ) yValues: #( 3.6 5 4.2 ))
 		  yErr: #( 0.9 1.2 0.5 );
 		  format: 'o';
 		  lineWidth: 2;
@@ -408,7 +408,7 @@ MRErrorBar class >> limitSeriesShiftedBy: aNumber [
 
 	| x |
 	x := 0 to: 9.
-	^ (self x: x y: (x collect: [ :each | (each / 20 * Float pi) sin * 2.5 + aNumber ]))
+	^ (self xValues: x yValues: (x collect: [ :each | (each / 20 * Float pi) sin * 2.5 + aNumber ]))
 		  yErr: (self linspaceFrom: 0.05 to: 0.2 count: 10);
 		  yourself
 ]
@@ -419,7 +419,7 @@ MRErrorBar class >> slowDecaySeries [
 
 	| x |
 	x := self subsampleX.
-	^ (self x: x y: (x collect: [ :each | (each / -2) exp ]))
+	^ (self xValues: x yValues: (x collect: [ :each | (each / -2) exp ]))
 		  yErr: (x collect: [ :each | 0.1 * (each / 2) sqrt + 0.1 ]);
 		  yourself
 ]

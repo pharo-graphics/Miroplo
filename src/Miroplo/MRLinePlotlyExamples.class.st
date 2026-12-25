@@ -41,11 +41,11 @@ MRLinePlotlyExamples class >> basePlotlyBasic [
 	<baseExampleOf: #MRLine>
 	^ MRChart new
 		"type: 'scatter' with its default mode, lines: one MRLine per trace."
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			"Plotly names unnamed traces trace 0, trace 1..."
 			label: 'trace 0';
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 16 5 11 9 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 16 5 11 9 ))
 			label: 'trace 1';
 			yourself);
 		legend;
@@ -59,23 +59,23 @@ MRLinePlotlyExamples class >> basePlotlyLabelledLines [
 	<baseExampleOf: #MRLine>
 	^ MRChart new
 		"Plotly skips 2012 in its x values."
-		addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 74 82 80 74 73 72 74 70 70 66 66 69 ))
+		addPlotter: ((MRLine xValues: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) yValues: #( 74 82 80 74 73 72 74 70 70 66 66 69 ))
 			color: (Color r: 67 g: 67 b: 67 range: 255);
 			lineWidth: 2;
 			label: 'Television';
 			yourself);
-		addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 45 42 50 46 36 36 34 35 32 31 31 28 ))
+		addPlotter: ((MRLine xValues: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) yValues: #( 45 42 50 46 36 36 34 35 32 31 31 28 ))
 			color: (Color r: 115 g: 115 b: 115 range: 255);
 			lineWidth: 2;
 			label: 'Newspaper';
 			yourself);
-		addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 13 14 20 24 20 24 24 40 35 41 43 50 ))
+		addPlotter: ((MRLine xValues: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) yValues: #( 13 14 20 24 20 24 24 40 35 41 43 50 ))
 			"The line to look at: in blue and twice as wide."
 			color: (Color r: 49 g: 130 b: 189 range: 255);
 			lineWidth: 4;
 			label: 'Internet';
 			yourself);
-		addPlotter: ((MRLine x: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) y: #( 18 21 18 21 16 14 13 18 17 16 19 23 ))
+		addPlotter: ((MRLine xValues: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) yValues: #( 18 21 18 21 16 14 13 18 17 16 19 23 ))
 			color: (Color r: 189 g: 189 b: 189 range: 255);
 			lineWidth: 2;
 			label: 'Radio';
@@ -91,17 +91,17 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatter [
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			"mode: 'markers': a marker and no line."
 			marker: 'o';
 			lineStyle: #none;
 			label: 'Scatter';
 			yourself);
 		"mode: 'lines': the default of a line."
-		addPlotter: ((MRLine x: #( 2 3 4 5 ) y: #( 16 5 11 9 ))
+		addPlotter: ((MRLine xValues: #( 2 3 4 5 ) yValues: #( 16 5 11 9 ))
 			label: 'Lines';
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
 			"mode: 'lines+markers'."
 			marker: 'o';
 			label: 'Scatter + Lines';
@@ -117,19 +117,19 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatterStyling [
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			marker: 'o';
 			lineStyle: #none;
 			"marker: { color: 'rgb(219, 64, 82)', size: 12 }."
 			color: (Color r: 219 g: 64 b: 82 range: 255);
 			markerSize: 12;
 			yourself);
-		addPlotter: ((MRLine x: #( 2 3 4 5 ) y: #( 16 5 11 9 ))
+		addPlotter: ((MRLine xValues: #( 2 3 4 5 ) yValues: #( 16 5 11 9 ))
 			"line: { color: 'rgb(55, 128, 191)', width: 3 }."
 			color: (Color r: 55 g: 128 b: 191 range: 255);
 			lineWidth: 3;
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
 			marker: 'o';
 			"The marker and the line in rgb(128, 0, 128), markers of 8, a line of 1."
 			color: (Color r: 128 g: 0 b: 128 range: 255);
@@ -145,24 +145,24 @@ MRLinePlotlyExamples class >> basePlotlyLineDash [
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
-		addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 1 3 2 3 1 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 1 3 2 3 1 ))
 			"dash: 'solid'."
 			lineStyle: #solid;
 			lineWidth: 4;
 			label: 'Solid';
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 6 8 7 8 6 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 6 8 7 8 6 ))
 			"dash: 'dashdot'."
 			lineStyle: #dashdot;
 			lineWidth: 4;
 			label: 'dashdot';
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 11 13 12 13 11 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 11 13 12 13 11 ))
 			lineStyle: #solid;
 			lineWidth: 4;
 			label: 'Solid';
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 5 ) y: #( 16 18 17 18 16 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 5 ) yValues: #( 16 18 17 18 16 ))
 			"dash: 'dot'."
 			lineStyle: #dotted;
 			lineWidth: 4;
@@ -182,37 +182,37 @@ MRLinePlotlyExamples class >> basePlotlyStyledTemperatures [
 	<baseExampleOf: #MRLine>
 	^ MRChart new
 		"2014: solid lines, firebrick for the highs and royalblue for the lows, all of width 4."
-		addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 28.8 28.5 37.0 56.8 69.7 79.7 78.5 77.8 74.1 62.6 45.3 39.9 ))
+		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 28.8 28.5 37.0 56.8 69.7 79.7 78.5 77.8 74.1 62.6 45.3 39.9 ))
 			color: (Color r: 178 g: 34 b: 34 range: 255);
 			lineWidth: 4;
 			label: 'High 2014';
 			yourself);
-		addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 12.7 14.3 18.6 35.5 49.9 58.0 60.0 58.6 51.7 45.2 32.2 29.1 ))
+		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 12.7 14.3 18.6 35.5 49.9 58.0 60.0 58.6 51.7 45.2 32.2 29.1 ))
 			color: (Color r: 65 g: 105 b: 225 range: 255);
 			lineWidth: 4;
 			label: 'Low 2014';
 			yourself);
 		"2007: dash='dash'."
-		addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 36.5 26.6 43.6 52.3 71.5 81.4 80.5 82.2 76.0 67.3 46.1 35.0 ))
+		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 36.5 26.6 43.6 52.3 71.5 81.4 80.5 82.2 76.0 67.3 46.1 35.0 ))
 			color: (Color r: 178 g: 34 b: 34 range: 255);
 			lineWidth: 4;
 			lineStyle: #dashed;
 			label: 'High 2007';
 			yourself);
-		addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 23.6 14.0 27.0 36.8 47.6 57.7 58.9 61.2 53.3 48.5 31.0 23.6 ))
+		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 23.6 14.0 27.0 36.8 47.6 57.7 58.9 61.2 53.3 48.5 31.0 23.6 ))
 			color: (Color r: 65 g: 105 b: 225 range: 255);
 			lineWidth: 4;
 			lineStyle: #dashed;
 			label: 'Low 2007';
 			yourself);
 		"2000: dash='dot'."
-		addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 32.5 37.6 49.9 53.0 69.1 75.4 76.5 76.6 70.7 60.6 45.1 29.3 ))
+		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 32.5 37.6 49.9 53.0 69.1 75.4 76.5 76.6 70.7 60.6 45.1 29.3 ))
 			color: (Color r: 178 g: 34 b: 34 range: 255);
 			lineWidth: 4;
 			lineStyle: #dotted;
 			label: 'High 2000';
 			yourself);
-		addPlotter: ((MRLine x: (1 to: 12) asArray y: #( 13.8 22.3 32.5 37.2 49.9 56.1 57.7 58.3 51.2 42.8 31.6 15.9 ))
+		addPlotter: ((MRLine xValues: (1 to: 12) asArray yValues: #( 13.8 22.3 32.5 37.2 49.9 56.1 57.7 58.3 51.2 42.8 31.6 15.9 ))
 			color: (Color r: 65 g: 105 b: 225 range: 255);
 			lineWidth: 4;
 			lineStyle: #dotted;
@@ -234,13 +234,13 @@ MRLinePlotlyExamples class >> basePlotlyStylingLinePlot [
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			"line: { color: 'rgb(219, 64, 82)', width: 3 }."
 			color: (Color r: 219 g: 64 b: 82 range: 255);
 			lineWidth: 3;
 			label: 'Red';
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
 			"line: { color: 'rgb(55, 128, 191)', width: 1 }."
 			color: (Color r: 55 g: 128 b: 191 range: 255);
 			lineWidth: 1;
@@ -256,15 +256,15 @@ MRLinePlotlyExamples class >> basePlotlyTitles [
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 10 15 13 17 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			marker: 'o';
 			lineStyle: #none;
 			label: 'Scatter';
 			yourself);
-		addPlotter: ((MRLine x: #( 2 3 4 5 ) y: #( 16 5 11 9 ))
+		addPlotter: ((MRLine xValues: #( 2 3 4 5 ) yValues: #( 16 5 11 9 ))
 			label: 'Lines';
 			yourself);
-		addPlotter: ((MRLine x: #( 1 2 3 4 ) y: #( 12 9 15 12 ))
+		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
 			marker: 'o';
 			label: 'Scatter and Lines';
 			yourself);

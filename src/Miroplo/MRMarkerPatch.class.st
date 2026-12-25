@@ -32,7 +32,7 @@ MRMarkerPatch class >> instanceCircle [
 	"Answer the marker of the third point of a scatter, a circle of 80 points squared."
 
 	<sampleInstance>
-	^ ((MRScatterPlot x: #( 1 2 3 ) y: #( 3 1 2 ))
+	^ ((MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 3 1 2 ))
 		   s: 80;
 		   yourself) patches third
 ]

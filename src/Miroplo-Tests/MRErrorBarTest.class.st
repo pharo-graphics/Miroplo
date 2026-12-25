@@ -1,5 +1,5 @@
 "
-I check `MRErrorBar`, as `MRLine class>>x:y:` creates it and `xErr:` and `yErr:` give its errors: the bars for each way of giving errors, caps, limits and their arrows, `errorEvery:`, colors and widths, the drawing order, the format, the legend swatch and handlers, and the sample instances.
+I check `MRErrorBar`, as `MRLine class>>xValues:yValues:` creates it and `xErr:` and `yErr:` give its errors: the bars for each way of giving errors, caps, limits and their arrows, `errorEvery:`, colors and widths, the drawing order, the format, the legend swatch and handlers, and the sample instances.
 
 ## Implementation Notes
 
@@ -28,7 +28,7 @@ MRErrorBarTest >> capsOf: anErrorBar [
 MRErrorBarTest >> errorBar [
 	"Three points (1, 10), (2, 20) and (3, 30) with the y errors 1, 2 and 3."
 
-	^ (MRErrorBar x: #( 1 2 3 ) y: #( 10 20 30 ))
+	^ (MRErrorBar xValues: #( 1 2 3 ) yValues: #( 10 20 30 ))
 		  yErr: #( 1 2 3 );
 		  yourself
 ]
@@ -46,8 +46,8 @@ MRErrorBarTest >> testAddPlotterGivesTheNextColorToAnErrorBar [
 
 	| chart errorBar |
 	chart := MRChart new.
-	chart addPlotter: (MRLine x: #( 0 1 ) y: #( 0 1 )).
-	errorBar := chart addPlotter: ((MRErrorBar x: #( 1 2 ) y: #( 3 4 ))
+	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
+	errorBar := chart addPlotter: ((MRErrorBar xValues: #( 1 2 ) yValues: #( 3 4 ))
 		             yErr: 0.5;
 		             yourself).
 	self assert: chart plotters last identicalTo: errorBar.
@@ -167,7 +167,7 @@ MRErrorBarTest >> testErrorColorIsTheLineColorByDefault [
 MRErrorBarTest >> testErrorEveryDrawsEveryNthBar [
 
 	| errorBar |
-	errorBar := (MRErrorBar x: (1 to: 5) y: (1 to: 5))
+	errorBar := (MRErrorBar xValues: (1 to: 5) yValues: (1 to: 5))
 		            yErr: 1;
 		            errorEvery: 2;
 		            yourself.
@@ -178,7 +178,7 @@ MRErrorBarTest >> testErrorEveryDrawsEveryNthBar [
 MRErrorBarTest >> testErrorEveryStartingAtShiftsTheFirstBar [
 
 	| errorBar |
-	errorBar := (MRErrorBar x: (1 to: 7) y: (1 to: 7))
+	errorBar := (MRErrorBar xValues: (1 to: 7) yValues: (1 to: 7))
 		            yErr: 1;
 		            errorEvery: 3 startingAt: 2;
 		            yourself.
@@ -392,7 +392,7 @@ MRErrorBarTest >> testXCapsAreVertical [
 MRErrorBarTest >> testXErrAloneGivesOneBarPerPoint [
 
 	| errorBar |
-	errorBar := MRChart new addPlotter: ((MRErrorBar x: #( 1 2 ) y: #( 3 4 ))
+	errorBar := MRChart new addPlotter: ((MRErrorBar xValues: #( 1 2 ) yValues: #( 3 4 ))
 		             xErr: 0.1;
 		             yourself).
 	self assert: errorBar barPatches size equals: 2.

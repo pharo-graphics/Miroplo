@@ -425,10 +425,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### accessing - data
 
 - `datasets`
-- `isSingleDataset`: Answer whether x is one collection of numbers rather than a collection of datasets.
+- `isSingleDataset`: Answer whether my values (xValues) are one collection of numbers rather than a collection of datasets.
 - `weights`: Answer the weights of my values, a `MRWeights`: `MRNoWeights` unless weights: was sent.
-- `weights: aCollection`: Set a weight for each value, shaped as x: one number per value of a single dataset, or one collection of numbers per dataset. Each value counts for its weight instead of 1.
-- `x`
+- `weights: aCollection`: Set a weight for each value, shaped as my values (xValues:): one number per value of a single dataset, or one collection of numbers per dataset. Each value counts for its weight instead of 1.
+- `xValues`
 - `xValues: aCollection`: Set the data: a collection of numbers, or a collection of such collections (one dataset each, of any size).
 
 ### accessing - options
