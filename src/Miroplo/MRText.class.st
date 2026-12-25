@@ -25,9 +25,9 @@ Class {
 	#instVars : [
 		'text'
 	],
-	#category : 'Miroplo-Text',
+	#category : 'Miroplo-Support',
 	#package : 'Miroplo',
-	#tag : 'Text'
+	#tag : 'Support'
 }
 
 { #category : 'instances' }
