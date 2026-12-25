@@ -112,7 +112,7 @@ MRPolarChart class >> showPointsIn: aPolarChart random: aRandom [
 	(aPolarChart addPlotter: (MRScatterPlot
 		  xValues: ((1 to: 80) collect: [ :each | Float twoPi * aRandom next ])
 		  yValues: ((1 to: 80) collect: [ :each | 2 * aRandom next ])))
-		s: 40;
+		markerSize: 6;
 		alpha: 0.7.
 	aPolarChart title: 'MRScatterPlot'
 ]

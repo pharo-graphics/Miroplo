@@ -22,18 +22,18 @@ Class {
 		'area',
 		'amount'
 	],
-	#category : 'Miroplo-Scatter',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Scatter'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'instances' }
 MRMarkerPatch class >> instanceCircle [
-	"Answer the marker of the third point of a scatter, a circle of 80 points squared."
+	"Answer the marker of the third point of a scatter, a circle of 9 points."
 
 	<sampleInstance>
 	^ ((MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 3 1 2 ))
-		   s: 80;
+		   markerSize: 9;
 		   yourself) patches third
 ]
 

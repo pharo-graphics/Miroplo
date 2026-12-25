@@ -82,7 +82,7 @@ MRColorBarTest >> testBarLeavesRoomInAPolarChart [
 		         extent: 300 @ 300;
 		         yourself.
 	scatter := chart addPlotter: (MRScatterPlot xValues: #( 0 1 ) yValues: #( 1 2 )).
-	scatter c: #( 1 2 ).
+	scatter colorValues: #( 1 2 ).
 	bar := chart addColorBarFor: scatter.
 	chart asForm.
 	self assert: bar bounds inParent left > chart plotBounds right
@@ -215,7 +215,7 @@ MRColorBarTest >> testScatterOfNumbersHasAColorBar [
 	| chart scatter |
 	chart := self newChart.
 	scatter := chart addPlotter: (MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 )).
-	scatter c: #( 0 100 ).
+	scatter colorValues: #( 0 100 ).
 	self assert: (chart addColorBarFor: scatter) ticks last location equals: 100
 ]
 

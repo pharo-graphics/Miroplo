@@ -29,9 +29,9 @@ I have no instances: evaluate and inspect my class-side examples, or send `show:
 Class {
 	#name : 'MRLinePlotlyExamples',
 	#superclass : 'Object',
-	#category : 'Miroplo-Examples',
+	#category : 'Miroplo-Line',
 	#package : 'Miroplo',
-	#tag : 'Examples'
+	#tag : 'Line'
 }
 
 { #category : 'base examples' }

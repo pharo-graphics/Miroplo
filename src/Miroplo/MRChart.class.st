@@ -182,7 +182,7 @@ MRChart class >> instancePlottersInOneChart [
 	chart addPlotter:
 		((MRScatterPlot xValues: ((1 to: 15) collect: [ :index | (edges at: index) + (edges at: index + 1) / 2 ]) yValues: histogram counts)
 			 marker: MRMarker diamond;
-			 s: 50;
+			 markerSize: 7;
 			 label: 'counts';
 			 yourself).
 	^ chart

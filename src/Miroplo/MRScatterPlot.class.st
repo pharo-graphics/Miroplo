@@ -1,5 +1,5 @@
 "
-I am a scatter plot of a `MRChart`. I show one `MRMarkerPatch` per point, whose `MRMarker`, size and color may vary from point to point: the numbers of `c:` are mapped to colors through a color map.
+I am a scatter plot of a `MRChart`. I show one `MRMarkerPatch` per point, whose `MRMarker`, size and color may vary from point to point: the numbers given by `colorValues:` are mapped to colors through a color map.
 
 ## Examples
 
@@ -13,15 +13,17 @@ MRScatterPlot exampleColoredPoints
 
 ## Design Rationale
 
-- My setters are `s:` (size in points squared, 36 by default), `c:` (a color, one per point, or numbers), `marker:`, `colorMap:`, `vMin:`, `vMax:`, `alpha:`, `lineWidths:`, `edgeColors:` (nil, the face color, by default; `Color transparent` for no edge; a color or one per point) and `label:`. My results are `offsets` and `patches`.
+- I speak the marker vocabulary of `MRLine`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
+- Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
+- My results are `offsets` and `patches`.
 - Alpha applies to the faces and to the edges, and an unfilled marker ('+', 'x', an asterisk) is drawn with the face color.
-- Numbers of `c:` are mapped to colors by a `MRColorScale`: placed between `vMin` and `vMax` (their smallest and largest by default), clipped, then mapped by the color map, a `MRInterpolatedPalette` (`MRInterpolatedPalette class>>viridis` by default) or a block.
+- Color values are mapped to colors by a `MRColorScale`: placed between the ends given by `colorValuesFrom:to:` (their smallest and largest by default), clipped, then mapped by the color map, a `MRInterpolatedPalette` (`MRInterpolatedPalette class>>viridis` by default) or a block.
 
 ## Usage
 
-1. `MRScatterPlot class>>xValues:yValues:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRPlotter`).
-2. `MRChart>>addColorBarFor:` tells the numbers of `c:` with a `MRColorBar`.
-3. My patches answer their `index`, `dataPoint`, `area` and `amount` (the number of `c:`), which interaction handlers given to `whenPatch:do:` use.
+1. `MRScatterPlot class>>xValues:yValues:` or `MRScatterPlot class>>points:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRPlotter`).
+2. `MRChart>>addColorBarFor:` tells my color values with a `MRColorBar`.
+3. My patches answer their `index`, `dataPoint`, `area` and `amount` (the color value), which interaction handlers given to `whenPatch:do:` use.
 
 ## Implementation Notes
 
@@ -38,16 +40,17 @@ Class {
 	#instVars : [
 		'x',
 		'y',
-		's',
-		'c',
 		'marker',
 		'offsets',
 		'sizes',
 		'values',
-		'lineWidths',
 		'faceColors',
-		'edgeColors',
-		'colorScale'
+		'colorScale',
+		'colorValues',
+		'markerEdgeWidth',
+		'markerEdgeColor',
+		'markerSize',
+		'color'
 	],
 	#category : 'Miroplo-Scatter',
 	#package : 'Miroplo',
@@ -55,10 +58,10 @@ Class {
 }
 
 { #category : 'accessing' }
-MRScatterPlot class >> defaultSize [
-	"Answer the marker size in points squared when none is given: the square of the default marker size, 6 points."
+MRScatterPlot class >> defaultMarkerSize [
+	"Answer the size of a marker in points when none is given."
 
-	^ 36
+	^ 6
 ]
 
 { #category : 'examples' }
@@ -168,9 +171,9 @@ MRScatterPlot class >> instanceClickablePoints [
 	x := self next: 50 from: random.
 	y := self next: 50 from: random.
 	^ (self xValues: x yValues: y)
-		  c: (self next: 50 from: random);
-		  s: 150;
-		  lineWidths: 0;
+		  colorValues: (self next: 50 from: random);
+		  markerSize: 12;
+		  markerEdgeWidth: 0;
 		  yourself
 ]
 
@@ -180,8 +183,8 @@ MRScatterPlot class >> instanceColoredPoints [
 
 	<sampleInstance>
 	^ (self xValues: #( 1 2 3 4 5 ) yValues: #( 2 4 3 5 1 ))
-		  c: #( 1 2 3 4 5 );
-		  s: #( 20 40 80 160 320 );
+		  colorValues: #( 1 2 3 4 5 );
+		  markerSizes: #( 4 6 9 13 18 );
 		  yourself
 ]
 
@@ -195,7 +198,7 @@ MRScatterPlot class >> instanceGreenLabeled [
 
 { #category : 'instances' }
 MRScatterPlot class >> instanceMarkerPoints [
-	"Gallery: Marker examples (scatter_star_poly): 10 random points of 80 square points, colored by their distance to the origin, with the default marker."
+	"Gallery: Marker examples (scatter_star_poly): 10 random points of 9 points, colored by their distance to the origin, with the default marker."
 
 	<sampleInstance>
 	| random x y distances |
@@ -204,8 +207,8 @@ MRScatterPlot class >> instanceMarkerPoints [
 	y := self next: 10 from: random.
 	distances := x with: y collect: [ :eachX :eachY | (eachX squared + eachY squared) sqrt ].
 	^ (self xValues: x yValues: y)
-		  s: 80;
-		  c: distances;
+		  markerSize: 9;
+		  colorValues: distances;
 		  yourself
 ]
 
@@ -219,7 +222,7 @@ MRScatterPlot class >> instanceOrangeLabeled [
 
 { #category : 'instances' }
 MRScatterPlot class >> instanceRandomPoints [
-	"Gallery: Scatter plot (scatter): 50 random points with random sizes (radii up to 15 points) and colors, half transparent."
+	"Gallery: Scatter plot (scatter): 50 random points with random sizes (up to 30 points) and colors, half transparent."
 
 	<sampleInstance>
 	| random x y colors sizes |
@@ -227,10 +230,10 @@ MRScatterPlot class >> instanceRandomPoints [
 	x := self next: 50 from: random.
 	y := self next: 50 from: random.
 	colors := self next: 50 from: random.
-	sizes := (self next: 50 from: random) collect: [ :each | (30 * each) squared ].
+	sizes := (self next: 50 from: random) collect: [ :each | 30 * each ].
 	^ (self xValues: x yValues: y)
-		  s: sizes;
-		  c: colors;
+		  markerSizes: sizes;
+		  colorValues: colors;
 		  alpha: 0.5;
 		  yourself
 ]
@@ -245,12 +248,12 @@ MRScatterPlot class >> legendScatterAt: anIndex label: aString [
 	self next: 3 * count * (anIndex - 1) from: random.
 	x := self next: count from: random.
 	y := self next: count from: random.
-	sizes := (self next: count from: random) collect: [ :each | 200.0 * each ].
+	sizes := (self next: count from: random) collect: [ :each | (200.0 * each) sqrt ].
 	^ (self xValues: x yValues: y)
-		  s: sizes;
+		  markerSizes: sizes;
 		  label: aString;
 		  alpha: 0.3;
-		  lineWidths: 0;
+		  markerEdgeWidth: 0;
 		  yourself
 ]
 
@@ -272,6 +275,13 @@ MRScatterPlot class >> markerDemoMarkers [
 ]
 
 { #category : 'instance creation' }
+MRScatterPlot class >> points: aCollectionOfPoints [
+	"Answer a scatter plot of aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }."
+
+	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
+]
+
+{ #category : 'instance creation' }
 MRScatterPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
 	"Answer a scatter plot of the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size."
 
@@ -281,11 +291,22 @@ MRScatterPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionO
 		  yourself
 ]
 
-{ #category : 'accessing - options' }
-MRScatterPlot >> c: aColorOrCollection [
-	"Set the color of the markers: one color, one per point, or one number per point mapped through my color map."
+{ #category : 'private - checking' }
+MRScatterPlot >> checkSize: aCollection of: aString [
 
-	c := aColorOrCollection.
+	aCollection size = x size ifFalse: [
+		self error: ('{1} {2} for {3} points' format: {
+			 aCollection size.
+			 aString.
+			 x size }) ]
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> color: aColor [
+	"Draw every point in aColor, instead of the color my chart gives me from its palette."
+
+	color := aColor.
+	colorValues := #(  ).
 	self refresh
 ]
 
@@ -299,20 +320,49 @@ MRScatterPlot >> colorMap: aPaletteOrBlock [
 
 { #category : 'axes' }
 MRScatterPlot >> colorScale [
-	"Answer what maps the numbers of c to colors."
+	"Answer what maps my color values to colors."
 
 	^ colorScale
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> colorValues: aCollectionOfNumbers [
+	"Color each point by its number, one per point, mapped through my color map; a color bar of my chart can tell them (`MRChart>>addColorBarFor:`)."
+
+	self checkSize: aCollectionOfNumbers of: 'color values'.
+	colorValues := aCollectionOfNumbers asArray.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> colorValuesFrom: aNumber to: anotherNumber [
+	"Map aNumber to the start of my color map and anotherNumber to its end; numbers beyond them are clipped. By default, the smallest and largest color values."
+
+	colorScale
+		vMin: aNumber;
+		vMax: anotherNumber.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> colors: aCollectionOfColors [
+	"Draw each point in its own color, one per point."
+
+	self checkSize: aCollectionOfColors of: 'colors'.
+	color := aCollectionOfColors asArray.
+	colorValues := #(  ).
+	self refresh
 ]
 
 { #category : 'private - computing' }
 MRScatterPlot >> compute [
 
 	offsets := x with: y collect: [ :eachX :eachY | eachX @ eachY ].
-	sizes := (1 to: offsets size) collect: [ :index | self setting: (s ifNil: [ self class defaultSize ]) at: index ].
+	sizes := (1 to: offsets size) collect: [ :index | (self setting: markerSize at: index) squared ].
 	values := self hasValues
-		          ifTrue: [ c asArray ]
+		          ifTrue: [ colorValues ]
 		          ifFalse: [ Array new: offsets size ].
-	self hasValues ifTrue: [ colorScale fitTo: c ].
+	self hasValues ifTrue: [ colorScale fitTo: colorValues ].
 	faceColors := (1 to: offsets size) collect: [ :index | self faceColorAt: index ]
 ]
 
@@ -322,33 +372,33 @@ MRScatterPlot >> edgeColorAt: anIndex [
 
 	| edge |
 	marker isFilled ifFalse: [ ^ faceColors at: anIndex ].
-	edge := self setting: edgeColors at: anIndex.
+	edge := self setting: markerEdgeColor at: anIndex.
 	edge ifNil: [ ^ faceColors at: anIndex ].
 	edge isTransparent ifTrue: [ ^ nil ].
 	^ self colorOf: edge
 ]
 
-{ #category : 'accessing - options' }
-MRScatterPlot >> edgeColors: anObject [
-	"Set the edge color of the markers, one for all or one per point. Without it (nil) the edge has the face color; `Color transparent` draws no edge."
-
-	edgeColors := anObject.
-	self refresh
-]
-
 { #category : 'private - computing' }
 MRScatterPlot >> faceColorAt: anIndex [
 
-	c ifNil: [ ^ self colorOf: defaultColors first ].
-	self hasValues ifTrue: [ ^ self colorOf: (colorScale colorFor: (c at: anIndex)) ].
-	^ self colorOf: (self setting: c at: anIndex)
+	self hasValues ifTrue: [ ^ self colorOf: (colorScale colorFor: (colorValues at: anIndex)) ].
+	color ifNil: [ ^ self colorOf: defaultColors first ].
+	^ self colorOf: (self setting: color at: anIndex)
 ]
 
 { #category : 'private - computing' }
 MRScatterPlot >> hasValues [
-	"Answer whether c gives numbers to map through the colormap."
+	"Answer whether my points are colored by numbers mapped through my color map."
 
-	^ c isCollection and: [ c isString not and: [ c isNotEmpty and: [ c first isNumber ] ] ]
+	^ colorValues isNotEmpty
+]
+
+{ #category : 'options' }
+MRScatterPlot >> hideMarkerEdges [
+	"Draw the markers without edges."
+
+	markerEdgeColor := Color transparent.
+	self refresh
 ]
 
 { #category : 'initialization' }
@@ -358,8 +408,10 @@ MRScatterPlot >> initialize [
 	x := #(  ).
 	y := #(  ).
 	marker := MRMarker circle.
+	markerSize := self class defaultMarkerSize.
+	colorValues := #(  ).
 	colorScale := MRColorScale new.
-	lineWidths := 1.5.
+	markerEdgeWidth := 1.5.
 	offsets := #(  ).
 	sizes := #(  ).
 	values := #(  ).
@@ -375,19 +427,62 @@ MRScatterPlot >> legendEntries [
 ]
 
 { #category : 'accessing - options' }
-MRScatterPlot >> lineWidths: aNumberOrCollection [
-	"Set the width of the marker edges in points, for all points or one per point."
-
-	lineWidths := aNumberOrCollection.
-	self refresh
-]
-
-{ #category : 'accessing - options' }
 MRScatterPlot >> marker: aMarker [
 	"Set the marker of all points, such as MRMarker circle."
 
 	self checkMarker: aMarker.
 	marker := aMarker.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> markerEdgeColor: aColor [
+	"Draw the edge of every marker in aColor. By default the edge has the color of its face."
+
+	markerEdgeColor := aColor.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> markerEdgeColors: aCollectionOfColors [
+	"Draw the edge of each marker in its own color, one per point."
+
+	self checkSize: aCollectionOfColors of: 'marker edge colors'.
+	markerEdgeColor := aCollectionOfColors asArray.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> markerEdgeWidth: aNumber [
+	"Set the width of the edge of every marker, in points (1.5 by default)."
+
+	markerEdgeWidth := aNumber.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> markerEdgeWidths: aCollectionOfNumbers [
+	"Set the width of the edge of each marker, in points, one per point."
+
+	self checkSize: aCollectionOfNumbers of: 'marker edge widths'.
+	markerEdgeWidth := aCollectionOfNumbers asArray.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> markerSize: aNumber [
+	"Set the size of every marker, in points (6 by default)."
+
+	markerSize := aNumber.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRScatterPlot >> markerSizes: aCollectionOfNumbers [
+	"Set the size of each marker, in points, one per point."
+
+	self checkSize: aCollectionOfNumbers of: 'marker sizes'.
+	markerSize := aCollectionOfNumbers asArray.
 	self refresh
 ]
 
@@ -415,7 +510,7 @@ MRScatterPlot >> newSwatch [
 	| swatch |
 	swatch := MRMarkerPatch new
 		          index: 1;
-		          area: (self class defaultSize min: sizes first);
+		          area: (self class defaultMarkerSize squared min: sizes first);
 		          marker: marker;
 		          yourself.
 	swatch
@@ -432,14 +527,6 @@ MRScatterPlot >> offsets [
 	^ offsets
 ]
 
-{ #category : 'accessing - options' }
-MRScatterPlot >> s: aNumberOrCollection [
-	"Set the marker size in points squared, for all points or one per point."
-
-	s := aNumberOrCollection.
-	self refresh
-]
-
 { #category : 'initialization' }
 MRScatterPlot >> setX: aCollectionOfNumbers y: anotherCollectionOfNumbers [
 
@@ -450,7 +537,7 @@ MRScatterPlot >> setX: aCollectionOfNumbers y: anotherCollectionOfNumbers [
 
 { #category : 'axes' }
 MRScatterPlot >> showsNumbersByColors [
-	"Answer whether c gives numbers."
+	"Answer whether my points are colored by numbers (see colorValues:)."
 
 	^ self hasValues
 ]
@@ -468,22 +555,6 @@ MRScatterPlot >> style: aPatch [
 	marker isText ifTrue: [ aPatch paintText: face ].
 	aPatch border: ((edge isNil or: [ marker isText ])
 		 ifTrue: [ BlBorder empty ]
-		 ifFalse: [ BlBorder paint: edge width: (self setting: lineWidths at: aPatch index) * self class pixelsPerPoint ]).
+		 ifFalse: [ BlBorder paint: edge width: (self setting: markerEdgeWidth at: aPatch index) * self class pixelsPerPoint ]).
 	patchHandlers do: [ :each | self addHandler: each to: aPatch ]
-]
-
-{ #category : 'accessing - options' }
-MRScatterPlot >> vMax: aNumber [
-	"Set the number of c mapped to the end of the colormap (the largest one by default)."
-
-	colorScale vMax: aNumber.
-	self refresh
-]
-
-{ #category : 'accessing - options' }
-MRScatterPlot >> vMin: aNumber [
-	"Set the number of c mapped to the start of the colormap (the smallest one by default)."
-
-	colorScale vMin: aNumber.
-	self refresh
 ]

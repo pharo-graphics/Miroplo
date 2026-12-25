@@ -44,9 +44,9 @@ Class {
 	#classVars : [
 		'Markers'
 	],
-	#category : 'Miroplo-Scatter',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Scatter'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'private - shapes' }

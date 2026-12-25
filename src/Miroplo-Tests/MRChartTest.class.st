@@ -866,7 +866,7 @@ MRChartTest >> testWhenPatchDoReceivesTheClickedMarker [
 	chart := self newChart.
 	scatter := chart addPlotter: (MRScatterPlot xValues: #( 0 5 10 ) yValues: #( 0 5 10 )).
 	scatter
-		s: 400;
+		markerSize: 20;
 		whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
 	self click: chart atData: 5 @ 5.
 	self assert: clicked index equals: 2

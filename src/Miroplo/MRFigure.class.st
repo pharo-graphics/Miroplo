@@ -90,8 +90,8 @@ MRFigure class >> addColorBarsFirstRowTo: aFigure [
 	aFigure charts first title: 'log scale, label:'.
 	scatter := aFigure charts second addPlotter: (MRScatterPlot xValues: (1 to: 60) yValues: ((1 to: 60) collect: [ :each | each * 17 \\ 61 ])).
 	scatter
-		c: (1 to: 60);
-		s: 80;
+		colorValues: (1 to: 60);
+		markerSize: 9;
 		alpha: 0.5.
 	(aFigure charts second addColorBarFor: scatter) tickLocations: #( 1 20 40 60 ).
 	aFigure charts second title: 'alpha: 0.5, tickLocations:'
@@ -115,8 +115,8 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 		            yourself).
 	scatter := aFigure charts fourth addPlotter: (MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 1 2 3 )).
 	scatter
-		c: #( 10 50 100 );
-		s: 200;
+		colorValues: #( 10 50 100 );
+		markerSize: 14;
 		colorMap: MRInterpolatedPalette inferno.
 	(aFigure charts fourth addColorBarFor: heatmap) label: 'cells'.
 	(aFigure charts fourth addColorBarFor: scatter) label: 'points'.
@@ -306,8 +306,8 @@ MRFigure class >> instanceAllMarkers [
 	chart := figure charts first.
 	markers withIndexDo: [ :each :index |
 		(chart addPlotter: (MRScatterPlot xValues: { index } yValues: #( 0 )))
-			s: 200;
-			c: ((MRSequentialPalette greys: 9) colorAt: 9);
+			markerSize: 14;
+			color: ((MRSequentialPalette greys: 9) colorAt: 9);
 			marker: each ].
 	chart
 		title: 'Every named marker of MRMarker, then the tuples (6, 1) and (6, 2)';

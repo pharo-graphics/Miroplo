@@ -26,28 +26,25 @@ MRScatterPlotTest >> testAlphaMakesTheFacesTransparent [
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testCGivesOneColorForAllPoints [
+MRScatterPlotTest >> testColorAfterColorValuesShowsNoMoreNumbers [
 
-	self
-		assert: ((self scatter
-			  c: Color red;
-			  yourself) patches collect: [ :each | each background paint color ] as: Set) asArray
-		equals: { Color red }
+	| scatter |
+	scatter := self scatter.
+	scatter
+		colorValues: #( 0 5 10 );
+		color: Color red.
+	self deny: scatter showsNumbersByColors.
+	self assert: scatter patches last background paint color equals: Color red
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testCGivesOneColorPerPoint [
+MRScatterPlotTest >> testColorGivesOneColorForAllPoints [
 
-	| colors |
-	colors := {
-		          Color red.
-		          Color green.
-		          Color blue }.
 	self
 		assert: ((self scatter
-	  c: colors;
-	  yourself) patches collect: [ :each | each background paint color ] as: Array)
-		equals: colors
+			  color: Color red;
+			  yourself) patches collect: [ :each | each background paint color ] as: Set) asArray
+		equals: { Color red }
 ]
 
 { #category : 'tests' }
@@ -55,7 +52,7 @@ MRScatterPlotTest >> testColorMapCanBeABlock [
 
 	self
 		assert: (self scatter
-			 c: #( 0 1 2 );
+			 colorValues: #( 0 1 2 );
 			 colorMap: [ :fraction | Color gray: fraction ];
 			 yourself) patches last background paint color
 		equals: (Color gray: 1)
@@ -68,10 +65,70 @@ MRScatterPlotTest >> testColorMapCanBeAPalette [
 	palette := MRInterpolatedPalette name: 'ends' anchors: (MRSequentialPalette greys: 9) colors.
 	self
 		assert: (self scatter
-			 c: #( 0 1 2 );
+			 colorValues: #( 0 1 2 );
 			 colorMap: palette;
 			 yourself) patches last background paint color
 		equals: (palette colorAt: 1)
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testColorValuesAreMappedThroughViridis [
+
+	self
+		assert: ((self scatter
+			  colorValues: #( 0 5 10 );
+			  yourself) patches collect: [ :each | each background paint color ] as: Array)
+		equals: {
+			(MRInterpolatedPalette viridis colorAt: 0).
+			(MRInterpolatedPalette viridis colorAt: 0.5).
+			(MRInterpolatedPalette viridis colorAt: 1) }
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testColorValuesFromToClipTheColorMap [
+
+	self
+		assert: ((self scatter
+			  colorValues: #( 0 3 10 );
+			  colorValuesFrom: 2 to: 4;
+			  yourself) patches collect: [ :each | each background paint color ] as: Array)
+		equals: {
+			(MRInterpolatedPalette viridis colorAt: 0).
+			(MRInterpolatedPalette viridis colorAt: 0.5).
+			(MRInterpolatedPalette viridis colorAt: 1) }
+]
+
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testColorValuesOfWrongSizeRaiseError [
+
+	self
+		should: [ self scatter colorValues: #( 1 2 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '2 color values for 3 points' ]
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testColorsGiveOneColorPerPoint [
+
+	| colors |
+	colors := {
+		          Color red.
+		          Color green.
+		          Color blue }.
+	self
+		assert: ((self scatter
+			  colors: colors;
+			  yourself) patches collect: [ :each | each background paint color ] as: Array)
+		equals: colors
+]
+
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testColorsOfWrongSizeRaiseError [
+
+	self
+		should: [ self scatter colors: { Color red } ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 colors for 3 points' ]
 ]
 
 { #category : 'tests' }
@@ -87,22 +144,23 @@ MRScatterPlotTest >> testDefaultSizeIsTheSquareOfASixPointMarker [
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testEdgeColorsGivesTheEdgeColor [
-
-	self
-		assert: (self scatter
-			 edgeColors: Color black;
-			 yourself) patches first border paint color
-		equals: Color black
-]
-
-{ #category : 'tests' }
 MRScatterPlotTest >> testEdgeHasTheFaceColorByDefault [
 
 	| patch |
-	patch := (self scatter c: Color red;
+	patch := (self scatter
+		          color: Color red;
 		          yourself) patches first.
 	self assert: patch border paint color equals: Color red
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testHideMarkerEdgesRemovesTheEdge [
+
+	self
+		assert: (self scatter
+			 hideMarkerEdges;
+			 yourself) patches first border width
+		equals: 0
 ]
 
 { #category : 'tests - instances' }
@@ -183,12 +241,67 @@ MRScatterPlotTest >> testLabeledInstancesHaveTheirColorNameAsLabel [
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testLineWidthsAreInPoints [
+MRScatterPlotTest >> testMarkerEdgeColorGivesTheEdgeColor [
+
+	self
+		assert: (self scatter
+			 markerEdgeColor: Color black;
+			 yourself) patches first border paint color
+		equals: Color black
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testMarkerEdgeColorsGiveOneEdgeColorPerPoint [
+
+	self
+		assert: ((self scatter
+			  markerEdgeColors: {
+				  Color black.
+				  Color white.
+				  Color black };
+			  yourself) patches collect: [ :each | each border paint color ] as: Array)
+		equals: {
+			Color black.
+			Color white.
+			Color black }
+]
+
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testMarkerEdgeColorsOfWrongSizeRaiseError [
+
+	self
+		should: [ self scatter markerEdgeColors: { Color red } ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 marker edge colors for 3 points' ]
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testMarkerEdgeWidthIsInPoints [
 
 	self assert: ((self scatter
-		  edgeColors: Color black;
-		  lineWidths: 2;
+		  markerEdgeColor: Color black;
+		  markerEdgeWidth: 2;
 		  yourself) patches first border width closeTo: 2 * MRPlotter pixelsPerPoint)
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testMarkerEdgeWidthsGiveOneWidthPerPoint [
+
+	self
+		assert: ((self scatter
+			  markerEdgeColor: Color black;
+			  markerEdgeWidths: #( 1 2 3 );
+			  yourself) patches collect: [ :each | each border width / MRPlotter pixelsPerPoint ] as: Array)
+		equals: #( 1 2 3 )
+]
+
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testMarkerEdgeWidthsOfWrongSizeRaiseError [
+
+	self
+		should: [ self scatter markerEdgeWidths: #( 1 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 marker edge widths for 3 points' ]
 ]
 
 { #category : 'tests - errors' }
@@ -211,30 +324,36 @@ MRScatterPlotTest >> testMarkerIsGivenToThePatches [
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testMarkerSideIsTheSquareRootOfTheSizeInPoints [
+MRScatterPlotTest >> testMarkerSizeIsTheSideInPoints [
 
 	self assert: ((self scatter
-		  s: 100;
+		  markerSize: 10;
 		  yourself) patches first side closeTo: 10 * MRPlotter pixelsPerPoint)
+]
+
+{ #category : 'tests' }
+MRScatterPlotTest >> testMarkerSizesGiveOneSizePerPoint [
+
+	self
+		assert: ((self scatter
+			  markerSizes: #( 1 2 3 );
+			  yourself) patches collect: [ :each | each area ] as: Array)
+		equals: #( 1 4 9 )
+]
+
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testMarkerSizesOfWrongSizeRaiseError [
+
+	self
+		should: [ self scatter markerSizes: #( 1 2 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '2 marker sizes for 3 points' ]
 ]
 
 { #category : 'tests' }
 MRScatterPlotTest >> testNoLegendEntryWithoutLabel [
 
 	self assert: self scatter legendEntries isEmpty
-]
-
-{ #category : 'tests' }
-MRScatterPlotTest >> testNumbersOfCAreMappedThroughViridis [
-
-	self
-		assert: ((self scatter
-	  c: #( 0 5 10 );
-	  yourself) patches collect: [ :each | each background paint color ] as: Array)
-		equals: {
-			(MRInterpolatedPalette viridis colorAt: 0).
-			(MRInterpolatedPalette viridis colorAt: 0.5).
-			(MRInterpolatedPalette viridis colorAt: 1) }
 ]
 
 { #category : 'tests' }
@@ -261,12 +380,12 @@ MRScatterPlotTest >> testPatchCoversOnlyItsPointInDataCoordinates [
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testPatchesKnowTheValueOfC [
+MRScatterPlotTest >> testPatchesKnowTheirColorValue [
 
 	self
 		assert: ((self scatter
-	  c: #( 7 8 9 );
-	  yourself) patches collect: [ :each | each amount ] as: Array)
+			  colorValues: #( 7 8 9 );
+			  yourself) patches collect: [ :each | each amount ] as: Array)
 		equals: #( 7 8 9 )
 ]
 
@@ -277,49 +396,33 @@ MRScatterPlotTest >> testPatchesKnowTheirIndex [
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testSizesCanBeGivenPerPoint [
+MRScatterPlotTest >> testPointsGiveTheOffsets [
 
 	self
-		assert: ((self scatter
-	  s: #( 10 20 30 );
-	  yourself) patches collect: [ :each | each area ] as: Array)
-		equals: #( 10 20 30 )
+		assert: (MRScatterPlot points: {
+			 (1 @ 4).
+			 (2 @ 5) }) offsets
+		equals: {
+			(1 @ 4).
+			(2 @ 5) }
 ]
 
 { #category : 'tests' }
-MRScatterPlotTest >> testTransparentEdgeColorRemovesTheEdge [
+MRScatterPlotTest >> testPointsOfNoPointDrawNothing [
 
-	self
-		assert: (self scatter
-			 edgeColors: Color transparent;
-			 yourself) patches first border width
-		equals: 0
+	self assertEmpty: (MRScatterPlot points: #(  )) patches
 ]
 
 { #category : 'tests' }
 MRScatterPlotTest >> testUnfilledMarkerIsDrawnWithItsColor [
 
 	| patch |
-	patch := (self scatter c: Color red;
+	patch := (self scatter
+		          color: Color red;
 		          marker: MRMarker plus;
 		          yourself) patches first.
 	self assert: patch background isTransparent.
 	self assert: patch border paint color equals: Color red
-]
-
-{ #category : 'tests' }
-MRScatterPlotTest >> testVMinAndVMaxClipTheColorMap [
-
-	self
-		assert: ((self scatter
-			  c: #( 0 3 10 );
-			  vMin: 2;
-			  vMax: 4;
-			  yourself) patches collect: [ :each | each background paint color ] as: Array)
-		equals: {
-			(MRInterpolatedPalette viridis colorAt: 0).
-			(MRInterpolatedPalette viridis colorAt: 0.5).
-			(MRInterpolatedPalette viridis colorAt: 1) }
 ]
 
 { #category : 'tests - errors' }

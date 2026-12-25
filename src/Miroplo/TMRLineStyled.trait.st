@@ -23,9 +23,9 @@ MRLine exampleSine
 "
 Trait {
 	#name : 'TMRLineStyled',
-	#category : 'Miroplo-Core',
+	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
-	#tag : 'Core'
+	#tag : 'Core-Chart'
 }
 
 { #category : 'options - line style' }
