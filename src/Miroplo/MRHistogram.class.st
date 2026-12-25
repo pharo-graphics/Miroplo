@@ -944,6 +944,7 @@ MRHistogram >> alignOffsetFor: aBinWidth [
 
 { #category : 'axes' }
 MRHistogram >> allPatches [
+	"Answer the patches of all my datasets in one collection."
 
 	^ patches flatCollect: [ :each | each ]
 ]
@@ -1305,6 +1306,7 @@ MRHistogram >> isFlat: aCollection [
 
 { #category : 'accessing - options' }
 MRHistogram >> isHorizontal [
+	"Answer whether my bars grow along the x axis (see beHorizontal)."
 
 	^ orientation = #horizontal
 ]
@@ -1325,6 +1327,7 @@ MRHistogram >> isSingleDataset [
 
 { #category : 'accessing - options' }
 MRHistogram >> isStacked [
+	"Answer whether my datasets are stacked on each other (see beStacked)."
 
 	^ arrangement = #stacked
 ]
@@ -1507,7 +1510,7 @@ MRHistogram >> newSteps [
 		  { step } ]
 ]
 
-{ #category : 'axes' }
+{ #category : 'private - legend' }
 MRHistogram >> newSwatchFor: aDatasetIndex [
 
 	| swatch |
@@ -1525,7 +1528,7 @@ MRHistogram >> normalization [
 	^ normalization
 ]
 
-{ #category : 'computing' }
+{ #category : 'private - computing' }
 MRHistogram >> normalize: aRow total: aNumber [
 	"Answer the values of aRow, one per bin, normalized as I am told, aNumber being the count of all the values."
 

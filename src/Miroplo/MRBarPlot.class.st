@@ -401,6 +401,7 @@ MRBarPlot class >> positions: aCollectionOfNumbers [
 
 { #category : 'testing' }
 MRBarPlot class >> readsTables [
+	"Answer true: I can be created from a table of the user's data (see table:), so the chart editor offers me."
 
 	^ true
 ]
@@ -651,6 +652,7 @@ MRBarPlot >> groupWidthAt: anIndex [
 
 { #category : 'options' }
 MRBarPlot >> hideValues [
+	"Stop writing the value of each bar next to it (see showValues)."
 
 	valuesShown := false.
 	self refresh
@@ -691,6 +693,7 @@ MRBarPlot >> initializePositions: aCollectionOfNumbers [
 
 { #category : 'accessing - options' }
 MRBarPlot >> isHorizontal [
+	"Answer whether my bars grow along the x axis (see beHorizontal)."
 
 	^ orientation = #horizontal
 ]
@@ -723,7 +726,7 @@ MRBarPlot >> legendEntries [
 	^ (series withIndexCollect: [ :each :seriesIndex | self legendEntriesOf: each number: seriesIndex ]) flatCollect: [ :each | each ] as: Array
 ]
 
-{ #category : 'axes' }
+{ #category : 'private - legend' }
 MRBarPlot >> legendEntriesOf: aSeries number: aSeriesIndex [
 
 	aSeries labels ifNil: [
@@ -822,7 +825,7 @@ MRBarPlot >> newPatches [
 		   (1 to: positions size) collect: [ :index | self newBarOf: each number: seriesIndex at: index ] ]) flatCollect: [ :each | each ] as: Array
 ]
 
-{ #category : 'axes' }
+{ #category : 'private - legend' }
 MRBarPlot >> newSwatchOf: aSeriesIndex at: anIndex [
 
 	| swatch |

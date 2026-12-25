@@ -37,6 +37,14 @@ MRDocumentationGeneratorTest >> tearDown [
 ]
 
 { #category : 'tests' }
+MRDocumentationGeneratorTest >> testChartPageDoesNotListTheMethodsOfBloc [
+
+	| page |
+	page := self generator pageOf: MRChart.
+	self deny: (page includesSubstring: 'inherited from BlElement')
+]
+
+{ #category : 'tests' }
 MRDocumentationGeneratorTest >> testChartPageShowsItsParametersOnAChart [
 
 	| page |
@@ -78,6 +86,43 @@ MRDocumentationGeneratorTest >> testPageHasARowPerParameterOfThePlotAndItsParts 
 ]
 
 { #category : 'tests' }
+MRDocumentationGeneratorTest >> testPageLeavesOutThePrivateMethods [
+
+	| page |
+	page := self generator pageOf: MRHistogram.
+	self deny: (page includesSubstring: 'private - computing').
+	self deny: (page includesSubstring: '`normalize: aRow total: aNumber`')
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testPageListsTheCreationMessages [
+
+	| page |
+	page := self generator pageOf: MRBarPlot.
+	self assert: (page includesSubstring: '### instance creation').
+	self assert: (page includesSubstring: '- `categories: ')
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testPageListsTheMethodsInheritedFromThePlotter [
+
+	| page |
+	page := self generator pageOf: MRHistogram.
+	self assert: (page includesSubstring: '## API inherited from MRPlotter').
+	self assert: (page includesSubstring: '- `alpha: ')
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testPageListsThePublicMethodsByProtocol [
+
+	| page |
+	page := self generator pageOf: MRHistogram.
+	self assert: (page includesSubstring: '### options - normalization').
+	self assert: (page includesSubstring: '- `normalizedAsPercents`: ' , (MRHistogram >> #normalizedAsPercents) comment lines first).
+	self assert: (page includesSubstring: '- `width: aNumber`')
+]
+
+{ #category : 'tests' }
 MRDocumentationGeneratorTest >> testPageNamesThePlotterAndItsSummary [
 
 	| page |
@@ -106,10 +151,26 @@ MRDocumentationGeneratorTest >> testPageShowsTheCodeOfTheBaseExamples [
 ]
 
 { #category : 'tests' }
+MRDocumentationGeneratorTest >> testPageShowsTheWholeClassComment [
+
+	| page |
+	page := self generator pageOf: MRHistogram.
+	self assert: (page includesSubstring: '- Not supported yet: hatches, the data keyword, the `stone` bin strategy.')
+]
+
+{ #category : 'tests' }
 MRDocumentationGeneratorTest >> testPagesAreWrittenWithLinefeeds [
 
 	self generator writeAll.
 	self deny: ((directory / 'MRBarPlot.md') contents includes: Character cr)
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testPublicMethodsOfTheDocumentedClassesHaveAComment [
+
+	| generator |
+	generator := MRDocumentationGenerator new.
+	self assert: (generator describedClasses flatCollect: [ :each | generator uncommentedMethodsOf: each ] as: Array) equals: #(  )
 ]
 
 { #category : 'tests' }

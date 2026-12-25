@@ -435,6 +435,7 @@ MRChart >> grid: aBoolean [
 
 { #category : 'options' }
 MRChart >> hideTicks [
+	"Hide the ticks and tick labels of both axes."
 
 	xTicksVisible := false.
 	yTicksVisible := false.
@@ -443,6 +444,7 @@ MRChart >> hideTicks [
 
 { #category : 'options' }
 MRChart >> hideXTicks [
+	"Hide the ticks and tick labels of the x axis."
 
 	xTicksVisible := false.
 	self rebuild
@@ -450,6 +452,7 @@ MRChart >> hideXTicks [
 
 { #category : 'options' }
 MRChart >> hideXZeroLine [
+	"Do not draw the vertical line at x = 0."
 
 	xZeroLineVisible := false.
 	self rebuild
@@ -457,6 +460,7 @@ MRChart >> hideXZeroLine [
 
 { #category : 'options' }
 MRChart >> hideYTicks [
+	"Hide the ticks and tick labels of the y axis."
 
 	yTicksVisible := false.
 	self rebuild
@@ -464,6 +468,7 @@ MRChart >> hideYTicks [
 
 { #category : 'options' }
 MRChart >> hideYZeroLine [
+	"Do not draw the horizontal line at y = 0."
 
 	yZeroLineVisible := false.
 	self rebuild
@@ -537,6 +542,7 @@ MRChart >> initializeSettings [
 
 { #category : 'testing' }
 MRChart >> isChart [
+	"Answer true: I am a chart, unlike the plotters I hold."
 
 	^ true
 ]
@@ -584,6 +590,7 @@ MRChart >> legend [
 
 { #category : 'accessing' }
 MRChart >> legendElement [
+	"Answer the element showing my legend."
 
 	^ plotArea legend
 ]
@@ -760,6 +767,7 @@ MRChart >> palette: anEnumeratedPalette [
 
 { #category : 'accessing' }
 MRChart >> patches [
+	"Answer the patches drawn by all my plotters."
 
 	^ plotters flatCollect: [ :each | each allPatches ]
 ]
@@ -779,6 +787,7 @@ MRChart >> plotBounds [
 
 { #category : 'accessing' }
 MRChart >> plotBounds: aRectangle [
+	"Set the data rectangle that my plot area shows, and size my transform to it."
 
 	plotBounds := aRectangle.
 	transform extent: (aRectangle extent max: 1 @ 1)
@@ -786,6 +795,7 @@ MRChart >> plotBounds: aRectangle [
 
 { #category : 'plotting' }
 MRChart >> plotterChanged: aPlotter [
+	"Redraw myself: aPlotter, one of mine, has changed its data or options."
 
 	self rebuild
 ]
@@ -853,6 +863,7 @@ MRChart >> showLegend: aLegendOrNil [
 
 { #category : 'options' }
 MRChart >> showTicks [
+	"Show the ticks and tick labels of both axes, as by default."
 
 	xTicksVisible := true.
 	yTicksVisible := true.
@@ -861,6 +872,7 @@ MRChart >> showTicks [
 
 { #category : 'options' }
 MRChart >> showXTicks [
+	"Show the ticks and tick labels of the x axis, as by default."
 
 	xTicksVisible := true.
 	self rebuild
@@ -876,6 +888,7 @@ MRChart >> showXZeroLine [
 
 { #category : 'options' }
 MRChart >> showYTicks [
+	"Show the ticks and tick labels of the y axis, as by default."
 
 	yTicksVisible := true.
 	self rebuild
@@ -941,6 +954,7 @@ MRChart >> ticks [
 
 { #category : 'accessing' }
 MRChart >> title [
+	"Answer the text of my title."
 
 	^ titleElement text asString
 ]
@@ -978,6 +992,7 @@ MRChart >> updateScales [
 
 { #category : 'accessing' }
 MRChart >> xLabel [
+	"Answer the title of my x axis."
 
 	^ xLabelElement text asString
 ]
@@ -1087,6 +1102,7 @@ MRChart >> xTicks: aCollectionOfNumbers labels: aCollectionOfStrings [
 
 { #category : 'accessing' }
 MRChart >> yLabel [
+	"Answer the title of my y axis."
 
 	^ yLabelElement text asString
 ]
@@ -1106,6 +1122,7 @@ MRChart >> yLabelElement [
 
 { #category : 'accessing' }
 MRChart >> yLimits [
+	"Answer the interval of y values that my plot area shows."
 
 	^ transform yLimits
 ]

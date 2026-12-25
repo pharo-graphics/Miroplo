@@ -150,7 +150,7 @@ MRPlotter class >> readsTables [
 	^ false
 ]
 
-{ #category : 'interaction' }
+{ #category : 'private - interaction' }
 MRPlotter >> addHandler: anAssociation to: aPatch [
 
 	aPatch addEventHandler: (BlEventHandler
@@ -262,6 +262,7 @@ MRPlotter >> isBelowGrid [
 
 { #category : 'testing' }
 MRPlotter >> isChart [
+	"Answer false: I am a plotter, drawn inside a chart."
 
 	^ false
 ]
@@ -334,7 +335,7 @@ MRPlotter >> palette [
 	^ chart ifNil: [ MRPalette default ] ifNotNil: [ chart palette ]
 ]
 
-{ #category : 'axes' }
+{ #category : 'private - style' }
 MRPlotter >> paletteColorAt: anIndex [
 
 	^ self palette colorAt: anIndex

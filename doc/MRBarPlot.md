@@ -2,6 +2,46 @@
 
 I am a bar plot: for each category or position, a group of bars, one per series (`MRBarSeries`). Each bar is a rectangle (`MRRectanglePatch`) standing on its base at the position of its group and as long as its height on the value axis. A plot of one series is a group of one bar per position.
 
+## Examples
+
+```
+MRBarPlot examplePlotType.
+MRBarPlot exampleBarColors.
+MRBarPlot exampleGrouped.
+MRBarPlot exampleStacked.
+MRBarPlot exampleHorizontal.
+MRBarPlot exampleInteraction
+```
+
+`MRBarPlotExamples` shows the whole API in complete scripts.
+
+## Design Rationale
+
+- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
+- `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
+- `MRBarPlot class>>table:` builds me from rows of data, as a user gives them: a header row, then a category and one value per series in each row. `table` answers my data in that form, so the studio can show the data of an example for the user to edit.
+- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:` for a group or `barWidth:` for a bar, `barGap:`, `showValues` and `valueFormat:` for the labels of the bars, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
+- My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
+- `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
+- The bottoms of the bars of my first series are sticky on the value axis: autoscaling adds no margin below them.
+
+## Usage
+
+1. My class creates me with my groups (`categories:` or `positions:`), `addSeries:heightValues:` adds each series and answers it, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per series (`colorCount`).
+2. My chart reads my `stickyValuesOn:` (the bottoms), `managedTicksOn:` (categories or tick labels) and `logAxes` (the value axis when `log:` is true).
+
+- Each bar knows its series (`dataset`), its group (`bin`) and its height (`amount`), so that a handler given to `whenPatch:do:` can tell them apart.
+- I am mutable: each setter, mine or of a series, rebuilds my bars.
+
+## Implementation Notes
+
+- Not supported yet: error bars (xerr, yerr, ecolor, capsize), hatches, bar labels.
+
+## Invariants and Assumptions
+
+- Each series has one height per category or position; `addSeries:heightValues:` checks it.
+- `xValues:heightValues:` changes my only series: it raises an error when I have several.
+
 ## Base examples
 
 ### baseFruitSupply
@@ -171,19 +211,21 @@ bars
 	addSeries: 'second' heightValues: #( 24 16 20 );
 	showValues.
 bars series first
-	color: ((Color
-		  r: 158
-		  g: 202
-		  b: 225
-		  range: 255) alpha: 0.5);
+	color: (Color
+		 r: 158
+		 g: 202
+		 b: 225
+		 range: 255);
+	alpha: 0.5;
 	edgeColor: edge;
 	lineWidth: 1.5.
 bars series second
-	color: ((Color
-		  r: 58
-		  g: 200
-		  b: 225
-		  range: 255) alpha: 0.5);
+	color: (Color
+		 r: 58
+		 g: 200
+		 b: 225
+		 range: 255);
+	alpha: 0.5;
 	edgeColor: edge;
 	lineWidth: 1.5.
 plot := bars.
@@ -468,6 +510,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | Color | `color:` | `-` | Set the fill color of all my bars. Without it, they take the color my plot gets from the palette of its chart for me. |
 | Edge color | `edgeColor:` | `-` | Outline my bars with aColor. They have no outline by default. |
 | Line width | `lineWidth:` | `1` | Set the width of the outline of my bars in points (1 by default). |
+| Alpha | `alpha:` | `1` | Set the opacity of this series alone; by default it is that of the bar plot. |
 
 ### Color
 
@@ -492,3 +535,136 @@ Set the width of the outline of my bars in points (1 by default). Shown on `base
 | `lineWidth: 1` | `lineWidth: 3` |
 | --- | --- |
 | ![1](images/MRBarSeries-lineWidth-1.png) | ![3](images/MRBarSeries-lineWidth-3.png) |
+
+### Alpha
+
+Set the opacity of this series alone; by default it is that of the bar plot. Shown on `baseFruitSupply`.
+
+| `alpha: 0.5` | `alpha: 1` |
+| --- | --- |
+| ![0.5](images/MRBarSeries-alpha-0.5.png) | ![1](images/MRBarSeries-alpha-1.png) |
+
+## API
+
+### instance creation (class side)
+
+- `barXValues: aCollectionOrValue heightValues: aCollectionOrNumber`: Answer vertical bars of a single series, as matplotlib bar(x, height): see `MRBarPlot>>xValues:heightValues:`.
+- `barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber`: Answer horizontal bars of a single series, as matplotlib barh(y, width): the bars are at the positions aCollectionOrValue on the y axis and aCollectionOrNumber long.
+- `categories: aCollection`: Answer a bar plot of one group per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:heightValues:.
+- `positions: aCollectionOfNumbers`: Answer a bar plot of one group at each number of aCollectionOfNumbers on the position axis. Add its series with addSeries:heightValues:.
+- `table: aCollectionOfRows`: Answer a bar plot of a table: a header row naming the columns, then one row per category, holding the category then one value per column. Each column after the first is a series named by its header.
+
+### testing (class side)
+
+- `readsTables`: Answer true: I can be created from a table of the user's data (see table:), so the chart editor offers me.
+
+### accessing
+
+- `annotations`: Answer the label of each of my bars when my values are shown.
+- `table`: Answer my data as table: reads it: a header row ('Category' then the label of each series), then one row per group, its category or position then the height of each series.
+
+### accessing - data
+
+- `addSeries: aString heightValues: aCollectionOfNumbers`: Add a series named aString, with one height per category or position, and answer it (an `MRBarSeries`), to style it. Each series takes one bar of each group.
+- `series`: Answer my series, in the order they were added.
+- `xValues`: Answer my categories or positions, one per group.
+- `xValues: aCollectionOrValue heightValues: aCollectionOrNumber`: Set my only series at once, as matplotlib bar(x, height): strings in aCollectionOrValue are categories, numbers are positions; a single value is given to every bar. Use categories: or positions: and addSeries:heightValues: for several series, or for numbers meant as categories.
+
+### accessing - options
+
+- `align`
+- `align: aSymbol`: Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions).
+- `barGap: aNumber`: Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them.
+- `barWidth: aNumberOrCollection`: Set the width of each bar along the position axis, one for all or one per group: grouped, a group is as wide as its bars side by side; stacked, it is the width of the column. It stays the same when series are added. width: sets the width of the groups instead; the last one sent wins.
+- `bottom`
+- `bottom: aNumberOrCollection`: Set where the bars of my first series start on the value axis (0 by default), one for all or one per group; stacked series start on the top of the previous ones.
+- `isHorizontal`: Answer whether my bars grow along the x axis (see beHorizontal).
+- `isStacked`
+- `log`
+- `log: aBoolean`: When true, the value axis of my chart uses a log scale.
+- `tickLabel`
+- `tickLabel: aStringOrCollection`: Label the ticks at the positions of the bars, one label for all or one per bar.
+- `width`
+- `width: aNumberOrCollection`: Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead.
+
+### accessing - results
+
+- `categories`: Answer the distinct categories of x in order of appearance, the first at position 0, or nil when x holds numbers.
+- `positions`: Answer the position of each group on the position axis: the categories replaced by their positions.
+
+### accessing - style
+
+- `label: aString`: My series have the labels: see `MRBarSeries>>label:`.
+
+### axes
+
+- `colorCount`: Answer one color of the palette per series.
+- `legendEntries`: Answer one entry per series with a label, or one per bar for a series with labels; labels starting with an underscore are hidden.
+- `logAxes`: With log true, my value axis is on a log scale.
+- `managedTicksOn: anAxis`: Answer a tick under each group on my position axis, labeled by my tick labels, my categories or the position.
+- `positionAxis`: Answer the axis (#x or #y) along which my bars are placed.
+- `requiredValuesOn: anAxis`: Answer, when my values are written after the ends of my bars, room for them beyond the highest and lowest ends.
+- `stickyValuesOn: anAxis`: Answer the bottoms of my bars on my value axis: autoscaling adds no margin beyond them.
+- `valueAxis`: Answer the axis (#x or #y) along which my bars grow.
+
+### options
+
+- `beGrouped`: Put the bars of a group side by side, sharing its width (the default).
+- `beHorizontal`: Place my groups along the y axis and let my bars grow to the right.
+- `beStacked`: Put the bars of each series on the ones of the previous series of the same sign: positive values go up from the bottom, negative ones down (Plotly's relative bar mode). A column is as wide as a bar of a group: see barWidth:.
+- `beVertical`: Place my groups along the x axis and let my bars grow upwards (the default).
+- `hideValues`: Stop writing the value of each bar next to it (see showValues).
+- `showValues`: Write the value of each bar on it: after its end when grouped, in its middle when stacked (hidden when it does not fit there).
+- `valueFormat: aBlock`: Use aBlock to turn the value of a bar into the text shown by showValues. By default, integers and numbers without fraction show no decimals, the others at most two.
+
+## API inherited from MRPlotter
+
+### accessing (class side)
+
+- `pixelsPerPoint`: Answer how many pixels a typographic point (1/72 inch) takes: figures are drawn at 100 dots per inch.
+
+### constants (class side)
+
+- `dashPatterns`: Answer the dash pattern of each line style in points for a line one point wide.
+- `lineStyleNames`: Answer the line style of each line style string.
+- `lineStyleOf: aSymbolOrString`: Answer the line style #solid, #dashed, #dashdot, #dotted or #none named by aSymbolOrString, a symbol or a string ('-', '--', '-.', ':', 'None', ...).
+
+### testing (class side)
+
+- `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
+
+### accessing
+
+- `alpha`: Answer the opacity of my patches, from 0 to 1.
+- `annotations`: Answer the elements I show over my patches, such as the labels of bars, placed by the plot area after them.
+- `chart`
+- `chart: aChart`
+- `patches`: Answer the patches I currently draw.
+
+### accessing - style
+
+- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
+
+### axes
+
+- `allPatches`: Answer all my patches, as a flat collection.
+- `colorCount`: Answer how many colors of the palette of my chart I take.
+- `defaultColors: aCollectionOfColors`: Set the colors my chart gives me from its palette, one per color I need (colorCount).
+- `invertedAxes`: Answer the axes (#x, #y) I turn around: their values go down to the left or to the top, unless the limits of my chart are given.
+- `legendEntries`: Answer my legend entries: associations from a label to a swatch element.
+- `logAxes`: Answer the axes (#x, #y) I put on a log scale.
+- `managedTicksOn: anAxis`: Answer the ticks I place on anAxis, as location -> label associations, or nil to let my chart choose them.
+- `palette`: Answer the palette of my chart, or the default one while I am in no chart.
+- `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
+- `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
+- `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
+
+### interaction
+
+- `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### testing
+
+- `isBelowGrid`: Answer whether the grid of my chart is drawn over my patches. By default it is not: the grid stays behind the plot.
+- `isChart`: Answer false: I am a plotter, drawn inside a chart.

@@ -1,6 +1,41 @@
 # MRChart
 
-I am a plot area with its ticks, title and legend. I hold plotters (`MRPlotter`), such as a `MRHistogram`, a `MRScatterPlot`, a `MRLine`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBar`, a `MRStairs`, a `MRFillBetween`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbin` or a `MRHeatmap` added by `addPlotter:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
+I am a plot area with its ticks, title, axis titles and legend. I hold plotters (`MRPlotter`), such as a `MRHistogram`, a `MRScatterPlot`, a `MRLine`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBar`, a `MRStairs`, a `MRFillBetween`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbin` or a `MRHeatmap` added by `addPlotter:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
+
+## Examples
+
+```
+MRChart examplePlottersInOneChart.
+MRChart instancePlottersInOneChart.
+MRChart instanceHistogram.
+MRChart instanceGroupedBars.
+MRChart instanceStackedBars.
+MRChart instanceLineFormats.
+MRChart instanceLinePlotType
+```
+
+## Design Rationale
+
+- Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
+- My scales follow my plotters (`MRPlotter>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. A plotter can also turn an axis around (`MRPlotter>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
+- Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where a plotter manages them (`MRPlotter>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.
+- My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap. `legendLocation:` puts my legend in another corner of my plot area. `tickLabelFontSize:` and `tickLabelColor:` style the labels of all my ticks.
+- The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
+- I have one slot per setting, hence many slots.
+
+## Usage
+
+1. `MRFigure>>rows:columns:chartClass:` creates me, or I am built apart and placed with `MRFigure>>chartAtRow:column:put:`; I can also be shown alone.
+2. `addPlotter:` adds a plotter created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>x:y:`, `MRLine class>>x:y:`, `MRFillBetween class>>x:y1:y2:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
+3. When a plotter changes, it sends me `plotterChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) after `grid: true`, grid lines (`MRGridLine`) and, after `showXZeroLine` or `showYZeroLine`, zero lines (`MRZeroLine`).
+4. `MRChartLayout` computes my plot bounds from the size of my tick labels, title, axis titles and color bars, which gives its extent to my data transform.
+
+- Nil limits mean autoscaling, and a tick formatter is a block answering the label of a value.
+- I am mutable and keep my plotters, but each rebuild replaces the ticks, legend and patches I show.
+
+## Implementation Notes
+
+- Not supported yet: axis labels, shared axes, a layout fitting the charts to their labels, the style of the plot types page (small figure).
 
 ## Base examples
 
@@ -22,12 +57,18 @@ chart
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
 | Title | `title:` | `-` | Set the title shown above my plot area; a line break gives a title on several lines. |
+| X label | `xLabel:` | `''` | Write a title under the x axis. |
+| Y label | `yLabel:` | `''` | Write a title along the y axis, turned to read upwards. |
 | Legend | `legend` | `false` | Show a legend with the label of each dataset that has one. |
+| Legend location | `legendLocation:` | `#upperRight` | Put the legend in a corner of the plot area. |
 | Grid | `grid:` | `false` | Show or hide lines across the plot area at each tick. |
 | X scale | `xScale:` | `#linear` | Set #linear or #log. |
 | Y scale | `yScale:` | `#linear` | Set #linear or #log. |
 | X ticks | `hideXTicks, showXTicks` | `true` | Show or hide the ticks of the x axis, mark and label. |
 | Y ticks | `hideYTicks, showYTicks` | `true` | Show or hide the ticks of the y axis, mark and label. |
+| X tick label angle | `xTickLabelAngle:` | `0` | Turn the labels of the x ticks counterclockwise, in degrees, so that long ones do not overlap. |
+| Tick label font size | `tickLabelFontSize:` | `11` | Write the labels of my ticks in aNumber points. |
+| Tick label color | `tickLabelColor:` | `Color black` | Write the labels of my ticks in aColor. |
 | Y zero line | `hideYZeroLine, showYZeroLine` | `false` | Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down. |
 
 ### Title
@@ -38,6 +79,22 @@ Set the title shown above my plot area; a line break gives a title on several li
 | --- |
 | ![Penguins](images/MRChart-title-Penguins.png) |
 
+### X label
+
+Write a title under the x axis. Shown on `basePenguinMasses`.
+
+| `xLabel: 'Species'` |
+| --- |
+| ![Species](images/MRChart-xLabel-Species.png) |
+
+### Y label
+
+Write a title along the y axis, turned to read upwards. Shown on `basePenguinMasses`.
+
+| `yLabel: 'Body mass (g)'` |
+| --- |
+| ![Bodymassg](images/MRChart-yLabel-Bodymassg.png) |
+
 ### Legend
 
 Show a legend with the label of each dataset that has one. Shown on `basePenguinMasses`.
@@ -45,6 +102,14 @@ Show a legend with the label of each dataset that has one. Shown on `basePenguin
 | (default) | `legend` |
 | --- | --- |
 | ![false](images/MRChart-legend-false.png) | ![true](images/MRChart-legend-true.png) |
+
+### Legend location
+
+Put the legend in a corner of the plot area. Shown on `basePenguinMasses`.
+
+| `legendLocation: #upperRight` | `legendLocation: #upperLeft` | `legendLocation: #lowerLeft` | `legendLocation: #lowerRight` |
+| --- | --- | --- | --- |
+| ![upperRight](images/MRChart-legendLocation-upperRight.png) | ![upperLeft](images/MRChart-legendLocation-upperLeft.png) | ![lowerLeft](images/MRChart-legendLocation-lowerLeft.png) | ![lowerRight](images/MRChart-legendLocation-lowerRight.png) |
 
 ### Grid
 
@@ -86,6 +151,30 @@ Show or hide the ticks of the y axis, mark and label. Shown on `basePenguinMasse
 | --- | --- |
 | ![false](images/MRChart-yTicksShown-false.png) | ![true](images/MRChart-yTicksShown-true.png) |
 
+### X tick label angle
+
+Turn the labels of the x ticks counterclockwise, in degrees, so that long ones do not overlap. Shown on `basePenguinMasses`.
+
+| `xTickLabelAngle: 0` | `xTickLabelAngle: 45` | `xTickLabelAngle: 90` |
+| --- | --- | --- |
+| ![0](images/MRChart-xTickLabelAngle-0.png) | ![45](images/MRChart-xTickLabelAngle-45.png) | ![90](images/MRChart-xTickLabelAngle-90.png) |
+
+### Tick label font size
+
+Write the labels of my ticks in aNumber points. Shown on `basePenguinMasses`.
+
+| `tickLabelFontSize: 8` | `tickLabelFontSize: 14` |
+| --- | --- |
+| ![8](images/MRChart-tickLabelFontSize-8.png) | ![14](images/MRChart-tickLabelFontSize-14.png) |
+
+### Tick label color
+
+Write the labels of my ticks in aColor. Shown on `basePenguinMasses`.
+
+| `tickLabelColor: Color gray` |
+| --- |
+| ![gray](images/MRChart-tickLabelColor-gray.png) |
+
 ### Y zero line
 
 Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down. Shown on `basePenguinMasses`.
@@ -93,3 +182,96 @@ Draw a line at the value 0 of the y axis, above the plots: the base of bars goin
 | `hideYZeroLine` | `showYZeroLine` |
 | --- | --- |
 | ![false](images/MRChart-yZeroLineShown-false.png) | ![true](images/MRChart-yZeroLineShown-true.png) |
+
+## API
+
+### accessing
+
+- `colorBars`
+- `dataTransform`: Answer the transform from data coordinates to the pixels of my plot area.
+- `legendElement`: Answer the element showing my legend.
+- `legendLocation`
+- `palette`
+- `palette: anEnumeratedPalette`: Take the colors of my plotters from anEnumeratedPalette: the plotters I already show are recolored, in the order they were added.
+- `patches`: Answer the patches drawn by all my plotters.
+- `plotArea`
+- `plotBounds`: Answer the bounds of my plot area, as computed by my layout.
+- `plotBounds: aRectangle`: Set the data rectangle that my plot area shows, and size my transform to it.
+- `plotters`
+- `tickLabelColor`
+- `tickLabelFontSize`
+- `ticks`
+- `title`: Answer the text of my title.
+- `title: aString`: Set the title shown above my plot area; a line break gives a title on several lines.
+- `titleElement`
+- `xLabel`: Answer the title of my x axis.
+- `xLabelElement`
+- `xLimits`: Answer the data values shown at the left and right of my plot area.
+- `xLimits: aCollectionOfNumbers`: Set the left and right data values, instead of computing them from the data.
+- `xScale`
+- `xScale: aSymbol`: Set #linear or #log.
+- `xTickCount`
+- `xTickCount: anInteger`: Set the largest number of intervals between x ticks.
+- `xTickFormatter: aBlock`: Set a block answering the label of an x tick from its value.
+- `xTickLabelAngle`
+- `xTickLabels: aCollectionOfStrings`: Label the x axis with aCollectionOfStrings spread from its left limit to its right one.
+- `xTicks: aCollectionOfNumbers`: Put the ticks of the x axis at aCollectionOfNumbers instead of choosing them.
+- `xTicks: aCollectionOfNumbers labels: aCollectionOfStrings`: Put the ticks of the x axis at aCollectionOfNumbers, each labeled by the string at the same index.
+- `yLabel`: Answer the title of my y axis.
+- `yLabelElement`
+- `yLimits`: Answer the interval of y values that my plot area shows.
+- `yLimits: aCollectionOfNumbers`: Set the bottom and top data values, instead of computing them from the data.
+- `yScale`
+- `yScale: aSymbol`: Set #linear or #log.
+- `yTickCount`
+- `yTickCount: anInteger`: Set the largest number of intervals between y ticks.
+- `yTickFormatter: aBlock`: Set a block answering the label of a y tick from its value.
+- `yTickLabels: aCollectionOfStrings`: Label the y axis with aCollectionOfStrings spread from its bottom limit to its top one.
+- `yTicks: aCollectionOfNumbers`: Put the ticks of the y axis at aCollectionOfNumbers instead of choosing them.
+- `yTicks: aCollectionOfNumbers labels: aCollectionOfStrings`: Put the ticks of the y axis at aCollectionOfNumbers, each labeled by the string at the same index.
+
+### layout
+
+- `axisLabelMargin`: Answer the space between an axis title and the edge of my bounds.
+- `colorBarsWidth`: Answer the width my color bars take on my right side, with the space before each one. They must be measured.
+- `computePlotBoundsIn: anExtent`: Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured.
+- `layoutAxisLabelsContext: aBlElementBoundsUpdater`: Place my x title centered below my plot area at my bottom edge, and my turned y title centered beside it at my left edge.
+- `layoutColorBarsContext: aBlElementBoundsUpdater`: Place my color bars along my right side.
+- `layoutLegendContext: aBlElementBoundsUpdater`: Place my legend. Nothing to do: my plot area places it.
+- `measureColorBars`: Give my color bars the height of my plot area.
+- `roomForAxisLabel: aText`: Answer the room an axis title takes beside my tick labels: its height (the y title is turned) and a margin, or nothing when it is empty.
+- `titleBottom`: Answer the y below my title, above my plot area.
+
+### options
+
+- `hideTicks`: Hide the ticks and tick labels of both axes.
+- `hideXTicks`: Hide the ticks and tick labels of the x axis.
+- `hideXZeroLine`: Do not draw the vertical line at x = 0.
+- `hideYTicks`: Hide the ticks and tick labels of the y axis.
+- `hideYZeroLine`: Do not draw the horizontal line at y = 0.
+- `legendLocation: aSymbol`: Show my legend in a corner of my plot area: #upperRight (the default), #upperLeft, #lowerLeft or #lowerRight.
+- `showTicks`: Show the ticks and tick labels of both axes, as by default.
+- `showXTicks`: Show the ticks and tick labels of the x axis, as by default.
+- `showXZeroLine`: Draw a vertical line at the value 0 of the x axis, above the patches, when 0 is within my x limits.
+- `showYTicks`: Show the ticks and tick labels of the y axis, as by default.
+- `showYZeroLine`: Draw a horizontal line at the value 0 of the y axis, above the patches, when 0 is within my y limits: the base of bars going up and down.
+- `tickLabelColor: aColor`: Write the labels of my ticks in aColor.
+- `tickLabelFontSize: aNumber`: Write the labels of my ticks in aNumber points.
+- `xLabel: aString`: Set the title of my x axis, shown centered below my tick labels.
+- `xTickLabelAngle: aNumber`: Turn the labels of my x ticks aNumber degrees counterclockwise, from 0 to 90, each ending at its tick: long labels then do not overlap.
+- `yLabel: aString`: Set the title of my y axis, shown turned a quarter left of my tick labels.
+
+### plotting
+
+- `addColorBarFor: aPlotter`: Add beside my plot area a color bar telling which numbers aPlotter (a heatmap, a hexbin or a scatter plot of numbers) shows by which colors, and answer it, to be configured with label:, tickCount:, ... (see `MRColorBar`).
+- `addPlotter: aPlotter`: Show aPlotter, giving it the next colors of my palette. Answer aPlotter.
+- `barXValues: aCollectionOrValue heightValues: aCollectionOrNumber`: Add vertical bars at the positions aCollectionOrValue (numbers or category names), aCollectionOrNumber high, and answer them, to be configured with width:, bottom:, align:, color:, tickLabel:, ... (see `MRBarPlot`).
+- `barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber`: Add horizontal bars at the positions aCollectionOrValue on the y axis, aCollectionOrNumber long, and answer them, the horizontal counterpart of `barXValues:heightValues:`. They keep the vocabulary of `barXValues:heightValues:`: their thickness is width:, their start is bottom:.
+- `grid: aBoolean`: Show or hide lines across the plot area at each tick.
+- `legend`: Show a legend with the label of each dataset that has one.
+- `nextColors: anInteger`: Answer the next anInteger colors of my palette.
+- `plotterChanged: aPlotter`: Redraw myself: aPlotter, one of mine, has changed its data or options.
+
+### testing
+
+- `isChart`: Answer true: I am a chart, unlike the plotters I hold.
