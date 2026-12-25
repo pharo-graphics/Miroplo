@@ -55,6 +55,15 @@ MRFillBetweenTest >> testAlphaMakesTheFillTransparent [
 ]
 
 { #category : 'tests' }
+MRFillBetweenTest >> testBeVerticalAfterBeHorizontalFillsVertically [
+
+	self deny: (self fill
+		 beHorizontal;
+		 beVertical;
+		 isHorizontal)
+]
+
+{ #category : 'tests' }
 MRFillBetweenTest >> testColorSetsTheFillAndTheOutline [
 
 	| polygon |
@@ -119,8 +128,8 @@ MRFillBetweenTest >> testHorizontalInstancesAreHorizontal [
 		assert: ({
 			 MRFillBetween instanceHorizontalFromZero.
 			 MRFillBetween instanceHorizontalToOne.
-			 MRFillBetween instanceHorizontalBetweenTwoCurves } collect: [ :each | each orientation ] as: Set)
-		equals: (Set with: #horizontal)
+			 MRFillBetween instanceHorizontalBetweenTwoCurves } collect: [ :each | each isHorizontal ] as: Set)
+		equals: (Set with: true)
 ]
 
 { #category : 'tests' }
@@ -129,7 +138,7 @@ MRFillBetweenTest >> testHorizontalSwapsTheCoordinates [
 	self
 		assert: (MRFillBetween new
 			 x: #( 0 1 ) y1: #( 2 3 ) y2: 0;
-			 orientation: #horizontal;
+			 beHorizontal;
 			 yourself) patches first dataVertices
 		equals: {
 			(0 @ 0).
@@ -297,12 +306,6 @@ MRFillBetweenTest >> testStepPreHoldsEachValueBeforeItsX [
 ]
 
 { #category : 'tests - errors' }
-MRFillBetweenTest >> testUnknownOrientationRaisesError [
-
-	self should: [ self fill orientation: #diagonal ] raise: Error
-]
-
-{ #category : 'tests - errors' }
 MRFillBetweenTest >> testUnknownStepRaisesError [
 
 	self should: [ self fill step: #middle ] raise: Error
@@ -386,7 +389,7 @@ MRFillBetweenTest >> testYX1FillsHorizontallyFromZero [
 
 	| fill |
 	fill := MRFillBetween y: #( 0 1 ) x1: #( 2 3 ).
-	self assert: fill orientation equals: #horizontal.
+	self assert: fill isHorizontal.
 	self assert: (fill patches first dataVertices includes: 0 @ 0)
 ]
 
@@ -395,7 +398,7 @@ MRFillBetweenTest >> testYX1X2FillsHorizontally [
 
 	| fill |
 	fill := MRChart new addPlotter: (MRFillBetween y: #( 0 1 ) x1: 0 x2: #( 2 3 )).
-	self assert: fill orientation equals: #horizontal.
+	self assert: fill isHorizontal.
 	self assert: fill patches first dataVertices second equals: 0 @ 0.
 	self assert: fill patches first dataVertices fourth equals: 3 @ 1
 ]

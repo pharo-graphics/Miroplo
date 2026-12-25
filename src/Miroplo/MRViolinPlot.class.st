@@ -43,7 +43,6 @@ Class {
 		'statistics',
 		'positions',
 		'widths',
-		'orientation',
 		'side',
 		'showMeans',
 		'showExtrema',
@@ -54,7 +53,8 @@ Class {
 		'faceColor',
 		'lineColor',
 		'parts',
-		'lineWidth'
+		'lineWidth',
+		'horizontal'
 	],
 	#category : 'Miroplo-Violin',
 	#package : 'Miroplo',
@@ -81,7 +81,7 @@ MRViolinPlot class >> customViolins: anInteger horizontal: aBoolean [
 
 	| violins |
 	violins := self x: self basicsData positions: #( 1 2 4 5 7 8 ).
-	aBoolean ifTrue: [ violins orientation: #horizontal ].
+	aBoolean ifTrue: [ violins beHorizontal ].
 	anInteger = 1 ifTrue: [
 		violins
 			points: 20;
@@ -424,6 +424,22 @@ MRViolinPlot >> bandwidth: aSymbolOrNumber [
 	self refresh
 ]
 
+{ #category : 'options' }
+MRViolinPlot >> beHorizontal [
+	"Lay the violins along the x axis, their values on it and their positions on the y axis."
+
+	horizontal := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRViolinPlot >> beVertical [
+	"Stand the violins up, their values on the y axis, the default."
+
+	horizontal := false.
+	self refresh
+]
+
 { #category : 'private - style' }
 MRViolinPlot >> bodyColorAt: anIndex [
 
@@ -460,7 +476,7 @@ MRViolinPlot >> initialize [
 	datasets := #(  ).
 	statistics := #(  ).
 	widths := 0.5.
-	orientation := #vertical.
+	horizontal := false.
 	side := #both.
 	showMeans := false.
 	showExtrema := true.
@@ -473,7 +489,7 @@ MRViolinPlot >> initialize [
 { #category : 'accessing' }
 MRViolinPlot >> isHorizontal [
 
-	^ orientation = #horizontal
+	^ horizontal
 ]
 
 { #category : 'axes' }
@@ -585,15 +601,6 @@ MRViolinPlot >> newPatches [
 	statistics withIndexDo: [ :each :index | self addPartsOf: each dataset: index ].
 	roles do: [ :each | parts at: each put: (parts at: each) asArray ].
 	^ roles flatCollect: [ :each | parts at: each ]
-]
-
-{ #category : 'accessing' }
-MRViolinPlot >> orientation: aSymbol [
-	"Set #vertical violins (the default) or #horizontal ones, whose values are on the x axis."
-
-	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol.
-	self refresh
 ]
 
 { #category : 'private - computing' }

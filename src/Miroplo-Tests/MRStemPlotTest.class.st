@@ -69,6 +69,15 @@ MRStemPlotTest >> testBaselineJoinsTheFirstAndTheLastLocations [
 ]
 
 { #category : 'tests' }
+MRStemPlotTest >> testBeVerticalAfterBeHorizontalStandsTheStemsUp [
+
+	self deny: (self stems
+		 beHorizontal;
+		 beVertical;
+		 isHorizontal)
+]
+
+{ #category : 'tests' }
 MRStemPlotTest >> testBottomMovesTheStemsAndTheBaseline [
 
 	| stems |
@@ -162,7 +171,7 @@ MRStemPlotTest >> testHorizontalSwapsTheCoordinates [
 
 	| stems |
 	stems := self stems
-		         orientation: #horizontal;
+		         beHorizontal;
 		         yourself.
 	self assert: stems stemLines first dataVertices equals: {
 		(0 @ 1).
@@ -334,10 +343,4 @@ MRStemPlotTest >> testStemsTakeNoColorOfTheCycle [
 	chart := MRChart new.
 	chart addPlotter: (MRStemPlot stem: #( 1 2 )).
 	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
-]
-
-{ #category : 'tests - errors' }
-MRStemPlotTest >> testUnknownOrientationRaisesError [
-
-	self should: [ self stems orientation: #diagonal ] raise: Error
 ]

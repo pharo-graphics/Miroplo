@@ -305,7 +305,7 @@ MRChartTest >> testHorizontalBoxPlotPutsTheTicksOnTheYAxis [
 	chart := MRChart new.
 	(chart addPlotter: (MRBoxPlot new
 		  x: #( #( 1 2 3 ) );
-		  yourself)) orientation: #horizontal.
+		  yourself)) beHorizontal.
 	self assert: ((chart ticks select: [ :each | each axis = #y ]) collect: [ :each | each location ] as: Array) equals: #( 1 )
 ]
 

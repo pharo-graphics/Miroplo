@@ -443,7 +443,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `isStacked`: Answer whether my datasets are stacked on each other (see beStacked).
 - `log`
 - `log: aBoolean`: When true, the value axis of my chart uses a log scale.
-- `orientation`
 - `range`
 - `range: aCollectionOrNil`: Set the lower and upper values covered by the bins; values outside are ignored.
 - `width`

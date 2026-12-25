@@ -36,6 +36,15 @@ MRBoxPlotTest >> testASingleCollectionOfNumbersIsOneDataset [
 ]
 
 { #category : 'tests' }
+MRBoxPlotTest >> testBeVerticalAfterBeHorizontalStandsTheBoxesUp [
+
+	self deny: (self boxPlot
+		 beHorizontal;
+		 beVertical;
+		 isHorizontal)
+]
+
+{ #category : 'tests' }
 MRBoxPlotTest >> testBoxGoesFromTheFirstToTheThirdQuartileAtItsPosition [
 
 	self assert: (self boxPlot parts at: #boxes) first dataBounds equals: (0.75 @ (13 / 4) corner: 1.25 @ (31 / 4))
@@ -202,7 +211,7 @@ MRBoxPlotTest >> testHorizontalSwapsTheCoordinates [
 
 	self
 		assert: ((self boxPlot
-			  orientation: #horizontal;
+			  beHorizontal;
 			  yourself) parts at: #boxes) first dataBounds
 		equals: (13 / 4 @ 0.75 corner: 31 / 4 @ 1.25)
 ]
@@ -378,12 +387,6 @@ MRBoxPlotTest >> testStatisticsOfEachDataset [
 		           x: #( #( 1 2 3 ) #( 10 20 30 ) );
 		           yourself.
 	self assert: (boxPlot statistics collect: [ :each | each median ] as: Array) equals: #( 2 20 )
-]
-
-{ #category : 'tests - errors' }
-MRBoxPlotTest >> testUnknownOrientationRaisesError [
-
-	self should: [ self boxPlot orientation: #diagonal ] raise: Error
 ]
 
 { #category : 'tests' }

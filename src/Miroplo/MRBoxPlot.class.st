@@ -11,7 +11,7 @@ MRBoxPlot examplePlotType
 
 ## Design Rationale
 
-- My settings are `notch:`, `whiskers:` (a factor of the interquartile range or a pair of percentiles), `positions:`, `widths:`, `capWidths:`, `orientation:` (`#vertical` or `#horizontal`), `flierMarker:` (an `MRMarker` such as `MRMarker diamond`), `fillBoxes:`, `showMeans:`, `meanLine:`, `showFliers:`, `showCaps:`, `showBox:`, `tickLabels:`.
+- My settings are `notch:`, `whiskers:` (a factor of the interquartile range or a pair of percentiles), `positions:`, `widths:`, `capWidths:`, `beHorizontal` / `beVertical`, `flierMarker:` (an `MRMarker` such as `MRMarker diamond`), `fillBoxes:`, `showMeans:`, `meanLine:`, `showFliers:`, `showCaps:`, `showBox:`, `tickLabels:`.
 - Styles are dictionaries over defaults (`boxProperties:`, `medianProperties:`, `whiskerProperties:`, `capProperties:`, `flierProperties:` and `meanProperties:`): keys such as `#color`, `#faceColor`, `#edgeColor`, `#lineWidth`, `#lineStyle`, `#marker`, `#markerSize`. The defaults are a black box and whiskers, the face, the median and the mean in the first, second and third colors of the palette of my chart.
 - I keep the patches of each part apart (`parts` at `#boxes`, `#medians`, `#whiskers`, `#caps`, `#fliers`, `#means`) and draw them in that layered order: whiskers and caps under the boxes, medians and means over them.
 - I work in (position @ value) and swap the coordinates once, in `oriented:`, so horizontal boxes need no other code.
@@ -44,7 +44,6 @@ Class {
 		'capWidths',
 		'whiskers',
 		'notch',
-		'orientation',
 		'showMeans',
 		'meanLine',
 		'showFliers',
@@ -59,7 +58,8 @@ Class {
 		'boxProperties',
 		'whiskerProperties',
 		'fillBoxes',
-		'flierMarker'
+		'flierMarker',
+		'horizontal'
 	],
 	#category : 'Miroplo-Box',
 	#package : 'Miroplo',
@@ -212,13 +212,13 @@ MRBoxPlot class >> instanceFilledBoxes [
 
 { #category : 'instances' }
 MRBoxPlot class >> instanceHorizontal [
-	"Gallery: Boxplots (boxplot_demo), fifth chart: the same data in a horizontal box, the outliers drawn as filled squares (see `MRBoxPlot>>orientation:`)."
+	"Gallery: Boxplots (boxplot_demo), fifth chart: the same data in a horizontal box, the outliers drawn as filled squares (see `MRBoxPlot>>beHorizontal`)."
 
 	<sampleInstance>
 	^ self outlierDemoBox
 		  flierMarker: MRMarker square;
 		  flierProperties: (self filledFlierPropertiesOf: 1);
-		  orientation: #horizontal;
+		  beHorizontal;
 		  yourself
 ]
 
@@ -359,6 +359,22 @@ MRBoxPlot >> addPartsOf: aStatistics at: aPosition width: aWidth dataset: anInde
 	self hasFliers ifTrue: [
 		(parts at: #fliers) addAll:
 			(aStatistics fliers collect: [ :each | self newMarkerAt: aPosition @ each properties: self flierStyle dataset: anIndex ]) ]
+]
+
+{ #category : 'options' }
+MRBoxPlot >> beHorizontal [
+	"Lay the boxes along the x axis, their positions on the y axis."
+
+	horizontal := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRBoxPlot >> beVertical [
+	"Stand the boxes up, their positions on the x axis, the default."
+
+	horizontal := false.
+	self refresh
 ]
 
 { #category : 'accessing' }
@@ -508,7 +524,7 @@ MRBoxPlot >> initialize [
 	statistics := #(  ).
 	whiskers := MRBoxStatistics defaultWhiskers.
 	notch := false.
-	orientation := #vertical.
+	horizontal := false.
 	fillBoxes := false.
 	showMeans := false.
 	meanLine := false.
@@ -528,7 +544,7 @@ MRBoxPlot >> initialize [
 { #category : 'accessing' }
 MRBoxPlot >> isHorizontal [
 
-	^ orientation = #horizontal
+	^ horizontal
 ]
 
 { #category : 'axes' }
@@ -730,15 +746,6 @@ MRBoxPlot >> notch: aBoolean [
 	"Draw notched boxes, whose notches show the confidence interval of the median."
 
 	notch := aBoolean.
-	self refresh
-]
-
-{ #category : 'accessing' }
-MRBoxPlot >> orientation: aSymbol [
-	"Set the orientation of the boxes: #vertical (the default) or #horizontal."
-
-	(#( #vertical #horizontal ) includes: aSymbol asSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol asSymbol.
 	self refresh
 ]
 

@@ -37,7 +37,6 @@ Class {
 	#instVars : [
 		'heads',
 		'bottom',
-		'orientation',
 		'markerFaceColor',
 		'stemLines',
 		'markerLine',
@@ -48,7 +47,8 @@ Class {
 		'baseColor',
 		'lineStyle',
 		'marker',
-		'baseLineStyle'
+		'baseLineStyle',
+		'horizontal'
 	],
 	#category : 'Miroplo-Stem',
 	#package : 'Miroplo',
@@ -156,7 +156,7 @@ MRStemPlot class >> instanceStems [
 
 { #category : 'instance creation' }
 MRStemPlot class >> stem: aCollection [
-	"Answer a stem plot of the heads aCollection, located at 0, 1, 2, ..., to be configured with marker:, lineStyleDashed, baseLineStyleDotted, hideBaseLine, bottom:, orientation:, ... (see `MRStemPlot`)."
+	"Answer a stem plot of the heads aCollection, located at 0, 1, 2, ..., to be configured with marker:, lineStyleDashed, baseLineStyleDotted, hideBaseLine, bottom:, beHorizontal, ... (see `MRStemPlot`)."
 
 	^ self new
 		  heads: aCollection;
@@ -228,6 +228,22 @@ MRStemPlot >> baseLineStyleSolid [
 	self setBaseLineStyle: #solid
 ]
 
+{ #category : 'options' }
+MRStemPlot >> beHorizontal [
+	"Lay the stems along the x axis, going right from the baseline."
+
+	horizontal := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRStemPlot >> beVertical [
+	"Stand the stems up from the baseline, the default."
+
+	horizontal := false.
+	self refresh
+]
+
 { #category : 'accessing - options' }
 MRStemPlot >> bottom [
 
@@ -290,7 +306,7 @@ MRStemPlot >> initialize [
 	marker := MRMarker circle.
 	baseLineStyle := #solid.
 	bottom := 0.
-	orientation := #vertical.
+	horizontal := false.
 	stemLines := #(  ).
 	markerLine := #(  )
 ]
@@ -304,7 +320,7 @@ MRStemPlot >> isBaseLineHidden [
 { #category : 'accessing - options' }
 MRStemPlot >> isHorizontal [
 
-	^ orientation = #horizontal
+	^ horizontal
 ]
 
 { #category : 'axes' }
@@ -503,21 +519,6 @@ MRStemPlot >> newSwatchLineFrom: aPoint to: anotherPoint border: aBorder [
 		  border: aBorder;
 		  extent: (aPoint max: anotherPoint);
 		  yourself
-]
-
-{ #category : 'accessing - options' }
-MRStemPlot >> orientation [
-
-	^ orientation
-]
-
-{ #category : 'accessing - options' }
-MRStemPlot >> orientation: aSymbol [
-	"Set #vertical stems (the default) or #horizontal ones, going right from the baseline."
-
-	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol.
-	self refresh
 ]
 
 { #category : 'private - computing' }

@@ -104,6 +104,15 @@ MRDensityPlotTest >> testBandwidthInstancesAreLabeledWithTheirBandwidth [
 ]
 
 { #category : 'tests' }
+MRDensityPlotTest >> testBeVerticalAfterBeHorizontalPutsTheValuesBackOnX [
+
+	self deny: (self newPlot
+		 beHorizontal;
+		 beVertical;
+		 isHorizontal)
+]
+
+{ #category : 'tests' }
 MRDensityPlotTest >> testColorPerDataset [
 
 	| plot colors |
@@ -195,7 +204,7 @@ MRDensityPlotTest >> testHorizontalSwapsTheAxes [
 	| plot vertical |
 	plot := self newPlot.
 	vertical := (self curvesOf: plot) first dataVertices.
-	plot orientation: #horizontal.
+	plot beHorizontal.
 	self assert: (self curvesOf: plot) first dataVertices equals: (vertical collect: [ :each | each y @ each x ])
 ]
 
@@ -276,18 +285,6 @@ MRDensityPlotTest >> testPoints [
 	plot := self newPlot.
 	plot points: 50.
 	self assert: (self curvesOf: plot) first dataVertices size equals: 50
-]
-
-{ #category : 'tests - errors' }
-MRDensityPlotTest >> testUnknownOrientationRaisesError [
-
-	| plot |
-	plot := self newPlot.
-	self
-		should: [ plot orientation: #diagonal ]
-		raise: Error
-		whoseDescriptionIncludes: 'Unknown orientation'
-		description: 'the orientation is unknown'
 ]
 
 { #category : 'tests' }

@@ -38,9 +38,9 @@ Class {
 		'color',
 		'lineWidth',
 		'lineStyle',
-		'orientation',
 		'estimates',
-		'curves'
+		'curves',
+		'horizontal'
 	],
 	#category : 'Miroplo-Density',
 	#package : 'Miroplo',
@@ -90,7 +90,7 @@ MRDensityPlot class >> exampleOptions [
 			 yourself);
 		chartAtRow: 2 column: 1 put: (MRChart new
 			 addPlotter: self instanceHorizontal;
-			 title: 'orientation: #horizontal, alpha: 0.5';
+			 title: 'beHorizontal, alpha: 0.5';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
 			 addPlotter: ((MRHistogram xValues: self twoGroups)
@@ -132,11 +132,11 @@ MRDensityPlot class >> instanceCutAtTheValues [
 
 { #category : 'instances' }
 MRDensityPlot class >> instanceHorizontal [
-	"Answer the densities of three samples along the y axis, half transparent (see `MRDensityPlot>>orientation:`)."
+	"Answer the densities of three samples along the y axis, half transparent (see `MRDensityPlot>>beHorizontal`)."
 
 	<sampleInstance>
 	^ (self of: self threeSamples)
-		  orientation: #horizontal;
+		  beHorizontal;
 		  alpha: 0.5;
 		  yourself
 ]
@@ -276,6 +276,22 @@ MRDensityPlot >> bandwidth: aSymbolOrNumber [
 	self refresh
 ]
 
+{ #category : 'options' }
+MRDensityPlot >> beHorizontal [
+	"Put the values on the y axis and the densities on the x axis."
+
+	horizontal := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRDensityPlot >> beVertical [
+	"Put the values on the x axis and the densities on the y axis, the default."
+
+	horizontal := false.
+	self refresh
+]
+
 { #category : 'accessing - options' }
 MRDensityPlot >> color: aColorOrCollection [
 	"Set the color of the curves and of their areas: one for all or one per dataset."
@@ -358,7 +374,14 @@ MRDensityPlot >> initialize [
 	fill := true.
 	lineWidth := 1.5.
 	lineStyle := #solid.
-	orientation := #vertical
+	horizontal := false
+]
+
+{ #category : 'accessing - options' }
+MRDensityPlot >> isHorizontal [
+	"Answer whether my densities are on the x axis (see beHorizontal)."
+
+	^ horizontal
 ]
 
 { #category : 'axes' }
@@ -435,20 +458,11 @@ MRDensityPlot >> newPolygonThrough: somePoints closed: aBoolean dataset: anIndex
 	^ polygon
 ]
 
-{ #category : 'accessing - options' }
-MRDensityPlot >> orientation: aSymbol [
-	"Set #vertical (the default), the densities being on the y axis, or #horizontal, the densities being on the x axis."
-
-	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol.
-	self refresh
-]
-
 { #category : 'private - computing' }
 MRDensityPlot >> oriented: aPoint [
 	"Answer aPoint, given as value @ density, in data coordinates."
 
-	^ orientation = #horizontal
+	^ horizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -488,7 +502,7 @@ MRDensityPlot >> setLineStyle: aSymbol [
 MRDensityPlot >> stickyValuesOn: anAxis [
 	"Answer 0 on the axis of the densities: the areas stand on it."
 
-	^ anAxis = #x = (orientation = #horizontal)
+	^ anAxis = #x = horizontal
 		  ifTrue: [ #( 0 ) ]
 		  ifFalse: [ #(  ) ]
 ]

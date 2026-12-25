@@ -14,7 +14,7 @@ MRStairs exampleInteraction
 - Unlike a line through points, my values hold over intervals: there is one more edge than values, and the edges default to 0, 1, 2, ...
 - `baseline:` sets where the outline starts and ends: a number (0 by default), one value per step for a bottom that varies (the outline then comes back along it), or nil for no vertical lines at both ends. Autoscaling adds no margin beyond the lowest baseline value, so steps stand on the axis as bars do.
 - `color:` colors what I show: the outline when I am not filled, the fill when I am. A filled curve has no outline unless `lineWidth:` is given; `faceColor:` and `edgeColor:` set the fill and the outline one at a time.
-- `orientation: #horizontal` puts the edges on the y axis, keeping the same vocabulary.
+- `beHorizontal` puts the edges on the y axis, keeping the same vocabulary.
 - Like all patches, I am drawn above the grid.
 
 ## Usage
@@ -41,13 +41,13 @@ Class {
 		'values',
 		'edges',
 		'baseline',
-		'orientation',
 		'fill',
 		'color',
 		'faceColor',
 		'edgeColor',
 		'lineWidth',
-		'lineStyle'
+		'lineStyle',
+		'horizontal'
 	],
 	#category : 'Miroplo-Stairs',
 	#package : 'Miroplo',
@@ -177,11 +177,11 @@ MRStairs class >> instanceHalfSineSteps [
 
 { #category : 'instances' }
 MRStairs class >> instanceHorizontalSteps [
-	"Gallery: Stairs Demo (stairs_demo), second chart: steps along the y axis over the edges 2 to 7 (see `MRStairs>>orientation:`)."
+	"Gallery: Stairs Demo (stairs_demo), second chart: steps along the y axis over the edges 2 to 7 (see `MRStairs>>beHorizontal`)."
 
 	<sampleInstance>
 	^ (self values: ((1 to: 5) collect: [ :each | each * 0.3 ]) edges: (2 to: 7))
-		  orientation: #horizontal;
+		  beHorizontal;
 		  label: 'Histogram w/ horizontal orientation';
 		  yourself
 ]
@@ -296,6 +296,22 @@ MRStairs >> baseline: aNumberCollectionOrNil [
 	self refresh
 ]
 
+{ #category : 'options' }
+MRStairs >> beHorizontal [
+	"Put my edges on the y axis and my values on the x axis, keeping the same vocabulary."
+
+	horizontal := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRStairs >> beVertical [
+	"Put my edges on the x axis and my values on the y axis, the default."
+
+	horizontal := false.
+	self refresh
+]
+
 { #category : 'accessing' }
 MRStairs >> color: aColor [
 	"Set the color of the outline, or of the fill when I am filled."
@@ -363,9 +379,16 @@ MRStairs >> initialize [
 	super initialize.
 	values := #(  ).
 	baseline := 0.
-	orientation := #vertical.
+	horizontal := false.
 	fill := false.
 	lineStyle := #solid
+]
+
+{ #category : 'accessing - options' }
+MRStairs >> isHorizontal [
+	"Answer whether my edges are on the y axis (see beHorizontal)."
+
+	^ horizontal
 ]
 
 { #category : 'axes' }
@@ -404,20 +427,11 @@ MRStairs >> newPatches [
 	^ { polygon }
 ]
 
-{ #category : 'accessing' }
-MRStairs >> orientation: aSymbol [
-	"Set #vertical steps (the default) or #horizontal ones, whose edges are on the y axis."
-
-	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol.
-	self refresh
-]
-
 { #category : 'private - computing' }
 MRStairs >> oriented: aPoint [
 	"Answer aPoint, given as (edge @ value), in data coordinates: swapped when I am horizontal."
 
-	^ orientation = #horizontal
+	^ horizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -464,7 +478,7 @@ MRStairs >> stickyValuesOn: anAxis [
 	"Answer the lowest value of my baseline on my value axis: autoscaling adds no margin beyond it."
 
 	| valueAxis |
-	valueAxis := orientation = #horizontal
+	valueAxis := horizontal
 		             ifTrue: [ #x ]
 		             ifFalse: [ #y ].
 	(baseline isNil or: [ anAxis ~= valueAxis ]) ifTrue: [ ^ #(  ) ].

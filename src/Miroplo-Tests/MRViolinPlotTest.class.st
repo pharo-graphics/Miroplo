@@ -37,6 +37,15 @@ MRViolinPlotTest >> testBandwidthIsGivenToTheStatistics [
 ]
 
 { #category : 'tests' }
+MRViolinPlotTest >> testBeVerticalAfterBeHorizontalStandsTheViolinsUp [
+
+	self deny: (self violins
+		 beHorizontal;
+		 beVertical;
+		 isHorizontal)
+]
+
+{ #category : 'tests' }
 MRViolinPlotTest >> testBodiesAreTheCycleColorWithAlpha [
 
 	| color |
@@ -152,7 +161,7 @@ MRViolinPlotTest >> testHighSideKeepsTheHalfAboveThePosition [
 MRViolinPlotTest >> testHorizontalSwapsTheCoordinates [
 
 	| body |
-	body := ((self violinsWith: [ :violins | violins orientation: #horizontal ]) parts at: #bodies) first.
+	body := ((self violinsWith: [ :violins | violins beHorizontal ]) parts at: #bodies) first.
 	self assert: (self xsOf: body) equals: #( 1 1.5 2 2.5 3 3 2.5 2 1.5 1 )
 ]
 
@@ -161,7 +170,7 @@ MRViolinPlotTest >> testHorizontalTicksAreOnTheYAxis [
 
 	| violins |
 	violins := MRViolinPlot instanceWideViolins.
-	violins orientation: #horizontal.
+	violins beHorizontal.
 	self assert: (violins managedTicksOn: #x) isNil.
 	self assert: ((violins managedTicksOn: #y) collect: [ :each | each key ] as: Array) equals: #( 2 4 6 )
 ]
@@ -331,12 +340,6 @@ MRViolinPlotTest >> testTicksAreAtThePositions [
 		(2 -> '2').
 		(4 -> '4').
 		(6 -> '6') }
-]
-
-{ #category : 'tests - errors' }
-MRViolinPlotTest >> testUnknownOrientationRaisesError [
-
-	self should: [ self violins orientation: #diagonal ] raise: Error
 ]
 
 { #category : 'tests - errors' }

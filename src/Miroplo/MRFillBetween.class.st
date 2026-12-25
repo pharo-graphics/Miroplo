@@ -45,11 +45,11 @@ Class {
 		'where',
 		'interpolate',
 		'step',
-		'orientation',
 		'color',
 		'faceColor',
 		'edgeColor',
-		'lineWidth'
+		'lineWidth',
+		'horizontal'
 	],
 	#category : 'Miroplo-Fill',
 	#package : 'Miroplo',
@@ -549,9 +549,25 @@ MRFillBetween class >> y: aCollection x1: aCollectionOrNumber x2: anotherCollect
 	"Answer the area between two curves over the y values aCollection, the horizontal counterpart of `MRFillBetween class>>x:y1:y2:`. The fill keeps the vocabulary of `x:y1:y2:`: y is its x, x1 and x2 its y1 and y2."
 
 	^ self new
-		  orientation: #horizontal;
+		  beHorizontal;
 		  x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber;
 		  yourself
+]
+
+{ #category : 'options' }
+MRFillBetween >> beHorizontal [
+	"Fill between curves of x over y (`MRChart>>fillBetweenY:x1:x2:`), keeping the vocabulary of `MRFillBetween class>>x:y1:y2:`."
+
+	horizontal := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRFillBetween >> beVertical [
+	"Fill between curves of y over x (`MRChart>>fillBetweenX:y1:y2:`), the default."
+
+	horizontal := false.
+	self refresh
 ]
 
 { #category : 'accessing - style' }
@@ -638,7 +654,7 @@ MRFillBetween >> initialize [
 	y1 := #(  ).
 	y2 := 0.
 	interpolate := false.
-	orientation := #vertical.
+	horizontal := false.
 	lineWidth := 1
 ]
 
@@ -659,7 +675,7 @@ MRFillBetween >> interpolate: aBoolean [
 { #category : 'accessing - options' }
 MRFillBetween >> isHorizontal [
 
-	^ orientation = #horizontal
+	^ horizontal
 ]
 
 { #category : 'axes' }
@@ -727,21 +743,6 @@ MRFillBetween >> newPolygonThrough: somePoints [
 	self paint: polygon.
 	patchHandlers do: [ :each | self addHandler: each to: polygon ].
 	^ polygon
-]
-
-{ #category : 'accessing - options' }
-MRFillBetween >> orientation [
-
-	^ orientation
-]
-
-{ #category : 'accessing - options' }
-MRFillBetween >> orientation: aSymbol [
-	"Fill between curves of y over x (#vertical, `MRChart>>fillBetweenX:y1:y2:`, the default) or of x over y (#horizontal, `MRChart>>fillBetweenY:x1:x2:`)."
-
-	(#( #vertical #horizontal ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown orientation: ' , aSymbol printString ].
-	orientation := aSymbol.
-	self refresh
 ]
 
 { #category : 'private - patches' }

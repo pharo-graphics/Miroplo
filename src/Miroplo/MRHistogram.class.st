@@ -51,7 +51,6 @@ Class {
 		'cumulative',
 		'bottom',
 		'align',
-		'orientation',
 		'log',
 		'color',
 		'edges',
@@ -65,7 +64,8 @@ Class {
 		'shape',
 		'barGap',
 		'width',
-		'normalization'
+		'normalization',
+		'horizontal'
 	],
 	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
@@ -1022,7 +1022,7 @@ MRHistogram >> beGrouped [
 MRHistogram >> beHorizontal [
 	"Lay the bars along the x axis, the bins on the y axis. As MRBarPlot>>beHorizontal."
 
-	orientation := #horizontal.
+	horizontal := true.
 	self refresh
 ]
 
@@ -1046,7 +1046,7 @@ MRHistogram >> beStacked [
 MRHistogram >> beVertical [
 	"Stand the bars up, the bins on the x axis, the default. As MRBarPlot>>beVertical."
 
-	orientation := #vertical.
+	horizontal := false.
 	self refresh
 ]
 
@@ -1274,7 +1274,7 @@ MRHistogram >> initialize [
 	arrangement := #grouped.
 	shape := #bars.
 	align := #mid.
-	orientation := #vertical.
+	horizontal := false.
 	barGap := 0.
 	width := 1.
 	log := false.
@@ -1310,7 +1310,7 @@ MRHistogram >> isFlat: aCollection [
 MRHistogram >> isHorizontal [
 	"Answer whether my bars grow along the x axis (see beHorizontal)."
 
-	^ orientation = #horizontal
+	^ horizontal
 ]
 
 { #category : 'testing' }
@@ -1570,12 +1570,6 @@ MRHistogram >> normalizedAsProbabilities [
 
 	normalization := #probabilities.
 	self refresh
-]
-
-{ #category : 'accessing - options' }
-MRHistogram >> orientation [
-
-	^ orientation
 ]
 
 { #category : 'private - patches' }

@@ -98,6 +98,15 @@ MRStairsTest >> testBaselineOfAnotherSizeRaisesError [
 ]
 
 { #category : 'tests' }
+MRStairsTest >> testBeVerticalAfterBeHorizontalPutsTheEdgesBackOnX [
+
+	self deny: (self stairs
+		 beHorizontal;
+		 beVertical;
+		 isHorizontal)
+]
+
+{ #category : 'tests' }
 MRStairsTest >> testColorSetsTheFillWhenFilled [
 
 	| patch |
@@ -177,14 +186,14 @@ MRStairsTest >> testHandlersAreKeptWhenTheStairsAreRebuilt [
 { #category : 'tests' }
 MRStairsTest >> testHorizontalBaselineIsStickyOnX [
 
-	self assert: ((self stairsWith: [ :stairs | stairs orientation: #horizontal ]) stickyValuesOn: #x) equals: #( 0 )
+	self assert: ((self stairsWith: [ :stairs | stairs beHorizontal ]) stickyValuesOn: #x) equals: #( 0 )
 ]
 
 { #category : 'tests' }
 MRStairsTest >> testHorizontalSwapsTheCoordinates [
 
 	| vertices |
-	vertices := self verticesOf: (self stairsWith: [ :stairs | stairs orientation: #horizontal ]).
+	vertices := self verticesOf: (self stairsWith: [ :stairs | stairs beHorizontal ]).
 	self assert: (vertices first: 3) equals: {
 		(0 @ 0).
 		(1 @ 0).
@@ -294,12 +303,6 @@ MRStairsTest >> testUnfilledIsAnOpenOutlineInTheCycleColor [
 	self assert: patch background paint color equals: Color transparent.
 	self assert: patch border paint color equals: (MRPalette default colorAt: 1).
 	self assert: (patch border width closeTo: MRPlotter pixelsPerPoint)
-]
-
-{ #category : 'tests - errors' }
-MRStairsTest >> testUnknownOrientationRaisesError [
-
-	self should: [ self stairs orientation: #diagonal ] raise: Error
 ]
 
 { #category : 'tests - instances' }

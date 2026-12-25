@@ -40,11 +40,11 @@ Class {
 		'categories',
 		'series',
 		'width',
-		'orientation',
 		'markerSize',
 		'lineWidth',
 		'bandsShown',
-		'bandColor'
+		'bandColor',
+		'horizontal'
 	],
 	#category : 'Miroplo-DotInterval',
 	#package : 'Miroplo',
@@ -257,7 +257,7 @@ MRDotIntervalPlot >> bandsShown [
 MRDotIntervalPlot >> beHorizontal [
 	"Place my categories along the y axis and my values along the x axis, the default."
 
-	orientation := #horizontal.
+	horizontal := true.
 	self refresh
 ]
 
@@ -265,7 +265,7 @@ MRDotIntervalPlot >> beHorizontal [
 MRDotIntervalPlot >> beVertical [
 	"Place my categories along the x axis and my values along the y axis."
 
-	orientation := #vertical.
+	horizontal := false.
 	self refresh
 ]
 
@@ -330,7 +330,7 @@ MRDotIntervalPlot >> initialize [
 	categories := #(  ).
 	series := OrderedCollection new.
 	width := 0.6.
-	orientation := #horizontal.
+	horizontal := true.
 	markerSize := 8.
 	lineWidth := 2.
 	bandsShown := false.
@@ -347,7 +347,7 @@ MRDotIntervalPlot >> initializeCategories: aCollection [
 MRDotIntervalPlot >> isHorizontal [
 	"Answer whether my categories are on the y axis, the default."
 
-	^ orientation = #horizontal
+	^ horizontal
 ]
 
 { #category : 'private - legend' }

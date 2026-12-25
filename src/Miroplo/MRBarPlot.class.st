@@ -48,7 +48,6 @@ Class {
 		'width',
 		'bottom',
 		'align',
-		'orientation',
 		'tickLabel',
 		'log',
 		'positions',
@@ -59,7 +58,8 @@ Class {
 		'barGap',
 		'widthIsPerBar',
 		'valuesShown',
-		'valueFormat'
+		'valueFormat',
+		'horizontal'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -524,7 +524,7 @@ MRBarPlot >> beGrouped [
 MRBarPlot >> beHorizontal [
 	"Place my groups along the y axis and let my bars grow to the right."
 
-	orientation := #horizontal.
+	horizontal := true.
 	self refresh
 ]
 
@@ -540,7 +540,7 @@ MRBarPlot >> beStacked [
 MRBarPlot >> beVertical [
 	"Place my groups along the x axis and let my bars grow upwards (the default)."
 
-	orientation := #vertical.
+	horizontal := false.
 	self refresh
 ]
 
@@ -669,7 +669,7 @@ MRBarPlot >> initialize [
 	barGap := 0.
 	bottom := 0.
 	align := #center.
-	orientation := #vertical.
+	horizontal := false.
 	stacked := false.
 	log := false.
 	valuesShown := false.
@@ -695,7 +695,7 @@ MRBarPlot >> initializePositions: aCollectionOfNumbers [
 MRBarPlot >> isHorizontal [
 	"Answer whether my bars grow along the x axis (see beHorizontal)."
 
-	^ orientation = #horizontal
+	^ horizontal
 ]
 
 { #category : 'private - style' }
@@ -937,7 +937,7 @@ MRBarPlot >> showValues [
 MRBarPlot >> sideOfHeight: aNumber [
 	"Answer the end of a bar of height aNumber: up or right when positive, down or left when negative."
 
-	orientation = #vertical ifTrue: [
+	horizontal ifFalse: [
 		^ aNumber negative
 			  ifTrue: [ #down ]
 			  ifFalse: [ #up ] ].
