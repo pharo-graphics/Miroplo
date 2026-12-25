@@ -105,7 +105,7 @@ MRErrorBarTest >> testCapSizeDrawsACapAtBothEndsOfEachBar [
 		(2 @ 22).
 		(3 @ 33) }.
 	self assert: errorBar capPatches first area equals: 36.
-	self assert: errorBar capPatches first marker vertices equals: (MRMarker on: '_') vertices
+	self assert: errorBar capPatches first marker vertices equals: MRMarker horizontalLine vertices
 ]
 
 { #category : 'tests' }
@@ -385,7 +385,7 @@ MRErrorBarTest >> testXCapsAreVertical [
 				 yErr: nil;
 				 xErr: 1;
 				 capSize: 3 ]) capPatches first marker vertices
-		equals: (MRMarker on: '|') vertices
+		equals: MRMarker verticalLine vertices
 ]
 
 { #category : 'tests' }

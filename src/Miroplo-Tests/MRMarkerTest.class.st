@@ -18,38 +18,50 @@ MRMarkerTest >> assert: aPoint isCloseTo: anotherPoint [
 { #category : 'tests' }
 MRMarkerTest >> testAsteriskTupleIsNotFilled [
 
-	self deny: (MRMarker on: #( 5 2 0 )) isFilled
+	self deny: (MRMarker tuple: #( 5 2 0 )) isFilled
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testCircleFitsTheUnitCell [
 
-	self assert: (MRMarker on: 'o') bounds equals: (-0.5 @ -0.5 corner: 0.5 @ 0.5)
+	self assert: MRMarker circle bounds equals: (-0.5 @ -0.5 corner: 0.5 @ 0.5)
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testCircleIsDrawnAsACircle [
 
-	self assert: (MRMarker on: 'o') isCircle
+	self assert: MRMarker circle isCircle
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testDiamondIsASquareTurnedByFortyFiveDegrees [
 
-	self assert: ((MRMarker on: 'D') vertices collect: [ :each | each r ]) max closeTo: 0.5 sqrt precision: 1e-6
+	self assert: (MRMarker diamond vertices collect: [ :each | each r ]) max closeTo: 0.5 sqrt precision: 1e-6
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testFilledPlusIsFilled [
 
-	self assert: (MRMarker on: 'P') isFilled
+	self assert: MRMarker filledPlus isFilled
+]
+
+{ #category : 'tests' }
+MRMarkerTest >> testNamedMarkerIsComputedOnce [
+
+	self assert: MRMarker circle identicalTo: MRMarker circle
+]
+
+{ #category : 'tests' }
+MRMarkerTest >> testNamedMarkerStoresItselfAsTheMessageAnsweringIt [
+
+	self assert: MRMarker triangleUp storeString equals: 'MRMarker triangleUp'
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testPathMarkerFitsTheUnitCell [
 
 	| bounds |
-	bounds := (MRMarker on: '$\clubsuit$') bounds.
+	bounds := MRMarker clubSuit bounds.
 	self assert: bounds left >= -0.5.
 	self assert: bounds right <= 0.5.
 	self assert: bounds top >= -0.5.
@@ -61,7 +73,7 @@ MRMarkerTest >> testPathMarkerIsDrawnWithAnSvgPathInPixels [
 	"The center of the club is filled; the form keeps the default extent of a BlSvgPath, so the center is computed from the marker."
 
 	| marker element form |
-	marker := MRMarker on: '$\clubsuit$'.
+	marker := MRMarker clubSuit.
 	element := BlElement new
 		           geometry: (marker geometryWithSide: 40);
 		           extent: (marker extentWithSide: 40);
@@ -75,20 +87,20 @@ MRMarkerTest >> testPathMarkerIsDrawnWithAnSvgPathInPixels [
 { #category : 'tests' }
 MRMarkerTest >> testPlusIsNotFilled [
 
-	self deny: (MRMarker on: '+') isFilled
+	self deny: MRMarker plus isFilled
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testPointIsAHalfCircle [
 
-	self assert: (MRMarker on: '.') bounds equals: (-0.25 @ -0.25 corner: 0.25 @ 0.25)
+	self assert: MRMarker point bounds equals: (-0.25 @ -0.25 corner: 0.25 @ 0.25)
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testPolygonTupleHasOneVertexPerSideStartingAtTheTop [
 
 	| vertices |
-	vertices := (MRMarker on: #( 5 0 0 )) vertices.
+	vertices := (MRMarker tuple: #( 5 0 0 )) vertices.
 	self assert: vertices size equals: 5.
 	self assert: vertices first isCloseTo: 0 @ 0.5
 ]
@@ -96,46 +108,57 @@ MRMarkerTest >> testPolygonTupleHasOneVertexPerSideStartingAtTheTop [
 { #category : 'tests' }
 MRMarkerTest >> testPolygonTupleIsRotatedByItsAngleInDegrees [
 
-	self assert: (MRMarker on: #( 4 0 90 )) vertices first isCloseTo: -0.5 @ 0
+	self assert: (MRMarker tuple: #( 4 0 90 )) vertices first isCloseTo: -0.5 @ 0
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testSquareFitsTheUnitCell [
 
-	self assert: (MRMarker on: 's') bounds equals: (-0.5 @ -0.5 corner: 0.5 @ 0.5)
+	self assert: MRMarker square bounds equals: (-0.5 @ -0.5 corner: 0.5 @ 0.5)
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testStarSymbolInnerVerticesMakeARegularPentagram [
 
-	self assert: ((MRMarker on: '*') vertices second r closeTo: 0.381966 / 2 precision: 1e-6)
+	self assert: (MRMarker star vertices second r closeTo: 0.381966 / 2 precision: 1e-6)
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testStarTupleAlternatesOuterAndInnerVertices [
 
 	| vertices |
-	vertices := (MRMarker on: #( 5 1 0 )) vertices.
+	vertices := (MRMarker tuple: #( 5 1 0 )) vertices.
 	self assert: vertices size equals: 10.
 	self assert: (vertices first r closeTo: 0.5 precision: 1e-6).
 	self assert: (vertices second r closeTo: 0.25 precision: 1e-6)
 ]
 
 { #category : 'tests' }
+MRMarkerTest >> testStoreStringOfEveryNamedMarkerAnswersTheSameMarker [
+
+	MRMarker markerNames do: [ :each |
+		| marker |
+		marker := MRMarker perform: each.
+		self assert: (self class compiler evaluate: marker storeString) identicalTo: marker ]
+]
+
+{ #category : 'tests' }
 MRMarkerTest >> testTexCardSuitsAreDrawnAsPaths [
 
-	#( '$\clubsuit$' '$\spadesuit$' '$\heartsuit$' '$\diamondsuit$' ) do: [ :each |
-		| marker |
-		marker := MRMarker on: each.
-		self deny: marker isText.
-		self assert: marker isFilled ]
+	{
+		MRMarker clubSuit.
+		MRMarker spadeSuit.
+		MRMarker heartSuit.
+		MRMarker diamondSuit } do: [ :each |
+			self deny: each isText.
+			self assert: each isFilled ]
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testTextMarkerShowsTheTextBetweenDollars [
 
 	| marker |
-	marker := MRMarker on: '$f$'.
+	marker := MRMarker text: 'f'.
 	self assert: marker isText.
 	self assert: marker text equals: 'f'
 ]
@@ -143,14 +166,14 @@ MRMarkerTest >> testTextMarkerShowsTheTextBetweenDollars [
 { #category : 'tests' }
 MRMarkerTest >> testTriangleRightHasItsTipAtTheRight [
 
-	self assert: (MRMarker on: '>') vertices first isCloseTo: 0.5 @ 0
+	self assert: MRMarker triangleRight vertices first isCloseTo: 0.5 @ 0
 ]
 
 { #category : 'tests' }
 MRMarkerTest >> testTriangleUpHasItsTipAtTheTop [
 
 	| vertices |
-	vertices := (MRMarker on: '^') vertices.
+	vertices := MRMarker triangleUp vertices.
 	self assert: vertices size equals: 3.
 	self assert: vertices first isCloseTo: 0 @ 0.5
 ]
@@ -165,7 +188,7 @@ MRMarkerTest >> testUnknownMarkerRaisesError [
 MRMarkerTest >> testVerticesAreScaledIntoTheUnitCell [
 
 	| marker |
-	marker := MRMarker on: {
+	marker := MRMarker vertices: {
 		          (-2 @ -2).
 		          (2 @ -2).
 		          (2 @ 2) }.

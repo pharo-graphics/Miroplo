@@ -191,12 +191,21 @@ MRScatterPlotTest >> testLineWidthsAreInPoints [
 		  yourself) patches first border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testMarkerGivenAsAStringRaisesError [
+
+	self
+		should: [ (MRScatterPlot xValues: #( 1 2 ) yValues: #( 3 4 )) marker: 'o' ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A marker must be an MRMarker, such as MRMarker circle' ]
+]
+
 { #category : 'tests' }
 MRScatterPlotTest >> testMarkerIsGivenToThePatches [
 
 	self
 		assert: (self scatter
-			 marker: '^';
+			 marker: MRMarker triangleUp;
 			 yourself) patches first marker vertices size
 		equals: 3
 ]
@@ -292,7 +301,7 @@ MRScatterPlotTest >> testUnfilledMarkerIsDrawnWithItsColor [
 
 	| patch |
 	patch := (self scatter c: Color red;
-		          marker: '+';
+		          marker: MRMarker plus;
 		          yourself) patches first.
 	self assert: patch background isTransparent.
 	self assert: patch border paint color equals: Color red

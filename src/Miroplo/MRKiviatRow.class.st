@@ -163,7 +163,7 @@ MRKiviatRow >> newMarkerAt: aPoint index: anIndex [
 		         index: anIndex;
 		         dataPoint: aPoint;
 		         area: markerSize squared;
-		         marker: (MRMarker on: 'o');
+		         marker: MRMarker circle;
 		         yourself.
 	patch
 		updateShape;

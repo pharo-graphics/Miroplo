@@ -293,22 +293,24 @@ MRFigure class >> exampleViolinPlot [
 
 { #category : 'instances - plotters' }
 MRFigure class >> instanceAllMarkers [
-	"Every marker symbol, tuple and TeX shape known, one per column."
+	"Every named marker and two tuples, one per column."
 
 	<sampleInstance>
-	| specifications figure chart |
-	specifications := #( 'o' '.' 's' '^' 'v' '<' '>' 'D' 'd' 'p' 'h' 'H' '8' '*' 'P' 'X' '+' 'x' '|' '_' #( 6 1 0 ) #( 6 2 0 )
-	                     '$\clubsuit$' '$\spadesuit$' '$\heartsuit$' '$\diamondsuit$' ).
+	| markers figure chart |
+	markers := MRMarker markerNames collect: [ :each | MRMarker perform: each ] as: OrderedCollection.
+	markers
+		add: (MRMarker tuple: #( 6 1 0 ));
+		add: (MRMarker tuple: #( 6 2 0 )).
 	figure := self new.
 	figure extent: 1000 @ 220.
 	chart := figure charts first.
-	specifications withIndexDo: [ :each :index |
+	markers withIndexDo: [ :each :index |
 		(chart addPlotter: (MRScatterPlot xValues: { index } yValues: #( 0 )))
 			s: 200;
 			c: ((MRSequentialPalette greys: 9) colorAt: 9);
 			marker: each ].
 	chart
-		title: 'Markers: o . s ^ v < > D d p h H 8 * P X + x | _ (6,1) (6,2) and the TeX card suits';
+		title: 'Every named marker of MRMarker, then the tuples (6, 1) and (6, 2)';
 		yTickCount: 1.
 	^ figure
 ]

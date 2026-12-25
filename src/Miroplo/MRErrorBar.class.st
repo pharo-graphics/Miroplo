@@ -516,9 +516,9 @@ MRErrorBar >> barsAbove: aBoolean [
 MRErrorBar >> capOn: anAxis [
 	"Answer the marker of the caps of the error bars on anAxis: across the bars."
 
-	^ MRMarker on: (anAxis = #y
-		   ifTrue: [ '_' ]
-		   ifFalse: [ '|' ])
+	^ anAxis = #y
+		  ifTrue: [ MRMarker horizontalLine ]
+		  ifFalse: [ MRMarker verticalLine ]
 ]
 
 { #category : 'accessing' }

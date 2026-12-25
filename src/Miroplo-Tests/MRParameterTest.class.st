@@ -193,9 +193,9 @@ MRParameterTest >> testMarkerParameterGivesTheMarker [
 
 	| line |
 	line := MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ).
-	(self parameterNamed: #marker of: MRLine) applyValue: 's' to: line.
+	(self parameterNamed: #marker of: MRLine) applyValue: MRMarker square to: line.
 	line compute.
-	self assert: line markerPatches size equals: 3
+	self assert: line markerPatches first marker identicalTo: MRMarker square
 ]
 
 { #category : 'tests' }
@@ -203,7 +203,7 @@ MRParameterTest >> testMarkerParameterNoneHidesTheMarkers [
 
 	| line |
 	line := (MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ))
-		        marker: 'o';
+		        marker: MRMarker circle;
 		        yourself.
 	(self parameterNamed: #marker of: MRLine) applyValue: #none to: line.
 	line compute.

@@ -83,7 +83,7 @@ MRLineTest >> testDefaultLineWidthIsOneAndAHalfPoints [
 MRLineTest >> testDefaultMarkerEdgeWidthIsOnePoint [
 
 	self assert: ((self line
-		  marker: 'o';
+		  marker: MRMarker circle;
 		  yourself) markerPatches first border width closeTo: self ppp)
 ]
 
@@ -92,7 +92,7 @@ MRLineTest >> testDefaultMarkerSizeIsSixPoints [
 
 	self
 		assert: (self line
-			 marker: 'o';
+			 marker: MRMarker circle;
 			 yourself) markerPatches first area
 		equals: 36
 ]
@@ -189,7 +189,7 @@ MRLineTest >> testHideMarkersRemovesTheMarkers [
 
 	| line |
 	line := (MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ))
-		        marker: 'o';
+		        marker: MRMarker circle;
 		        hideMarkers;
 		        yourself.
 	line compute.
@@ -242,7 +242,7 @@ MRLineTest >> testLineStyleNoneDrawsOnlyTheMarkers [
 
 	| line |
 	line := self line
-		        marker: 'o';
+		        marker: MRMarker circle;
 		        lineStyle: #none;
 		        yourself.
 	self assert: line linePatch isNil.
@@ -262,7 +262,7 @@ MRLineTest >> testMarkerAddsOnePatchPerPoint [
 
 	self
 		assert: ((self line
-			  marker: 'o';
+			  marker: MRMarker circle;
 			  yourself) markerPatches collect: [ :each | each dataPoint ] as: Array)
 		equals: {
 			(0 @ 0).
@@ -275,7 +275,7 @@ MRLineTest >> testMarkerColorsCanBeGiven [
 
 	| marker |
 	marker := (self line
-		           marker: 'o';
+		           marker: MRMarker circle;
 		           markerFaceColor: Color white;
 		           markerEdgeColor: Color black;
 		           yourself) markerPatches first.
@@ -287,9 +287,16 @@ MRLineTest >> testMarkerColorsCanBeGiven [
 MRLineTest >> testMarkerEdgeWidthIsInPoints [
 
 	self assert: ((self line
-		  marker: 'x';
+		  marker: MRMarker cross;
 		  markerEdgeWidth: 2;
 		  yourself) markerPatches first border width closeTo: 2 * self ppp)
+]
+
+{ #category : 'tests - errors' }
+MRLineTest >> testMarkerGivenAsAStringRaisesError [
+
+	self should: [ (MRLine xValues: #( 1 2 ) yValues: #( 3 4 )) marker: 'o' ] raise: Error withExceptionDo: [ :error |
+		self assert: error messageText equals: 'A marker must be an MRMarker, such as MRMarker circle: send hideMarkers to draw none' ]
 ]
 
 { #category : 'tests' }
@@ -297,7 +304,7 @@ MRLineTest >> testMarkerSizeIsInPoints [
 
 	self
 		assert: (self line
-			 marker: 'o';
+			 marker: MRMarker circle;
 			 markerSize: 10;
 			 yourself) markerPatches first area
 		equals: 100
@@ -308,7 +315,7 @@ MRLineTest >> testMarkersTakeTheColorOfTheLine [
 
 	| marker |
 	marker := (self line color: Color green;
-		           marker: 's';
+		           marker: MRMarker square;
 		           yourself) markerPatches first.
 	self assert: marker background paint color equals: Color green.
 	self assert: marker border paint color equals: Color green
@@ -317,10 +324,8 @@ MRLineTest >> testMarkersTakeTheColorOfTheLine [
 { #category : 'tests - errors' }
 MRLineTest >> testNilMarkerRaisesError [
 
-	self
-		should: [ (MRLine xValues: #( 1 2 ) yValues: #( 3 4 )) marker: nil ]
-		raise: Error
-		withExceptionDo: [ :error | self assert: error messageText equals: 'A marker cannot be nil: send hideMarkers to draw none' ]
+	self should: [ (MRLine xValues: #( 1 2 ) yValues: #( 3 4 )) marker: nil ] raise: Error withExceptionDo: [ :error |
+		self assert: error messageText equals: 'A marker must be an MRMarker, such as MRMarker circle: send hideMarkers to draw none' ]
 ]
 
 { #category : 'tests' }
@@ -334,7 +339,7 @@ MRLineTest >> testPatchesAreTheLineThenTheMarkers [
 
 	| line |
 	line := self line
-		        marker: 'o';
+		        marker: MRMarker circle;
 		        yourself.
 	self assert: line patches asArray equals: { line linePatch } , line markerPatches asArray
 ]

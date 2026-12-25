@@ -259,12 +259,16 @@ MRScatterPlot class >> markerDemoMarkers [
 	"Answer the markers of the marker demo, each with the title of its chart."
 
 	^ {
-		  ('>' -> 'marker=''>''').
-		  ('$\clubsuit$' -> 'marker=''$\clubsuit$''').
-		  (#( #( -1 -1 ) #( 1 -1 ) #( 1 1 ) #( -1 -1 ) ) -> 'marker=verts').
-		  (#( 5 0 ) -> 'marker=(5, 0)').
-		  (#( 5 1 ) -> 'marker=(5, 1)').
-		  (#( 5 2 ) -> 'marker=(5, 2)') }
+		  (MRMarker triangleRight -> 'MRMarker triangleRight').
+		  (MRMarker clubSuit -> 'MRMarker clubSuit').
+		  ((MRMarker vertices: {
+			    (-1 @ -1).
+			    (1 @ -1).
+			    (1 @ 1).
+			    (-1 @ -1) }) -> 'MRMarker vertices:').
+		  ((MRMarker tuple: #( 5 0 )) -> 'MRMarker tuple: #( 5 0 )').
+		  ((MRMarker tuple: #( 5 1 )) -> 'MRMarker tuple: #( 5 1 )').
+		  ((MRMarker tuple: #( 5 2 )) -> 'MRMarker tuple: #( 5 2 )') }
 ]
 
 { #category : 'instance creation' }
@@ -353,7 +357,7 @@ MRScatterPlot >> initialize [
 	super initialize.
 	x := #(  ).
 	y := #(  ).
-	marker := MRMarker on: 'o'.
+	marker := MRMarker circle.
 	colorScale := MRColorScale new.
 	lineWidths := 1.5.
 	offsets := #(  ).
@@ -379,10 +383,11 @@ MRScatterPlot >> lineWidths: aNumberOrCollection [
 ]
 
 { #category : 'accessing - options' }
-MRScatterPlot >> marker: aSpecification [
-	"Set the marker of all points from a marker specification (see MRMarker class>>on:)."
+MRScatterPlot >> marker: aMarker [
+	"Set the marker of all points, such as MRMarker circle."
 
-	marker := MRMarker on: aSpecification.
+	(aMarker isKindOf: MRMarker) ifFalse: [ ^ self error: 'A marker must be an MRMarker, such as MRMarker circle' ].
+	marker := aMarker.
 	self refresh
 ]
 

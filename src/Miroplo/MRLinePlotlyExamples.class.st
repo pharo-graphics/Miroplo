@@ -93,7 +93,7 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatter [
 	^ MRChart new
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 			"mode: 'markers': a marker and no line."
-			marker: 'o';
+			marker: MRMarker circle;
 			lineStyle: #none;
 			label: 'Scatter';
 			yourself);
@@ -103,7 +103,7 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatter [
 			yourself);
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
 			"mode: 'lines+markers'."
-			marker: 'o';
+			marker: MRMarker circle;
 			label: 'Scatter + Lines';
 			yourself);
 		title: 'Line and Scatter Plot';
@@ -118,7 +118,7 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatterStyling [
 	<baseExampleOf: #MRLine>
 	^ MRChart new
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
-			marker: 'o';
+			marker: MRMarker circle;
 			lineStyle: #none;
 			"marker: { color: 'rgb(219, 64, 82)', size: 12 }."
 			color: (Color r: 219 g: 64 b: 82 range: 255);
@@ -130,7 +130,7 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatterStyling [
 			lineWidth: 3;
 			yourself);
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
-			marker: 'o';
+			marker: MRMarker circle;
 			"The marker and the line in rgb(128, 0, 128), markers of 8, a line of 1."
 			color: (Color r: 128 g: 0 b: 128 range: 255);
 			markerSize: 8;
@@ -257,7 +257,7 @@ MRLinePlotlyExamples class >> basePlotlyTitles [
 	<baseExampleOf: #MRLine>
 	^ MRChart new
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
-			marker: 'o';
+			marker: MRMarker circle;
 			lineStyle: #none;
 			label: 'Scatter';
 			yourself);
@@ -265,7 +265,7 @@ MRLinePlotlyExamples class >> basePlotlyTitles [
 			label: 'Lines';
 			yourself);
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
-			marker: 'o';
+			marker: MRMarker circle;
 			label: 'Scatter and Lines';
 			yourself);
 		"layout title, xaxis title and yaxis title."

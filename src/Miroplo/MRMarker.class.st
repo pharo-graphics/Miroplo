@@ -1,5 +1,5 @@
 "
-I am the shape of a scatter marker: a circle, a polygon, lines (unfilled markers such as '+'), a path or a text. `MRMarker class>>on:` reads the marker specifications: symbols ('o', '^', '*', ...), tuples (number of sides, 0 polygon, 1 star or 2 asterisk, angle), the vertices of a path, or a text between dollars.
+I am the shape of a marker drawn at the points of a plot: a circle, a polygon, lines (unfilled markers such as `MRMarker plus`), a path or a text. The named markers are answered by unary messages of my class side (`MRMarker circle`, `MRMarker triangleUp`, `MRMarker clubSuit`, ...); `tuple:`, `vertices:` and `text:` build the other ones.
 
 ## Examples
 
@@ -9,19 +9,27 @@ MRMarker exampleAllMarkers
 
 ## Design Rationale
 
+- Markers are given as objects, not as matplotlib symbol strings such as 'o' or '^': nothing has to be parsed, and the messages are found by completion and by senders.
+- The named markers are computed once, in the shared variable `Markers`, and shared: `MRMarker circle == MRMarker circle`. This is safe because I am immutable.
+- A named marker stores itself as the message answering it (`storeOn:`), so the code written by the studio reads `marker: MRMarker circle`.
 - My vertices are in the unit cell of markers: y goes up, a circle has a diameter of 1. A `MRMarkerPatch` scales them to its size and flips y with `pixelVerticesWithSide:`, so one marker serves all sizes.
-- The TeX card suits ('$\clubsuit$', ...) are drawn as paths (`BlSvgPath`) because the fonts of the image do not have their glyphs; other texts between dollars are shown with the default font.
+- The card suits are drawn as paths (`BlSvgPath`) because the fonts of the image do not have their glyphs.
 
 ## Usage
 
-1. `MRScatterPlot>>marker:` creates me with `on:`; `MRScatterPlot>>initialize` uses 'o'.
-2. Each `MRMarkerPatch` asks me `geometryWithSide:`, `extentWithSide:` and `offsetWithSide:` to take my shape at its size.
+1. Users give me to `MRLine>>marker:` and `MRScatterPlot>>marker:`; `MRScatterPlot>>initialize` uses `MRMarker circle`. `MRErrorBar>>capOn:` and `MRKiviatRow` use named markers too.
+2. `on:` still reads the symbol strings of the format strings of `MRLine>>format:`, `MRStemPlot` and `MRBoxPlot`.
+3. Each `MRMarkerPatch` asks me `geometryWithSide:`, `extentWithSide:` and `offsetWithSide:` to take my shape at its size.
 
-- I am immutable and shared by all the patches of a scatter.
+- I am immutable: the named markers are shared by every plot.
+
+## Implementation Notes
+
+- `markerBuilders` lists how to build each named marker; `markers` evaluates them the first time a named marker is asked. Reset `Markers` to nil after changing `markerBuilders`.
 
 ## Invariants and Assumptions
 
-- An unknown symbol or tuple style raises an error.
+- An unknown symbol string or tuple style raises an error.
 "
 Class {
 	#name : 'MRMarker',
@@ -33,6 +41,9 @@ Class {
 		'vertices',
 		'text',
 		'commands'
+	],
+	#classVars : [
+		'Markers'
 	],
 	#category : 'Miroplo-Scatter',
 	#package : 'Miroplo',
@@ -47,6 +58,13 @@ MRMarker class >> asterisk: aNumberOfBranches angle: aDegreeAngle [
 		  {
 			  (0 @ 0).
 			  each } ]
+]
+
+{ #category : 'named markers' }
+MRMarker class >> circle [
+	"Answer the circle marker."
+
+	^ self markerNamed: #circle
 ]
 
 { #category : 'private - shapes' }
@@ -82,6 +100,13 @@ MRMarker class >> circleAt: aCenter radius: aRadius [
 		  { #Z } }
 ]
 
+{ #category : 'named markers' }
+MRMarker class >> clubSuit [
+	"Answer the club card suit marker, drawn as a path."
+
+	^ self markerNamed: #clubSuit
+]
+
 { #category : 'instance creation' }
 MRMarker class >> commands: aCollectionOfCommands [
 	"A marker drawn with path commands in the unit cell, y going up: {#M. aPoint}, {#L. aPoint}, {#C. control1. control2. aPoint} and {#Z}."
@@ -92,12 +117,54 @@ MRMarker class >> commands: aCollectionOfCommands [
 		  yourself
 ]
 
+{ #category : 'named markers' }
+MRMarker class >> cross [
+	"Answer the cross marker drawn with two lines, not filled."
+
+	^ self markerNamed: #cross
+]
+
+{ #category : 'named markers' }
+MRMarker class >> diamond [
+	"Answer the diamond marker: a square turned by 45 degrees."
+
+	^ self markerNamed: #diamond
+]
+
+{ #category : 'named markers' }
+MRMarker class >> diamondSuit [
+	"Answer the diamond card suit marker."
+
+	^ self markerNamed: #diamondSuit
+]
+
 { #category : 'examples' }
 MRMarker class >> exampleAllMarkers [
 	"Show every marker symbol, tuple and TeX shape known, one per column."
 
 	<example>
 	^ MRFigure instanceAllMarkers show: 'Markers'
+]
+
+{ #category : 'named markers' }
+MRMarker class >> filledCross [
+	"Answer the cross marker drawn as a filled shape."
+
+	^ self markerNamed: #filledCross
+]
+
+{ #category : 'named markers' }
+MRMarker class >> filledPlus [
+	"Answer the plus marker drawn as a filled shape."
+
+	^ self markerNamed: #filledPlus
+]
+
+{ #category : 'named markers' }
+MRMarker class >> flatHexagon [
+	"Answer the hexagon marker with a side at the top."
+
+	^ self markerNamed: #flatHexagon
 ]
 
 { #category : 'private - shapes' }
@@ -134,12 +201,33 @@ MRMarker class >> heartCommandsFlipped: aBoolean [
 	^ commands collect: [ :each | { each first } , (each allButFirst collect: [ :point | point x @ (point y negated * 0.8 + 0.1) ]) ]
 ]
 
+{ #category : 'named markers' }
+MRMarker class >> heartSuit [
+	"Answer the heart card suit marker, drawn as a path."
+
+	^ self markerNamed: #heartSuit
+]
+
+{ #category : 'named markers' }
+MRMarker class >> hexagon [
+	"Answer the hexagon marker with a vertex at the top."
+
+	^ self markerNamed: #hexagon
+]
+
+{ #category : 'named markers' }
+MRMarker class >> horizontalLine [
+	"Answer the horizontal line marker, not filled."
+
+	^ self markerNamed: #horizontalLine
+]
+
 { #category : 'instances' }
 MRMarker class >> instanceStar [
-	"Answer the star marker ('*')."
+	"Answer the star marker."
 
 	<sampleInstance>
-	^ self on: '*'
+	^ self star
 ]
 
 { #category : 'instance creation' }
@@ -150,17 +238,9 @@ MRMarker class >> kind: aSymbol vertices: aCollectionOfPoints [
 		  yourself
 ]
 
-{ #category : 'instance creation' }
-MRMarker class >> named: aString [
-
-	| builder |
-	builder := self namedMarkers at: aString asString ifAbsent: [ ^ self error: 'Unknown marker: ' , aString printString ].
-	^ builder value
-]
-
-{ #category : 'private - shapes' }
-MRMarker class >> namedMarkers [
-	"The marker symbols and how to build them, with y going up and the unit cell from -0.5 to 0.5."
+{ #category : 'private - markers' }
+MRMarker class >> markerBuilders [
+	"Answer how to build each named marker, by the name of the message answering it, with y going up and the unit cell from -0.5 to 0.5."
 
 	| triangle square plus cross |
 	triangle := {
@@ -176,67 +256,129 @@ MRMarker class >> namedMarkers [
 	           #( -1 -1 ) ) collect: [ :each | each first / 6 @ (each second / 6) ].
 	cross := #( #( -1 -2 ) #( 0 -1 ) #( 1 -2 ) #( 2 -1 ) #( 1 0 ) #( 2 1 ) #( 1 2 ) #( 0 1 ) #( -1 2 ) #( -2 1 ) #( -1 0 ) #( -2 -1 ) )
 		         collect: [ :each | each first / 4 @ (each second / 4) ].
-	^ Dictionary new
-		  at: 'o' put: [
+	^ OrderedDictionary new
+		  at: #circle put: [
 			  self kind: #circle vertices: {
 				  (-0.5 @ -0.5).
 				  (0.5 @ 0.5) } ];
-		  at: '.' put: [
+		  at: #point put: [
 			  self kind: #circle vertices: {
 				  (-0.25 @ -0.25).
 				  (0.25 @ 0.25) } ];
-		  at: 's' put: [ self kind: #polygon vertices: square ];
-		  at: '^' put: [ self kind: #polygon vertices: triangle ];
-		  at: 'v' put: [ self kind: #polygon vertices: (self rotated: triangle by: 180) ];
-		  at: '<' put: [ self kind: #polygon vertices: (self rotated: triangle by: 90) ];
-		  at: '>' put: [ self kind: #polygon vertices: (self rotated: triangle by: -90) ];
-		  at: 'D' put: [ self kind: #polygon vertices: (self rotated: square by: 45) ];
-		  at: 'd' put: [ self kind: #polygon vertices: ((self rotated: square by: 45) collect: [ :each | each x * 0.6 @ each y ]) ];
-		  at: 'p' put: [ self kind: #polygon vertices: (self regular: 5 angle: 0) ];
-		  at: 'h' put: [ self kind: #polygon vertices: (self regular: 6 angle: 0) ];
-		  at: 'H' put: [ self kind: #polygon vertices: (self regular: 6 angle: 30) ];
-		  at: '8' put: [ self kind: #polygon vertices: (self regular: 8 angle: 22.5) ];
-		  at: '*' put: [ self kind: #polygon vertices: (self star: 5 inner: 0.381966 angle: 0) ];
-		  at: 'P' put: [ self kind: #polygon vertices: plus ];
-		  at: 'X' put: [ self kind: #polygon vertices: cross ];
-		  at: '+' put: [
+		  at: #square put: [ self kind: #polygon vertices: square ];
+		  at: #triangleUp put: [ self kind: #polygon vertices: triangle ];
+		  at: #triangleDown put: [ self kind: #polygon vertices: (self rotated: triangle by: 180) ];
+		  at: #triangleLeft put: [ self kind: #polygon vertices: (self rotated: triangle by: 90) ];
+		  at: #triangleRight put: [ self kind: #polygon vertices: (self rotated: triangle by: -90) ];
+		  at: #diamond put: [ self kind: #polygon vertices: (self rotated: square by: 45) ];
+		  at: #thinDiamond put: [ self kind: #polygon vertices: ((self rotated: square by: 45) collect: [ :each | each x * 0.6 @ each y ]) ];
+		  at: #pentagon put: [ self kind: #polygon vertices: (self regular: 5 angle: 0) ];
+		  at: #hexagon put: [ self kind: #polygon vertices: (self regular: 6 angle: 0) ];
+		  at: #flatHexagon put: [ self kind: #polygon vertices: (self regular: 6 angle: 30) ];
+		  at: #octagon put: [ self kind: #polygon vertices: (self regular: 8 angle: 22.5) ];
+		  at: #star put: [ self kind: #polygon vertices: (self star: 5 inner: 0.381966 angle: 0) ];
+		  at: #filledPlus put: [ self kind: #polygon vertices: plus ];
+		  at: #filledCross put: [ self kind: #polygon vertices: cross ];
+		  at: #plus put: [
 			  self kind: #lines vertices: {
 				  (-0.5 @ 0).
 				  (0.5 @ 0).
 				  (0 @ 0).
 				  (0 @ 0.5).
 				  (0 @ -0.5) } ];
-		  at: 'x' put: [
+		  at: #cross put: [
 			  self kind: #lines vertices: {
 				  (-0.5 @ -0.5).
 				  (0.5 @ 0.5).
 				  (0 @ 0).
 				  (-0.5 @ 0.5).
 				  (0.5 @ -0.5) } ];
-		  at: '|' put: [
+		  at: #verticalLine put: [
 			  self kind: #lines vertices: {
 				  (0 @ -0.5).
 				  (0 @ 0.5) } ];
-		  at: '_' put: [
+		  at: #horizontalLine put: [
 			  self kind: #lines vertices: {
 				  (-0.5 @ 0).
 				  (0.5 @ 0) } ];
+		  at: #clubSuit put: [
+			  self commands:
+				  (self circleAt: 0 @ 0.22 radius: 0.2) , (self circleAt: -0.22 @ -0.08 radius: 0.2)
+				  , (self circleAt: 0.22 @ -0.08 radius: 0.2) , self stem ];
+		  at: #spadeSuit put: [ self commands: (self heartCommandsFlipped: true) , self stem ];
+		  at: #heartSuit put: [ self commands: (self heartCommandsFlipped: false) ];
+		  at: #diamondSuit put: [
+			  self kind: #polygon vertices: {
+				  (0 @ 0.5).
+				  (-0.35 @ 0).
+				  (0 @ -0.5).
+				  (0.35 @ 0) } ];
 		  yourself
+]
+
+{ #category : 'private - markers' }
+MRMarker class >> markerNamed: aSymbol [
+	"Answer the shared marker answered by the message aSymbol."
+
+	^ self markers at: aSymbol
+]
+
+{ #category : 'named markers' }
+MRMarker class >> markerNames [
+	"Answer the names of the messages answering the shared markers, such as #circle."
+
+	^ self markers keys
+]
+
+{ #category : 'private - markers' }
+MRMarker class >> markers [
+	"Answer the named markers by the name of the message answering them, computed once and shared: a marker is immutable."
+
+	^ Markers ifNil: [ Markers := self markerBuilders collect: [ :each | each value ] ]
+]
+
+{ #category : 'named markers' }
+MRMarker class >> octagon [
+	"Answer the octagon marker."
+
+	^ self markerNamed: #octagon
 ]
 
 { #category : 'instance creation' }
 MRMarker class >> on: aSpecification [
-	"Answer the marker of a marker specification: a symbol string such as 'o' or '^', a text between dollars such as '$f$', a tuple (number of sides, 0 for a polygon, 1 for a star or 2 for an asterisk, angle in degrees), or the vertices of a path."
+	"Answer the marker of a matplotlib marker specification, as the format strings still give it: a symbol string such as 'o' or '^', a text between dollars such as '$f$', a tuple (see tuple:) or the vertices of a path."
 
 	aSpecification isString ifTrue: [
-		^ (aSpecification size > 2 and: [ aSpecification first = $$ and: [ aSpecification last = $$ ] ])
-			  ifTrue: [ self text: (aSpecification copyFrom: 2 to: aSpecification size - 1) ]
-			  ifFalse: [ self named: aSpecification ] ].
+		self symbolNames at: aSpecification asString ifPresent: [ :selector | ^ self markerNamed: selector ].
+		(aSpecification size > 2 and: [ aSpecification first = $$ and: [ aSpecification last = $$ ] ]) ifTrue: [
+			^ self text: (aSpecification copyFrom: 2 to: aSpecification size - 1) ].
+		^ self error: 'Unknown marker: ' , aSpecification printString ].
 	(aSpecification allSatisfy: [ :each | each isNumber ]) ifTrue: [ ^ self tuple: aSpecification ].
 	^ self vertices: (aSpecification collect: [ :each |
 		   each isPoint
 			   ifTrue: [ each ]
 			   ifFalse: [ each first @ each second ] ])
+]
+
+{ #category : 'named markers' }
+MRMarker class >> pentagon [
+	"Answer the pentagon marker."
+
+	^ self markerNamed: #pentagon
+]
+
+{ #category : 'named markers' }
+MRMarker class >> plus [
+	"Answer the plus marker drawn with two lines, not filled."
+
+	^ self markerNamed: #plus
+]
+
+{ #category : 'named markers' }
+MRMarker class >> point [
+	"Answer the point marker: a circle half the size of the circle marker."
+
+	^ self markerNamed: #point
 ]
 
 { #category : 'private - shapes' }
@@ -261,6 +403,27 @@ MRMarker class >> rotated: aCollectionOfPoints by: aDegreeAngle [
 	radians := aDegreeAngle degreesToRadians.
 	^ aCollectionOfPoints collect: [ :each |
 		  each x * radians cos - (each y * radians sin) @ (each x * radians sin + (each y * radians cos)) ]
+]
+
+{ #category : 'named markers' }
+MRMarker class >> spadeSuit [
+	"Answer the spade card suit marker, drawn as a path."
+
+	^ self markerNamed: #spadeSuit
+]
+
+{ #category : 'named markers' }
+MRMarker class >> square [
+	"Answer the square marker."
+
+	^ self markerNamed: #square
+]
+
+{ #category : 'named markers' }
+MRMarker class >> star [
+	"Answer the five-pointed star marker."
+
+	^ self markerNamed: #star
 ]
 
 { #category : 'private - shapes' }
@@ -292,37 +455,83 @@ MRMarker class >> stem [
 		  { #Z } }
 ]
 
-{ #category : 'private - shapes' }
-MRMarker class >> texMarkers [
-	"The TeX symbols drawn as shapes, such as '$\clubsuit$'."
+{ #category : 'private - markers' }
+MRMarker class >> symbolNames [
+	"Answer the name of the marker of each matplotlib marker symbol, still read by the format strings."
 
 	^ Dictionary new
-		  at: '\clubsuit' put: [
-			  self commands:
-				  (self circleAt: 0 @ 0.22 radius: 0.2) , (self circleAt: -0.22 @ -0.08 radius: 0.2)
-				  , (self circleAt: 0.22 @ -0.08 radius: 0.2) , self stem ];
-		  at: '\spadesuit' put: [ self commands: (self heartCommandsFlipped: true) , self stem ];
-		  at: '\heartsuit' put: [ self commands: (self heartCommandsFlipped: false) ];
-		  at: '\diamondsuit' put: [
-			  self kind: #polygon vertices: {
-				  (0 @ 0.5).
-				  (-0.35 @ 0).
-				  (0 @ -0.5).
-				  (0.35 @ 0) } ];
+		  at: 'o' put: #circle;
+		  at: '.' put: #point;
+		  at: 's' put: #square;
+		  at: '^' put: #triangleUp;
+		  at: 'v' put: #triangleDown;
+		  at: '<' put: #triangleLeft;
+		  at: '>' put: #triangleRight;
+		  at: 'D' put: #diamond;
+		  at: 'd' put: #thinDiamond;
+		  at: 'p' put: #pentagon;
+		  at: 'h' put: #hexagon;
+		  at: 'H' put: #flatHexagon;
+		  at: '8' put: #octagon;
+		  at: '*' put: #star;
+		  at: 'P' put: #filledPlus;
+		  at: 'X' put: #filledCross;
+		  at: '+' put: #plus;
+		  at: 'x' put: #cross;
+		  at: '|' put: #verticalLine;
+		  at: '_' put: #horizontalLine;
+		  at: '$\clubsuit$' put: #clubSuit;
+		  at: '$\spadesuit$' put: #spadeSuit;
+		  at: '$\heartsuit$' put: #heartSuit;
+		  at: '$\diamondsuit$' put: #diamondSuit;
 		  yourself
 ]
 
 { #category : 'instance creation' }
 MRMarker class >> text: aString [
-	"A text marker, or the shape of a TeX symbol such as \clubsuit, which the fonts of the image do not have."
+	"Answer a marker showing aString with the default font."
 
-	self texMarkers at: aString ifPresent: [ :builder | ^ builder value ].
 	^ self new
 		  setKind: #text vertices: {
 			  (-0.5 @ -0.5).
 			  (0.5 @ 0.5) }
 		  text: aString;
 		  yourself
+]
+
+{ #category : 'named markers' }
+MRMarker class >> thinDiamond [
+	"Answer the diamond marker narrowed to 60 percent of its width."
+
+	^ self markerNamed: #thinDiamond
+]
+
+{ #category : 'named markers' }
+MRMarker class >> triangleDown [
+	"Answer the triangle marker pointing down."
+
+	^ self markerNamed: #triangleDown
+]
+
+{ #category : 'named markers' }
+MRMarker class >> triangleLeft [
+	"Answer the triangle marker pointing left."
+
+	^ self markerNamed: #triangleLeft
+]
+
+{ #category : 'named markers' }
+MRMarker class >> triangleRight [
+	"Answer the triangle marker pointing right."
+
+	^ self markerNamed: #triangleRight
+]
+
+{ #category : 'named markers' }
+MRMarker class >> triangleUp [
+	"Answer the triangle marker pointing up."
+
+	^ self markerNamed: #triangleUp
 ]
 
 { #category : 'instance creation' }
@@ -338,6 +547,13 @@ MRMarker class >> tuple: anArray [
 	anArray second = 1 ifTrue: [ ^ self kind: #polygon vertices: (self star: sides inner: 0.5 angle: angle) ].
 	anArray second = 2 ifTrue: [ ^ self kind: #lines vertices: (self asterisk: sides angle: angle) ].
 	^ self error: 'Unknown marker style: ' , anArray second printString
+]
+
+{ #category : 'named markers' }
+MRMarker class >> verticalLine [
+	"Answer the vertical line marker, not filled."
+
+	^ self markerNamed: #verticalLine
 ]
 
 { #category : 'instance creation' }
@@ -468,6 +684,13 @@ MRMarker >> pixelVerticesWithSide: aSide [
 	^ vertices collect: [ :each | self pixelPoint: each withSide: aSide ]
 ]
 
+{ #category : 'printing' }
+MRMarker >> printOn: aStream [
+
+	(self class markers includes: self) ifFalse: [ ^ super printOn: aStream ].
+	self storeOn: aStream
+]
+
 { #category : 'accessing' }
 MRMarker >> setCommands: aCollectionOfCommands [
 
@@ -480,6 +703,18 @@ MRMarker >> setKind: aSymbol vertices: aCollectionOfPoints text: aString [
 	kind := aSymbol.
 	vertices := aCollectionOfPoints.
 	text := aString
+]
+
+{ #category : 'storing' }
+MRMarker >> storeOn: aStream [
+	"Write the message answering me when I am a named marker, such as MRMarker circle."
+
+	| selector |
+	selector := self class markers keyAtValue: self ifAbsent: [ ^ super storeOn: aStream ].
+	aStream
+		nextPutAll: self class name;
+		space;
+		nextPutAll: selector
 ]
 
 { #category : 'accessing' }

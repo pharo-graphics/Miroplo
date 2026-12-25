@@ -43,9 +43,9 @@ Class {
 		'lineStyle',
 		'markerEdgeWidth'
 	],
-	#category : 'Miroplo-Plot',
+	#category : 'Miroplo-Line',
 	#package : 'Miroplo',
-	#tag : 'Plot'
+	#tag : 'Line'
 }
 
 { #category : 'base examples' }
@@ -62,7 +62,7 @@ MRLine class >> baseSineWithMarkers [
 
 	<baseExample>
 	^ (MRLine xValues: (0 to: 2 * Float pi by: Float pi / 12) asArray yValues: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]))
-		marker: 'o';
+		marker: MRMarker circle;
 		yourself
 ]
 
@@ -81,7 +81,7 @@ MRLine class >> baseThreeCurves [
 			yourself);
 		addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
 			label: 'cubic';
-			marker: '^';
+			marker: MRMarker triangleUp;
 			yourself);
 		legend;
 		legendLocation: #upperLeft;
@@ -277,13 +277,16 @@ MRLine class >> parametersOn: aBuilder [
 		showing: #( 1.5 4 );
 		help: 'Set the width of the line, in points.'.
 	(aBuilder color: #color:)
-		showing: { Color orange. Color gray };
-		help: 'Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart.'.
+		showing: {
+			Color orange.
+			Color gray };
+		help:
+			'Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart.'.
 	(aBuilder choice: #marker)
 		option: #none send: #hideMarkers;
-		option: 'o' send: #marker:;
-		option: 's' send: #marker:;
-		option: '^' send: #marker:;
+		option: MRMarker circle send: #marker:;
+		option: MRMarker square send: #marker:;
+		option: MRMarker triangleUp send: #marker:;
 		default: #none;
 		help: 'Draw no marker, or a circle, a square or a triangle at each point.'.
 	(aBuilder number: #markerSize:)
@@ -332,7 +335,7 @@ MRLine class >> readFormatPartFrom: aStream into: aDictionary [
 		^ aDictionary at: #lineStyle put: (self lineStyleNames at: ((char = $- and: [ '-.' includes: aStream peek ])
 			    ifTrue: [ String with: char with: aStream next ]
 			    ifFalse: [ String with: char ])) ].
-	(MRMarker namedMarkers includesKey: (String with: char)) ifTrue: [ ^ aDictionary at: #marker put: (String with: char) ].
+	(MRMarker symbolNames includesKey: (String with: char)) ifTrue: [ ^ aDictionary at: #marker put: (String with: char) ].
 	^ self error: 'Unknown format character: ' , char printString
 ]
 
@@ -458,11 +461,12 @@ MRLine >> lineWidth: aNumber [
 ]
 
 { #category : 'accessing - style' }
-MRLine >> marker: aMarkerSpec [
-	"Set the marker drawn at each point, as `MRMarker class>>on:` accepts it ('o', 's', '^', ...). hideMarkers removes them."
+MRLine >> marker: aMarker [
+	"Set the marker drawn at each point, such as MRMarker circle. hideMarkers removes them."
 
-	aMarkerSpec ifNil: [ ^ self error: 'A marker cannot be nil: send hideMarkers to draw none' ].
-	marker := MRMarker on: aMarkerSpec.
+	(aMarker isKindOf: MRMarker) ifFalse: [
+		^ self error: 'A marker must be an MRMarker, such as MRMarker circle: send hideMarkers to draw none' ].
+	marker := aMarker.
 	self refresh
 ]
 

@@ -98,7 +98,7 @@ Plotly Line and Scatter Plot, with the names of Adding Names to Line and Scatter
 chart := MRChart new
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
 		"mode: 'markers': a marker and no line."
-		marker: 'o';
+		marker: MRMarker circle;
 		lineStyle: #none;
 		label: 'Scatter';
 		yourself);
@@ -108,7 +108,7 @@ chart := MRChart new
 		yourself);
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
 		"mode: 'lines+markers'."
-		marker: 'o';
+		marker: MRMarker circle;
 		label: 'Scatter + Lines';
 		yourself);
 	title: 'Line and Scatter Plot';
@@ -127,7 +127,7 @@ Plotly Line and Scatter Styling: the colors and sizes of the markers and the lin
 | chart |
 chart := MRChart new
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
-		marker: 'o';
+		marker: MRMarker circle;
 		lineStyle: #none;
 		"marker: { color: 'rgb(219, 64, 82)', size: 12 }."
 		color: (Color r: 219 g: 64 b: 82 range: 255);
@@ -139,7 +139,7 @@ chart := MRChart new
 		lineWidth: 3;
 		yourself);
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
-		marker: 'o';
+		marker: MRMarker circle;
 		"The marker and the line in rgb(128, 0, 128), markers of 8, a line of 1."
 		color: (Color r: 128 g: 0 b: 128 range: 255);
 		markerSize: 8;
@@ -282,7 +282,7 @@ Plotly Graph and Axes Titles: the three traces of Line and Scatter Plot under a 
 | chart |
 chart := MRChart new
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
-		marker: 'o';
+		marker: MRMarker circle;
 		lineStyle: #none;
 		label: 'Scatter';
 		yourself);
@@ -290,7 +290,7 @@ chart := MRChart new
 		label: 'Lines';
 		yourself);
 	addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 12 9 15 12 ))
-		marker: 'o';
+		marker: MRMarker circle;
 		label: 'Scatter and Lines';
 		yourself);
 	"layout title, xaxis title and yaxis title."
@@ -325,7 +325,7 @@ The sine with a circle at each point.
 ```smalltalk
 | plot chart |
 plot := (MRLine xValues: (0 to: 2 * Float pi by: Float pi / 12) asArray yValues: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]))
-	marker: 'o';
+	marker: MRMarker circle;
 	yourself.
 chart := MRChart new.
 chart addPlotter: plot.
@@ -350,7 +350,7 @@ chart := MRChart new
 		yourself);
 	addPlotter: ((MRLine xValues: (0 to: 2 by: 0.25) asArray yValues: ((0 to: 2 by: 0.25) collect: [ :each | each raisedTo: 3 ]))
 		label: 'cubic';
-		marker: '^';
+		marker: MRMarker triangleUp;
 		yourself);
 	legend;
 	legendLocation: #upperLeft;
@@ -399,9 +399,9 @@ Set the color of the line and, by default, of its markers. Without it, the line 
 
 Draw no marker, or a circle, a square or a triangle at each point. Shown on `baseSine`.
 
-| `hideMarkers` | `marker: 'o'` | `marker: 's'` | `marker: '^'` |
+| `hideMarkers` | `marker: MRMarker circle` | `marker: MRMarker square` | `marker: MRMarker triangleUp` |
 | --- | --- | --- | --- |
-| ![none](images/MRLine-marker-none.png) | ![o](images/MRLine-marker-o.png) | ![s](images/MRLine-marker-s.png) | ![char94](images/MRLine-marker-char94.png) |
+| ![none](images/MRLine-marker-none.png) | ![MRMarkercircle](images/MRLine-marker-MRMarkercircle.png) | ![MRMarkersquare](images/MRLine-marker-MRMarkersquare.png) | ![MRMarkertriangleUp](images/MRLine-marker-MRMarkertriangleUp.png) |
 
 ### Marker size
 
@@ -460,7 +460,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `color: aColor`: Set the color of my line and, by default, of my markers.
 - `lineStyle: aSymbolOrString`: Set my line style: #solid, #dashed, #dashdot, #dotted or #none, or a string ('-', '--', '-.', ':', 'None', ...).
 - `lineWidth: aNumber`: Set the width of my line, in points.
-- `marker: aMarkerSpec`: Set the marker drawn at each point, as `MRMarker class>>on:` accepts it ('o', 's', '^', ...). hideMarkers removes them.
+- `marker: aMarker`: Set the marker drawn at each point, such as MRMarker circle. hideMarkers removes them.
 - `markerEdgeColor: aColor`: Set the color of the edges of my markers; by default it is the color of my line.
 - `markerEdgeWidth: aNumber`: Set the width of the edges of my markers, in points.
 - `markerFaceColor: aColor`: Set the fill color of my markers; by default it is the color of my line.
