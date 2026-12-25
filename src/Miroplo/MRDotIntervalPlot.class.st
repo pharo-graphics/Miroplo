@@ -26,7 +26,8 @@ MRDotIntervalPlot exampleVertical
 
 ## Implementation Notes
 
-- Not supported yet: shaded bands behind every other category, and text annotations next to a category.
+- `showBands` shades every other category with an `MRBandPatch`, which spans the value axis whatever its limits and does not widen it.
+- Not supported yet: text annotations next to a category.
 
 ## Invariants and Assumptions
 
@@ -41,7 +42,9 @@ Class {
 		'width',
 		'orientation',
 		'markerSize',
-		'lineWidth'
+		'lineWidth',
+		'bandsShown',
+		'bandColor'
 	],
 	#category : 'Miroplo-DotInterval',
 	#package : 'Miroplo',
@@ -71,6 +74,16 @@ MRDotIntervalPlot class >> baseBenchmarks [
 	^ plot
 ]
 
+{ #category : 'base examples' }
+MRDotIntervalPlot class >> baseShadedBenchmarks [
+	"The benchmarks of `baseBenchmarks`, every other one shaded."
+
+	<baseExample>
+	^ self baseBenchmarks
+		  showBands;
+		  yourself
+]
+
 { #category : 'instance creation' }
 MRDotIntervalPlot class >> categories: aCollection [
 	"Answer a dot and interval plot of one row per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:values:lows:highs:."
@@ -82,14 +95,14 @@ MRDotIntervalPlot class >> categories: aCollection [
 
 { #category : 'examples' }
 MRDotIntervalPlot class >> exampleBenchmarks [
-	"Show the gains of three variants on six benchmarks, with a line at 0 to tell gains from losses."
+	"Show the gains of three variants on six benchmarks, every other one shaded, with a line at 0 to tell gains from losses."
 
 	<example>
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
 	chart
-		addPlotter: self instanceBenchmarks;
+		addPlotter: self instanceBanded;
 		xLabel: 'gain (%)';
 		showXZeroLine;
 		legend;
@@ -113,6 +126,16 @@ MRDotIntervalPlot class >> exampleVertical [
 		legend.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'Gains per benchmark, vertical'
+]
+
+{ #category : 'instances' }
+MRDotIntervalPlot class >> instanceBanded [
+	"Answer `MRDotIntervalPlot class>>instanceBenchmarks` with every other benchmark shaded."
+
+	<sampleInstance>
+	^ self instanceBenchmarks
+		  showBands;
+		  yourself
 ]
 
 { #category : 'instances' }
@@ -156,6 +179,16 @@ MRDotIntervalPlot class >> parametersOn: aBuilder [
 		option: #vertical send: #beVertical;
 		default: #horizontal;
 		help: 'Put the categories on the y axis and the values along the x axis, or the other way around.'.
+	(aBuilder boolean: #bandsShown)
+		label: 'Bands';
+		option: true send: #showBands;
+		option: false send: #hideBands;
+		default: false;
+		help: 'Shade every other category across the whole value axis.'.
+	(aBuilder color: #bandColor:)
+		showing: { Color paleBlue };
+		baseExample: self class >> #baseShadedBenchmarks;
+		help: 'Set the color of the shaded bands.'.
 	(aBuilder number: #width:)
 		default: 0.6;
 		minimum: 0;
@@ -198,6 +231,26 @@ MRDotIntervalPlot >> addSeries: aString values: valueNumbers lows: lowNumbers hi
 	series add: newSeries.
 	self refresh.
 	^ newSeries
+]
+
+{ #category : 'accessing - style' }
+MRDotIntervalPlot >> bandColor [
+
+	^ bandColor
+]
+
+{ #category : 'accessing - style' }
+MRDotIntervalPlot >> bandColor: aColor [
+	"Set the color of the shaded bands; by default a light, translucent gray that lets the grid show through."
+
+	bandColor := aColor.
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRDotIntervalPlot >> bandsShown [
+
+	^ bandsShown
 ]
 
 { #category : 'options' }
@@ -262,6 +315,14 @@ MRDotIntervalPlot >> describedParts [
 	^ series
 ]
 
+{ #category : 'options' }
+MRDotIntervalPlot >> hideBands [
+	"Draw no shaded bands behind my categories, the default."
+
+	bandsShown := false.
+	self refresh
+]
+
 { #category : 'initialization' }
 MRDotIntervalPlot >> initialize [
 
@@ -271,7 +332,9 @@ MRDotIntervalPlot >> initialize [
 	width := 0.6.
 	orientation := #horizontal.
 	markerSize := 8.
-	lineWidth := 2
+	lineWidth := 2.
+	bandsShown := false.
+	bandColor := Color black alpha: 0.05
 ]
 
 { #category : 'initialization' }
@@ -327,6 +390,18 @@ MRDotIntervalPlot >> markerSize: aNumber [
 ]
 
 { #category : 'private - patches' }
+MRDotIntervalPlot >> newBands [
+	"Answer a band over each category at an even position (0, 2, 4...), half a category on each side of it."
+
+	bandsShown ifFalse: [ ^ #(  ) ].
+	^ (1 to: categories size by: 2) collect: [ :index |
+		  (MRBandPatch axis: self positionAxis from: index - 1.5 to: index - 0.5)
+			  plotter: self;
+			  background: bandColor;
+			  yourself ]
+]
+
+{ #category : 'private - patches' }
 MRDotIntervalPlot >> newDotOf: aSeries number: aSeriesIndex at: anIndex [
 	"Answer the dot of the value of aSeries at anIndex, outlined in white so that it stands out from its interval."
 
@@ -369,13 +444,13 @@ MRDotIntervalPlot >> newIntervalOf: aSeries number: aSeriesIndex at: anIndex [
 
 { #category : 'private - computing' }
 MRDotIntervalPlot >> newPatches [
-	"Answer, for each series in turn, the interval then the dot of each category with a value."
+	"Answer my bands, behind everything, then, for each series in turn, the interval then the dot of each category with a value."
 
-	^ (series withIndexCollect: [ :each :seriesIndex |
-		   ((1 to: categories size) reject: [ :index | (each valueAt: index) isNil ]) flatCollect: [ :index |
-			   {
-				   (self newIntervalOf: each number: seriesIndex at: index).
-				   (self newDotOf: each number: seriesIndex at: index) } ] ]) flatCollect: [ :each | each ] as: Array
+	^ self newBands , ((series withIndexCollect: [ :each :seriesIndex |
+		    ((1 to: categories size) reject: [ :index | (each valueAt: index) isNil ]) flatCollect: [ :index |
+			    {
+				    (self newIntervalOf: each number: seriesIndex at: index).
+				    (self newDotOf: each number: seriesIndex at: index) } ] ]) flatCollect: [ :each | each ] as: Array)
 ]
 
 { #category : 'private - legend' }
@@ -456,6 +531,14 @@ MRDotIntervalPlot >> requiredValuesOn: anAxis [
 MRDotIntervalPlot >> series [
 
 	^ series
+]
+
+{ #category : 'options' }
+MRDotIntervalPlot >> showBands [
+	"Shade every other category, from the first one, across the whole value axis, to guide the eye along the rows."
+
+	bandsShown := true.
+	self refresh
 ]
 
 { #category : 'accessing - options' }

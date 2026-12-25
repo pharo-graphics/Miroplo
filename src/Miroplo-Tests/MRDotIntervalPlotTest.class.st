@@ -10,6 +10,12 @@ Class {
 	#package : 'Miroplo-Tests'
 }
 
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> bandsOf: aPlot [
+
+	^ aPlot patches select: [ :each | each isKindOf: MRBandPatch ]
+]
+
 { #category : 'helpers' }
 MRDotIntervalPlotTest >> dotsOf: aPlot [
 
@@ -45,6 +51,56 @@ MRDotIntervalPlotTest >> testAddPlotterCoversTheIntervals [
 	self assert: chart xLimits last >= 4
 ]
 
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testBandColorColorsTheBands [
+
+	| plot |
+	plot := self threeCategories.
+	plot
+		showBands;
+		bandColor: Color yellow.
+	self assert: (self bandsOf: plot) first background paint color equals: Color yellow
+]
+
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testBandsAreDrawnBehindTheIntervalsAndDots [
+
+	| plot |
+	plot := self threeCategories.
+	plot showBands.
+	self assert: (plot patches first: 2) equals: (self bandsOf: plot)
+]
+
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testBandsAreHiddenByDefault [
+
+	self assertEmpty: (self bandsOf: self threeCategories)
+]
+
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testBandsAreOnThePositionAxis [
+
+	| plot |
+	plot := self threeCategories.
+	plot
+		showBands;
+		beVertical.
+	self assert: (self bandsOf: plot) first axis equals: #x
+]
+
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testBandsDoNotWidenTheValueAxis [
+
+	| plain banded |
+	plain := MRChart new.
+	plain addPlotter: self threeCategories.
+	banded := MRChart new.
+	banded addPlotter: (self threeCategories
+		 showBands;
+		 yourself).
+	self assert: banded xLimits equals: plain xLimits
+]
+
 { #category : 'tests' }
 MRDotIntervalPlotTest >> testBeVerticalPutsTheCategoriesOnTheXAxis [
 
@@ -77,6 +133,17 @@ MRDotIntervalPlotTest >> testDotsAreAtTheirValuesOnTheirCategories [
 	self assert: ((self dotsOf: self plot) collect: [ :each | each dataPoint ]) asArray equals: {
 		(1 @ 0).
 		(2 @ 1) }
+]
+
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testHideBandsRemovesThem [
+
+	| plot |
+	plot := self threeCategories.
+	plot
+		showBands;
+		hideBands.
+	self assertEmpty: (self bandsOf: plot)
 ]
 
 { #category : 'tests - errors' }
@@ -170,6 +237,17 @@ MRDotIntervalPlotTest >> testSeriesTakeTheColorsOfThePalette [
 	self assert: dots second background paint color equals: (MRPalette default colorAt: 2)
 ]
 
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testShowBandsShadesEveryOtherCategoryFromTheFirst [
+
+	| plot |
+	plot := self threeCategories.
+	plot showBands.
+	self assert: ((self bandsOf: plot) collect: [ :each | each from -> each to ] as: Array) equals: {
+		(-0.5 -> 0.5).
+		(1.5 -> 2.5) }
+]
+
 { #category : 'tests' }
 MRDotIntervalPlotTest >> testUnderscoreLabelIsHiddenFromTheLegend [
 
@@ -197,6 +275,19 @@ MRDotIntervalPlotTest >> testValuesOfWrongSizeRaiseError [
 				highs: #( 2 3 ) ]
 		raise: Error
 		withExceptionDo: [ :error | self assert: error messageText equals: '1 values for 2 categories' ]
+]
+
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> threeCategories [
+
+	| plot |
+	plot := MRDotIntervalPlot categories: #( 'a' 'b' 'c' ).
+	plot
+		addSeries: 's'
+		values: #( 1 2 3 )
+		lows: #( 0 1 2 )
+		highs: #( 2 3 4 ).
+	^ plot
 ]
 
 { #category : 'helpers' }

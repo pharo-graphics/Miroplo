@@ -53,6 +53,23 @@ MRPatch >> dataBounds [
 ]
 
 { #category : 'accessing' }
+MRPatch >> dataValuesOn: anAxis [
+	"Answer my lowest and highest coordinates on anAxis (#x or #y), which autoscaling covers."
+
+	| box |
+	box := self dataBounds.
+	^ anAxis = #x
+		  ifTrue: [
+			  {
+				  box left.
+				  box right } ]
+		  ifFalse: [
+			  {
+				  box top.
+				  box bottom } ]
+]
+
+{ #category : 'accessing' }
 MRPatch >> dataset [
 	"Answer the index of the dataset I show."
 

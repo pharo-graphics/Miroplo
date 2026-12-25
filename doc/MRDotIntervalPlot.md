@@ -27,7 +27,8 @@ MRDotIntervalPlot exampleVertical
 
 ## Implementation Notes
 
-- Not supported yet: shaded bands behind every other category, and text annotations next to a category.
+- `showBands` shades every other category with an `MRBandPatch`, which spans the value axis whatever its limits and does not widen it.
+- Not supported yet: text annotations next to a category.
 
 ## Invariants and Assumptions
 
@@ -63,11 +64,29 @@ chart addPlotter: plot.
 chart
 ```
 
+### baseShadedBenchmarks
+
+The benchmarks of `baseBenchmarks`, every other one shaded.
+
+![baseShadedBenchmarks](images/MRDotIntervalPlot-baseShadedBenchmarks.png)
+
+```smalltalk
+| plot chart |
+plot := self baseBenchmarks
+	  showBands;
+	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
 ## Parameters of MRDotIntervalPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
 | Orientation | `beHorizontal, beVertical` | `#horizontal` | Put the categories on the y axis and the values along the x axis, or the other way around. |
+| Bands | `hideBands, showBands` | `false` | Shade every other category across the whole value axis. |
+| Band color | `bandColor:` | `-` | Set the color of the shaded bands. |
 | Width | `width:` | `0.6` | Set the part of its category over which the series are spread. |
 | Marker size | `markerSize:` | `8` | Set the diameter of the dots, in points. |
 | Line width | `lineWidth:` | `2` | Set the thickness of the intervals, in points. |
@@ -80,6 +99,22 @@ Put the categories on the y axis and the values along the x axis, or the other w
 | `beHorizontal` | `beVertical` |
 | --- | --- |
 | ![horizontal](images/MRDotIntervalPlot-orientation-horizontal.png) | ![vertical](images/MRDotIntervalPlot-orientation-vertical.png) |
+
+### Bands
+
+Shade every other category across the whole value axis. Shown on `baseBenchmarks`.
+
+| `hideBands` | `showBands` |
+| --- | --- |
+| ![false](images/MRDotIntervalPlot-bandsShown-false.png) | ![true](images/MRDotIntervalPlot-bandsShown-true.png) |
+
+### Band color
+
+Set the color of the shaded bands. Shown on `baseShadedBenchmarks`.
+
+| `bandColor: Color paleBlue` |
+| --- |
+| ![paleBlue](images/MRDotIntervalPlot-bandColor-paleBlue.png) |
 
 ### Width
 
@@ -150,12 +185,15 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 
 ### accessing - options
 
+- `bandsShown`
 - `isHorizontal`: Answer whether my categories are on the y axis, the default.
 - `width`
 - `width: aNumber`: Set the part of its category over which the series are spread, between 0 and 1: 0 puts them on one line.
 
 ### accessing - style
 
+- `bandColor`
+- `bandColor: aColor`: Set the color of the shaded bands; by default a light, translucent gray that lets the grid show through.
 - `lineWidth: aNumber`: Set the thickness of the intervals, in points.
 - `markerSize: aNumber`: Set the diameter of the dots, in points.
 
@@ -171,6 +209,8 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 
 - `beHorizontal`: Place my categories along the y axis and my values along the x axis, the default.
 - `beVertical`: Place my categories along the x axis and my values along the y axis.
+- `hideBands`: Draw no shaded bands behind my categories, the default.
+- `showBands`: Shade every other category, from the first one, across the whole value axis, to guide the eye along the rows.
 
 ## API inherited from MRPlotter
 

@@ -390,18 +390,8 @@ MRChart >> dataTransform [
 MRChart >> dataValuesOn: anAxis [
 	"Answer the lowest and highest coordinates on anAxis of every patch, and the values my plotters require."
 
-	^ (self patches flatCollect: [ :each |
-		   | box |
-		   box := each dataBounds.
-		   anAxis = #x
-			   ifTrue: [
-				   {
-					   box left.
-					   box right } ]
-			   ifFalse: [
-				   {
-					   box top.
-					   box bottom } ] ]) , (plotters flatCollect: [ :each | each requiredValuesOn: anAxis ])
+	^ (self patches flatCollect: [ :each | each dataValuesOn: anAxis ])
+	  , (plotters flatCollect: [ :each | each requiredValuesOn: anAxis ])
 ]
 
 { #category : 'private - building' }
