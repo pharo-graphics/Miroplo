@@ -153,6 +153,7 @@ MRTick >> xLabelBoundsAt: aPosition below: aTop [
 
 	| size extent center |
 	size := label measuredExtent.
+	labelAngle isZero ifTrue: [ ^ aPosition - (size x / 2) @ aTop extent: size ].
 	extent := self labelExtent.
 	center := aPosition + (size y * labelAngle degreesToRadians sin / 2) - (extent x / 2) @ (aTop + (extent y / 2)).
 	^ center - (size / 2) extent: size

@@ -833,6 +833,17 @@ MRChartTest >> testUnknownLegendLocationRaisesError [
 		self assert: error messageText equals: 'A legend location is one of #upperRight #upperLeft #lowerLeft #lowerRight' ]
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testUnturnedXTickLabelsAreCenteredOnTheirTick [
+
+	| chart |
+	chart := self chartWithLongXTickLabels.
+	chart forceLayout.
+	chart ticks
+		select: [ :each | each axis = #x ]
+		thenDo: [ :each | self assert: ((self boundsOf: each label) center x - (self boundsOf: each mark) center x) abs < 1 ]
+]
+
 { #category : 'tests - interaction' }
 MRChartTest >> testWhenPatchDoReceivesTheClickedBar [
 
