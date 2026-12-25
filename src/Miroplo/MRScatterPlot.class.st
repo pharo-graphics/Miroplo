@@ -57,6 +57,55 @@ Class {
 	#tag : 'Scatter'
 }
 
+{ #category : 'base examples' }
+MRScatterPlot class >> baseBodySizes [
+	"The height (cm) and weight (kg) of ten people, one point each."
+
+	<baseExample>
+	^ MRScatterPlot xValues: #( 152 158 163 165 170 172 175 178 183 188 ) yValues: #( 48 55 59 62 66 70 72 77 82 90 )
+]
+
+{ #category : 'base examples' }
+MRScatterPlot class >> baseColorValues [
+	"Eight points colored by a number through the viridis color map, growing in size."
+
+	<baseExample>
+	^ (MRScatterPlot points: {
+		   (1 @ 2).
+		   (2 @ 4).
+		   (3 @ 3).
+		   (4 @ 5).
+		   (5 @ 1).
+		   (6 @ 4).
+		   (7 @ 6).
+		   (8 @ 3) })
+		  colorValues: #( 1 2 3 4 5 6 7 8 );
+		  markerSizes: #( 6 8 10 12 14 16 18 20 );
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRScatterPlot class >> baseThreeGroups [
+	"The petal length and width (cm) of five irises of three species, a scatter per species, with a legend."
+
+	<baseExample>
+	^ MRChart new
+		  addPlotter: ((MRScatterPlot xValues: #( 1.4 1.3 1.5 1.7 1.4 ) yValues: #( 0.2 0.2 0.2 0.4 0.3 ))
+			   label: 'setosa';
+			   yourself);
+		  addPlotter: ((MRScatterPlot xValues: #( 4.7 4.5 4.9 4.0 4.6 ) yValues: #( 1.4 1.5 1.5 1.3 1.5 ))
+			   label: 'versicolor';
+			   yourself);
+		  addPlotter: ((MRScatterPlot xValues: #( 6.0 5.1 5.9 5.6 5.8 ) yValues: #( 2.5 1.9 2.1 1.8 2.2 ))
+			   label: 'virginica';
+			   yourself);
+		  xLabel: 'petal length (cm)';
+		  yLabel: 'petal width (cm)';
+		  legend;
+		  legendLocation: #upperLeft;
+		  yourself
+]
+
 { #category : 'accessing' }
 MRScatterPlot class >> defaultMarkerSize [
 	"Answer the size of a marker in points when none is given."
@@ -272,6 +321,41 @@ MRScatterPlot class >> markerDemoMarkers [
 		  ((MRMarker tuple: #( 5 0 )) -> 'MRMarker tuple: #( 5 0 )').
 		  ((MRMarker tuple: #( 5 1 )) -> 'MRMarker tuple: #( 5 1 )').
 		  ((MRMarker tuple: #( 5 2 )) -> 'MRMarker tuple: #( 5 2 )') }
+]
+
+{ #category : 'description' }
+MRScatterPlot class >> parametersOn: aBuilder [
+
+	(aBuilder choice: #marker)
+		option: MRMarker circle send: #marker:;
+		option: MRMarker square send: #marker:;
+		option: MRMarker triangleUp send: #marker:;
+		option: MRMarker diamond send: #marker:;
+		default: MRMarker circle;
+		help: 'Draw each point as a circle, a square, a triangle or a diamond.'.
+	(aBuilder number: #markerSize:)
+		default: 6;
+		minimum: 1;
+		maximum: 30;
+		step: 1;
+		showing: #( 6 12 );
+		help: 'Set the size of the markers, in points.'.
+	(aBuilder color: #color:)
+		showing: {
+			Color orange.
+			Color gray };
+		help: 'Draw every point in this color. Without it, the points take the next color of the palette of their chart.'.
+	(aBuilder color: #markerEdgeColor:)
+		showing: { Color black };
+		help: 'Draw the edges of the markers in another color than their faces.'.
+	(aBuilder number: #markerEdgeWidth:)
+		default: 1.5;
+		minimum: 0;
+		maximum: 5;
+		step: 0.5;
+		showing: #( 0 3 );
+		help: 'Set the width of the edges of the markers, in points; 0 draws none.'.
+	super parametersOn: aBuilder
 ]
 
 { #category : 'instance creation' }

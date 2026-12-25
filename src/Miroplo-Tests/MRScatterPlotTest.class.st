@@ -153,6 +153,12 @@ MRScatterPlotTest >> testEdgeHasTheFaceColorByDefault [
 	self assert: patch border paint color equals: Color red
 ]
 
+{ #category : 'tests - description' }
+MRScatterPlotTest >> testEveryBaseExampleDrawsPoints [
+
+	MRScatterPlot baseExamples do: [ :each | self denyEmpty: (MRChartConfiguration on: each) newChart patches ]
+]
+
 { #category : 'tests' }
 MRScatterPlotTest >> testHideMarkerEdgesRemovesTheEdge [
 
@@ -323,6 +329,16 @@ MRScatterPlotTest >> testMarkerIsGivenToThePatches [
 		equals: 3
 ]
 
+{ #category : 'tests - description' }
+MRScatterPlotTest >> testMarkerParameterGivesTheMarker [
+
+	| parameter scatter |
+	parameter := MRScatterPlot parameters detect: [ :each | each name = #marker ].
+	scatter := MRScatterPlot baseBodySizes.
+	parameter applyValue: MRMarker square to: scatter.
+	self assert: scatter patches first marker identicalTo: MRMarker square
+]
+
 { #category : 'tests' }
 MRScatterPlotTest >> testMarkerSizeIsTheSideInPoints [
 
@@ -411,6 +427,22 @@ MRScatterPlotTest >> testPointsGiveTheOffsets [
 MRScatterPlotTest >> testPointsOfNoPointDrawNothing [
 
 	self assertEmpty: (MRScatterPlot points: #(  )) patches
+]
+
+{ #category : 'tests - description' }
+MRScatterPlotTest >> testScatterDescribesItsMarkersAndColors [
+
+	self
+		assert: (MRScatterPlot parameters collect: [ :each | each name ] as: Array)
+		equals: #( #marker #markerSize: #color: #markerEdgeColor: #markerEdgeWidth: #alpha: )
+]
+
+{ #category : 'tests - description' }
+MRScatterPlotTest >> testScatterHasBaseExamples [
+
+	self
+		assertCollection: (MRScatterPlot baseExamples collect: [ :each | each selector ])
+		includesAll: #( #baseBodySizes #baseColorValues #baseThreeGroups )
 ]
 
 { #category : 'tests' }
