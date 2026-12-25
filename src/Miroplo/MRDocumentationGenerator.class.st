@@ -160,6 +160,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRBarPlot.
 		                    MRHistogram.
 		                    MRLine.
+		                    MRScatterPlot.
 		                    MRDotIntervalPlot.
 		                    MRChart }
 ]

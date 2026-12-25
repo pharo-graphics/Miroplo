@@ -396,7 +396,7 @@ MRScatterPlot >> color: aColor [
 
 { #category : 'accessing - options' }
 MRScatterPlot >> colorMap: aPaletteOrBlock [
-	"Set what maps the numbers of c to colors: a `MRInterpolatedPalette`, or a block from a fraction between 0 and 1 to a color."
+	"Set what maps my color values to colors: a `MRInterpolatedPalette`, or a block from a fraction between 0 and 1 to a color."
 
 	colorScale colorMap: aPaletteOrBlock.
 	self refresh
