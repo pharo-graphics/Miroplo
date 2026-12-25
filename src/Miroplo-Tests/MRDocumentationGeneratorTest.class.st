@@ -86,6 +86,15 @@ MRDocumentationGeneratorTest >> testPageHasARowPerParameterOfThePlotAndItsParts 
 ]
 
 { #category : 'tests' }
+MRDocumentationGeneratorTest >> testPageLeavesOutTheInternalHelpersOfThePlotters [
+
+	| page |
+	page := self generator pageOf: MRHistogram.
+	#( '`dashArrays`' '`dashPatterns`' '`lineStyleNames`' '`lineStyleOf: ' '`pixelsPerPoint`' ) do: [ :each |
+		self deny: (page includesSubstring: each) description: each ]
+]
+
+{ #category : 'tests' }
 MRDocumentationGeneratorTest >> testPageLeavesOutThePrivateMethods [
 
 	| page |

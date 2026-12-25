@@ -49,7 +49,7 @@ MRPlotter class >> arangeFrom: aNumber to: anotherNumber by: aStep [
 	^ (0 to: (anotherNumber - aNumber / aStep) ceiling - 1) collect: [ :index | aNumber + (index * aStep) ]
 ]
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRPlotter class >> dashPatterns [
 	"Answer the dash pattern of each line style in points for a line one point wide."
 
@@ -68,7 +68,7 @@ MRPlotter class >> demoRandom [
 	^ Random seed: 19680801
 ]
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRPlotter class >> lineStyleNames [
 	"Answer the line style of each line style string."
 
@@ -88,7 +88,7 @@ MRPlotter class >> lineStyleNames [
 		  yourself
 ]
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRPlotter class >> lineStyleOf: aSymbolOrString [
 	"Answer the line style #solid, #dashed, #dashdot, #dotted or #none named by aSymbolOrString, a symbol or a string ('-', '--', '-.', ':', 'None', ...)."
 
@@ -136,7 +136,7 @@ MRPlotter class >> partsSelector [
 	^ #describedParts
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private - constants' }
 MRPlotter class >> pixelsPerPoint [
 	"Answer how many pixels a typographic point (1/72 inch) takes: figures are drawn at 100 dots per inch."
 

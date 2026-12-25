@@ -48,19 +48,19 @@ Class {
 	#tag : 'Plot'
 }
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRLine class >> defaultLineWidth [
 
 	^ 1.5
 ]
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRLine class >> defaultMarkerEdgeWidth [
 
 	^ 1
 ]
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRLine class >> defaultMarkerSize [
 
 	^ 6
@@ -249,7 +249,7 @@ MRLine class >> readFormatPartFrom: aStream into: aDictionary [
 	^ self error: 'Unknown format character: ' , char printString
 ]
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRLine class >> swatchExtent [
 	"Answer the extent of my legend swatch, in pixels."
 

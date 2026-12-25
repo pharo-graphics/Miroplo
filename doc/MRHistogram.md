@@ -409,10 +409,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API
 
-### constants (class side)
-
-- `dashArrays`: Answer the dash pattern of each line style (#solid '-', #dashed '--', #dotted ':', #dashdot '-.').
-
 ### instance creation (class side)
 
 - `xValues: aCollection`: Answer a histogram of aCollection: numbers, or one collection of numbers per dataset (see `MRHistogram>>xValues:`).
@@ -508,16 +504,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `isSideBySide`: Answer whether the bars of my datasets share each bin side by side: only bars can be grouped.
 
 ## API inherited from MRPlotter
-
-### accessing (class side)
-
-- `pixelsPerPoint`: Answer how many pixels a typographic point (1/72 inch) takes: figures are drawn at 100 dots per inch.
-
-### constants (class side)
-
-- `dashPatterns`: Answer the dash pattern of each line style in points for a line one point wide.
-- `lineStyleNames`: Answer the line style of each line style string.
-- `lineStyleOf: aSymbolOrString`: Answer the line style #solid, #dashed, #dashdot, #dotted or #none named by aSymbolOrString, a symbol or a string ('-', '--', '-.', ':', 'None', ...).
 
 ### testing (class side)
 

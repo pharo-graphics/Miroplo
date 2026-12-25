@@ -619,16 +619,6 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 
 ## API inherited from MRPlotter
 
-### accessing (class side)
-
-- `pixelsPerPoint`: Answer how many pixels a typographic point (1/72 inch) takes: figures are drawn at 100 dots per inch.
-
-### constants (class side)
-
-- `dashPatterns`: Answer the dash pattern of each line style in points for a line one point wide.
-- `lineStyleNames`: Answer the line style of each line style string.
-- `lineStyleOf: aSymbolOrString`: Answer the line style #solid, #dashed, #dashdot, #dotted or #none named by aSymbolOrString, a symbol or a string ('-', '--', '-.', ':', 'None', ...).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.

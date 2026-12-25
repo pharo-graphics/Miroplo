@@ -91,7 +91,7 @@ MRHistogram class >> baseShiftedDistributions [
 		  yourself
 ]
 
-{ #category : 'constants' }
+{ #category : 'private - constants' }
 MRHistogram class >> dashArrays [
 	"Answer the dash pattern of each line style (#solid '-', #dashed '--', #dotted ':', #dashdot '-.')."
 
