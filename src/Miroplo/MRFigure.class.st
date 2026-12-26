@@ -390,7 +390,7 @@ MRFigure class >> instancePolarPlotters [
 		title: 'MRLine'.
 	MRPolarChart showPointsIn: (figure chartAtRow: 1 column: 2) random: random.
 	MRPolarChart showHistogramIn: (figure chartAtRow: 2 column: 1) random: random.
-	((figure chartAtRow: 2 column: 2) addPlotter: (MRFillBetween x: angles y1: (angles collect: [ :each | 2 + (3 * each) sin ])))
+	((figure chartAtRow: 2 column: 2) addPlotter: (MRFillBetween xValues: angles y1Values: (angles collect: [ :each | 2 + (3 * each) sin ])))
 		alpha: 0.5.
 	(figure chartAtRow: 2 column: 2) title: 'MRFillBetween'.
 	^ figure

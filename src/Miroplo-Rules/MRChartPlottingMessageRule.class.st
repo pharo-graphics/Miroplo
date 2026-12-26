@@ -1,5 +1,5 @@
 "
-I am a Renraku rule reporting the sends of the plotting messages of `MRChart` (`plotX:y:`, `hist:`, `barXValues:heightValues:`…, listed by `MRChartPlottingMessageRule class>>plottingSelectors`). They duplicate the creation of the plotters and will be removed: a plotter is created by its own class (`MRLine x: … y: …`), usually in an `instance…` method of that class, and added to a chart with `MRChart>>addPlotter:`, as in `MRBarPlot class>>exampleBarColors`.
+I am a Renraku rule reporting the sends of the plotting messages of `MRChart` (`plotX:y:`, `hist:`, `barXValues:heightValues:`…, listed by `MRChartPlottingMessageRule class>>plottingSelectors`). They duplicate the creation of the plotters and will be removed: a plotter is created by its own class (`MRLine xValues: … yValues: …`), usually in an `instance…` method of that class, and added to a chart with `MRChart>>addPlotter:`, as in `MRBarPlot class>>exampleBarColors`.
 
 ## Examples
 

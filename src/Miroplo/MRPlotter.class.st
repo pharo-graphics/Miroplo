@@ -19,7 +19,7 @@ MRChart examplePlottersInOneChart
 
 ## Usage
 
-1. My class creates me (`MRHistogram class>>xValues:`, `MRScatterPlot class>>xValues:yValues:`, `MRLine class>>xValues:yValues:`, `MRStackPlot class>>x:ys:`, `MRHexbin class>>xValues:yValues:`…), or a plotting method does (`MRChart>>barXValues:heightValues:`, `MRChart>>barhYValues:widthValues:`, `MRKiviat>>addRow:`), and `MRChart>>addPlotter:` gives me my chart and my colors of the palette (`defaultColors:`).
+1. My class creates me (`MRHistogram class>>xValues:`, `MRScatterPlot class>>xValues:yValues:`, `MRLine class>>xValues:yValues:`, `MRStackPlot class>>xValues:layers:`, `MRHexbin class>>xValues:yValues:`…), or a plotting method does (`MRChart>>barXValues:heightValues:`, `MRChart>>barhYValues:widthValues:`, `MRKiviat>>addRow:`), and `MRChart>>addPlotter:` gives me my chart and my colors of the palette (`defaultColors:`).
 2. Each setter calls `refresh`, which tells the chart (`MRChart>>plotterChanged:`); it rebuilds its limits, patches, legend and ticks.
 
 - I am mutable: keep me, not my patches, which are replaced at each change.

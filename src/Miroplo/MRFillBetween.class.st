@@ -16,13 +16,13 @@ MRFillBetween exampleInteraction
 ## Design Rationale
 
 - I compute my polygons as follows: for each run of true values of `where`, the polygon starts at the first x on `y2`, goes along `y1`, comes back along `y2`; with `interpolate:` its two ends are the points where `y1 - y2` changes sign, found by linear interpolation; `step:` turns each run into steps (#pre, #post, #mid) before.
-- I keep the vocabulary of `MRFillBetween class>>x:y1:y2:` whatever my orientation: `x` is the independent axis, `y1` and `y2` the dependent one. `MRFillBetween class>>y:x1:x2:` maps its arguments on them.
+- I keep the vocabulary of `MRFillBetween class>>xValues:y1Values:y2Values:` whatever my orientation: `x` is the independent axis, `y1` and `y2` the dependent one. `MRFillBetween class>>yValues:x1Values:x2Values:` maps its arguments on them.
 - Without color, the fill takes the next color of the palette of my chart and has no outline; `color:` sets both the fill and the outline, `faceColor:` only the fill, `edgeColor:` only the outline; `alpha:` makes both transparent.
 - Like all patches, my polygons are drawn above the grid.
 
 ## Usage
 
-1. `MRFillBetween class>>x:y1:` (down to 0), `MRFillBetween class>>x:y1:y2:`, and their horizontal counterparts `MRFillBetween class>>y:x1:` and `MRFillBetween class>>y:x1:x2:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
+1. `MRFillBetween class>>xValues:y1Values:` (down to 0), `MRFillBetween class>>xValues:y1Values:y2Values:`, and their horizontal counterparts `MRFillBetween class>>yValues:x1Values:` and `MRFillBetween class>>yValues:x1Values:x2Values:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
 2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (a filled rectangle).
 
 ## Implementation Notes
@@ -33,7 +33,7 @@ MRFillBetween exampleInteraction
 
 ## Invariants and Assumptions
 
-- `y1`, `y2` and `where`, when they are collections, have the size of `x`; `x:y1:y2:` changes the data at once.
+- `y1`, `y2` and `where`, when they are collections, have the size of `x`; `xValues:y1Values:y2Values:` changes the data at once.
 "
 Class {
 	#name : 'MRFillBetween',
@@ -155,7 +155,7 @@ MRFillBetween class >> exampleFillBetweenDemo [
 
 { #category : 'examples' }
 MRFillBetween class >> exampleFillBetweenX [
-	"Reproduce the gallery 'Fill the area between two vertical lines' (`MRFillBetween class>>y:x1:x2:`): between (x1, 0), (x1, 1) and (x1, x2) along y."
+	"Reproduce the gallery 'Fill the area between two vertical lines' (`MRFillBetween class>>yValues:x1Values:x2Values:`): between (x1, 0), (x1, 1) and (x1, x2) along y."
 
 	<example>
 	| figure |
@@ -282,7 +282,7 @@ MRFillBetween class >> humpsWhere: aBlock colorAt: anIndex [
 
 	| y |
 	y := self humpsX collect: [ :each | each sin ].
-	^ (self x: self humpsX y1: y)
+	^ (self xValues: self humpsX y1Values: y)
 		  where: (y collect: aBlock);
 		  interpolate: true;
 		  color: (MRPalette default colorAt: anIndex);
@@ -303,7 +303,7 @@ MRFillBetween class >> instanceArea [
 	<sampleInstance>
 	| x |
 	x := self linspaceFrom: 0 to: Float pi count: 50.
-	^ self x: x y1: (x collect: [ :each | each sin ])
+	^ self xValues: x y1Values: (x collect: [ :each | each sin ])
 ]
 
 { #category : 'instances' }
@@ -311,7 +311,7 @@ MRFillBetween class >> instanceBetweenTwoCurves [
 	"Gallery: Fill the area between two lines (fill_between_demo), basic usage: the area between two sines."
 
 	<sampleInstance>
-	^ self x: self demoX y1: self demoY1 y2: self demoY2
+	^ self xValues: self demoX y1Values: self demoY1 y2Values: self demoY2
 ]
 
 { #category : 'instances' }
@@ -321,7 +321,7 @@ MRFillBetween class >> instanceConfidenceBand [
 	<sampleInstance>
 	| band |
 	band := self confidenceBandOf: self confidenceX and: self confidenceY.
-	^ (self x: self confidenceX y1: band first y2: band last)
+	^ (self xValues: self confidenceX y1Values: band first y2Values: band last)
 		  alpha: 0.2;
 		  yourself
 ]
@@ -331,7 +331,7 @@ MRFillBetween class >> instanceDownToZero [
 	"Gallery: Fill the area between two lines (fill_between_demo), basic usage: the area between a sine and 0."
 
 	<sampleInstance>
-	^ self x: self demoX y1: self demoY1
+	^ self xValues: self demoX y1Values: self demoY1
 ]
 
 { #category : 'instances' }
@@ -339,7 +339,7 @@ MRFillBetween class >> instanceHorizontalBetweenTwoCurves [
 	"Gallery: Fill the area between two vertical lines (fill_betweenx_demo): the area between two sines along y, the second of amplitude 1.2."
 
 	<sampleInstance>
-	^ self y: self demoX x1: self demoY1 x2: (self demoX collect: [ :each | 1.2 * (4 * Float pi * each) sin ])
+	^ self yValues: self demoX x1Values: self demoY1 x2Values: (self demoX collect: [ :each | 1.2 * (4 * Float pi * each) sin ])
 ]
 
 { #category : 'instances' }
@@ -347,7 +347,7 @@ MRFillBetween class >> instanceHorizontalFromZero [
 	"Gallery: Fill the area between two vertical lines (fill_betweenx_demo): the area between 0 and a sine along y."
 
 	<sampleInstance>
-	^ self y: self demoX x1: 0 x2: self demoY1
+	^ self yValues: self demoX x1Values: 0 x2Values: self demoY1
 ]
 
 { #category : 'instances' }
@@ -355,7 +355,7 @@ MRFillBetween class >> instanceHorizontalToOne [
 	"Gallery: Fill the area between two vertical lines (fill_betweenx_demo): the area between a sine along y and 1."
 
 	<sampleInstance>
-	^ self y: self demoX x1: self demoY1 x2: 1
+	^ self yValues: self demoX x1Values: self demoY1 x2Values: 1
 ]
 
 { #category : 'instances' }
@@ -373,7 +373,7 @@ MRFillBetween class >> instanceNoisyBand [
 	<sampleInstance>
 	| curves |
 	curves := self noisyBandCurves.
-	^ (self x: curves first y1: curves second y2: curves third)
+	^ (self xValues: curves first y1Values: curves second y2Values: curves third)
 		  alpha: 0.5;
 		  lineWidth: 0;
 		  yourself
@@ -416,7 +416,7 @@ MRFillBetween class >> instanceUpToOne [
 	"Gallery: Fill the area between two lines (fill_between_demo), basic usage: the area between a sine and 1."
 
 	<sampleInstance>
-	^ self x: self demoX y1: self demoY1 y2: 1
+	^ self xValues: self demoX y1Values: self demoY1 y2Values: 1
 ]
 
 { #category : 'instances' }
@@ -468,7 +468,7 @@ MRFillBetween class >> noisyBandCurves [
 MRFillBetween class >> selectiveFillWhere: aBlock colorAt: anIndex interpolate: aBoolean [
 	"Answer the fill between the two curves of the selective fill demo where aBlock answers true for their values, in the color anIndex of the default palette, half transparent."
 
-	^ (self x: self selectiveX y1: self selectiveY1 y2: self selectiveY2)
+	^ (self xValues: self selectiveX y1Values: self selectiveY1 y2Values: self selectiveY2)
 		  where: (self selectiveY1 with: self selectiveY2 collect: aBlock);
 		  color: (MRPalette default colorAt: anIndex);
 		  alpha: 0.3;
@@ -515,48 +515,92 @@ MRFillBetween class >> stepDemoY [
 MRFillBetween class >> stepFill: aSymbol [
 	"Answer the fill of the step demo down to 0 with the step style aSymbol, half transparent."
 
-	^ (self x: self stepDemoX y1: self stepDemoY)
+	^ (self xValues: self stepDemoX y1Values: self stepDemoY)
 		  step: aSymbol;
 		  alpha: 0.4;
 		  yourself
 ]
 
-{ #category : 'instance creation' }
+{ #category : 'deprecated' }
 MRFillBetween class >> x: aCollection y1: aCollectionOrNumber [
-	"Answer the area between the curve aCollectionOrNumber over aCollection and 0."
 
-	^ self x: aCollection y1: aCollectionOrNumber y2: 0
+	self
+		deprecated: 'Use #xValues:y1Values:, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@a1 y1: `@a2' -> '`@receiver xValues: `@a1 y1Values: `@a2'.
+	^ self xValues: aCollection y1Values: aCollectionOrNumber
+]
+
+{ #category : 'deprecated' }
+MRFillBetween class >> x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber [
+
+	self
+		deprecated: 'Use #xValues:y1Values:y2Values:, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@a1 y1: `@a2 y2: `@a3' -> '`@receiver xValues: `@a1 y1Values: `@a2 y2Values: `@a3'.
+	^ self xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber
 ]
 
 { #category : 'instance creation' }
-MRFillBetween class >> x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber [
+MRFillBetween class >> xValues: aCollection y1Values: aCollectionOrNumber [
+	"Answer the area between the curve aCollectionOrNumber over aCollection and 0."
+
+	^ self xValues: aCollection y1Values: aCollectionOrNumber y2Values: 0
+]
+
+{ #category : 'instance creation' }
+MRFillBetween class >> xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber [
 	"Answer the area between two curves over aCollection, each one value per x or one for all."
 
 	^ self new
-		  x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber;
+		  xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber;
 		  yourself
 ]
 
-{ #category : 'instance creation' }
+{ #category : 'deprecated' }
 MRFillBetween class >> y: aCollection x1: aCollectionOrNumber [
-	"Answer the area between the curve aCollectionOrNumber over the y values aCollection and 0 (see `MRFillBetween class>>y:x1:x2:`)."
 
-	^ self y: aCollection x1: aCollectionOrNumber x2: 0
+	self
+		deprecated: 'Use #yValues:x1Values:, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver y: `@a1 x1: `@a2' -> '`@receiver yValues: `@a1 x1Values: `@a2'.
+	^ self yValues: aCollection x1Values: aCollectionOrNumber
+]
+
+{ #category : 'deprecated' }
+MRFillBetween class >> y: aCollection x1: aCollectionOrNumber x2: anotherCollectionOrNumber [
+
+	self
+		deprecated: 'Use #yValues:x1Values:x2Values:, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver y: `@a1 x1: `@a2 x2: `@a3' -> '`@receiver yValues: `@a1 x1Values: `@a2 x2Values: `@a3'.
+	^ self yValues: aCollection x1Values: aCollectionOrNumber x2Values: anotherCollectionOrNumber
 ]
 
 { #category : 'instance creation' }
-MRFillBetween class >> y: aCollection x1: aCollectionOrNumber x2: anotherCollectionOrNumber [
-	"Answer the area between two curves over the y values aCollection, the horizontal counterpart of `MRFillBetween class>>x:y1:y2:`. The fill keeps the vocabulary of `x:y1:y2:`: y is its x, x1 and x2 its y1 and y2."
+MRFillBetween class >> yValues: aCollection x1Values: aCollectionOrNumber [
+	"Answer the area between the curve aCollectionOrNumber over the y values aCollection and 0 (see `MRFillBetween class>>yValues:x1Values:x2Values:`)."
+
+	^ self yValues: aCollection x1Values: aCollectionOrNumber x2Values: 0
+]
+
+{ #category : 'instance creation' }
+MRFillBetween class >> yValues: aCollection x1Values: aCollectionOrNumber x2Values: anotherCollectionOrNumber [
+	"Answer the area between two curves over the y values aCollection, the horizontal counterpart of `MRFillBetween class>>xValues:y1Values:y2Values:`. The fill keeps the vocabulary of `xValues:y1Values:y2Values:`: its x values are the y values, its y1 and y2 values the x1 and x2 values."
 
 	^ self new
 		  beHorizontal;
-		  x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber;
+		  xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber;
 		  yourself
 ]
 
 { #category : 'options' }
 MRFillBetween >> beHorizontal [
-	"Fill between curves of x over y (`MRChart>>fillBetweenY:x1:x2:`), keeping the vocabulary of `MRFillBetween class>>x:y1:y2:`."
+	"Fill between curves of x over y (`MRChart>>fillBetweenY:x1:x2:`), keeping the vocabulary of `MRFillBetween class>>xValues:y1Values:y2Values:`."
 
 	horizontal := true.
 	self refresh
@@ -900,14 +944,36 @@ MRFillBetween >> where: aCollectionOfBooleansOrNil [
 	self refresh
 ]
 
-{ #category : 'accessing - data' }
+{ #category : 'deprecated' }
 MRFillBetween >> x [
+
+	self
+		deprecated: 'Use #xValues, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x' -> '`@receiver xValues'.
+	^ self xValues
+]
+
+{ #category : 'deprecated' }
+MRFillBetween >> x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber [
+
+	self
+		deprecated: 'Use #xValues:y1Values:y2Values:, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@a1 y1: `@a2 y2: `@a3' -> '`@receiver xValues: `@a1 y1Values: `@a2 y2Values: `@a3'.
+	self xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber
+]
+
+{ #category : 'accessing - data' }
+MRFillBetween >> xValues [
 
 	^ x
 ]
 
 { #category : 'accessing - data' }
-MRFillBetween >> x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber [
+MRFillBetween >> xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber [
 	"Set the x values and the two curves to fill between: one value per x, or one for all."
 
 	x := aCollection asArray.
@@ -916,14 +982,36 @@ MRFillBetween >> x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrN
 	self refresh
 ]
 
-{ #category : 'accessing - data' }
+{ #category : 'deprecated' }
 MRFillBetween >> y1 [
+
+	self
+		deprecated: 'Use #y1Values, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver y1' -> '`@receiver y1Values'.
+	^ self y1Values
+]
+
+{ #category : 'accessing - data' }
+MRFillBetween >> y1Values [
 
 	^ y1
 ]
 
-{ #category : 'accessing - data' }
+{ #category : 'deprecated' }
 MRFillBetween >> y2 [
+
+	self
+		deprecated: 'Use #y2Values, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver y2' -> '`@receiver y2Values'.
+	^ self y2Values
+]
+
+{ #category : 'accessing - data' }
+MRFillBetween >> y2Values [
 
 	^ y2
 ]

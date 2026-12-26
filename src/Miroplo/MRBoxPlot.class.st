@@ -20,7 +20,7 @@ MRBoxPlot examplePlotType
 
 ## Usage
 
-1. `MRBoxPlot>>x:` gives me a collection of numbers (one box) or a collection of such collections (one box per collection), and `MRChart>>addPlotter:` adds me to a chart, as `MRBoxPlot class>>exampleBoxPlotDemo` does with six box plots of the same data (see `MRPlotter`).
+1. `MRBoxPlot>>values:` gives me a collection of numbers (one box) or a collection of such collections (one box per collection), and `MRChart>>addPlotter:` adds me to a chart, as `MRBoxPlot class>>exampleBoxPlotDemo` does with six box plots of the same data (see `MRPlotter`).
 2. My setters rebuild me: `compute` asks `MRBoxStatistics` for the statistics of each dataset, `newPatches` builds the parts.
 3. `statistics` answers them, one per dataset; each patch knows its `dataset` index, so a handler given to `whenPatch:do:` finds the box it belongs to.
 
@@ -189,7 +189,7 @@ MRBoxPlot class >> instanceFilledBoxes [
 	color := MRPalette default colorAt: 1.
 	light := (MRSequentialPalette greys: 9) colorAt: 1.
 	^ self new
-		  x: columns;
+		  values: columns;
 		  positions: #( 2 4 6 );
 		  widths: 1.5;
 		  fillBoxes: true;
@@ -262,7 +262,7 @@ MRBoxPlot class >> instanceThreeBoxes [
 	| random |
 	random := Random seed: 10.
 	^ self new
-		  x: (#( 3 5 4 ) collect: [ :mean | (1 to: 100) collect: [ :each | random nextNormalMean: mean deviation: 1 ] ]);
+		  values: (#( 3 5 4 ) collect: [ :mean | (1 to: 100) collect: [ :each | random nextNormalMean: mean deviation: 1 ] ]);
 		  yourself
 ]
 
@@ -288,7 +288,7 @@ MRBoxPlot class >> outlierDemoBox [
 	"Answer a box plot of the data of the gallery box plot demo, with the default settings."
 
 	^ self new
-		  x: self outlierDemoData;
+		  values: self outlierDemoData;
 		  yourself
 ]
 
@@ -867,6 +867,16 @@ MRBoxPlot >> tickLabels: aCollectionOfStrings [
 ]
 
 { #category : 'accessing' }
+MRBoxPlot >> values: aCollection [
+	"Set the data: a collection of numbers for one box, or one collection of numbers per box."
+
+	datasets := (aCollection isNotEmpty and: [ aCollection first isNumber ])
+		            ifTrue: [ { aCollection asArray } ]
+		            ifFalse: [ aCollection collect: [ :each | each asArray ] as: Array ].
+	self refresh
+]
+
+{ #category : 'accessing' }
 MRBoxPlot >> whiskerProperties: aDictionary [
 	"Set the style of the whiskers: #color, #lineWidth (points), #lineStyle."
 
@@ -900,12 +910,13 @@ MRBoxPlot >> widths: aNumberOrCollection [
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'deprecated' }
 MRBoxPlot >> x: aCollection [
-	"Set the data: a collection of numbers for one box, or one collection of numbers per box."
 
-	datasets := (aCollection isNotEmpty and: [ aCollection first isNumber ])
-		            ifTrue: [ { aCollection asArray } ]
-		            ifFalse: [ aCollection collect: [ :each | each asArray ] as: Array ].
-	self refresh
+	self
+		deprecated: 'Use #values:, as the shared vocabulary of plotters keeps x for x values.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@argument' -> '`@receiver values: `@argument'.
+	self values: aCollection
 ]

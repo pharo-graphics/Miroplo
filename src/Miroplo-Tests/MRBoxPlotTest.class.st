@@ -18,7 +18,7 @@ MRBoxPlotTest >> boxPlot [
 	"One box half a unit wide of 1 to 9 and the flier 100: quartiles 13/4, 11/2 and 31/4, whiskers 1 and 9, mean 14.5."
 
 	^ MRBoxPlot new
-		  x: #( 1 2 3 4 5 6 7 8 9 100 );
+		  values: #( 1 2 3 4 5 6 7 8 9 100 );
 		  widths: 0.5;
 		  yourself
 ]
@@ -100,7 +100,7 @@ MRBoxPlotTest >> testDefaultPositionsCountFromOne [
 
 	self
 		assert: (MRBoxPlot new
-			 x: #( #( 1 2 ) #( 3 4 ) #( 5 6 ) );
+			 values: #( #( 1 2 ) #( 3 4 ) #( 5 6 ) );
 			 yourself) positions asArray
 		equals: #( 1 2 3 )
 ]
@@ -113,7 +113,7 @@ MRBoxPlotTest >> testDefaultStyleTakesTheColorsOfThePalette [
 	chart := MRChart new.
 	chart palette: palette.
 	boxPlot := (chart addPlotter: (MRBoxPlot new
-	  x: #( #( 1 2 3 4 5 ) );
+	  values: #( #( 1 2 3 4 5 ) );
 	  yourself))
 		           fillBoxes: true;
 		           showMeans: true;
@@ -128,7 +128,7 @@ MRBoxPlotTest >> testDefaultWidthIsHalfAUnit [
 
 	self
 		assert: (MRBoxPlot new
-			 x: #( #( 1 2 ) #( 3 4 ) #( 5 6 ) #( 7 8 ) #( 9 10 ) );
+			 values: #( #( 1 2 ) #( 3 4 ) #( 5 6 ) #( 7 8 ) #( 9 10 ) );
 			 yourself) widths
 		equals: #( 0.5 0.5 0.5 0.5 0.5 )
 ]
@@ -137,7 +137,7 @@ MRBoxPlotTest >> testDefaultWidthIsHalfAUnit [
 MRBoxPlotTest >> testDefaultWidthOfASingleBoxIsNarrow [
 
 	self assert: ((MRBoxPlot new
-		  x: #( 1 2 3 );
+		  values: #( 1 2 3 );
 		  yourself) widths first closeTo: 0.15)
 ]
 
@@ -145,11 +145,11 @@ MRBoxPlotTest >> testDefaultWidthOfASingleBoxIsNarrow [
 MRBoxPlotTest >> testDefaultWidthShrinksWithCloserPositions [
 
 	self assert: ((MRBoxPlot new
-		  x: #( #( 1 2 ) #( 3 4 ) );
+		  values: #( #( 1 2 ) #( 3 4 ) );
 		  positions: #( 1 2 );
 		  yourself) widths first closeTo: 0.15).
 	self assert: ((MRBoxPlot new
-		  x: #( #( 1 2 ) #( 3 4 ) );
+		  values: #( #( 1 2 ) #( 3 4 ) );
 		  positions: #( 0 2 );
 		  yourself) widths first closeTo: 0.3)
 ]
@@ -384,9 +384,27 @@ MRBoxPlotTest >> testStatisticsOfEachDataset [
 
 	| boxPlot |
 	boxPlot := MRBoxPlot new
-		           x: #( #( 1 2 3 ) #( 10 20 30 ) );
+		           values: #( #( 1 2 3 ) #( 10 20 30 ) );
 		           yourself.
 	self assert: (boxPlot statistics collect: [ :each | each median ] as: Array) equals: #( 2 20 )
+]
+
+{ #category : 'tests - data' }
+MRBoxPlotTest >> testValuesOfCollectionsGiveOneBoxEach [
+
+	| box |
+	box := MRBoxPlot new.
+	box values: #( #( 1 2 3 ) #( 4 5 6 ) ).
+	self assert: box statistics size equals: 2
+]
+
+{ #category : 'tests - data' }
+MRBoxPlotTest >> testValuesOfNumbersGiveOneBox [
+
+	| box |
+	box := MRBoxPlot new.
+	box values: #( 1 2 3 4 5 ).
+	self assert: box statistics size equals: 1
 ]
 
 { #category : 'tests' }

@@ -20,7 +20,7 @@ MRViolinPlot exampleInteraction
 
 ## Usage
 
-1. `MRViolinPlot class>>x:` (positions 1, 2, 3, ...) and `MRViolinPlot class>>x:positions:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
+1. `MRViolinPlot class>>values:` (positions 1, 2, 3, ...) and `MRViolinPlot class>>values:positions:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
 2. Each setter recomputes my statistics and rebuilds my patches.
 3. My chart reads my patches for autoscaling and my `legendEntries` (a rectangle filled as my bodies).
 
@@ -80,7 +80,7 @@ MRViolinPlot class >> customViolins: anInteger horizontal: aBoolean [
 	"Answer the violins anInteger (1, 2 or 4) of the gallery violin plot basics, vertical or horizontal."
 
 	| violins |
-	violins := self x: self basicsData positions: #( 1 2 4 5 7 8 ).
+	violins := self values: self basicsData positions: #( 1 2 4 5 7 8 ).
 	aBoolean ifTrue: [ violins beHorizontal ].
 	anInteger = 1 ifTrue: [
 		violins
@@ -203,7 +203,7 @@ MRViolinPlot class >> exampleViolinPlotBasics [
 MRViolinPlot class >> halvesOf: someDatasets side: aSymbol label: aString [
 	"Answer the half violins of someDatasets on the side aSymbol, with their medians and without extrema."
 
-	^ (self x: someDatasets)
+	^ (self values: someDatasets)
 		  side: aSymbol;
 		  showExtrema: false;
 		  showMedians: true;
@@ -282,7 +282,7 @@ MRViolinPlot class >> instanceThreeViolins [
 	<sampleInstance>
 	| random |
 	random := Random seed: 3.
-	^ (self x: ((1 to: 3) collect: [ :each |
+	^ (self values: ((1 to: 3) collect: [ :each |
 		    self
 			    normalSamples: 200
 			    mean: each
@@ -299,7 +299,7 @@ MRViolinPlot class >> instanceViolins [
 	<sampleInstance>
 	| random |
 	random := Random seed: 42.
-	^ (self x: {
+	^ (self values: {
 		   (self
 			    normalSamples: 200
 			    mean: 0
@@ -322,7 +322,7 @@ MRViolinPlot class >> instanceWideViolins [
 	| random |
 	random := Random seed: 10.
 	^ (self
-		   x: {
+		   values: {
 			   (self
 				    normalSamples: 200
 				    mean: 3
@@ -376,21 +376,43 @@ MRViolinPlot class >> splitGroups [
 ]
 
 { #category : 'instance creation' }
-MRViolinPlot class >> x: aCollection [
+MRViolinPlot class >> values: aCollection [
 	"Answer violins of the data aCollection (a collection of numbers for one violin, or one collection per violin) at the positions 1, 2, 3, ..."
 
 	^ self new
-		  x: aCollection;
+		  values: aCollection;
 		  yourself
 ]
 
 { #category : 'instance creation' }
-MRViolinPlot class >> x: aCollection positions: someNumbers [
+MRViolinPlot class >> values: aCollection positions: someNumbers [
 	"Answer violins of the data aCollection (a collection of numbers for one violin, or one collection per violin) at the positions someNumbers, one per violin."
 
-	^ (self x: aCollection)
+	^ (self values: aCollection)
 		  positions: someNumbers;
 		  yourself
+]
+
+{ #category : 'deprecated' }
+MRViolinPlot class >> x: aCollection [
+
+	self
+		deprecated: 'Use #values:, as the shared vocabulary of plotters keeps x for x values.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@argument' -> '`@receiver values: `@argument'.
+	^ self values: aCollection
+]
+
+{ #category : 'deprecated' }
+MRViolinPlot class >> x: aCollection positions: someNumbers [
+
+	self
+		deprecated: 'Use #values:positions:, as the shared vocabulary of plotters keeps x for x values.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@argument1 positions: `@argument2' -> '`@receiver values: `@argument1 positions: `@argument2'.
+	^ self values: aCollection positions: someNumbers
 ]
 
 { #category : 'private - computing' }
@@ -723,6 +745,16 @@ MRViolinPlot >> statistics [
 ]
 
 { #category : 'accessing' }
+MRViolinPlot >> values: aCollection [
+	"Set the data: a collection of numbers for one violin, or one collection of numbers per violin."
+
+	datasets := (aCollection isNotEmpty and: [ aCollection first isNumber ])
+		            ifTrue: [ { aCollection asArray } ]
+		            ifFalse: [ aCollection collect: [ :each | each asArray ] as: Array ].
+	self refresh
+]
+
+{ #category : 'accessing' }
 MRViolinPlot >> widths: aNumberOrCollection [
 	"Set the largest width of the violins, in data units: one number for all (0.5 by default) or one per violin."
 
@@ -732,12 +764,13 @@ MRViolinPlot >> widths: aNumberOrCollection [
 	self refresh
 ]
 
-{ #category : 'accessing' }
+{ #category : 'deprecated' }
 MRViolinPlot >> x: aCollection [
-	"Set the data: a collection of numbers for one violin, or one collection of numbers per violin."
 
-	datasets := (aCollection isNotEmpty and: [ aCollection first isNumber ])
-		            ifTrue: [ { aCollection asArray } ]
-		            ifFalse: [ aCollection collect: [ :each | each asArray ] as: Array ].
-	self refresh
+	self
+		deprecated: 'Use #values:, as the shared vocabulary of plotters keeps x for x values.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@argument' -> '`@receiver values: `@argument'.
+	self values: aCollection
 ]

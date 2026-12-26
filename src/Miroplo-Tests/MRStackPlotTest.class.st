@@ -1,5 +1,5 @@
 "
-I check `MRStackPlot`, as `MRStackPlot class>>x:ys:` creates it: the stacks and the vertices of each layer, the four baselines, the colors of the cycle and given colors, outlines, transparency, legend entries and handlers, and the sample instances.
+I check `MRStackPlot`, as `MRStackPlot class>>xValues:layers:` creates it: the stacks and the vertices of each layer, the four baselines, the colors of the cycle and given colors, outlines, transparency, legend entries and handlers, and the sample instances.
 
 ## Implementation Notes
 
@@ -18,7 +18,7 @@ MRStackPlotTest >> stack [
 	"Two layers over x = 1, 2, 3: 1, 2, 3 and then 2, 2, 2."
 
 	^ MRStackPlot new
-		  x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) );
+		  xValues: #( 1 2 3 ) layers: #( #( 1 2 3 ) #( 2 2 2 ) );
 		  yourself
 ]
 
@@ -35,7 +35,7 @@ MRStackPlotTest >> testAddPlotterAddsTheStack [
 
 	| chart stack |
 	chart := MRChart new.
-	stack := chart addPlotter: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
+	stack := chart addPlotter: (MRStackPlot xValues: #( 1 2 3 ) layers: #( #( 1 2 3 ) #( 2 2 2 ) )).
 	self assert: chart plotters last identicalTo: stack.
 	self assert: stack stacks equals: #( #( 1 2 3 ) #( 3 4 5 ) )
 ]
@@ -106,7 +106,7 @@ MRStackPlotTest >> testEachLayerTakesTheNextColorOfTheCycle [
 
 	| chart stack |
 	chart := MRChart new.
-	stack := chart addPlotter: (MRStackPlot x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 2 2 2 ) )).
+	stack := chart addPlotter: (MRStackPlot xValues: #( 1 2 3 ) layers: #( #( 1 2 3 ) #( 2 2 2 ) )).
 	self assert: (stack patches collect: [ :each | each background paint color ] as: Array) equals: (MRPalette default colors first: 2).
 	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 3)
 ]
@@ -167,7 +167,7 @@ MRStackPlotTest >> testLabelsGiveOneLegendEntryPerLabeledLayer [
 { #category : 'tests - errors' }
 MRStackPlotTest >> testLayerOfAnotherSizeRaisesError [
 
-	self should: [ MRStackPlot new x: #( 1 2 3 ) ys: #( #( 1 2 3 ) #( 1 2 ) ) ] raise: Error
+	self should: [ MRStackPlot new xValues: #( 1 2 3 ) layers: #( #( 1 2 3 ) #( 1 2 ) ) ] raise: Error
 ]
 
 { #category : 'tests' }
@@ -187,7 +187,7 @@ MRStackPlotTest >> testOneCollectionOfNumbersIsOneLayer [
 
 	self
 		assert: (MRStackPlot new
-			 x: #( 1 2 ) ys: #( 3 4 );
+			 xValues: #( 1 2 ) layers: #( 3 4 );
 			 yourself) stacks
 		equals: #( #( 3 4 ) )
 ]
@@ -247,10 +247,18 @@ MRStackPlotTest >> testWiggleBaselineWeighsTheLowerLayersMore [
 		(-11 / 4) }
 ]
 
+{ #category : 'tests - data' }
+MRStackPlotTest >> testXValuesLayersStacksTheLayers [
+
+	| stack |
+	stack := MRStackPlot xValues: #( 1 2 ) layers: #( #( 1 1 ) #( 2 2 ) ).
+	self assert: stack patches size equals: 2
+]
+
 { #category : 'tests - instances' }
 MRStackPlotTest >> testXYsCreatesTheStack [
 
-	self assert: (MRStackPlot x: #( 1 2 ) ys: #( #( 1 1 ) #( 2 3 ) )) stacks equals: #( #( 1 1 ) #( 3 4 ) )
+	self assert: (MRStackPlot xValues: #( 1 2 ) layers: #( #( 1 1 ) #( 2 3 ) )) stacks equals: #( #( 1 1 ) #( 3 4 ) )
 ]
 
 { #category : 'tests' }

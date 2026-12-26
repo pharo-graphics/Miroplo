@@ -1,5 +1,5 @@
 "
-I check `MRViolinPlot`, as `MRViolinPlot class>>x:` and `MRViolinPlot class>>x:positions:` create it: the bodies (shape, positions, widths, sides, orientation, resolution), the lines at the extrema, means, medians and quantiles, colors, line widths and alpha, the drawing order, the legend entry and handlers, and the sample instances.
+I check `MRViolinPlot`, as `MRViolinPlot class>>values:` and `MRViolinPlot class>>values:positions:` create it: the bodies (shape, positions, widths, sides, orientation, resolution), the lines at the extrema, means, medians and quantiles, colors, line widths and alpha, the drawing order, the legend entry and handlers, and the sample instances.
 
 ## Implementation Notes
 
@@ -17,7 +17,7 @@ MRViolinPlotTest >> testAddPlotterAddsTheViolinsAtTheirPositions [
 
 	| chart violins |
 	chart := MRChart new.
-	violins := chart addPlotter: (MRViolinPlot x: #( #( 1 2 3 ) #( 2 4 4 6 ) ) positions: #( 2 4 )).
+	violins := chart addPlotter: (MRViolinPlot values: #( #( 1 2 3 ) #( 2 4 4 6 ) ) positions: #( 2 4 )).
 	self assert: chart plotters last identicalTo: violins.
 	self assert: violins positions equals: #( 2 4 )
 ]
@@ -265,7 +265,7 @@ MRViolinPlotTest >> testOneCollectionOfNumbersIsOneViolin [
 
 	self
 		assert: ((MRViolinPlot new
-			  x: #( 1 2 3 );
+			  values: #( 1 2 3 );
 			  yourself) parts at: #bodies) size
 		equals: 1
 ]
@@ -348,13 +348,31 @@ MRViolinPlotTest >> testUnknownSideRaisesError [
 	self should: [ self violins side: #middle ] raise: Error
 ]
 
+{ #category : 'tests - data' }
+MRViolinPlotTest >> testValuesGiveOneViolinPerCollection [
+
+	self assert: (MRViolinPlot values: #( #( 1 2 3 ) #( 4 5 6 ) )) statistics size equals: 2
+]
+
+{ #category : 'tests - instances' }
+MRViolinPlotTest >> testValuesOfNumbersCreateOneViolin [
+
+	self assert: (MRViolinPlot values: #( 1 2 3 )) statistics size equals: 1
+]
+
+{ #category : 'tests - data' }
+MRViolinPlotTest >> testValuesPositionsPlaceTheViolins [
+
+	self assert: (MRViolinPlot values: #( #( 1 2 3 ) #( 4 5 6 ) ) positions: #( 10 20 )) positions equals: #( 10 20 )
+]
+
 { #category : 'tests' }
 MRViolinPlotTest >> testViolinsTakeTheNextColorOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
 	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
-	self assert: ((chart addPlotter: (MRViolinPlot x: #( 1 2 3 ))) parts at: #bars) first border paint color equals: (MRPalette default colorAt: 2)
+	self assert: ((chart addPlotter: (MRViolinPlot values: #( 1 2 3 ))) parts at: #bars) first border paint color equals: (MRPalette default colorAt: 2)
 ]
 
 { #category : 'tests - errors' }
@@ -372,12 +390,6 @@ MRViolinPlotTest >> testWidthsSetTheWidthOfEachViolin [
 	self assert: ((self xsOf: bodies second) max closeTo: 2.5)
 ]
 
-{ #category : 'tests - instances' }
-MRViolinPlotTest >> testXCreatesOneViolinForNumbers [
-
-	self assert: (MRViolinPlot x: #( 1 2 3 )) statistics size equals: 1
-]
-
 { #category : 'tests' }
 MRViolinPlotTest >> verticesOf: aPatch [
 
@@ -390,7 +402,7 @@ MRViolinPlotTest >> violins [
 
 	^ MRViolinPlot new
 		  points: 5;
-		  x: #( #( 1 2 3 ) #( 2 4 4 6 ) );
+		  values: #( #( 1 2 3 ) #( 2 4 4 6 ) );
 		  yourself
 ]
 

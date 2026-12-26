@@ -1,5 +1,5 @@
 "
-I check `MRFillBetween`, as `MRFillBetween class>>x:y1:y2:` and `MRFillBetween class>>y:x1:x2:` create it: the vertices of the polygons (including the regions selected by where, the interpolated crossings and the three step styles), the broadcasting of single values, horizontal fills, colors and outlines, the legend entry, the colors of the palette, and the sample instances.
+I check `MRFillBetween`, as `MRFillBetween class>>xValues:y1Values:y2Values:` and `MRFillBetween class>>yValues:x1Values:x2Values:` create it: the vertices of the polygons (including the regions selected by where, the interpolated crossings and the three step styles), the broadcasting of single values, horizontal fills, colors and outlines, the legend entry, the colors of the palette, and the sample instances.
 
 ## Implementation Notes
 
@@ -18,12 +18,12 @@ MRFillBetweenTest >> crossing [
 	"The curves of the gallery 'Selectively filling horizontal regions': y1 = 0.8, 0.8, 0.2, 0.2 and y2 = 0, 0, 1, 1 cross between x = 1 and 2."
 
 	^ MRFillBetween new
-		  x: #( 0 1 2 3 ) y1: {
+		  xValues: #( 0 1 2 3 ) y1Values: {
 			  (4 / 5).
 			  (4 / 5).
 			  (1 / 5).
 			  (1 / 5) }
-		  y2: #( 0 0 1 1 );
+		  y2Values: #( 0 0 1 1 );
 		  where: #( true true false false );
 		  yourself
 ]
@@ -33,7 +33,7 @@ MRFillBetweenTest >> fill [
 	"The area between y1 = 1, 3, 2, 4 and 0, at x = 0, 1, 2, 3."
 
 	^ MRFillBetween new
-		  x: #( 0 1 2 3 ) y1: #( 1 3 2 4 ) y2: 0;
+		  xValues: #( 0 1 2 3 ) y1Values: #( 1 3 2 4 ) y2Values: 0;
 		  yourself
 ]
 
@@ -41,7 +41,7 @@ MRFillBetweenTest >> fill [
 MRFillBetweenTest >> steps: aSymbol [
 
 	^ (MRFillBetween new
-		   x: #( 0 1 2 ) y1: #( 1 2 3 ) y2: 0;
+		   xValues: #( 0 1 2 ) y1Values: #( 1 2 3 ) y2Values: 0;
 		   step: aSymbol;
 		   yourself) patches first dataVertices
 ]
@@ -106,7 +106,7 @@ MRFillBetweenTest >> testFillTakesTheNextColorOfTheCycle [
 	| chart |
 	chart := MRChart new.
 	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
-	self assert: (chart addPlotter: (MRFillBetween x: #( 0 1 ) y1: #( 1 2 ))) patches first background paint color equals: (MRPalette default colorAt: 2)
+	self assert: (chart addPlotter: (MRFillBetween xValues: #( 0 1 ) y1Values: #( 1 2 ))) patches first background paint color equals: (MRPalette default colorAt: 2)
 ]
 
 { #category : 'tests' }
@@ -137,7 +137,7 @@ MRFillBetweenTest >> testHorizontalSwapsTheCoordinates [
 
 	self
 		assert: (MRFillBetween new
-			 x: #( 0 1 ) y1: #( 2 3 ) y2: 0;
+			 xValues: #( 0 1 ) y1Values: #( 2 3 ) y2Values: 0;
 			 beHorizontal;
 			 yourself) patches first dataVertices
 		equals: {
@@ -352,20 +352,39 @@ MRFillBetweenTest >> testWithoutInterpolationARegionEndsOnItsLastSelectedX [
 		(0 @ 0) }
 ]
 
+{ #category : 'tests - data' }
+MRFillBetweenTest >> testXValuesY1ValuesFillsDownToZero [
+
+	| fill |
+	fill := MRFillBetween xValues: #( 1 2 ) y1Values: #( 3 4 ).
+	self assert: fill xValues equals: #( 1 2 ).
+	self assert: fill y1Values equals: #( 3 4 ).
+	self assert: fill y2Values equals: 0
+]
+
 { #category : 'tests' }
-MRFillBetweenTest >> testXY1FillsDownToZero [
+MRFillBetweenTest >> testXValuesY1ValuesInAChartFillDownToZero [
 
 	| chart fill |
 	chart := MRChart new.
-	fill := chart addPlotter: (MRFillBetween x: #( 0 1 ) y1: #( 2 3 )).
+	fill := chart addPlotter: (MRFillBetween xValues: #( 0 1 ) y1Values: #( 2 3 )).
 	self assert: (chart plotters includes: fill).
 	self assert: fill patches first dataVertices first equals: 0 @ 0
+]
+
+{ #category : 'tests - data' }
+MRFillBetweenTest >> testXValuesY1ValuesY2ValuesKeepsBothCurves [
+
+	| fill |
+	fill := MRFillBetween xValues: #( 1 2 ) y1Values: #( 3 4 ) y2Values: #( 0 1 ).
+	self assert: fill y2Values equals: #( 0 1 ).
+	self deny: fill isHorizontal
 ]
 
 { #category : 'tests - errors' }
 MRFillBetweenTest >> testY1OfAnotherSizeRaisesError [
 
-	self should: [ MRFillBetween new x: #( 0 1 2 ) y1: #( 1 2 ) y2: 0 ] raise: Error
+	self should: [ MRFillBetween new xValues: #( 0 1 2 ) y1Values: #( 1 2 ) y2Values: 0 ] raise: Error
 ]
 
 { #category : 'tests' }
@@ -373,7 +392,7 @@ MRFillBetweenTest >> testY2CanBeACurve [
 
 	self
 		assert: (MRFillBetween new
-			 x: #( 0 1 ) y1: #( 2 3 ) y2: #( 1 -1 );
+			 xValues: #( 0 1 ) y1Values: #( 2 3 ) y2Values: #( 1 -1 );
 			 yourself) patches first dataVertices
 		equals: {
 			(0 @ 1).
@@ -384,11 +403,20 @@ MRFillBetweenTest >> testY2CanBeACurve [
 			(0 @ 1) }
 ]
 
+{ #category : 'tests - data' }
+MRFillBetweenTest >> testYValuesX1ValuesX2ValuesIsHorizontal [
+
+	| fill |
+	fill := MRFillBetween yValues: #( 1 2 ) x1Values: #( 3 4 ) x2Values: 0.
+	self assert: fill isHorizontal.
+	self assert: fill xValues equals: #( 1 2 )
+]
+
 { #category : 'tests - instances' }
 MRFillBetweenTest >> testYX1FillsHorizontallyFromZero [
 
 	| fill |
-	fill := MRFillBetween y: #( 0 1 ) x1: #( 2 3 ).
+	fill := MRFillBetween yValues: #( 0 1 ) x1Values: #( 2 3 ).
 	self assert: fill isHorizontal.
 	self assert: (fill patches first dataVertices includes: 0 @ 0)
 ]
@@ -397,7 +425,7 @@ MRFillBetweenTest >> testYX1FillsHorizontallyFromZero [
 MRFillBetweenTest >> testYX1X2FillsHorizontally [
 
 	| fill |
-	fill := MRChart new addPlotter: (MRFillBetween y: #( 0 1 ) x1: 0 x2: #( 2 3 )).
+	fill := MRChart new addPlotter: (MRFillBetween yValues: #( 0 1 ) x1Values: 0 x2Values: #( 2 3 )).
 	self assert: fill isHorizontal.
 	self assert: fill patches first dataVertices second equals: 0 @ 0.
 	self assert: fill patches first dataVertices fourth equals: 3 @ 1

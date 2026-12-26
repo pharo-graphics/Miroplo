@@ -90,7 +90,7 @@ MRChartTest >> testBoxPlotLimitsAreHalfAUnitAroundThePositions [
 	| chart |
 	chart := MRChart new.
 	chart addPlotter: (MRBoxPlot new
-	 x: #( #( 1 2 3 ) #( 4 5 6 ) );
+	 values: #( #( 1 2 3 ) #( 4 5 6 ) );
 	 yourself).
 	self assert: chart dataTransform xLimits equals: #( 0.5 2.5 )
 ]
@@ -101,7 +101,7 @@ MRChartTest >> testBoxPlotPutsATickAtEachPosition [
 	| chart |
 	chart := MRChart new.
 	chart addPlotter: (MRBoxPlot new
-	 x: #( #( 1 2 3 ) #( 4 5 6 ) );
+	 values: #( #( 1 2 3 ) #( 4 5 6 ) );
 	 yourself).
 	self
 		assert:
@@ -117,7 +117,7 @@ MRChartTest >> testBoxPlotTickLabels [
 	| chart |
 	chart := MRChart new.
 	(chart addPlotter: (MRBoxPlot new
-	  x: #( #( 1 2 3 ) #( 4 5 6 ) );
+	  values: #( #( 1 2 3 ) #( 4 5 6 ) );
 	  yourself)) tickLabels: #( 'A' 'B' ).
 	self
 		assert: ((chart ticks select: [ :each | each axis = #x ]) collect: [ :each | each label text asString ] as: Array)
@@ -173,7 +173,7 @@ MRChartTest >> testFixedTicksWinOverTheBoxPlotTicks [
 	| chart |
 	chart := MRChart new.
 	chart addPlotter: (MRBoxPlot new
-	 x: #( #( 1 2 3 ) #( 4 5 6 ) );
+	 values: #( #( 1 2 3 ) #( 4 5 6 ) );
 	 yourself).
 	chart xTicks: #( 1 1.5 2 ).
 	self assert: ((chart ticks select: [ :each | each axis = #x ]) collect: [ :each | each location ] as: Array) equals: #( 1 1.5 2 )
@@ -304,7 +304,7 @@ MRChartTest >> testHorizontalBoxPlotPutsTheTicksOnTheYAxis [
 	| chart |
 	chart := MRChart new.
 	(chart addPlotter: (MRBoxPlot new
-		  x: #( #( 1 2 3 ) );
+		  values: #( #( 1 2 3 ) );
 		  yourself)) beHorizontal.
 	self assert: ((chart ticks select: [ :each | each axis = #y ]) collect: [ :each | each location ] as: Array) equals: #( 1 )
 ]

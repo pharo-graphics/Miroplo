@@ -21,7 +21,7 @@ MRStackPlot exampleInteraction
 
 ## Usage
 
-1. `MRStackPlot class>>x:ys:` creates me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per layer.
+1. `MRStackPlot class>>xValues:layers:` creates me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per layer.
 2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (one filled rectangle per labeled layer).
 
 ## Implementation Notes
@@ -31,7 +31,7 @@ MRStackPlot exampleInteraction
 
 ## Invariants and Assumptions
 
-- Each layer has one value per x; `x:ys:` changes the data at once. A single collection of numbers is one layer.
+- Each layer has one value per x; `xValues:layers:` changes the data at once. A single collection of numbers is one layer.
 "
 Class {
 	#name : 'MRStackPlot',
@@ -163,7 +163,7 @@ MRStackPlot class >> instanceLayers [
 	"Answer three labeled layers stacked on zero."
 
 	<sampleInstance>
-	^ (self x: (1 to: 6) ys: #( #( 1 2 3 2 3 4 ) #( 2 2 1 2 3 2 ) #( 1 1 2 2 1 1 ) ))
+	^ (self xValues: (1 to: 6) layers: #( #( 1 2 3 2 3 4 ) #( 2 2 1 2 3 2 ) #( 1 1 2 2 1 1 ) ))
 		  label: #( 'first' 'second' 'third' );
 		  yourself
 ]
@@ -189,7 +189,7 @@ MRStackPlot class >> instanceThreeLayers [
 	"Plot types: stackplot(x, y), three layers over x = 0, 2, 4, 6, 8."
 
 	<sampleInstance>
-	^ self x: (self arangeFrom: 0 to: 10 by: 2) ys: #( #( 1 1.25 2 2.75 3 ) #( 1 1 1 1 1 ) #( 2 1 2 1 2 ) )
+	^ self xValues: (self arangeFrom: 0 to: 10 by: 2) layers: #( #( 1 1.25 2 2.75 3 ) #( 1 1 1 1 1 ) #( 2 1 2 1 2 ) )
 ]
 
 { #category : 'instances' }
@@ -205,7 +205,7 @@ MRStackPlot class >> instanceWorldPopulation [
 	"Gallery: Stackplots and streamgraphs (stackplot_demo), first figure: the population of each continent from 1950 to 2018, in billions, one labeled layer per continent."
 
 	<sampleInstance>
-	^ (self x: #( 1950 1960 1970 1980 1990 2000 2010 2018 ) ys: (self worldPopulation collect: [ :each | each value ]))
+	^ (self xValues: #( 1950 1960 1970 1980 1990 2000 2010 2018 ) layers: (self worldPopulation collect: [ :each | each value ]))
 		  label: (self worldPopulation collect: [ :each | each key ]);
 		  alpha: 0.8;
 		  yourself
@@ -232,7 +232,7 @@ MRStackPlot class >> streamLayers [
 MRStackPlot class >> streamOnBaseline: aSymbol [
 	"Answer the layers of the streamgraph demos stacked on the baseline aSymbol."
 
-	^ (self x: self streamX ys: self streamLayers)
+	^ (self xValues: self streamX layers: self streamLayers)
 		  baseline: aSymbol;
 		  yourself
 ]
@@ -256,12 +256,23 @@ MRStackPlot class >> worldPopulation [
 		  ('Oceania' -> #( 0.012 0.015 0.019 0.022 0.026 0.031 0.036 0.039 )) }
 ]
 
-{ #category : 'instance creation' }
+{ #category : 'deprecated' }
 MRStackPlot class >> x: aCollection ys: aCollectionOfCollections [
+
+	self
+		deprecated: 'Use #xValues:layers:, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@a1 ys: `@a2' -> '`@receiver xValues: `@a1 layers: `@a2'.
+	^ self xValues: aCollection layers: aCollectionOfCollections
+]
+
+{ #category : 'instance creation' }
+MRStackPlot class >> xValues: aCollection layers: aCollectionOfCollections [
 	"Answer the layers aCollectionOfCollections (one value per x each) stacked over aCollection."
 
 	^ self new
-		  x: aCollection ys: aCollectionOfCollections;
+		  xValues: aCollection layers: aCollectionOfCollections;
 		  yourself
 ]
 
@@ -470,8 +481,19 @@ MRStackPlot >> wiggleBaselineOf: someLayers [
 		  (someLayers withIndexCollect: [ :layer :row | (layer at: column) * (count + (1 / 2) - row) ]) sum / count negated ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'deprecated' }
 MRStackPlot >> x: aCollection ys: aCollectionOfCollections [
+
+	self
+		deprecated: 'Use #xValues:layers:, as the other plotters.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver x: `@a1 ys: `@a2' -> '`@receiver xValues: `@a1 layers: `@a2'.
+	self xValues: aCollection layers: aCollectionOfCollections
+]
+
+{ #category : 'accessing' }
+MRStackPlot >> xValues: aCollection layers: aCollectionOfCollections [
 	"Set the x values and the layers to stack: one collection of numbers per layer, one number per x. A single collection of numbers is one layer."
 
 	x := aCollection asArray.
