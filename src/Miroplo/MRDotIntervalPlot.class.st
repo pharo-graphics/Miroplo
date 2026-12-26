@@ -53,6 +53,22 @@ Class {
 	#tag : 'DotInterval'
 }
 
+{ #category : 'description' }
+MRDotIntervalPlot class >> bandParametersOn: aBuilder baseExample: aMethod [
+	"Describe the shaded bands behind every other category, their color shown on aMethod, a base example with bands."
+
+	(aBuilder boolean: #bandsShown)
+		label: 'Bands';
+		option: true send: #showBands;
+		option: false send: #hideBands;
+		default: false;
+		help: 'Shade every other category across the whole value axis.'.
+	(aBuilder color: #bandColor:)
+		showing: { Color paleBlue };
+		baseExample: aMethod;
+		help: 'Set the color of the shaded bands.'
+]
+
 { #category : 'base examples' }
 MRDotIntervalPlot class >> baseBenchmarks [
 	"Three series of means and intervals over four benchmarks."
@@ -198,23 +214,22 @@ MRDotIntervalPlot class >> instanceVertical [
 ]
 
 { #category : 'description' }
-MRDotIntervalPlot class >> parametersOn: aBuilder [
+MRDotIntervalPlot class >> orientationParameterOn: aBuilder [
+	"Describe the orientation of the categories."
 
 	(aBuilder choice: #orientation)
 		option: #horizontal send: #beHorizontal;
 		option: #vertical send: #beVertical;
 		default: #horizontal;
-		help: 'Put the categories on the y axis and the values along the x axis, or the other way around.'.
-	(aBuilder boolean: #bandsShown)
-		label: 'Bands';
-		option: true send: #showBands;
-		option: false send: #hideBands;
-		default: false;
-		help: 'Shade every other category across the whole value axis.'.
-	(aBuilder color: #bandColor:)
-		showing: { Color paleBlue };
-		baseExample: self class >> #baseShadedBenchmarks;
-		help: 'Set the color of the shaded bands.'.
+		help: 'Put the categories on the y axis and the values along the x axis, or the other way around.'
+]
+
+{ #category : 'description' }
+MRDotIntervalPlot class >> ownParametersOn: aBuilder [
+	"Describe my own settings, before those of every plotter; MRDumbbellPlot describes its own instead."
+
+	self orientationParameterOn: aBuilder.
+	self bandParametersOn: aBuilder baseExample: self class >> #baseShadedBenchmarks.
 	(aBuilder number: #width:)
 		default: 0.6;
 		minimum: 0;
@@ -230,7 +245,13 @@ MRDotIntervalPlot class >> parametersOn: aBuilder [
 		default: 2;
 		minimum: 0;
 		showing: #( 1 2 4 ).
-	self textPositionParameterOn: aBuilder baseExample: self class >> #baseLabeledBenchmarks.
+	self textPositionParameterOn: aBuilder baseExample: self class >> #baseLabeledBenchmarks
+]
+
+{ #category : 'description' }
+MRDotIntervalPlot class >> parametersOn: aBuilder [
+
+	self ownParametersOn: aBuilder.
 	super parametersOn: aBuilder
 ]
 
@@ -512,9 +533,9 @@ MRDotIntervalPlot >> newIntervalOf: aSeries number: aSeriesIndex at: anIndex [
 
 { #category : 'private - computing' }
 MRDotIntervalPlot >> newPatches [
-	"Answer my bands, behind everything, then, for each series in turn, the interval, when it has intervals, then the dot of each category with a value."
+	"Answer my bands, behind everything, then my segments, then, for each series in turn, the interval, when it has intervals, then the dot of each category with a value."
 
-	^ self newBands , ((series withIndexCollect: [ :each :seriesIndex |
+	^ self newBands , self newSegments , ((series withIndexCollect: [ :each :seriesIndex |
 		    (self indexesWithValueOf: each) flatCollect: [ :index |
 			    | dot |
 			    dot := self newDotOf: each number: seriesIndex at: index.
@@ -524,6 +545,13 @@ MRDotIntervalPlot >> newPatches [
 						    (self newIntervalOf: each number: seriesIndex at: index).
 						    dot } ]
 				    ifFalse: [ { dot } ] ] ]) flatCollect: [ :each | each ] as: Array)
+]
+
+{ #category : 'private - patches' }
+MRDotIntervalPlot >> newSegments [
+	"Answer the patches drawn between my bands and my series, none by default: MRDumbbellPlot joins the dots of each category with them."
+
+	^ #(  )
 ]
 
 { #category : 'private - legend' }

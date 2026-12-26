@@ -162,6 +162,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRLine.
 		                    MRScatterPlot.
 		                    MRDotIntervalPlot.
+		                    MRDumbbellPlot.
 		                    MRChart }
 ]
 

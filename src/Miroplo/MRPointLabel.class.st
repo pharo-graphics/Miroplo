@@ -10,7 +10,7 @@ MRPointLabel instanceBelowRight
 ## Design Rationale
 
 - I hold my point in data coordinates, not in pixels: the layout of the plot area asks its data transform where the point is (`placeIn:`), so I follow my point when the chart is resized or its limits change.
-- My position names a row (`top`, `middle`, `bottom`) and a column (`Left`, `Center`, `Right`), like Plotly's textposition. Beside the point I keep a `spacing` of 3 points; centered on an axis I am centered on the point.
+- My position names a row (`top`, `middle`, `bottom`) and a column (`Left`, `Center`, `Right`), like Plotly's textposition. Beside the point I keep a `distance` of 3 points by default (`distance:`, which `MRDumbbellPlot` widens to clear its dots); centered on an axis I am centered on the point.
 - I am a `BlElement`: my accessors must not take the names of its messages. My position is therefore `textPosition`: `position` is the position of the element, and redefining it broke the layout.
 
 ## Usage
@@ -23,7 +23,8 @@ Class {
 	#superclass : 'MRText',
 	#instVars : [
 		'dataPoint',
-		'textPosition'
+		'textPosition',
+		'distance'
 	],
 	#category : 'Miroplo-Support',
 	#package : 'Miroplo',
@@ -92,6 +93,13 @@ MRPointLabel >> dataPoint [
 	^ dataPoint
 ]
 
+{ #category : 'accessing' }
+MRPointLabel >> distance: aNumber [
+	"Keep me aNumber points away from my point when I am beside it (3 by default), such as half a marker more, so that I clear the marker."
+
+	distance := aNumber
+]
+
 { #category : 'layout' }
 MRPointLabel >> placeIn: aContext [
 	"Place me around my point, at the pixel position the data transform of my plot area gives it."
@@ -105,14 +113,15 @@ MRPointLabel >> placeIn: aContext [
 MRPointLabel >> setDataPoint: aDataPoint position: aPosition [
 
 	dataPoint := aDataPoint.
-	textPosition := aPosition
+	textPosition := aPosition.
+	distance := 3
 ]
 
 { #category : 'layout' }
 MRPointLabel >> spacing [
-	"Answer the space between my point and me when I am beside it, in pixels: 3 points."
+	"Answer the space between my point and me when I am beside it, in pixels: my distance, in points."
 
-	^ 3 * MRPlotter pixelsPerPoint
+	^ distance * MRPlotter pixelsPerPoint
 ]
 
 { #category : 'accessing' }

@@ -23,6 +23,21 @@ MRPointLabelTest >> testBottomRightIsBelowRightOfThePoint [
 ]
 
 { #category : 'tests' }
+MRPointLabelTest >> testDistanceIsThreePointsByDefault [
+
+	self assert: (self labelAt: #topCenter) spacing equals: 3 * MRPlotter pixelsPerPoint
+]
+
+{ #category : 'tests' }
+MRPointLabelTest >> testDistanceMovesTheLabelAwayFromItsPoint [
+
+	| label |
+	label := self labelAt: #middleRight.
+	label distance: 8.
+	self assert: (label boundsAround: 100 @ 50 extent: 20 @ 8) origin equals: 100 + (8 * MRPlotter pixelsPerPoint) @ 46
+]
+
+{ #category : 'tests' }
 MRPointLabelTest >> testIsMeasuredFromItsText [
 
 	| label |
