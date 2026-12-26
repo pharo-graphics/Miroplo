@@ -38,11 +38,11 @@ MRFillBetweenTest >> fill [
 ]
 
 { #category : 'tests' }
-MRFillBetweenTest >> steps: aSymbol [
+MRFillBetweenTest >> steps: aSelector [
 
 	^ (MRFillBetween new
 		   xValues: #( 0 1 2 ) y1Values: #( 1 2 3 ) y2Values: 0;
-		   step: aSymbol;
+		   perform: aSelector;
 		   yourself) patches first dataVertices
 ]
 
@@ -71,6 +71,34 @@ MRFillBetweenTest >> testColorSetsTheFillAndTheOutline [
 		            yourself) patches first.
 	self assert: polygon background paint color equals: (MRPalette default colorAt: 4).
 	self assert: polygon border paint color equals: (MRPalette default colorAt: 4)
+]
+
+{ #category : 'tests' }
+MRFillBetweenTest >> testDisplayedAsOutlinesDrawsOnlyTheOutlineInTheCycleColor [
+
+	| chart fill polygon |
+	chart := MRChart new.
+	fill := chart addPlotter: ((MRFillBetween xValues: #( 0 1 2 ) y1Values: #( 1 2 3 ))
+		         displayedAsOutlines;
+		         yourself).
+	polygon := fill patches first.
+	self deny: fill isFilled.
+	self assert: polygon background paint color isTransparent.
+	self assert: polygon border paint color equals: (MRPalette default colorAt: 1)
+]
+
+{ #category : 'tests' }
+MRFillBetweenTest >> testEdgeAlphaMakesOnlyTheOutlineTransparent [
+
+	| fill polygon |
+	fill := (MRFillBetween xValues: #( 0 1 2 ) y1Values: #( 1 2 3 ))
+		        color: Color red;
+		        alpha: 0.2;
+		        edgeAlpha: 1;
+		        yourself.
+	polygon := fill patches first.
+	self assert: (polygon background paint color alpha closeTo: 0.2 precision: 0.01).
+	self assert: polygon border paint color alpha equals: 1
 ]
 
 { #category : 'tests' }
@@ -199,6 +227,17 @@ MRFillBetweenTest >> testLabelGivesALegendEntry [
 ]
 
 { #category : 'tests' }
+MRFillBetweenTest >> testLineStyleDashesTheOutline [
+
+	| fill |
+	fill := MRFillBetween xValues: #( 0 1 2 ) y1Values: #( 1 2 3 ).
+	fill
+		edgeColor: Color black;
+		lineStyleDashed.
+	self assert: fill patches first border style dashArray notEmpty
+]
+
+{ #category : 'tests' }
 MRFillBetweenTest >> testLineWidthZeroRemovesTheOutline [
 
 	self
@@ -212,6 +251,17 @@ MRFillBetweenTest >> testLineWidthZeroRemovesTheOutline [
 MRFillBetweenTest >> testNoLabelGivesNoLegendEntry [
 
 	self assert: self fill legendEntries isEmpty
+]
+
+{ #category : 'tests' }
+MRFillBetweenTest >> testNoStepsJoinsThePointsByStraightLines [
+
+	self assert: ((MRFillBetween new
+		   xValues: #( 0 1 2 ) y1Values: #( 1 2 3 ) y2Values: 0;
+		   stepsAfter;
+		   noSteps;
+		   yourself) patches first dataVertices) equals: {
+		(0 @ 0). (0 @ 1). (1 @ 2). (2 @ 3). (2 @ 0). (2 @ 0). (1 @ 0). (0 @ 0) }
 ]
 
 { #category : 'tests' }
@@ -250,29 +300,9 @@ MRFillBetweenTest >> testSelectiveInstancesFillOneRegionEach [
 ]
 
 { #category : 'tests' }
-MRFillBetweenTest >> testStepMidChangesHalfwayBetweenTheXs [
+MRFillBetweenTest >> testStepsAfterHoldEachValueAfterItsX [
 
-	self assert: (self steps: #mid) equals: {
-		(0 @ 0).
-		(0 @ 1).
-		(1 / 2 @ 1).
-		(1 / 2 @ 2).
-		(3 / 2 @ 2).
-		(3 / 2 @ 3).
-		(2 @ 3).
-		(2 @ 0).
-		(2 @ 0).
-		(3 / 2 @ 0).
-		(3 / 2 @ 0).
-		(1 / 2 @ 0).
-		(1 / 2 @ 0).
-		(0 @ 0) }
-]
-
-{ #category : 'tests' }
-MRFillBetweenTest >> testStepPostHoldsEachValueAfterItsX [
-
-	self assert: (self steps: #post) equals: {
+	self assert: (self steps: #stepsAfter) equals: {
 		(0 @ 0).
 		(0 @ 1).
 		(1 @ 1).
@@ -288,9 +318,9 @@ MRFillBetweenTest >> testStepPostHoldsEachValueAfterItsX [
 ]
 
 { #category : 'tests' }
-MRFillBetweenTest >> testStepPreHoldsEachValueBeforeItsX [
+MRFillBetweenTest >> testStepsBeforeHoldEachValueBeforeItsX [
 
-	self assert: (self steps: #pre) equals: {
+	self assert: (self steps: #stepsBefore) equals: {
 		(0 @ 0).
 		(0 @ 1).
 		(0 @ 2).
@@ -305,10 +335,24 @@ MRFillBetweenTest >> testStepPreHoldsEachValueBeforeItsX [
 		(0 @ 0) }
 ]
 
-{ #category : 'tests - errors' }
-MRFillBetweenTest >> testUnknownStepRaisesError [
+{ #category : 'tests' }
+MRFillBetweenTest >> testStepsMiddleChangeHalfwayBetweenTheXs [
 
-	self should: [ self fill step: #middle ] raise: Error
+	self assert: (self steps: #stepsMiddle) equals: {
+		(0 @ 0).
+		(0 @ 1).
+		(1 / 2 @ 1).
+		(1 / 2 @ 2).
+		(3 / 2 @ 2).
+		(3 / 2 @ 3).
+		(2 @ 3).
+		(2 @ 0).
+		(2 @ 0).
+		(3 / 2 @ 0).
+		(3 / 2 @ 0).
+		(1 / 2 @ 0).
+		(1 / 2 @ 0).
+		(0 @ 0) }
 ]
 
 { #category : 'tests' }
@@ -338,6 +382,17 @@ MRFillBetweenTest >> testWhereSplitsTheFillIntoRegions [
 		(3 @ 4).
 		(3 @ 0).
 		(3 @ 0) }
+]
+
+{ #category : 'tests' }
+MRFillBetweenTest >> testWithoutEdgeAlphaTheOutlineTakesTheAlpha [
+
+	| fill |
+	fill := (MRFillBetween xValues: #( 0 1 2 ) y1Values: #( 1 2 3 ))
+		        color: Color red;
+		        alpha: 0.5;
+		        yourself.
+	self assert: (fill patches first border paint color alpha closeTo: 0.5 precision: 0.01)
 ]
 
 { #category : 'tests' }

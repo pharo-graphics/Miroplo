@@ -1,5 +1,5 @@
 "
-I am the area between two curves of a `MRChart`. Both curves share their x values; `y1` and `y2` give one value per x, or one for all (a horizontal line, 0 by default). I fill one closed `MRPolygonPatch` per region: `where:` selects the x values to fill and splits the area into separate regions, `interpolate:` ends the regions where the curves cross, and `step:` draws the curves as steps.
+I am the area between two curves of a `MRChart`. Both curves share their x values; `y1` and `y2` give one value per x, or one for all (a horizontal line, 0 by default). I fill one closed `MRPolygonPatch` per region: `where:` selects the x values to fill and splits the area into separate regions, `interpolate:` ends the regions where the curves cross, and `stepsBefore`, `stepsAfter` or `stepsMiddle` draw the curves as steps (`MRStepping`).
 
 ## Examples
 
@@ -15,9 +15,9 @@ MRFillBetween exampleInteraction
 
 ## Design Rationale
 
-- I compute my polygons as follows: for each run of true values of `where`, the polygon starts at the first x on `y2`, goes along `y1`, comes back along `y2`; with `interpolate:` its two ends are the points where `y1 - y2` changes sign, found by linear interpolation; `step:` turns each run into steps (#pre, #post, #mid) before.
+- I compute my polygons as follows: for each run of true values of `where`, the polygon starts at the first x on `y2`, goes along `y1`, comes back along `y2`; with `interpolate:` its two ends are the points where `y1 - y2` changes sign, found by linear interpolation; my stepping (`MRNoSteps` by default, see `MRStepping`) turns the x values and the values of each run into the vertices of its curves before.
 - I keep the vocabulary of `MRFillBetween class>>xValues:y1Values:y2Values:` whatever my orientation: `x` is the independent axis, `y1` and `y2` the dependent one. `MRFillBetween class>>yValues:x1Values:x2Values:` maps its arguments on them.
-- Without color, the fill takes the next color of the palette of my chart and has no outline; `color:` sets both the fill and the outline, `faceColor:` only the fill, `edgeColor:` only the outline; `alpha:` makes both transparent.
+- Without color, the fill takes the next color of the palette of my chart and has no outline; `color:` sets both the fill and the outline, `faceColor:` only the fill, `edgeColor:` only the outline; `alpha:` makes both transparent; the line style messages of `TMRLineStyled` style the outline.
 - Like all patches, my polygons are drawn above the grid.
 
 ## Usage
@@ -38,23 +38,97 @@ MRFillBetween exampleInteraction
 Class {
 	#name : 'MRFillBetween',
 	#superclass : 'MRPlotter',
+	#traits : 'TMRLineStyled',
+	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
 		'x',
 		'y1',
 		'y2',
 		'where',
 		'interpolate',
-		'step',
 		'color',
 		'faceColor',
 		'edgeColor',
 		'lineWidth',
-		'isHorizontal'
+		'isHorizontal',
+		'stepping',
+		'lineStyle',
+		'isFilled',
+		'edgeAlpha'
 	],
 	#category : 'Miroplo-Fill',
 	#package : 'Miroplo',
 	#tag : 'Fill'
 }
+
+{ #category : 'base examples' }
+MRFillBetween class >> baseBetweenTwoCurves [
+	"The area between two sines."
+
+	<baseExample>
+	^ MRFillBetween xValues: MRFillBetween demoX y1Values: MRFillBetween demoY1 y2Values: MRFillBetween demoY2
+]
+
+{ #category : 'base examples' }
+MRFillBetween class >> baseConfidenceBand [
+	"A band of plus or minus 0.5 around a line, mostly transparent."
+
+	<baseExample>
+	| x |
+	x := (0 to: 10) asArray.
+	^ (MRFillBetween xValues: x y1Values: (x collect: [ :each | each / 2 + 1.5 ]) y2Values: (x collect: [ :each | each / 2 + 0.5 ]))
+		  alpha: 0.3;
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRFillBetween class >> baseHorizontalBand [
+	"The area between two curves of y, laid along the y axis."
+
+	<baseExample>
+	| y |
+	y := MRFillBetween linspaceFrom: 0 to: 2 * Float pi count: 40.
+	^ MRFillBetween yValues: y x1Values: (y collect: [ :each | each sin + 2 ]) x2Values: (y collect: [ :each | each cos / 2 ])
+]
+
+{ #category : 'base examples' }
+MRFillBetween class >> baseOutlinedArea [
+	"The area under eight points down to 0, outlined in black."
+
+	<baseExample>
+	^ (MRFillBetween xValues: MRFillBetween stepDemoX y1Values: MRFillBetween stepDemoY)
+		  edgeColor: Color black;
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRFillBetween class >> basePositiveHumps [
+	"A sine filled down to 0 only where it is positive: one region per hump, ending where the sine crosses 0."
+
+	<baseExample>
+	| x y |
+	x := MRFillBetween linspaceFrom: 0 to: 4 * Float pi count: 50.
+	y := x collect: [ :each | each sin ].
+	^ (MRFillBetween xValues: x y1Values: y)
+		  where: (y collect: [ :each | each >= 0 ]);
+		  interpolate: true;
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRFillBetween class >> baseWhereFirstIsHigher [
+	"Two crossing curves filled only where the first is above the second, the regions ending where they cross."
+
+	<baseExample>
+	| x y1 y2 |
+	x := MRFillBetween linspaceFrom: 0 to: 2 * Float pi count: 60.
+	y1 := x collect: [ :each | each sin ].
+	y2 := x collect: [ :each | (2 * each) cos / 2 ].
+	^ (MRFillBetween xValues: x y1Values: y1 y2Values: y2)
+		  where: (y1 with: y2 collect: [ :a :b | a > b ]);
+		  interpolate: true;
+		  yourself
+]
 
 { #category : 'private - demo' }
 MRFillBetween class >> confidenceBandOf: someXs and: someYs [
@@ -254,16 +328,16 @@ MRFillBetween class >> exampleSelectiveFill [
 
 { #category : 'examples' }
 MRFillBetween class >> exampleSteps [
-	"Show the three step styles of a fill (step: #pre, #post and #mid), with the data points marked."
+	"Show the three step styles of a fill (stepsBefore, stepsAfter and stepsMiddle), with the data points marked."
 
 	<example>
 	| figure |
 	figure := MRFigure rows: 1 columns: 3.
 	figure extent: 900 @ 320.
 	{
-		('step: #pre' -> self instanceStepPre).
-		('step: #post' -> self instanceStepPost).
-		('step: #mid' -> self instanceStepMid) } withIndexDo: [ :each :column |
+		('stepsBefore' -> self instanceStepsBefore).
+		('stepsAfter' -> self instanceStepsAfter).
+		('stepsMiddle' -> self instanceStepsMiddle) } withIndexDo: [ :each :column |
 			| chart |
 			chart := MRChart new.
 			chart addPlotter: each value.
@@ -388,27 +462,27 @@ MRFillBetween class >> instancePositiveHumps [
 ]
 
 { #category : 'instances' }
-MRFillBetween class >> instanceStepMid [
-	"Answer a fill whose steps change halfway between the x (step: #mid)."
+MRFillBetween class >> instanceStepsAfter [
+	"Answer a fill whose steps hold each value after its x (see `MRFillBetween>>stepsAfter`)."
 
 	<sampleInstance>
-	^ self stepFill: #mid
+	^ self stepFill: #stepsAfter
 ]
 
 { #category : 'instances' }
-MRFillBetween class >> instanceStepPost [
-	"Answer a fill whose steps hold each value after its x (step: #post)."
+MRFillBetween class >> instanceStepsBefore [
+	"Answer a fill whose steps hold each value before its x (see `MRFillBetween>>stepsBefore`)."
 
 	<sampleInstance>
-	^ self stepFill: #post
+	^ self stepFill: #stepsBefore
 ]
 
 { #category : 'instances' }
-MRFillBetween class >> instanceStepPre [
-	"Answer a fill whose steps hold each value before its x (step: #pre, see `MRFillBetween>>step:`)."
+MRFillBetween class >> instanceStepsMiddle [
+	"Answer a fill whose steps change halfway between the x (see `MRFillBetween>>stepsMiddle`)."
 
 	<sampleInstance>
-	^ self stepFill: #pre
+	^ self stepFill: #stepsMiddle
 ]
 
 { #category : 'instances' }
@@ -464,6 +538,66 @@ MRFillBetween class >> noisyBandCurves [
 		  (x collect: [ :each | 1 + (2 * each / 8) + (random next * 0.5) ]) }
 ]
 
+{ #category : 'description' }
+MRFillBetween class >> parametersOn: aBuilder [
+
+	(aBuilder choice: #shape)
+		option: #areas send: #displayedAsAreas;
+		option: #outlines send: #displayedAsOutlines;
+		default: #areas;
+		help: 'Fill the area between the curves, or draw only its outline.'.
+	(aBuilder choice: #steps)
+		option: #none send: #noSteps;
+		option: #before send: #stepsBefore;
+		option: #after send: #stepsAfter;
+		option: #middle send: #stepsMiddle;
+		default: #none;
+		baseExample: self class >> #baseOutlinedArea;
+		help: 'Join the points by straight lines, or draw steps holding each value before its x, after it, or around it.'.
+	(aBuilder choice: #orientation)
+		option: #vertical send: #beVertical;
+		option: #horizontal send: #beHorizontal;
+		default: #vertical;
+		help: 'Fill between curves of x, or lay the area along the y axis, between curves of y.'.
+	(aBuilder color: #color:)
+		showing: {
+			Color orange.
+			Color gray };
+		help:
+			'Set the color of the fill and of the outline. Without it, the fill takes the next color of the palette of its chart and has no outline.'.
+	(aBuilder color: #faceColor:)
+		showing: { Color lightGray };
+		help: 'Set the color of the fill only.'.
+	(aBuilder color: #edgeColor:)
+		showing: { Color black };
+		help: 'Set the color of the outline only.'.
+	(aBuilder number: #lineWidth:)
+		default: 1;
+		minimum: 0;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 1 3 );
+		baseExample: self class >> #baseOutlinedArea;
+		help: 'Set the width of the outline, in points; 0 removes it.'.
+	(aBuilder choice: #lineStyle)
+		option: #solid send: #lineStyleSolid;
+		option: #dashed send: #lineStyleDashed;
+		option: #dotted send: #lineStyleDotted;
+		option: #dashdot send: #lineStyleDashdot;
+		default: #solid;
+		baseExample: self class >> #baseOutlinedArea;
+		help: 'Draw the outline solid, with dashes, dots, or both.'.
+	(aBuilder number: #edgeAlpha:)
+		default: 1;
+		minimum: 0;
+		maximum: 1;
+		step: 0.1;
+		showing: #( 0.3 1 );
+		baseExample: self class >> #baseOutlinedArea;
+		help: 'Set the opacity of the outline alone, between 0 and 1. Without it, the outline takes the opacity of the fill.'.
+	super parametersOn: aBuilder
+]
+
 { #category : 'private - demo' }
 MRFillBetween class >> selectiveFillWhere: aBlock colorAt: anIndex interpolate: aBoolean [
 	"Answer the fill between the two curves of the selective fill demo where aBlock answers true for their values, in the color anIndex of the default palette, half transparent."
@@ -512,35 +646,13 @@ MRFillBetween class >> stepDemoY [
 ]
 
 { #category : 'private - demo' }
-MRFillBetween class >> stepFill: aSymbol [
-	"Answer the fill of the step demo down to 0 with the step style aSymbol, half transparent."
+MRFillBetween class >> stepFill: aSelector [
+	"Answer the fill of the step demo down to 0, drawn as steps by aSelector (#stepsBefore, ...), half transparent."
 
 	^ (self xValues: self stepDemoX y1Values: self stepDemoY)
-		  step: aSymbol;
+		  perform: aSelector;
 		  alpha: 0.4;
 		  yourself
-]
-
-{ #category : 'deprecated' }
-MRFillBetween class >> x: aCollection y1: aCollectionOrNumber [
-
-	self
-		deprecated: 'Use #xValues:y1Values:, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver x: `@a1 y1: `@a2' -> '`@receiver xValues: `@a1 y1Values: `@a2'.
-	^ self xValues: aCollection y1Values: aCollectionOrNumber
-]
-
-{ #category : 'deprecated' }
-MRFillBetween class >> x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber [
-
-	self
-		deprecated: 'Use #xValues:y1Values:y2Values:, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver x: `@a1 y1: `@a2 y2: `@a3' -> '`@receiver xValues: `@a1 y1Values: `@a2 y2Values: `@a3'.
-	^ self xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber
 ]
 
 { #category : 'instance creation' }
@@ -557,28 +669,6 @@ MRFillBetween class >> xValues: aCollection y1Values: aCollectionOrNumber y2Valu
 	^ self new
 		  xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber;
 		  yourself
-]
-
-{ #category : 'deprecated' }
-MRFillBetween class >> y: aCollection x1: aCollectionOrNumber [
-
-	self
-		deprecated: 'Use #yValues:x1Values:, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver y: `@a1 x1: `@a2' -> '`@receiver yValues: `@a1 x1Values: `@a2'.
-	^ self yValues: aCollection x1Values: aCollectionOrNumber
-]
-
-{ #category : 'deprecated' }
-MRFillBetween class >> y: aCollection x1: aCollectionOrNumber x2: anotherCollectionOrNumber [
-
-	self
-		deprecated: 'Use #yValues:x1Values:x2Values:, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver y: `@a1 x1: `@a2 x2: `@a3' -> '`@receiver yValues: `@a1 x1Values: `@a2 x2Values: `@a3'.
-	^ self yValues: aCollection x1Values: aCollectionOrNumber x2Values: anotherCollectionOrNumber
 ]
 
 { #category : 'instance creation' }
@@ -662,6 +752,36 @@ MRFillBetween >> crossingBetween: anIndex and: anotherIndex tops: someTops botto
 		   (someTops at: anotherIndex) })
 ]
 
+{ #category : 'options' }
+MRFillBetween >> displayedAsAreas [
+	"Fill the area between my curves, the default. As MRHistogram>>displayedAsAreas."
+
+	isFilled := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRFillBetween >> displayedAsOutlines [
+	"Draw only the outline of the area between my curves, in my edge color, else my color, else the color my chart gave me. As MRHistogram>>displayedAsOutlines."
+
+	isFilled := false.
+	self refresh
+]
+
+{ #category : 'accessing - style' }
+MRFillBetween >> edgeAlpha [
+
+	^ edgeAlpha
+]
+
+{ #category : 'accessing - style' }
+MRFillBetween >> edgeAlpha: aNumberOrNil [
+	"Set the opacity of my outline alone, between 0 and 1; nil, the default, gives it my alpha, as my fill."
+
+	edgeAlpha := aNumberOrNil.
+	self refresh
+]
+
 { #category : 'accessing - style' }
 MRFillBetween >> edgeColor [
 
@@ -699,7 +819,10 @@ MRFillBetween >> initialize [
 	y2 := 0.
 	interpolate := false.
 	isHorizontal := false.
-	lineWidth := 1
+	isFilled := true.
+	stepping := MRNoSteps new.
+	lineWidth := 1.
+	lineStyle := #solid
 ]
 
 { #category : 'accessing - options' }
@@ -714,6 +837,13 @@ MRFillBetween >> interpolate: aBoolean [
 
 	interpolate := aBoolean.
 	self refresh
+]
+
+{ #category : 'testing' }
+MRFillBetween >> isFilled [
+	"Answer whether the area between my curves is filled (see displayedAsAreas)."
+
+	^ isFilled
 ]
 
 { #category : 'accessing - options' }
@@ -731,6 +861,12 @@ MRFillBetween >> legendEntries [
 		    extent: 20 @ 10;
 		    in: [ :swatch | self paint: swatch ];
 		    yourself)) }
+]
+
+{ #category : 'accessing - style' }
+MRFillBetween >> lineStyle [
+
+	^ lineStyle
 ]
 
 { #category : 'accessing - style' }
@@ -789,9 +925,17 @@ MRFillBetween >> newPolygonThrough: somePoints [
 	^ polygon
 ]
 
+{ #category : 'options - steps' }
+MRFillBetween >> noSteps [
+	"Join the points by straight lines, the default."
+
+	stepping := MRNoSteps new.
+	self refresh
+]
+
 { #category : 'private - patches' }
 MRFillBetween >> oriented: aPoint [
-	"Answer aPoint, given as (x @ y) of `MRChart>>fillBetweenX:y1:y2:`, in data coordinates: swapped for `MRChart>>fillBetweenY:x1:x2:`."
+	"Answer aPoint, given as (x @ y) of `MRFillBetween class>>xValues:y1Values:y2Values:`, in data coordinates: swapped when I am horizontal (`MRFillBetween class>>yValues:x1Values:x2Values:`)."
 
 	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
@@ -800,13 +944,20 @@ MRFillBetween >> oriented: aPoint [
 
 { #category : 'private - style' }
 MRFillBetween >> paint: anElement [
-	"Give anElement my fill and outline: color sets both, faceColor and edgeColor one each; no outline by default."
+	"Give anElement my fill and outline: color sets both, faceColor and edgeColor one each; no outline by default, unless I am displayed as outlines. My edge alpha, when given, replaces my alpha on the outline."
 
 	| edge |
-	anElement background: (self paintOf: (faceColor ifNil: [ color ifNil: [ defaultColors first ] ])).
+	anElement background: (isFilled
+		 ifTrue: [ self paintOf: (faceColor ifNil: [ color ifNil: [ defaultColors first ] ]) ]
+		 ifFalse: [ Color transparent ]).
 	edge := edgeColor ifNil: [ color ].
+	(edge isNil and: [ isFilled not ]) ifTrue: [ edge := defaultColors first ].
 	(edge isNil or: [ lineWidth isZero ]) ifTrue: [ ^ self ].
-	anElement border: (BlBorder paint: (self paintOf: edge) width: lineWidth * self class pixelsPerPoint)
+	anElement border:
+		(self
+			 strokeColor: (edgeAlpha ifNil: [ self paintOf: edge ] ifNotNil: [ edge alpha: edgeAlpha ])
+			 width: lineWidth
+			 style: lineStyle)
 ]
 
 { #category : 'private - computing' }
@@ -828,68 +979,35 @@ MRFillBetween >> regions [
 	^ runs
 ]
 
-{ #category : 'accessing - options' }
-MRFillBetween >> step [
+{ #category : 'private - style' }
+MRFillBetween >> setLineStyle: aSymbol [
 
-	^ step
-]
-
-{ #category : 'accessing - options' }
-MRFillBetween >> step: aSymbolOrNil [
-	"Draw the curves as steps: #pre (each value holds before its x), #post (after its x), #mid (around its x), or nil for straight lines (the default)."
-
-	(aSymbolOrNil isNil or: [ #( #pre #post #mid ) includes: aSymbolOrNil ]) ifFalse: [
-		^ self error: 'Unknown step: ' , aSymbolOrNil printString ].
-	step := aSymbolOrNil.
+	lineStyle := aSymbol.
 	self refresh
 ]
 
-{ #category : 'private - computing' }
-MRFillBetween >> steppedPositions: someXs [
-	"Answer the x values of the vertices of steps through someXs: x0 x0 x1 x1 ... for #pre, x0 x1 x1 x2 ... for #post, and for #mid x0, then twice each middle, then the last x."
+{ #category : 'options - steps' }
+MRFillBetween >> stepsAfter [
+	"Draw the curves as steps that hold each value on the interval after its x, until the next one."
 
-	| result |
-	result := OrderedCollection new.
-	step = #mid ifTrue: [
-		result add: someXs first.
-		1 to: someXs size - 1 do: [ :index |
-			| middle |
-			middle := (someXs at: index) + (someXs at: index + 1) / 2.
-			result
-				add: middle;
-				add: middle ].
-		result add: someXs last.
-		^ result asArray ].
-	1 to: someXs size - 1 do: [ :index |
-		result
-			add: (someXs at: index);
-			add: (someXs at: (step = #pre
-				  ifTrue: [ index ]
-				  ifFalse: [ index + 1 ])) ].
-	result add: someXs last.
-	^ result asArray
+	stepping := MRStepsAfter new.
+	self refresh
 ]
 
-{ #category : 'private - computing' }
-MRFillBetween >> steppedValues: someValues [
-	"Answer the values of a curve at the vertices of its steps, matching steppedPositions: (y0 y1 y1 y2 ... for #pre, y0 y0 y1 y1 ... for #post, each value twice for #mid)."
+{ #category : 'options - steps' }
+MRFillBetween >> stepsBefore [
+	"Draw the curves as steps that hold each value on the interval before its x."
 
-	| result |
-	result := OrderedCollection new.
-	step = #mid ifTrue: [
-		someValues do: [ :each |
-			result
-				add: each;
-				add: each ].
-		^ result asArray ].
-	1 to: someValues size - 1 do: [ :index |
-		result
-			add: (someValues at: index);
-			add: (someValues at: (step = #pre
-				  ifTrue: [ index + 1 ]
-				  ifFalse: [ index ])) ].
-	result add: someValues last.
-	^ result asArray
+	stepping := MRStepsBefore new.
+	self refresh
+]
+
+{ #category : 'options - steps' }
+MRFillBetween >> stepsMiddle [
+	"Draw the curves as steps that hold each value around its x, changing halfway between two x."
+
+	stepping := MRStepsMiddle new.
+	self refresh
 ]
 
 { #category : 'private - computing' }
@@ -904,13 +1022,9 @@ MRFillBetween >> verticesOf: anInterval tops: someTops bottoms: someBottoms [
 	"Answer the vertices of the polygon of a region: its start on the bottom curve (or the crossing when interpolating), along the top curve, its end, and back along the bottom curve."
 
 	| xs tops bottoms start end |
-	xs := anInterval collect: [ :index | x at: index ].
-	tops := anInterval collect: [ :index | someTops at: index ].
-	bottoms := anInterval collect: [ :index | someBottoms at: index ].
-	step ifNotNil: [
-		xs := self steppedPositions: xs.
-		tops := self steppedValues: tops.
-		bottoms := self steppedValues: bottoms ].
+	xs := stepping positions: (anInterval collect: [ :index | x at: index ]).
+	tops := stepping values: (anInterval collect: [ :index | someTops at: index ]).
+	bottoms := stepping values: (anInterval collect: [ :index | someBottoms at: index ]).
 	interpolate
 		ifTrue: [
 			start := self
@@ -944,28 +1058,6 @@ MRFillBetween >> where: aCollectionOfBooleansOrNil [
 	self refresh
 ]
 
-{ #category : 'deprecated' }
-MRFillBetween >> x [
-
-	self
-		deprecated: 'Use #xValues, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver x' -> '`@receiver xValues'.
-	^ self xValues
-]
-
-{ #category : 'deprecated' }
-MRFillBetween >> x: aCollection y1: aCollectionOrNumber y2: anotherCollectionOrNumber [
-
-	self
-		deprecated: 'Use #xValues:y1Values:y2Values:, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver x: `@a1 y1: `@a2 y2: `@a3' -> '`@receiver xValues: `@a1 y1Values: `@a2 y2Values: `@a3'.
-	self xValues: aCollection y1Values: aCollectionOrNumber y2Values: anotherCollectionOrNumber
-]
-
 { #category : 'accessing - data' }
 MRFillBetween >> xValues [
 
@@ -982,32 +1074,10 @@ MRFillBetween >> xValues: aCollection y1Values: aCollectionOrNumber y2Values: an
 	self refresh
 ]
 
-{ #category : 'deprecated' }
-MRFillBetween >> y1 [
-
-	self
-		deprecated: 'Use #y1Values, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver y1' -> '`@receiver y1Values'.
-	^ self y1Values
-]
-
 { #category : 'accessing - data' }
 MRFillBetween >> y1Values [
 
 	^ y1
-]
-
-{ #category : 'deprecated' }
-MRFillBetween >> y2 [
-
-	self
-		deprecated: 'Use #y2Values, as the other plotters.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver y2' -> '`@receiver y2Values'.
-	^ self y2Values
 ]
 
 { #category : 'accessing - data' }

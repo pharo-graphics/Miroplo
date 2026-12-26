@@ -165,6 +165,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRDumbbellPlot.
 		                    MRStairs.
 		                    MRStemPlot.
+		                    MRFillBetween.
 		                    MRChart }
 ]
 
