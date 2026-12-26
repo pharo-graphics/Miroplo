@@ -423,7 +423,7 @@ MRDotIntervalPlot >> initialize [
 	markerSize := 8.
 	lineWidth := 2.
 	bandsShown := false.
-	bandColor := Color black alpha: 0.05.
+	bandColor := Color black alpha: 0.12.
 	textPosition := #topCenter
 ]
 

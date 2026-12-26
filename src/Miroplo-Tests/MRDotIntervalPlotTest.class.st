@@ -136,6 +136,13 @@ MRDotIntervalPlotTest >> testColorCountIsTheNumberOfSeries [
 	self assert: self threeSeries colorCount equals: 3
 ]
 
+{ #category : 'tests - bands' }
+MRDotIntervalPlotTest >> testDefaultBandColorIsVisibleOnWhite [
+	"Regression: at 5% black the bands could not be seen on many screens."
+
+	self assert: MRDotIntervalPlot new bandColor alpha >= 0.1
+]
+
 { #category : 'tests' }
 MRDotIntervalPlotTest >> testDotsAreAtTheirValuesOnTheirCategories [
 
