@@ -390,7 +390,8 @@ MRScatterPlot class >> points: aCollectionOfPoints [
 MRScatterPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
 	"Answer a scatter plot of the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size."
 
-	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
+	aCollectionOfNumbers size = anotherCollectionOfNumbers size 
+		ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new
 		  setX: aCollectionOfNumbers y: anotherCollectionOfNumbers;
 		  yourself

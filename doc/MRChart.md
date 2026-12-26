@@ -22,6 +22,18 @@ MRChart instanceLinePlotType
 - My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap. `legendLocation:` puts my legend in another corner of my plot area. `tickLabelFontSize:` and `tickLabelColor:` style the labels of all my ticks.
 - The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
 - I have one slot per setting, hence many slots.
+- I hold both `MRHistogram` and `MRStairs`. The two can look the same on screen; the difference is what you give them.
+  - `MRHistogram` computes the counts from raw data. You give it observations, such as 1,000 measurements. It sorts them into bins (`binNumber:`, `binEdges:` or `binStrategy:`) and computes the height of each bin. It can normalize the heights, stack them, or make them cumulative. It also handles several datasets at once: grouped, stacked or overlaid, drawn as bars, areas or outlines.
+  - `MRStairs` draws values you already have. You give it the heights and, optionally, the edges between them (one more edge than values). It draws one horizontal step per value, joined by vertical risers, as an open outline or filled with `fill: true`. It computes nothing.
+  - Stairs are also useful for things that aren't counts, for any value that holds over an interval: a price per period, a rate per time slot. `baseline:` controls where the outline starts and ends: 0 by default, one value per step for a varying bottom, or nil for no end risers. `beHorizontal` puts the steps along y.
+
+| | `MRHistogram` | `MRStairs` |
+| --- | --- | --- |
+| Input | raw observations | values per interval (and edges) |
+| Computes | bins, counts, normalization, stacking, cumulative sums | nothing |
+| Datasets | one or several | one per plotter |
+| Shapes | bars (default), areas, outlines | outline, or filled polygon |
+| Patches | one rectangle per bin, or one polygon per dataset | one polygon |
 
 ## Usage
 
