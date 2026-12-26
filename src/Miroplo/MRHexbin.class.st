@@ -20,7 +20,7 @@ MRHexbin exampleInteraction
 
 ## Usage
 
-1. `MRHexbin class>>xValues:yValues:` creates me with my points, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
+1. `MRHexbin class>>xValues:yValues:` or `MRHexbin class>>points:` creates me with my points, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
 2. `MRChart>>addColorBarFor:` tells my counts with a `MRColorBar`.
 3. My patches answer their `center`, `count` and `amount`, which interaction handlers given to `whenPatch:do:` use. `counts` and `amounts` hold the ones of the whole grid.
 
@@ -170,7 +170,7 @@ MRHexbin class >> examplePlotType [
 MRHexbin class >> infernoOf: aCollectionOfPoints [
 	"Answer a hexbin of aCollectionOfPoints of 50 hexagons across, colored by the inferno map."
 
-	^ (self ofPoints: aCollectionOfPoints)
+	^ (self points: aCollectionOfPoints)
 		  gridSize: 50;
 		  colorMap: MRInterpolatedPalette inferno;
 		  yourself
@@ -183,7 +183,7 @@ MRHexbin class >> instanceAverageOfSine [
 	<sampleInstance>
 	| points |
 	points := self optionPoints.
-	^ (self ofPoints: points)
+	^ (self points: points)
 		  gridSize: 25;
 		  c: (points collect: [ :each | each x sin ]);
 		  yourself
@@ -194,7 +194,7 @@ MRHexbin class >> instanceClickable [
 	"Answer a hexbin of two thousand points, 20 hexagons across, hiding the empty ones."
 
 	<sampleInstance>
-	^ (self ofPoints: (self correlatedPoints: 2000 slope: 1.2 deviation: 0.5))
+	^ (self points: (self correlatedPoints: 2000 slope: 1.2 deviation: 0.5))
 		  gridSize: 20;
 		  minCount: 1;
 		  yourself
@@ -205,7 +205,7 @@ MRHexbin class >> instanceCorrelatedPoints [
 	"Answer a hexbin of five hundred points around a line."
 
 	<sampleInstance>
-	^ (self ofPoints: (self correlatedPoints: 500 slope: 1.2 deviation: 0.5))
+	^ (self points: (self correlatedPoints: 500 slope: 1.2 deviation: 0.5))
 		  gridSize: 15;
 		  yourself
 ]
@@ -215,7 +215,7 @@ MRHexbin class >> instanceFiveThousandPoints [
 	"Plot types: hexbin(x, y, C), five thousand points around a line, 20 hexagons across."
 
 	<sampleInstance>
-	^ (self ofPoints: self optionPoints)
+	^ (self points: self optionPoints)
 		  gridSize: 20;
 		  yourself
 ]
@@ -225,7 +225,7 @@ MRHexbin class >> instanceFourBins [
 	"Answer a hexbin whose colors go in four steps, with dark outlines (see `MRHexbin>>bins:`)."
 
 	<sampleInstance>
-	^ (self ofPoints: self optionPoints)
+	^ (self points: self optionPoints)
 		  gridSize: 25;
 		  bins: 4;
 		  edgeColors: ((MRSequentialPalette greys: 9) colorAt: 1);
@@ -255,7 +255,7 @@ MRHexbin class >> instanceLogXAxis [
 	"Answer a hexbin whose hexagons are regular on a log x axis."
 
 	<sampleInstance>
-	^ (self ofPoints: (self optionPoints collect: [ :each | (10 raisedTo: each x) @ each y ]))
+	^ (self points: (self optionPoints collect: [ :each | (10 raisedTo: each x) @ each y ]))
 		  gridSize: 25;
 		  xScale: #log;
 		  yourself
@@ -266,17 +266,21 @@ MRHexbin class >> instanceMinCount [
 	"Answer a hexbin hiding the hexagons of fewer than five points (see `MRHexbin>>minCount:`)."
 
 	<sampleInstance>
-	^ (self ofPoints: self optionPoints)
+	^ (self points: self optionPoints)
 		  gridSize: 25;
 		  minCount: 5;
 		  yourself
 ]
 
-{ #category : 'private - demo' }
+{ #category : 'deprecated' }
 MRHexbin class >> ofPoints: aCollectionOfPoints [
-	"Answer a hexbin of aCollectionOfPoints."
 
-	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
+	self
+		deprecated: 'Use #points:, as MRScatterPlot and MRLine do.'
+		on: '2026-12-26'
+		in: #Pharo15
+		transformWith: '`@receiver ofPoints: `@argument' -> '`@receiver points: `@argument'.
+	^ self points: aCollectionOfPoints
 ]
 
 { #category : 'private - demo' }
@@ -284,6 +288,13 @@ MRHexbin class >> optionPoints [
 	"Answer the 5000 points of the hexbin option demos, around a line of slope 1.2."
 
 	^ self correlatedPoints: 5000 slope: 1.2 deviation: 1 / 3
+]
+
+{ #category : 'instance creation' }
+MRHexbin class >> points: aCollectionOfPoints [
+	"Answer a hexagonal binning of aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }."
+
+	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
 ]
 
 { #category : 'instance creation' }

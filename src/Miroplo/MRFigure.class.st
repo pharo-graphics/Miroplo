@@ -82,7 +82,7 @@ MRFigure class >> addColorBarsFirstRowTo: aFigure [
 	"Add to the first row of aFigure a hexbin on a log scale and a transparent scatter plot, with their color bars."
 
 	| hexbin scatter |
-	hexbin := aFigure charts first addPlotter: ((MRHexbin ofPoints: MRHexbin optionPoints)
+	hexbin := aFigure charts first addPlotter: ((MRHexbin points: MRHexbin optionPoints)
 		           gridSize: 20;
 		           bins: #log;
 		           yourself).
@@ -102,7 +102,7 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 	"Add to the second row of aFigure a hexbin colored in steps and a heatmap under points, with their color bars."
 
 	| hexbin heatmap scatter |
-	hexbin := aFigure charts third addPlotter: ((MRHexbin ofPoints: MRHexbin optionPoints)
+	hexbin := aFigure charts third addPlotter: ((MRHexbin points: MRHexbin optionPoints)
 		           gridSize: 20;
 		           bins: 4;
 		           yourself).

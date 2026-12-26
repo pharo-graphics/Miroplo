@@ -308,6 +308,24 @@ MRLineTest >> testPlotTypeInstancesAreOneLineEach [
 ]
 
 { #category : 'tests' }
+MRLineTest >> testPointsGiveTheXAndYValues [
+
+	| line |
+	line := MRLine points: {
+		        (0 @ 1).
+		        (2 @ 3) }.
+	self assert: line points equals: {
+		(0 @ 1).
+		(2 @ 3) }
+]
+
+{ #category : 'tests' }
+MRLineTest >> testPointsOfNoPointDrawNothing [
+
+	self assertEmpty: (MRLine points: #(  )) patches
+]
+
+{ #category : 'tests' }
 MRLineTest >> testSolidLineHasNoDashes [
 
 	self assert: self line linePatch border style dashArray isEmpty

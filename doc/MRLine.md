@@ -19,7 +19,7 @@ MRLine exampleFormats
 
 ## Usage
 
-1. `MRLine class>>xValues:yValues:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
+1. `MRLine class>>xValues:yValues:` or `MRLine class>>points:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
 2. My legend entry (`legendEntries`) is a short piece of my line with one marker in its middle.
 
 ## Invariants and Assumptions
@@ -483,6 +483,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### instance creation (class side)
 
+- `points: aCollectionOfPoints`: Answer a line through aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }, in their order.
 - `xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers`: Answer a line through the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size.
 
 ### accessing

@@ -18,7 +18,7 @@ MRLine exampleFormats
 
 ## Usage
 
-1. `MRLine class>>xValues:yValues:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
+1. `MRLine class>>xValues:yValues:` or `MRLine class>>points:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLine class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBar` adds error bars to my points.
 2. My legend entry (`legendEntries`) is a short piece of my line with one marker in its middle.
 
 ## Invariants and Assumptions
@@ -317,6 +317,13 @@ MRLine class >> plotTypeX: aCount [
 	"Answer aCount x values of the plot type demo, evenly spaced from 0 to 10."
 
 	^ (0 to: aCount - 1) collect: [ :index | index * 10 / (aCount - 1.0) ]
+]
+
+{ #category : 'instance creation' }
+MRLine class >> points: aCollectionOfPoints [
+	"Answer a line through aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }, in their order."
+
+	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
 ]
 
 { #category : 'private - demo' }

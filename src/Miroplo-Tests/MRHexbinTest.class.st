@@ -253,7 +253,7 @@ MRHexbinTest >> testHexbinTakesNoColorOfThePalette [
 MRHexbinTest >> testInstanceMinCountHasFewerHexagons [
 
 	| all |
-	all := (MRHexbin ofPoints: MRHexbin optionPoints)
+	all := (MRHexbin points: MRHexbin optionPoints)
 		       gridSize: 25;
 		       yourself.
 	self assert: MRHexbin instanceMinCount patches size < all patches size
@@ -392,10 +392,10 @@ MRHexbinTest >> testNoSeamBetweenHexagonsOfTheSameColor [
 ]
 
 { #category : 'tests - instances' }
-MRHexbinTest >> testOfPointsCountsEveryPoint [
+MRHexbinTest >> testPointsCountsEveryPoint [
 
 	self
-		assert: ((MRHexbin ofPoints: {
+		assert: ((MRHexbin points: {
 			  (0 @ 0).
 			  (0 @ 0).
 			  (1 @ 1) }) patches inject: 0 into: [ :sum :each | sum + each count ])
