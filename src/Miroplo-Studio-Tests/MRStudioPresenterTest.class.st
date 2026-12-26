@@ -112,6 +112,17 @@ MRStudioPresenterTest >> testBackToExampleDataShowsTheExampleAndKeepsTheChanges 
 	self assert: studio chart plotters first isStacked
 ]
 
+{ #category : 'tests - menus' }
+MRStudioPresenterTest >> testBrowseItemIsEnabledOnlyWithASelectedExample [
+
+	| browse |
+	browse := studio exampleList actions allCommands first.
+	studio exampleList unselectAll.
+	self deny: browse canBeExecuted.
+	studio plotterChosen: MRDumbbellPlot.
+	self assert: browse canBeExecuted
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testChangingABooleanOfTheChart [
 
@@ -207,6 +218,12 @@ MRStudioPresenterTest >> testExampleDataIsChosenAtFirst [
 	self assert: studio exampleDataButton state.
 	self assert: (studio dataLayout children includes: studio exampleList).
 	self deny: (studio dataLayout children includes: studio dataPane)
+]
+
+{ #category : 'tests - menus' }
+MRStudioPresenterTest >> testExampleListHasABrowseItem [
+
+	self assert: (studio exampleList actions allCommands collect: [ :each | each name ] as: Array) equals: #( 'Browse' )
 ]
 
 { #category : 'tests' }

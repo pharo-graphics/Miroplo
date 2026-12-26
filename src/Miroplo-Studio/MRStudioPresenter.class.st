@@ -231,6 +231,20 @@ MRStudioPresenter >> editors [
 	^ editors asArray
 ]
 
+{ #category : 'initialization' }
+MRStudioPresenter >> exampleActions [
+	"Answer the context menu of the list of examples: browse the method of the selected one."
+
+	^ SpActionGroup new
+		  addActionWith: [ :action |
+			  action
+				  name: 'Browse';
+				  description: 'Browse the method of the selected example.';
+				  actionEnabled: [ exampleList selectedItem isNotNil ];
+				  action: [ exampleList selectedItem browse ] ];
+		  yourself
+]
+
 { #category : 'actions' }
 MRStudioPresenter >> exampleChosen: aCompiledMethod [
 
@@ -293,6 +307,7 @@ MRStudioPresenter >> initializePresenters [
 		               yourself.
 	exampleList := self newEasyListView
 		               display: [ :each | each selector ];
+		               actions: self exampleActions;
 		               yourself.
 	summaryText := self newText
 		               beNotEditable;
