@@ -129,7 +129,7 @@ MRChartTest >> testChangingTheHistogramUpdatesThePlotArea [
 
 	| chart histogram |
 	chart := self newChart.
-	histogram := chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
+	histogram := chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	histogram binNumber: 3.
 	self assert: chart plotArea patches size equals: 3
 ]
@@ -140,8 +140,8 @@ MRChartTest >> testChangingThePaletteRecolorsThePlots [
 	| chart palette second |
 	palette := MRQualitativePalette set1.
 	chart := self newChart.
-	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
-	second := chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 1 2 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 0 1 )).
+	second := chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 1 2 )).
 	chart palette: palette.
 	self assert: second linePatch border paint color equals: (palette colorAt: 2)
 ]
@@ -154,7 +154,7 @@ MRChartTest >> testChartPlottersTakeTheColorsOfACubehelixPalette [
 	chart := MRChart new
 		         palette: palette;
 		         yourself.
-	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (palette colorAt: 1)
+	self assert: (chart addPlotter: (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (palette colorAt: 1)
 ]
 
 { #category : 'tests' }
@@ -162,7 +162,7 @@ MRChartTest >> testExplicitLimitsReplaceAutoScaling [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	chart xLimits: #( 0 100 ).
 	self assert: chart xLimits equals: #( 0 100 )
 ]
@@ -184,7 +184,7 @@ MRChartTest >> testGridFalseRemovesTheLines [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	chart
 		grid: true;
 		grid: false.
@@ -196,7 +196,7 @@ MRChartTest >> testGridHasOneLinePerTick [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	chart grid: true.
 	self
 		assert: (chart plotArea gridLines collect: [ :each | each location ] as: Array)
@@ -220,7 +220,7 @@ MRChartTest >> testGridIsDrawnBelowLines [
 
 	| chart line children |
 	chart := MRChart new.
-	line := chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
+	line := chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 0 1 )).
 	chart grid: true.
 	children := chart plotArea children asArray.
 	self assert: (children indexOf: line linePatch) > (children findLast: [ :each | each isKindOf: MRGridLine ])
@@ -242,7 +242,7 @@ MRChartTest >> testGridLinesCrossThePlotArea [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	chart grid: true.
 	chart inNewHeadlessSpaceDo: [ :space |
 		space settle.
@@ -294,8 +294,8 @@ MRChartTest >> testHistogramsTakeTheNextCycleColors [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
-	self assert: (chart addPlotter: (MRHistogram xValues: #( 1 2 3 ))) patches first background paint color equals: (MRPalette default colorAt: 2)
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
+	self assert: (chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 ))) patches first background paint color equals: (MRPalette default colorAt: 2)
 ]
 
 { #category : 'tests - box plot' }
@@ -314,7 +314,7 @@ MRChartTest >> testHorizontalHistogramsStickToZeroOnX [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 1 )))
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 1 )))
 		binEdges: #( 0 10 );
 		beHorizontal.
 	self assert: chart xLimits first equals: 0
@@ -416,7 +416,7 @@ MRChartTest >> testLegendShowsTheLabels [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( #( 1 ) #( 2 ) #( 3 ) ))) label: #( 'red' 'tan' 'lime' ).
+	(chart addPlotter: (MRHistogramPlot xValues: #( #( 1 ) #( 2 ) #( 3 ) ))) label: #( 'red' 'tan' 'lime' ).
 	chart legend.
 	self assert: chart legendElement labels asArray equals: #( 'red' 'tan' 'lime' )
 ]
@@ -426,8 +426,8 @@ MRChartTest >> testLegendSkipsDatasetsWithoutLabel [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
-	(chart addPlotter: (MRHistogram xValues: #( 1 2 3 ))) label: 'second'.
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 ))) label: 'second'.
 	chart legend.
 	self assert: chart legendElement labels asArray equals: #( 'second' )
 ]
@@ -446,7 +446,7 @@ MRChartTest >> testLogHistogramPutsTheValueAxisOnALogScale [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 2 2 3 3 3 ))) log: true.
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 2 2 3 3 3 ))) log: true.
 	self assert: chart yScale equals: #log.
 	self assert: chart yLimits first > 0
 ]
@@ -457,7 +457,7 @@ MRChartTest >> testLogTicksArePowersOfTen [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: ((1 to: 1000) collect: [ :each | each \\ 10 ]))) log: true.
+	(chart addPlotter: (MRHistogramPlot xValues: ((1 to: 1000) collect: [ :each | each \\ 10 ]))) log: true.
 	self
 		assert: ((chart ticks select: [ :each | each axis = #y ] thenCollect: [ :each | each location ]) as: Array)
 		equals: #( 10 100 1000 )
@@ -483,7 +483,7 @@ MRChartTest >> testNoGridByDefault [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	self assert: chart plotArea gridLines isEmpty
 ]
 
@@ -492,7 +492,7 @@ MRChartTest >> testNoLegendByDefault [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 2 3 ))) label: 'a'.
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 ))) label: 'a'.
 	self assert: chart legendElement isNil
 ]
 
@@ -502,10 +502,10 @@ MRChartTest >> testPaletteColorsGoOnAfterARecolor [
 	| chart palette third |
 	palette := MRQualitativePalette set1.
 	chart := self newChart.
-	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 0 1 )).
 	chart palette: palette.
-	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 1 2 )).
-	third := chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 2 3 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 1 2 )).
+	third := chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 2 3 )).
 	self assert: third linePatch border paint color equals: (palette colorAt: 3)
 ]
 
@@ -520,7 +520,7 @@ MRChartTest >> testPatchesAreShownInThePlotArea [
 
 	| chart histogram |
 	chart := self newChart.
-	histogram := chart addPlotter: (MRHistogram xValues: #( 1 2 3 )).
+	histogram := chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	self assert: (histogram patches allSatisfy: [ :each | each parent == chart plotArea ])
 ]
 
@@ -529,7 +529,7 @@ MRChartTest >> testPlotAutoScalesOnItsPoints [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRLine xValues: #( 0 10 ) yValues: #( 0 1 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 10 ) yValues: #( 0 1 )).
 	self assert: chart dataTransform xLimits equals: #( -0.5 10.5 )
 ]
 
@@ -540,8 +540,8 @@ MRChartTest >> testPlotsTakeTheColorsOfThePalette [
 	palette := MRQualitativePalette set1.
 	chart := self newChart.
 	chart palette: palette.
-	first := chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
-	second := chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 1 2 )).
+	first := chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 0 1 )).
+	second := chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 1 2 )).
 	self assert: first linePatch border paint color equals: (palette colorAt: 1).
 	self assert: second linePatch border paint color equals: (palette colorAt: 2)
 ]
@@ -551,8 +551,8 @@ MRChartTest >> testPlotsTakeTheNextColorsOfTheCycle [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 0 1 )).
-	self assert: (chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 2)
+	chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 0 1 )).
+	self assert: (chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 2)
 ]
 
 { #category : 'tests - ticks' }
@@ -561,7 +561,7 @@ MRChartTest >> testReversedLimitsKeepTheTicks [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRLine xValues: #( 0 10 ) yValues: #( 0 10 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 10 ) yValues: #( 0 10 )).
 	chart yLimits: #( 10 0 ).
 	self
 		assert: ((chart ticks select: [ :each | each axis = #y ]) collect: [ :each | each location ] as: Array)
@@ -594,7 +594,7 @@ MRChartTest >> testScatterTakesTheNextCycleColor [
 
 	| chart scatter |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 )).
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 )).
 	scatter := chart addPlotter: (MRScatterPlot xValues: #( 1 ) yValues: #( 1 )).
 	self assert: scatter patches first background paint color equals: (MRPalette default colorAt: 2)
 ]
@@ -630,7 +630,7 @@ MRChartTest >> testShowXZeroLineDrawsAVerticalLineAtZero [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRLine xValues: #( -1 2 ) yValues: #( 1 2 )).
+	chart addPlotter: (MRLinePlot xValues: #( -1 2 ) yValues: #( 1 2 )).
 	chart showXZeroLine.
 	self assert: (chart plotArea zeroLines collect: [ :each | each axis ] as: Array) equals: #( #x )
 ]
@@ -665,7 +665,7 @@ MRChartTest >> testStepIsDrawnAsAnOutline [
 
 	| chart form |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 1 1 3 )))
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 1 1 3 )))
 		binEdges: #( 0 2 4 );
 		displayedAsOutlines;
 		color: Color red.
@@ -688,7 +688,7 @@ MRChartTest >> testTickFormatterGivesTheLabels [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 2 3 ))) normalizedAsDensity.
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 ))) normalizedAsDensity.
 	chart yTickFormatter: [ :value | (value * 100) rounded printString , '%' ].
 	self assert: (chart ticks detect: [ :each | each axis = #y ]) label text asString equals: '0%'
 ]
@@ -751,7 +751,7 @@ MRChartTest >> testTicksAreInsideTheLimits [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRHistogram xValues: #( 1 2 3 7 )).
+	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 7 )).
 	self assert: (chart ticks allSatisfy: [ :each |
 		 | limits |
 		 limits := each axis = #x
@@ -850,7 +850,7 @@ MRChartTest >> testWhenPatchDoReceivesTheClickedBar [
 	| chart histogram clicked |
 	clicked := nil.
 	chart := self newChart.
-	histogram := chart addPlotter: (MRHistogram xValues: #( 1 1 1 3 )).
+	histogram := chart addPlotter: (MRHistogramPlot xValues: #( 1 1 1 3 )).
 	histogram
 		binEdges: #( 0 2 4 );
 		whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
@@ -878,7 +878,7 @@ MRChartTest >> testWhenPatchDoSurvivesARebuild [
 	| chart histogram clicked |
 	clicked := nil.
 	chart := self newChart.
-	histogram := chart addPlotter: (MRHistogram xValues: #( 1 1 1 3 )).
+	histogram := chart addPlotter: (MRHistogramPlot xValues: #( 1 1 1 3 )).
 	histogram whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
 	histogram binEdges: #( 0 2 4 ).
 	self click: chart atData: 1 @ 0.5.
@@ -922,7 +922,7 @@ MRChartTest >> testXLimitsHaveFivePercentMargins [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 ))) binEdges: #( 0 10 ).
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 ))) binEdges: #( 0 10 ).
 	self assert: chart xLimits equals: #( -0.5 10.5 )
 ]
 
@@ -968,7 +968,7 @@ MRChartTest >> testXTicksAreTheGivenLocations [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRLine xValues: #( 0 10 ) yValues: #( 0 10 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 10 ) yValues: #( 0 10 )).
 	chart xTicks: (1 to: 7).
 	self
 		assert: ((chart ticks select: [ :each | each axis = #x ]) collect: [ :each | each location ] as: Array)
@@ -1034,7 +1034,7 @@ MRChartTest >> testYLimitsStickToZero [
 
 	| chart |
 	chart := self newChart.
-	(chart addPlotter: (MRHistogram xValues: #( 1 1 ))) binEdges: #( 0 10 ).
+	(chart addPlotter: (MRHistogramPlot xValues: #( 1 1 ))) binEdges: #( 0 10 ).
 	self assert: chart yLimits first equals: 0.
 	self assert: chart yLimits last closeTo: 2.1
 ]
@@ -1058,7 +1058,7 @@ MRChartTest >> testYTicksAreTheGivenLocations [
 
 	| chart |
 	chart := MRChart new.
-	chart addPlotter: (MRLine xValues: #( 0 10 ) yValues: #( 0 10 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 10 ) yValues: #( 0 10 )).
 	chart yTicks: #( 2 4 ).
 	self
 		assert: ((chart ticks select: [ :each | each axis = #y ]) collect: [ :each | each label text asString ] as: Array)

@@ -1,5 +1,5 @@
 "
-I am the weights of the values of a `MRHistogram`: how much each value counts in its bin. I am abstract, with two cases: `MRNoWeights`, each value counting for 1, and `MRGivenWeights`, the weights the user gave.
+I am the weights of the values of a `MRHistogramPlot`: how much each value counts in its bin. I am abstract, with two cases: `MRNoWeights`, each value counting for 1, and `MRGivenWeights`, the weights the user gave.
 
 ## Examples
 
@@ -15,8 +15,8 @@ MRGivenWeights instanceTwoDatasets
 
 ## Usage
 
-1. `MRHistogram>>initialize` creates a `MRNoWeights`; `MRHistogram>>weights:` replaces it with a `MRGivenWeights`.
-2. `MRHistogram>>compute` first checks that I fit its datasets (`checkMatch:`), then gives `concatenated` (the weights of all the datasets) to `MRHistogramBinning>>edgesFor:weights:range:`, and `ofDataset:` (the weights of one dataset) to `MRHistogramBinning class>>countsOf:weights:in:`, which sends `weightAt:` for each value. `MRStairs` counts with a `MRNoWeights`.
+1. `MRHistogramPlot>>initialize` creates a `MRNoWeights`; `MRHistogramPlot>>weights:` replaces it with a `MRGivenWeights`.
+2. `MRHistogramPlot>>compute` first checks that I fit its datasets (`checkMatch:`), then gives `concatenated` (the weights of all the datasets) to `MRHistogramBinning>>edgesFor:weights:range:`, and `ofDataset:` (the weights of one dataset) to `MRHistogramBinning class>>countsOf:weights:in:`, which sends `weightAt:` for each value. `MRStairsPlot` counts with a `MRNoWeights`.
 
 - My instances are not changed once created; a histogram replaces them.
 "

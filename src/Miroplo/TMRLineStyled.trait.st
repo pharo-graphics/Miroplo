@@ -4,13 +4,13 @@ I give the plotters that draw lines one message per line style: `lineStyleSolid`
 ## Examples
 
 ```
-MRLine exampleSine
+MRLinePlot exampleSine
 ```
 
 ## Design Rationale
 
 - A line style is chosen by sending a message, not by passing a symbol or a matplotlib string such as '--': nothing has to be parsed or checked, and the styles are found by completion and by senders.
-- `MRLine`, `MRDensityPlot`, `MRStairs` and `MRHistogram` use me, so all the plotters spell the line styles the same way.
+- `MRLinePlot`, `MRDensityPlot`, `MRStairsPlot` and `MRHistogramPlot` use me, so all the plotters spell the line styles the same way.
 
 ## Usage
 

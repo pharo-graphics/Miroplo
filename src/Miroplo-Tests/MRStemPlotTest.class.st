@@ -229,7 +229,7 @@ MRStemPlotTest >> testLineWidthSetsTheWidthOfTheStems [
 	chart := MRChart new.
 	stems := chart addPlotter: ((MRStemPlot yValues: #( 1 2 )) lineWidth: 4; yourself).
 	self assert: stems stemLines first border width equals: 4 * MRPlotter pixelsPerPoint.
-	self assert: stems baseLine border width equals: MRLine defaultLineWidth * MRPlotter pixelsPerPoint
+	self assert: stems baseLine border width equals: MRLinePlot defaultLineWidth * MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }
@@ -318,7 +318,7 @@ MRStemPlotTest >> testStemsTakeTheNextColorOfTheCycle [
 
 	| chart stems |
 	chart := MRChart new.
-	chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 )).
+	chart addPlotter: (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 2 )).
 	stems := chart addPlotter: (MRStemPlot yValues: #( 1 2 )).
 	self assert: stems stemLines first border paint color equals: (MRPalette default colorAt: 2)
 ]

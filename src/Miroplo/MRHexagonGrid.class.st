@@ -14,7 +14,7 @@ MRHexagonGrid instanceFourByTwo
 
 ## Usage
 
-1. `MRHexbin>>newGrid` creates me each time its points must be counted.
+1. `MRHexbinPlot>>newGrid` creates me each time its points must be counted.
 2. I do not change once created.
 
 ## Invariants and Assumptions

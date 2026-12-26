@@ -13,7 +13,7 @@ MRStemPlot exampleInteraction
 ## Design Rationale
 
 - My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid.
-- I take the next color of the palette of my chart, as `MRLine`: stems and markers are drawn in it, and the baseline in the fourth color of the palette, unless `color:`, `markerEdgeColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
+- I take the next color of the palette of my chart, as `MRLinePlot`: stems and markers are drawn in it, and the baseline in the fourth color of the palette, unless `color:`, `markerEdgeColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
 - The styles are chosen by messages, not by matplotlib format strings: nothing has to be parsed.
 - `markerFaceColor:` sets the fill of the markers, the only part style the gallery changes; `Color transparent` gives hollow markers.
 
@@ -168,7 +168,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### instance creation (class side)
 
-- `xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers`: Answer a stem plot of the heads anotherCollectionOfNumbers at the locations aCollectionOfNumbers, of the same size. As MRLine class>>xValues:yValues:.
+- `xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers`: Answer a stem plot of the heads anotherCollectionOfNumbers at the locations aCollectionOfNumbers, of the same size. As MRLinePlot class>>xValues:yValues:.
 - `yValues: aCollectionOfNumbers`: Answer a stem plot of the heads aCollectionOfNumbers, located at 0, 1, 2, ..., to be configured with marker:, lineStyleDashed, baseLineStyleDotted, hideBaseLine, bottom:, beHorizontal, ... (see `MRStemPlot`).
 
 ### accessing
@@ -200,11 +200,11 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `baseColor`
 - `baseColor: aColor`: Set the color of the baseline, the fourth color of my palette by default.
 - `color`
-- `color: aColor`: Set the color of my stems and, by default, of my markers. Without it, they take the next color of the palette of my chart. As MRLine>>color:.
+- `color: aColor`: Set the color of my stems and, by default, of my markers. Without it, they take the next color of the palette of my chart. As MRLinePlot>>color:.
 - `lineWidth`
-- `lineWidth: aNumberOfPoints`: Set the width of my stems, in points. As MRLine>>lineWidth:.
+- `lineWidth: aNumberOfPoints`: Set the width of my stems, in points. As MRLinePlot>>lineWidth:.
 - `markerEdgeColor`
-- `markerEdgeColor: aColor`: Set the color of the edges of my markers; by default it is the color of my stems. As MRLine>>markerEdgeColor:.
+- `markerEdgeColor: aColor`: Set the color of the edges of my markers; by default it is the color of my stems. As MRLinePlot>>markerEdgeColor:.
 - `markerFaceColor`
 - `markerFaceColor: aColor`: Set the fill color of the markers; `Color transparent` gives hollow markers.
 

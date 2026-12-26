@@ -1,5 +1,5 @@
 "
-I hold the edges of the bins themselves, so that bins can have different widths. `MRHistogram>>binEdges:` creates me with `edges:`, which refuses fewer than two edges or edges that do not increase.
+I hold the edges of the bins themselves, so that bins can have different widths. `MRHistogramPlot>>binEdges:` creates me with `edges:`, which refuses fewer than two edges or edges that do not increase.
 
 See `MRHistogramBinning` for who uses me.
 

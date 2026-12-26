@@ -37,7 +37,7 @@ MRFigure examplePolarBar.
 MRFigure exampleRadarChart
 ```
 
-More figures of the gallery are shown by the examples of `MRHistogram`, `MRScatterPlot`, `MRLine`, `MRBoxPlot`, `MRBarPlot`, `MRStemPlot`, `MRFillBetween`, `MRStackPlot`, `MRStairs`, `MRViolinPlot`, `MRErrorBar`, `MRHexbin`, `MRHeatmap`, `MRColorBar`, `MRDensityPlot`, `MRPolarChart` and `MRKiviat`.
+More figures of the gallery are shown by the examples of `MRHistogramPlot`, `MRScatterPlot`, `MRLinePlot`, `MRBoxPlot`, `MRBarPlot`, `MRStemPlot`, `MRFillBetweenPlot`, `MRStackPlot`, `MRStairsPlot`, `MRViolinPlot`, `MRErrorBarPlot`, `MRHexbinPlot`, `MRHeatmapPlot`, `MRColorBar`, `MRDensityPlot`, `MRPolarChart` and `MRKiviat`.
 
 ## Design Rationale
 
@@ -82,7 +82,7 @@ MRFigure class >> addColorBarsFirstRowTo: aFigure [
 	"Add to the first row of aFigure a hexbin on a log scale and a transparent scatter plot, with their color bars."
 
 	| hexbin scatter |
-	hexbin := aFigure charts first addPlotter: ((MRHexbin points: MRHexbin optionPoints)
+	hexbin := aFigure charts first addPlotter: ((MRHexbinPlot points: MRHexbinPlot optionPoints)
 		           gridSize: 20;
 		           bins: #log;
 		           yourself).
@@ -102,7 +102,7 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 	"Add to the second row of aFigure a hexbin colored in steps and a heatmap under points, with their color bars."
 
 	| hexbin heatmap scatter |
-	hexbin := aFigure charts third addPlotter: ((MRHexbin points: MRHexbin optionPoints)
+	hexbin := aFigure charts third addPlotter: ((MRHexbinPlot points: MRHexbinPlot optionPoints)
 		           gridSize: 20;
 		           bins: 4;
 		           yourself).
@@ -110,7 +110,7 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 		tickCount: 3;
 		tickFormatter: [ :step | 'step ' , step printString ].
 	aFigure charts third title: 'bins: 4, tickFormatter:'.
-	heatmap := aFigure charts fourth addPlotter: ((MRHeatmap matrix: #( #( 1 2 3 ) #( 4 5 6 ) #( 7 8 9 ) ))
+	heatmap := aFigure charts fourth addPlotter: ((MRHeatmapPlot matrix: #( #( 1 2 3 ) #( 4 5 6 ) #( 7 8 9 ) ))
 		            colorMap: (MRInterpolatedPalette name: 'Greys' anchors: (MRSequentialPalette greys: 9) colors);
 		            yourself).
 	scatter := aFigure charts fourth addPlotter: (MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 1 2 3 )).
@@ -157,34 +157,34 @@ MRFigure class >> exampleDensityPlot [
 
 { #category : 'examples' }
 MRFigure class >> exampleErrorBar [
-	"Show the figure of the gallery error bar limits: upper and lower limits on all or some points (see `MRErrorBar`)."
+	"Show the figure of the gallery error bar limits: upper and lower limits on all or some points (see `MRErrorBarPlot`)."
 
 	<example>
-	^ MRErrorBar exampleLimits
+	^ MRErrorBarPlot exampleLimits
 ]
 
 { #category : 'examples' }
 MRFigure class >> exampleFillBetween [
-	"Show the figure of the gallery fill_between demo: the area between a curve and 0, a curve and 1, and two curves (see `MRFillBetween`)."
+	"Show the figure of the gallery fill_between demo: the area between a curve and 0, a curve and 1, and two curves (see `MRFillBetweenPlot`)."
 
 	<example>
-	^ MRFillBetween exampleFillBetweenDemo
+	^ MRFillBetweenPlot exampleFillBetweenDemo
 ]
 
 { #category : 'examples' }
 MRFigure class >> exampleHeatmap [
-	"Show the figure of the gallery annotated heatmap (see `MRHeatmap`)."
+	"Show the figure of the gallery annotated heatmap (see `MRHeatmapPlot`)."
 
 	<example>
-	^ MRHeatmap exampleAnnotated
+	^ MRHeatmapPlot exampleAnnotated
 ]
 
 { #category : 'examples' }
 MRFigure class >> exampleHexbin [
-	"Show the figure of the gallery hexagonal binned plot: 100000 points counted in hexagons (see `MRHexbin`)."
+	"Show the figure of the gallery hexagonal binned plot: 100000 points counted in hexagons (see `MRHexbinPlot`)."
 
 	<example>
-	^ MRHexbin exampleHexbinDemo
+	^ MRHexbinPlot exampleHexbinDemo
 ]
 
 { #category : 'examples' }
@@ -197,34 +197,34 @@ MRFigure class >> exampleHistTypes [
 
 { #category : 'examples' }
 MRFigure class >> exampleInteraction [
-	"Show a figure of one chart whose histogram reacts to the mouse: hover a bar to highlight it, click it to see its bin and count (see `MRHistogram`)."
+	"Show a figure of one chart whose histogram reacts to the mouse: hover a bar to highlight it, click it to see its bin and count (see `MRHistogramPlot`)."
 
 	<example>
-	^ MRHistogram exampleInteraction
+	^ MRHistogramPlot exampleInteraction
 ]
 
 { #category : 'examples' }
 MRFigure class >> exampleMultiHist [
-	"Show a figure of four charts with several datasets per histogram (see `MRHistogram`)."
+	"Show a figure of four charts with several datasets per histogram (see `MRHistogramPlot`)."
 
 	<example>
-	^ MRHistogram exampleMultiHist
+	^ MRHistogramPlot exampleMultiHist
 ]
 
 { #category : 'examples' }
 MRFigure class >> exampleOptions [
-	"Show a figure of two rows of three charts, larger than the default one, each with a histogram option (see `MRHistogram`)."
+	"Show a figure of two rows of three charts, larger than the default one, each with a histogram option (see `MRHistogramPlot`)."
 
 	<example>
-	^ MRHistogram exampleOptions
+	^ MRHistogramPlot exampleOptions
 ]
 
 { #category : 'examples' }
 MRFigure class >> examplePlot [
-	"Show the figure of the plot type page: lines and markers (see `MRLine`)."
+	"Show the figure of the plot type page: lines and markers (see `MRLinePlot`)."
 
 	<example>
-	^ MRLine examplePlotType
+	^ MRLinePlot examplePlotType
 ]
 
 { #category : 'examples' }
@@ -261,10 +261,10 @@ MRFigure class >> exampleStackPlot [
 
 { #category : 'examples' }
 MRFigure class >> exampleStairs [
-	"Show the figure of the gallery stairs demo: step histograms, filled and horizontal steps (see `MRStairs`)."
+	"Show the figure of the gallery stairs demo: step histograms, filled and horizontal steps (see `MRStairsPlot`)."
 
 	<example>
-	^ MRStairs exampleStairsDemo
+	^ MRStairsPlot exampleStairsDemo
 ]
 
 { #category : 'examples' }
@@ -330,28 +330,28 @@ MRFigure class >> instanceColorBars [
 
 { #category : 'instances - histogram' }
 MRFigure class >> instanceHistTypes [
-	"Gallery: Demo of the histogram function's different histtype settings (histogram_histtypes), built from the instances of `MRHistogram`."
+	"Gallery: Demo of the histogram function's different histtype settings (histogram_histtypes), built from the instances of `MRHistogramPlot`."
 
 	<sampleInstance>
 	| figure barstacked |
 	figure := self rows: 2 columns: 2.
 	barstacked := MRChart new.
 	barstacked
-		addPlotter: MRHistogram instanceBarStacked;
-		addPlotter: MRHistogram instanceBarStackedNarrow;
+		addPlotter: MRHistogramPlot instanceBarStacked;
+		addPlotter: MRHistogramPlot instanceBarStackedNarrow;
 		title: 'barstacked'.
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
-			 addPlotter: MRHistogram instanceStepFilled;
+			 addPlotter: MRHistogramPlot instanceStepFilled;
 			 title: 'stepfilled';
 			 yourself);
 		chartAtRow: 1 column: 2 put: (MRChart new
-			 addPlotter: MRHistogram instanceStep;
+			 addPlotter: MRHistogramPlot instanceStep;
 			 title: 'step';
 			 yourself);
 		chartAtRow: 2 column: 1 put: barstacked;
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addPlotter: MRHistogram instanceUnequalBins;
+			 addPlotter: MRHistogramPlot instanceUnequalBins;
 			 title: 'bar, unequal bins';
 			 yourself).
 	^ figure
@@ -386,13 +386,13 @@ MRFigure class >> instancePolarPlotters [
 	figure extent: 800 @ 800.
 	angles := (0 to: 360) collect: [ :each | each degreesToRadians ].
 	(figure chartAtRow: 1 column: 1)
-		addPlotter: (MRLine xValues: angles yValues: (angles collect: [ :each | 1 + (4 * each) cos ]));
-		title: 'MRLine'.
+		addPlotter: (MRLinePlot xValues: angles yValues: (angles collect: [ :each | 1 + (4 * each) cos ]));
+		title: 'MRLinePlot'.
 	MRPolarChart showPointsIn: (figure chartAtRow: 1 column: 2) random: random.
 	MRPolarChart showHistogramIn: (figure chartAtRow: 2 column: 1) random: random.
-	((figure chartAtRow: 2 column: 2) addPlotter: (MRFillBetween xValues: angles y1Values: (angles collect: [ :each | 2 + (3 * each) sin ])))
+	((figure chartAtRow: 2 column: 2) addPlotter: (MRFillBetweenPlot xValues: angles y1Values: (angles collect: [ :each | 2 + (3 * each) sin ])))
 		alpha: 0.5.
-	(figure chartAtRow: 2 column: 2) title: 'MRFillBetween'.
+	(figure chartAtRow: 2 column: 2) title: 'MRFillBetweenPlot'.
 	^ figure
 ]
 

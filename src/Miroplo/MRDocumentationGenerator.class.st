@@ -158,14 +158,14 @@ MRDocumentationGenerator >> initialize [
 	super initialize.
 	describedClasses := {
 		                    MRBarPlot.
-		                    MRHistogram.
-		                    MRLine.
+		                    MRHistogramPlot.
+		                    MRLinePlot.
 		                    MRScatterPlot.
 		                    MRDotIntervalPlot.
 		                    MRDumbbellPlot.
-		                    MRStairs.
+		                    MRStairsPlot.
 		                    MRStemPlot.
-		                    MRFillBetween.
+		                    MRFillBetweenPlot.
 		                    MRChart }
 ]
 

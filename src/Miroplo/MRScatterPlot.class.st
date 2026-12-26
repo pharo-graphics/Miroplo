@@ -13,10 +13,10 @@ MRScatterPlot exampleColoredPoints
 
 ## Design Rationale
 
-- I speak the marker vocabulary of `MRLine`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
+- I speak the marker vocabulary of `MRLinePlot`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
 - Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
 - My results are `offsets` and `patches`.
-- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default), as `MRLine` does: a `MRPointLabel` per point, given to the chart as my `annotations`.
+- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default), as `MRLinePlot` does: a `MRPointLabel` per point, given to the chart as my `annotations`.
 - Alpha applies to the faces and to the edges, and an unfilled marker ('+', 'x', an asterisk) is drawn with the face color.
 - Color values are mapped to colors by a `MRColorScale`: placed between the ends given by `colorValuesFrom:to:` (their smallest and largest by default), clipped, then mapped by the color map, a `MRInterpolatedPalette` (`MRInterpolatedPalette class>>viridis` by default) or a block.
 

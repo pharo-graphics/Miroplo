@@ -1,5 +1,5 @@
 "
-I am a Kiviat chart (also called radar chart): one axis per variable around a center, and a polygon per row of values (`MRKiviatRow`), with a corner on each axis. `axisNames:` names the axes and `addRow:` adds a row. Each axis (`MRKiviatAxis`) can have its own scale.
+I am a Kiviat chart (also called radar chart): one axis per variable around a center, and a polygon per row of values (`MRKiviatRowPlot`), with a corner on each axis. `axisNames:` names the axes and `addRow:` adds a row. Each axis (`MRKiviatAxis`) can have its own scale.
 
 ## Examples
 
@@ -24,7 +24,7 @@ MRKiviat exampleCars
 1. `MRFigure>>rows:columns:chartClass:` creates me; I can also be shown alone.
 2. `axisNames:` creates my axes. `axisNamed:` and `axisAt:` answer one of them, to give it limits, a scale or a formatter.
 3. `addRow:` and `addRows:` answer the rows they create, to give them a label, a color or markers. `legend` shows the labels.
-4. When a row, an axis or a setting changes, I `rebuild`: the limits of the axes are computed, and the rows place their patches on them (`MRKiviatRow>>place`).
+4. When a row, an axis or a setting changes, I `rebuild`: the limits of the axes are computed, and the rows place their patches on them (`MRKiviatRowPlot>>place`).
 
 ## Implementation Notes
 
@@ -218,9 +218,9 @@ MRKiviat >> addKiviatRow: aRow [
 
 { #category : 'plotting' }
 MRKiviat >> addRow: aCollectionOfNumbers [
-	"Draw aCollectionOfNumbers, one per axis, and answer the row, to be configured with label:, color:, fill:, showMarkers:, ... (see `MRKiviatRow`). Without axis names, the axes are numbered."
+	"Draw aCollectionOfNumbers, one per axis, and answer the row, to be configured with label:, color:, fill:, showMarkers:, ... (see `MRKiviatRowPlot`). Without axis names, the axes are numbered."
 
-	^ self addKiviatRow: (MRKiviatRow new
+	^ self addKiviatRow: (MRKiviatRowPlot new
 		   values: aCollectionOfNumbers;
 		   yourself)
 ]

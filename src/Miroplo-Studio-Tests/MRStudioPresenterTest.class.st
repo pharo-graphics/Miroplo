@@ -238,21 +238,21 @@ MRStudioPresenterTest >> testFormHasAnEditorPerParameterOfTheChartThePlotAndEach
 { #category : 'tests - histogram' }
 MRStudioPresenterTest >> testHistogramDescribesItsArrangementAndShape [
 
-	self assertCollection: (MRHistogram parameters collect: [ :each | each name ]) includesAll: #( #arrangement #shape )
+	self assertCollection: (MRHistogramPlot parameters collect: [ :each | each name ]) includesAll: #( #arrangement #shape )
 ]
 
 { #category : 'tests - histogram' }
 MRStudioPresenterTest >> testHistogramIsAPlotterOfTheStudio [
 
-	self assert: (MRStudioPresenter new describedPlotters includes: MRHistogram)
+	self assert: (MRStudioPresenter new describedPlotters includes: MRHistogramPlot)
 ]
 
 { #category : 'tests - histogram' }
 MRStudioPresenterTest >> testHistogramShapeParameterDrawsOutlines [
 
 	| histogram |
-	histogram := MRHistogram new.
-	(MRHistogram parameters detect: [ :each | each name = #shape ]) applyValue: #outlines to: histogram.
+	histogram := MRHistogramPlot new.
+	(MRHistogramPlot parameters detect: [ :each | each name = #shape ]) applyValue: #outlines to: histogram.
 	self assert: histogram shape equals: #outlines
 ]
 
@@ -262,7 +262,7 @@ MRStudioPresenterTest >> testHistogramSpeaksTheVocabularyOfTheBarPlot [
 
 	| barPlot histogram |
 	barPlot := MRBarPlot parameters collect: [ :each | each name ].
-	histogram := MRHistogram parameters collect: [ :each | each name ].
+	histogram := MRHistogramPlot parameters collect: [ :each | each name ].
 	#( #arrangement #orientation #barGap: ) do: [ :each |
 		self assert: (barPlot includes: each).
 		self assert: (histogram includes: each) ]

@@ -72,8 +72,8 @@ MRDocumentationGeneratorTest >> testEveryParameterHasValuesToShow [
 	{
 		MRBarPlot.
 		MRBarSeries.
-		MRHistogram.
-		MRLine.
+		MRHistogramPlot.
+		MRLinePlot.
 		MRChart } do: [ :class | class parameters do: [ :each | self denyEmpty: each shownValues ] ]
 ]
 
@@ -90,7 +90,7 @@ MRDocumentationGeneratorTest >> testPageHasARowPerParameterOfThePlotAndItsParts 
 MRDocumentationGeneratorTest >> testPageLeavesOutTheInternalHelpersOfThePlotters [
 
 	| page |
-	page := self generator pageOf: MRHistogram.
+	page := self generator pageOf: MRHistogramPlot.
 	#( '`dashArrays`' '`dashPatterns`' '`lineStyleNames`' '`lineStyleOf: ' '`pixelsPerPoint`' ) do: [ :each |
 		self deny: (page includesSubstring: each) description: each ]
 ]
@@ -99,7 +99,7 @@ MRDocumentationGeneratorTest >> testPageLeavesOutTheInternalHelpersOfThePlotters
 MRDocumentationGeneratorTest >> testPageLeavesOutThePrivateMethods [
 
 	| page |
-	page := self generator pageOf: MRHistogram.
+	page := self generator pageOf: MRHistogramPlot.
 	self deny: (page includesSubstring: 'private - computing').
 	self deny: (page includesSubstring: '`normalize: aRow total: aNumber`')
 ]
@@ -117,7 +117,7 @@ MRDocumentationGeneratorTest >> testPageListsTheCreationMessages [
 MRDocumentationGeneratorTest >> testPageListsTheMethodsInheritedFromThePlotter [
 
 	| page |
-	page := self generator pageOf: MRHistogram.
+	page := self generator pageOf: MRHistogramPlot.
 	self assert: (page includesSubstring: '## API inherited from MRPlotter').
 	self assert: (page includesSubstring: '- `alpha: ')
 ]
@@ -126,9 +126,9 @@ MRDocumentationGeneratorTest >> testPageListsTheMethodsInheritedFromThePlotter [
 MRDocumentationGeneratorTest >> testPageListsThePublicMethodsByProtocol [
 
 	| page |
-	page := self generator pageOf: MRHistogram.
+	page := self generator pageOf: MRHistogramPlot.
 	self assert: (page includesSubstring: '### options - normalization').
-	self assert: (page includesSubstring: '- `normalizedAsPercents`: ' , (MRHistogram >> #normalizedAsPercents) comment lines first).
+	self assert: (page includesSubstring: '- `normalizedAsPercents`: ' , (MRHistogramPlot >> #normalizedAsPercents) comment lines first).
 	self assert: (page includesSubstring: '- `width: aNumber`')
 ]
 
@@ -164,7 +164,7 @@ MRDocumentationGeneratorTest >> testPageShowsTheCodeOfTheBaseExamples [
 MRDocumentationGeneratorTest >> testPageShowsTheWholeClassComment [
 
 	| page |
-	page := self generator pageOf: MRHistogram.
+	page := self generator pageOf: MRHistogramPlot.
 	self assert: (page includesSubstring: '- Not supported yet: hatches, the data keyword, the `stone` bin strategy.')
 ]
 
@@ -186,13 +186,13 @@ MRDocumentationGeneratorTest >> testPublicMethodsOfTheDocumentedClassesHaveAComm
 { #category : 'tests' }
 MRDocumentationGeneratorTest >> testTheHistogramHasItsPage [
 
-	self assert: (MRDocumentationGenerator new index includesSubstring: '[MRHistogram](MRHistogram.md)')
+	self assert: (MRDocumentationGenerator new index includesSubstring: '[MRHistogramPlot](MRHistogramPlot.md)')
 ]
 
 { #category : 'tests' }
 MRDocumentationGeneratorTest >> testTheLineHasItsPage [
 
-	self assert: (MRDocumentationGenerator new index includesSubstring: '[MRLine](MRLine.md)')
+	self assert: (MRDocumentationGenerator new index includesSubstring: '[MRLinePlot](MRLinePlot.md)')
 ]
 
 { #category : 'tests' }

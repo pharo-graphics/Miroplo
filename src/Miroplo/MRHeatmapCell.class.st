@@ -1,5 +1,5 @@
 "
-I am a cell of a `MRHeatmap`: the rectangle showing the number of a `row` and a `column`, which may be written in me (`TMRLabeled`). See `MRPatch` for the life cycle.
+I am a cell of a `MRHeatmapPlot`: the rectangle showing the number of a `row` and a `column`, which may be written in me (`TMRLabeled`). See `MRPatch` for the life cycle.
 
 ## Examples
 
@@ -9,7 +9,7 @@ MRHeatmapCell instanceOfHarvest
 
 ## Usage
 
-`MRHeatmap>>newCellAtRow:column:formatter:` creates me. Each layout hides my label when it does not fit in me.
+`MRHeatmapPlot>>newCellAtRow:column:formatter:` creates me. Each layout hides my label when it does not fit in me.
 
 ## Implementation Notes
 
@@ -42,7 +42,7 @@ MRHeatmapCell class >> instanceOfHarvest [
 	"Answer the first cell of a heatmap."
 
 	<sampleInstance>
-	^ (MRHeatmap instanceHarvest
+	^ (MRHeatmapPlot instanceHarvest
 		   showAmounts: true;
 		   yourself) patches first
 ]

@@ -1,5 +1,5 @@
 "
-I am a patch of a plotter: an element drawn in a `MRPlotArea` from data coordinates. I know my `plotter`, the index of the `dataset` I show, my `dataBounds` and, once measured, my `pixelBounds`. My subclasses are the bars (`MRRectanglePatch`) and outlines (`MRPolygonPatch`) of a `MRHistogram`, the bars of a `MRBarPlot`, the markers (`MRMarkerPatch`) of a `MRScatterPlot`, the line (`MRPolygonPatch`) and markers of a `MRLine`, the lines and markers of a `MRBoxPlot`, the stems, baseline and markers of a `MRStemPlot`, and the polygons (`MRPolygonPatch`) of a `MRFillBetween`, a `MRStackPlot` or a `MRStairs`, the bodies and lines of a `MRViolinPlot`, the bars, caps and arrows of a `MRErrorBar`, the cells (`MRHeatmapCell`) of a `MRHeatmap`, and the areas and curves (`MRPolygonPatch`) of a `MRDensityPlot`.
+I am a patch of a plotter: an element drawn in a `MRPlotArea` from data coordinates. I know my `plotter`, the index of the `dataset` I show, my `dataBounds` and, once measured, my `pixelBounds`. My subclasses are the bars (`MRRectanglePatch`) and outlines (`MRPolygonPatch`) of a `MRHistogramPlot`, the bars of a `MRBarPlot`, the markers (`MRMarkerPatch`) of a `MRScatterPlot`, the line (`MRPolygonPatch`) and markers of a `MRLinePlot`, the lines and markers of a `MRBoxPlot`, the stems, baseline and markers of a `MRStemPlot`, and the polygons (`MRPolygonPatch`) of a `MRFillBetweenPlot`, a `MRStackPlot` or a `MRStairsPlot`, the bodies and lines of a `MRViolinPlot`, the bars, caps and arrows of a `MRErrorBarPlot`, the cells (`MRHeatmapCell`) of a `MRHeatmapPlot`, and the areas and curves (`MRPolygonPatch`) of a `MRDensityPlot`.
 
 ## Examples
 
@@ -9,7 +9,7 @@ MRPatch exampleBarsAndSteps
 
 ## Usage
 
-1. `MRHistogram>>newBarAt:dataset:amount:bounds:`, `MRHistogram>>newStepFor:top:base:shift:`, `MRBarPlot>>newBarAt:`, `MRScatterPlot>>newPatches`, `MRLine>>newLinePatch`, `MRLine>>newMarkerPatchAt:index:`, `MRBoxPlot>>newPolygon:closed:dataset:`, `MRBoxPlot>>newMarkerAt:properties:dataset:`, `MRStemPlot>>newLineThrough:color:style:`, `MRStemPlot>>newMarkerAt:index:marker:color:`, `MRFillBetween>>newPolygonThrough:`, `MRStackPlot>>newPolygonFor:tops:bottoms:`, `MRStairs>>newPatches`, `MRViolinPlot>>newPatch:through:dataset:style:`, `MRErrorBar>>newBarFrom:to:index:`, `MRErrorBar>>newCap:at:index:`, `MRHeatmap>>newCellAtRow:column:formatter:` and `MRDensityPlot>>newPolygonThrough:closed:dataset:` create patches, style them and add the handlers given to `MRPlotter>>whenPatch:do:`.
+1. `MRHistogramPlot>>newBarAt:dataset:amount:bounds:`, `MRHistogramPlot>>newStepFor:top:base:shift:`, `MRBarPlot>>newBarAt:`, `MRScatterPlot>>newPatches`, `MRLinePlot>>newLinePatch`, `MRLinePlot>>newMarkerPatchAt:index:`, `MRBoxPlot>>newPolygon:closed:dataset:`, `MRBoxPlot>>newMarkerAt:properties:dataset:`, `MRStemPlot>>newLineThrough:color:style:`, `MRStemPlot>>newMarkerAt:index:marker:color:`, `MRFillBetweenPlot>>newPolygonThrough:`, `MRStackPlot>>newPolygonFor:tops:bottoms:`, `MRStairsPlot>>newPatches`, `MRViolinPlot>>newPatch:through:dataset:style:`, `MRErrorBarPlot>>newBarFrom:to:index:`, `MRErrorBarPlot>>newCap:at:index:`, `MRHeatmapPlot>>newCellAtRow:column:formatter:` and `MRDensityPlot>>newPolygonThrough:closed:dataset:` create patches, style them and add the handlers given to `MRPlotter>>whenPatch:do:`.
 2. `MRChart>>rebuild` shows them in its plot area, and `MRChart>>autoScale:` reads their `dataBounds`.
 3. `MRPlotAreaLayout` sends `measureWith:` with the data transform of the chart, then places them at their `pixelBounds`.
 
@@ -32,7 +32,7 @@ Class {
 
 { #category : 'examples' }
 MRPatch class >> exampleBarsAndSteps [
-	"Show the two kinds of patches: bars (MRRectanglePatch) for the bar histogram types, outlines (MRPolygonPatch) for the step ones (see `MRHistogram>>histType:`)."
+	"Show the two kinds of patches: bars (MRRectanglePatch) for the bar histogram types, outlines (MRPolygonPatch) for the step ones (see `MRHistogramPlot>>histType:`)."
 
 	<example>
 	^ MRFigure instanceHistTypes show: 'Bars and steps'

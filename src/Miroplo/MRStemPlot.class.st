@@ -12,7 +12,7 @@ MRStemPlot exampleInteraction
 ## Design Rationale
 
 - My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid.
-- I take the next color of the palette of my chart, as `MRLine`: stems and markers are drawn in it, and the baseline in the fourth color of the palette, unless `color:`, `markerEdgeColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
+- I take the next color of the palette of my chart, as `MRLinePlot`: stems and markers are drawn in it, and the baseline in the fourth color of the palette, unless `color:`, `markerEdgeColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
 - The styles are chosen by messages, not by matplotlib format strings: nothing has to be parsed.
 - `markerFaceColor:` sets the fill of the markers, the only part style the gallery changes; `Color transparent` gives hollow markers.
 
@@ -239,7 +239,7 @@ MRStemPlot class >> stemPlotLocations [
 
 { #category : 'instance creation' }
 MRStemPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
-	"Answer a stem plot of the heads anotherCollectionOfNumbers at the locations aCollectionOfNumbers, of the same size. As MRLine class>>xValues:yValues:."
+	"Answer a stem plot of the heads anotherCollectionOfNumbers at the locations aCollectionOfNumbers, of the same size. As MRLinePlot class>>xValues:yValues:."
 
 	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new
@@ -349,7 +349,7 @@ MRStemPlot >> color [
 
 { #category : 'accessing - style' }
 MRStemPlot >> color: aColor [
-	"Set the color of my stems and, by default, of my markers. Without it, they take the next color of the palette of my chart. As MRLine>>color:."
+	"Set the color of my stems and, by default, of my markers. Without it, they take the next color of the palette of my chart. As MRLinePlot>>color:."
 
 	color := aColor.
 	self refresh
@@ -380,7 +380,7 @@ MRStemPlot >> initialize [
 
 	super initialize.
 	lineStyle := #solid.
-	lineWidth := MRLine defaultLineWidth.
+	lineWidth := MRLinePlot defaultLineWidth.
 	marker := MRMarker circle.
 	baseLineStyle := #solid.
 	bottom := 0.
@@ -423,7 +423,7 @@ MRStemPlot >> lineWidth [
 
 { #category : 'accessing - style' }
 MRStemPlot >> lineWidth: aNumberOfPoints [
-	"Set the width of my stems, in points. As MRLine>>lineWidth:."
+	"Set the width of my stems, in points. As MRLinePlot>>lineWidth:."
 
 	lineWidth := aNumberOfPoints.
 	self refresh
@@ -452,7 +452,7 @@ MRStemPlot >> markerEdgeColor [
 
 { #category : 'accessing - style' }
 MRStemPlot >> markerEdgeColor: aColor [
-	"Set the color of the edges of my markers; by default it is the color of my stems. As MRLine>>markerEdgeColor:."
+	"Set the color of the edges of my markers; by default it is the color of my stems. As MRLinePlot>>markerEdgeColor:."
 
 	markerEdgeColor := aColor.
 	self refresh
@@ -491,7 +491,7 @@ MRStemPlot >> newBaseLine [
 			  (allLocations min @ bottom).
 			  (allLocations max @ bottom) }
 		  color: (self colorOf: (baseColor ifNil: [ self paletteColorAt: 4 ]))
-		  width: MRLine defaultLineWidth
+		  width: MRLinePlot defaultLineWidth
 		  style: baseLineStyle
 ]
 
@@ -521,7 +521,7 @@ MRStemPlot >> newMarkerAt: aPoint index: anIndex marker: aMarker color: aColor [
 		         plotter: self;
 		         index: anIndex;
 		         dataPoint: (self oriented: aPoint);
-		         area: MRLine defaultMarkerSize squared;
+		         area: MRLinePlot defaultMarkerSize squared;
 		         marker: aMarker;
 		         yourself.
 	patch updateShape.
@@ -569,7 +569,7 @@ MRStemPlot >> newSwatch [
 	swatch addChild: (self newSwatchLineFrom: width / 2 @ height to: width / 2 @ (height / 2) border: stemLines first border).
 	head := MRMarkerPatch new
 		        index: 1;
-		        area: MRLine defaultMarkerSize squared;
+		        area: MRLinePlot defaultMarkerSize squared;
 		        marker: marker;
 		        yourself.
 	head updateShape.
@@ -653,7 +653,7 @@ MRStemPlot >> style: aMarkerPatch color: aColor [
 	marker isText ifTrue: [ aMarkerPatch paintText: aColor ].
 	aMarkerPatch border: (marker isText
 		 ifTrue: [ BlBorder empty ]
-		 ifFalse: [ BlBorder paint: aColor width: MRLine defaultMarkerEdgeWidth * self class pixelsPerPoint ])
+		 ifFalse: [ BlBorder paint: aColor width: MRLinePlot defaultMarkerEdgeWidth * self class pixelsPerPoint ])
 ]
 
 { #category : 'accessing - data' }

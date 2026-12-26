@@ -1,5 +1,5 @@
 "
-I am a hexagon of a `MRHexbin`. I know my `center`, my `count` of points and my `amount`, the number my color shows. See `MRPatch` for the life cycle.
+I am a hexagon of a `MRHexbinPlot`. I know my `center`, my `count` of points and my `amount`, the number my color shows. See `MRPatch` for the life cycle.
 
 ## Examples
 
@@ -30,7 +30,7 @@ MRHexagonPatch class >> instanceHexagon [
 	"Answer the hexagon holding two points out of three."
 
 	<sampleInstance>
-	^ (MRHexbin xValues: #( 0 1 1 ) yValues: #( 0 1 1 )) patches detect: [ :each | each count = 2 ]
+	^ (MRHexbinPlot xValues: #( 0 1 1 ) yValues: #( 0 1 1 )) patches detect: [ :each | each count = 2 ]
 ]
 
 { #category : 'accessing' }

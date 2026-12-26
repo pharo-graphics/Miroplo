@@ -1,6 +1,6 @@
 # Histogram normalisation
 
-By default, each bar of an `MRHistogram` shows the **count** of the values in its bin. Normalisation changes the
+By default, each bar of an `MRHistogramPlot` shows the **count** of the values in its bin. Normalisation changes the
 height of the bars: it divides the counts so that they can be read as fractions, percentages or a probability
 density. One message chooses it; the last one sent wins:
 
@@ -14,7 +14,7 @@ density. One message chooses it; the last one sent wins:
 `normalization` answers the current choice: `#counts`, `#probabilities`, `#percents` or `#density`. In the studio, it
 is the single choice *normalization*.
 
-All the scripts below use the 244 total bills of Plotly's tips dataset (`MRHistogramPlotlyExamples tipsBills`).
+All the scripts below use the 244 total bills of Plotly's tips dataset (`MRHistogramPlotPlotlyExamples tipsBills`).
 Evaluate them in a playground; `show:` opens a figure in a window, `openInSpace` a chart alone.
 
 ## The four normalisations on the same data
@@ -30,13 +30,13 @@ The bills are cut into 10 bins of 4.77, from 3.07. The tallest bin holds 68 bill
 
 ```smalltalk
 | bills figure |
-bills := MRHistogramPlotlyExamples tipsBills.
+bills := MRHistogramPlotPlotlyExamples tipsBills.
 figure := MRFigure rows: 2 columns: 2.
 figure extent: 1000 @ 700.
 { #normalizedAsCounts. #normalizedAsProbabilities. #normalizedAsPercents. #normalizedAsDensity }
 	doWithIndex: [ :selector :index |
 		| histogram |
-		histogram := MRHistogram xValues: bills.
+		histogram := MRHistogramPlot xValues: bills.
 		histogram perform: selector.
 		figure
 			chartAtRow: index - 1 // 2 + 1
@@ -64,11 +64,11 @@ density removes it, since it gives the fraction of the values **per unit of x**.
 
 ```smalltalk
 | probabilities density |
-probabilities := (MRHistogram xValues: MRHistogramPlotlyExamples tipsBills)
+probabilities := (MRHistogramPlot xValues: MRHistogramPlotPlotlyExamples tipsBills)
 	binEdges: #( 0 10 15 20 30 55 );
 	normalizedAsProbabilities;
 	yourself.
-density := (MRHistogram xValues: MRHistogramPlotlyExamples tipsBills)
+density := (MRHistogramPlot xValues: MRHistogramPlotPlotlyExamples tipsBills)
 	binEdges: #( 0 10 15 20 30 55 );
 	normalizedAsDensity;
 	yourself.
@@ -104,13 +104,13 @@ shows its share of all the values.
 
 ```smalltalk
 | bills grouped stacked |
-bills := { MRHistogramPlotlyExamples tipsBillsOfWomen. MRHistogramPlotlyExamples tipsBillsOfMen }.
-grouped := (MRHistogram xValues: bills)
+bills := { MRHistogramPlotPlotlyExamples tipsBillsOfWomen. MRHistogramPlotPlotlyExamples tipsBillsOfMen }.
+grouped := (MRHistogramPlot xValues: bills)
 	label: #( 'Female' 'Male' );
 	normalizedAsPercents;
 	width: 0.8;
 	yourself.
-stacked := (MRHistogram xValues: bills)
+stacked := (MRHistogramPlot xValues: bills)
 	label: #( 'Female' 'Male' );
 	beStacked;
 	normalizedAsPercents;
@@ -130,7 +130,7 @@ for counts, 1 for probabilities, 100 for percents. For density, the bins are fir
 the last bar is 1 as well.
 
 ```smalltalk
-((MRHistogram xValues: MRHistogramPlotlyExamples tipsBills)
+((MRHistogramPlot xValues: MRHistogramPlotPlotlyExamples tipsBills)
 	normalizedAsProbabilities;
 	cumulative: true;
 	yourself) counts last  "1"
@@ -151,5 +151,5 @@ When the histogram has weights (`weights:`), a bin counts the sum of the weights
 - **Density** for bins of different widths, and to compare the histogram with a density curve or a theoretical law.
   Its values depend on the unit of x: with the bills in cents, they would be a hundred times smaller.
 
-The Plotly examples `MRHistogramPlotlyExamples exampleProbability`, `exampleNormalization` (density) and
+The Plotly examples `MRHistogramPlotPlotlyExamples exampleProbability`, `exampleNormalization` (density) and
 `exampleStyled` (percents) show them in Plotly's gallery.

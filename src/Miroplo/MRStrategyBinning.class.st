@@ -1,5 +1,5 @@
 "
-I let a rule compute the bin width from the values, as numpy.histogram_bin_edges with a strategy name: #auto, #fd (Freedman-Diaconis), #doane, #scott, #rice, #sturges and #sqrt (`strategies`). The number of bins follows from that width, and the bins are then equal. `MRHistogram>>binStrategy:` creates me with `strategy:`, which refuses an unknown name.
+I let a rule compute the bin width from the values, as numpy.histogram_bin_edges with a strategy name: #auto, #fd (Freedman-Diaconis), #doane, #scott, #rice, #sturges and #sqrt (`strategies`). The number of bins follows from that width, and the bins are then equal. `MRHistogramPlot>>binStrategy:` creates me with `strategy:`, which refuses an unknown name.
 
 See `MRHistogramBinning` for who uses me.
 

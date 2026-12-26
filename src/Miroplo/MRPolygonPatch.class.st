@@ -1,5 +1,5 @@
 "
-I am a polyline through my `dataVertices` when open, a filled polygon when closed: the outline of a step histogram (`MRHistogram>>histType:` #step or #stepfilled), the line of a `MRLine`, a box, whisker, cap, median or mean line of a `MRBoxPlot`, a stem or the baseline of a `MRStemPlot`, a region of a `MRFillBetween`, a layer of a `MRStackPlot`, the outline of a `MRStairs`, a body or line of a `MRViolinPlot`, an error bar of a `MRErrorBar`, or the polygon of a `MRKiviatRow`. See `MRPatch` for the life cycle.
+I am a polyline through my `dataVertices` when open, a filled polygon when closed: the outline of a step histogram (`MRHistogramPlot>>histType:` #step or #stepfilled), the line of a `MRLinePlot`, a box, whisker, cap, median or mean line of a `MRBoxPlot`, a stem or the baseline of a `MRStemPlot`, a region of a `MRFillBetweenPlot`, a layer of a `MRStackPlot`, the outline of a `MRStairsPlot`, a body or line of a `MRViolinPlot`, an error bar of a `MRErrorBarPlot`, or the polygon of a `MRKiviatRowPlot`. See `MRPatch` for the life cycle.
 
 ## Examples
 
@@ -29,7 +29,7 @@ MRPolygonPatch class >> instanceStep [
 	"Answer the outline of a step histogram."
 
 	<sampleInstance>
-	^ (MRHistogram new
+	^ (MRHistogramPlot new
 		   xValues: #( 1 2 2 3 );
 		   binNumber: 3;
 		   displayedAsOutlines;

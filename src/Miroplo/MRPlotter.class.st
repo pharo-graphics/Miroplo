@@ -1,5 +1,5 @@
 "
-I am a plotter of a `MRChart`: something drawn from data, such as a histogram (`MRHistogram`), a scatter plot (`MRScatterPlot`), a line plot (`MRLine`), a box plot (`MRBoxPlot`), a bar plot (`MRBarPlot`), a stem plot (`MRStemPlot`), the area between two curves (`MRFillBetween`), a stack plot (`MRStackPlot`), a step curve (`MRStairs`), a violin plot (`MRViolinPlot`), points with error bars (`MRErrorBar`, a `MRLine`), a hexbin (`MRHexbin`), a heatmap (`MRHeatmap`), a density plot (`MRDensityPlot`) or a row of a Kiviat chart (`MRKiviatRow`). I compute what my data show and build patches (`MRPatch`) that my chart places in its plot area; `whenPatch:do:` adds an interaction handler to all my patches.
+I am a plotter of a `MRChart`: something drawn from data, such as a histogram (`MRHistogramPlot`), a scatter plot (`MRScatterPlot`), a line plot (`MRLinePlot`), a box plot (`MRBoxPlot`), a bar plot (`MRBarPlot`), a stem plot (`MRStemPlot`), the area between two curves (`MRFillBetweenPlot`), a stack plot (`MRStackPlot`), a step curve (`MRStairsPlot`), a violin plot (`MRViolinPlot`), points with error bars (`MRErrorBarPlot`, a `MRLinePlot`), a hexbin (`MRHexbinPlot`), a heatmap (`MRHeatmapPlot`), a density plot (`MRDensityPlot`) or a row of a Kiviat chart (`MRKiviatRowPlot`). I compute what my data show and build patches (`MRPatch`) that my chart places in its plot area; `whenPatch:do:` adds an interaction handler to all my patches.
 
 ## Examples
 
@@ -19,7 +19,7 @@ MRChart examplePlottersInOneChart
 
 ## Usage
 
-1. My class creates me (`MRHistogram class>>xValues:`, `MRScatterPlot class>>xValues:yValues:`, `MRLine class>>xValues:yValues:`, `MRStackPlot class>>xValues:layers:`, `MRHexbin class>>xValues:yValues:`…), or a plotting method does (`MRChart>>barXValues:heightValues:`, `MRChart>>barhYValues:widthValues:`, `MRKiviat>>addRow:`), and `MRChart>>addPlotter:` gives me my chart and my colors of the palette (`defaultColors:`).
+1. My class creates me (`MRHistogramPlot class>>xValues:`, `MRScatterPlot class>>xValues:yValues:`, `MRLinePlot class>>xValues:yValues:`, `MRStackPlot class>>xValues:layers:`, `MRHexbinPlot class>>xValues:yValues:`…), or a plotting method does (`MRChart>>barXValues:heightValues:`, `MRChart>>barhYValues:widthValues:`, `MRKiviat>>addRow:`), and `MRChart>>addPlotter:` gives me my chart and my colors of the palette (`defaultColors:`).
 2. Each setter calls `refresh`, which tells the chart (`MRChart>>plotterChanged:`); it rebuilds its limits, patches, legend and ticks.
 
 - I am mutable: keep me, not my patches, which are replaced at each change.

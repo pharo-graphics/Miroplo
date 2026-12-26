@@ -166,7 +166,7 @@ MRChartConfigurationTest >> testCodeEndsWithTheChangesOfEachLevel [
 MRChartConfigurationTest >> testCodeKeepsTheCommentsOfTheBaseExampleOnTheirOwnLines [
 
 	| lines |
-	lines := (MRChartConfiguration on: MRHistogramPlotlyExamples class >> #basePlotlyStyled) code lines collect: [ :each |
+	lines := (MRChartConfiguration on: MRHistogramPlotPlotlyExamples class >> #basePlotlyStyled) code lines collect: [ :each |
 		         each trimBoth ].
 	self assert: (lines includes: '"histnorm=''percent'': each dataset sums to 100."').
 	self assert: (lines includes: 'normalizedAsPercents;')
@@ -238,9 +238,9 @@ MRChartConfigurationTest >> testEveryBaseExampleRuns [
 MRChartConfigurationTest >> testHistogramCodeDrawsTheChosenArrangementAndShape [
 
 	| configuration plot |
-	configuration := MRChartConfiguration on: MRHistogram class >> #baseShiftedDistributions.
-	configuration at: #plot set: (self parameterNamed: #shape of: MRHistogram) to: #outlines.
-	configuration at: #plot set: (self parameterNamed: #arrangement of: MRHistogram) to: #stacked.
+	configuration := MRChartConfiguration on: MRHistogramPlot class >> #baseShiftedDistributions.
+	configuration at: #plot set: (self parameterNamed: #shape of: MRHistogramPlot) to: #outlines.
+	configuration at: #plot set: (self parameterNamed: #arrangement of: MRHistogramPlot) to: #stacked.
 	plot := (self class compiler evaluate: configuration code) plotters first.
 	self assert: plot shape equals: #outlines.
 	self assert: plot arrangement equals: #stacked

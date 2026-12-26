@@ -1,5 +1,5 @@
 "
-I test `MRNoWeights` and `MRGivenWeights`, the weights of a `MRHistogram`: the weight of each value, the weights of one dataset among several, and all of them in one. How the histogram counts with them is tested in `MRHistogramTest` and `MRHistogramBinningTest`.
+I test `MRNoWeights` and `MRGivenWeights`, the weights of a `MRHistogramPlot`: the weight of each value, the weights of one dataset among several, and all of them in one. How the histogram counts with them is tested in `MRHistogramTest` and `MRHistogramBinningTest`.
 "
 Class {
 	#name : 'MRWeightsTest',

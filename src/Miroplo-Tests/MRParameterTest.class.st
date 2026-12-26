@@ -71,7 +71,7 @@ MRParameterTest >> testChartDescribesItsZeroLine [
 	| parameter chart |
 	parameter := MRChart parameters detect: [ :each | each name = #yZeroLineShown ].
 	chart := MRChart new.
-	chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( -1 1 )).
+	chart addPlotter: (MRLinePlot xValues: #( 1 2 ) yValues: #( -1 1 )).
 	parameter applyValue: true to: chart.
 	self assert: chart plotArea zeroLines size equals: 1
 ]
@@ -118,8 +118,8 @@ MRParameterTest >> testCodeOfAnOptionIsItsMessage [
 { #category : 'tests' }
 MRParameterTest >> testDefaultBaseExampleIsOneOfTheClassItself [
 
-	self assert: MRLine defaultBaseExample selector equals: #baseSine.
-	self assert: MRLine defaultBaseExample methodClass equals: MRLine class
+	self assert: MRLinePlot defaultBaseExample selector equals: #baseSine.
+	self assert: MRLinePlot defaultBaseExample methodClass equals: MRLinePlot class
 ]
 
 { #category : 'tests' }
@@ -134,14 +134,14 @@ MRParameterTest >> testDefaultValue [
 { #category : 'tests' }
 MRParameterTest >> testFileNameOfANamedMarkerIsItsName [
 
-	self assert: ((self parameterNamed: #marker of: MRLine) fileNameOf: MRMarker triangleUp) equals: 'triangleUp'
+	self assert: ((self parameterNamed: #marker of: MRLinePlot) fileNameOf: MRMarker triangleUp) equals: 'triangleUp'
 ]
 
 { #category : 'tests' }
 MRParameterTest >> testFileNameOfAValueWithoutLettersNamesItsCharacters [
 
 	| parameter |
-	parameter := self parameterNamed: #marker of: MRLine.
+	parameter := self parameterNamed: #marker of: MRLinePlot.
 	self assert: (parameter fileNameOf: '^') equals: 'char94'.
 	self assert: (parameter fileNameOf: 'o') equals: 'o'
 ]
@@ -182,7 +182,7 @@ MRParameterTest >> testLegendLocationParameterMovesTheLegend [
 MRParameterTest >> testLineDescribesItsStyleAndMarkers [
 
 	self
-		assertCollection: (MRLine parameters collect: [ :each | each name ])
+		assertCollection: (MRLinePlot parameters collect: [ :each | each name ])
 		includesAll: #( #lineStyle #lineWidth: #color: #marker #markerSize: #markerFaceColor: #markerEdgeWidth: #alpha: )
 ]
 
@@ -190,7 +190,7 @@ MRParameterTest >> testLineDescribesItsStyleAndMarkers [
 MRParameterTest >> testLineHasBaseExamples [
 
 	self
-		assertCollection: (MRLine baseExamples collect: [ :each | each selector ])
+		assertCollection: (MRLinePlot baseExamples collect: [ :each | each selector ])
 		includesAll: #( #baseSine #baseSineWithMarkers #baseThreeCurves )
 ]
 
@@ -198,8 +198,8 @@ MRParameterTest >> testLineHasBaseExamples [
 MRParameterTest >> testMarkerParameterGivesTheMarker [
 
 	| line |
-	line := MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ).
-	(self parameterNamed: #marker of: MRLine) applyValue: MRMarker square to: line.
+	line := MRLinePlot xValues: #( 1 2 3 ) yValues: #( 4 5 6 ).
+	(self parameterNamed: #marker of: MRLinePlot) applyValue: MRMarker square to: line.
 	line compute.
 	self assert: line markerPatches first marker identicalTo: MRMarker square
 ]
@@ -208,10 +208,10 @@ MRParameterTest >> testMarkerParameterGivesTheMarker [
 MRParameterTest >> testMarkerParameterNoneHidesTheMarkers [
 
 	| line |
-	line := (MRLine xValues: #( 1 2 3 ) yValues: #( 4 5 6 ))
+	line := (MRLinePlot xValues: #( 1 2 3 ) yValues: #( 4 5 6 ))
 		        marker: MRMarker circle;
 		        yourself.
-	(self parameterNamed: #marker of: MRLine) applyValue: #none to: line.
+	(self parameterNamed: #marker of: MRLinePlot) applyValue: #none to: line.
 	line compute.
 	self assertEmpty: line markerPatches
 ]

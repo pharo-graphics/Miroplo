@@ -15,7 +15,7 @@ MRPointLabel instanceBelowRight
 
 ## Usage
 
-1. `MRLine>>annotations` and `MRScatterPlot>>annotations` create me through `MRPlotter>>labelsAt:texts:position:`, one per text given with `texts:`, at the position given with `textPosition:`.
+1. `MRLinePlot>>annotations` and `MRScatterPlot>>annotations` create me through `MRPlotter>>labelsAt:texts:position:`, one per text given with `texts:`, at the position given with `textPosition:`.
 2. `MRChart>>rebuild` gives me to its `MRPlotArea` (`annotations:`), which shows me above the patches; `MRPlotAreaLayout` measures me from my text and places me with `placeIn:`. The chart replaces me at each rebuild.
 "
 Class {

@@ -13,7 +13,7 @@ MRStackPlot exampleInteraction
 
 ## Design Rationale
 
-- A layer is the area between two curves, so its polygon has the vertices of a `MRFillBetween` filling everywhere: its start on the bottom curve, along the top curve, its end, and back along the bottom curve.
+- A layer is the area between two curves, so its polygon has the vertices of a `MRFillBetweenPlot` filling everywhere: its start on the bottom curve, along the top curve, its end, and back along the bottom curve.
 - The baselines: #zero stacks on 0; #sym centers the stack on 0; #wiggle minimizes the sum of the squared slopes of the layers, which gives streamgraphs; #weightedWiggle does the same, weighting each slope by the size of its layer.
 - Each layer takes the next color of the palette of my chart; `colors:` gives one color per layer, repeated when there are fewer colors than layers. Layers have no outline unless `edgeColor:` is given, and `alpha:` makes them transparent.
 - `label:` takes one label per layer (nil for none); a single string labels the first layer only.

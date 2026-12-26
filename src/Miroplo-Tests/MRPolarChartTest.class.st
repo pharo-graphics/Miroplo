@@ -166,7 +166,7 @@ MRPolarChartTest >> testHistogramsAreRoses [
 
 	| chart histogram |
 	chart := self newChart.
-	histogram := (chart addPlotter: (MRHistogram xValues: #( 1 1 2 )))
+	histogram := (chart addPlotter: (MRHistogramPlot xValues: #( 1 1 2 )))
 		             binEdges: #( 0 1.5 3 );
 		             yourself.
 	self assert: (histogram patches allSatisfy: [ :each | each geometry isKindOf: BlAnnulusSectorGeometry ])
@@ -228,7 +228,7 @@ MRPolarChartTest >> testNegativeRadiiMoveTheCenter [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( -5 10 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( -5 10 )).
 	self assert: chart yLimits first equals: -5
 ]
 
@@ -266,7 +266,7 @@ MRPolarChartTest >> testRadiiStartAtZero [
 
 	| chart |
 	chart := self newChart.
-	chart addPlotter: (MRLine xValues: #( 0 1 ) yValues: #( 5 10 )).
+	chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 5 10 )).
 	self assert: chart yLimits first equals: 0
 ]
 

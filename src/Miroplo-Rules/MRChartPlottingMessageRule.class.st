@@ -1,5 +1,5 @@
 "
-I am a Renraku rule reporting the sends of the plotting messages of `MRChart` (`plotX:y:`, `hist:`, `barXValues:heightValues:`…, listed by `MRChartPlottingMessageRule class>>plottingSelectors`). They duplicate the creation of the plotters and will be removed: a plotter is created by its own class (`MRLine xValues: … yValues: …`), usually in an `instance…` method of that class, and added to a chart with `MRChart>>addPlotter:`, as in `MRBarPlot class>>exampleBarColors`.
+I am a Renraku rule reporting the sends of the plotting messages of `MRChart` (`plotX:y:`, `hist:`, `barXValues:heightValues:`…, listed by `MRChartPlottingMessageRule class>>plottingSelectors`). They duplicate the creation of the plotters and will be removed: a plotter is created by its own class (`MRLinePlot xValues: … yValues: …`), usually in an `instance…` method of that class, and added to a chart with `MRChart>>addPlotter:`, as in `MRBarPlot class>>exampleBarColors`.
 
 ## Examples
 
@@ -118,5 +118,5 @@ MRChartPlottingMessageRule >> isSentToAPlotterClass: aMessageNode in: aMethod [
 { #category : 'accessing' }
 MRChartPlottingMessageRule >> rationale [
 
-	^ 'The plotting messages of MRChart (plotX:y:, hist:, barXValues:heightValues:...) duplicate the creation of the plotters and will be removed. Create the plotter with its class (MRLine x:y:, MRBarPlot barXValues:heightValues:...), usually through an instance method of the plotter class, and add it to the chart with addPlotter:.'
+	^ 'The plotting messages of MRChart (plotX:y:, hist:, barXValues:heightValues:...) duplicate the creation of the plotters and will be removed. Create the plotter with its class (MRLinePlot x:y:, MRBarPlot barXValues:heightValues:...), usually through an instance method of the plotter class, and add it to the chart with addPlotter:.'
 ]

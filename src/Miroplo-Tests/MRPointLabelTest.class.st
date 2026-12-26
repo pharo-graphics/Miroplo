@@ -1,5 +1,5 @@
 "
-I test `MRPointLabel`: where it is placed around its point for each text position. The labels of `MRLine` and `MRScatterPlot` are tested with them.
+I test `MRPointLabel`: where it is placed around its point for each text position. The labels of `MRLinePlot` and `MRScatterPlot` are tested with them.
 "
 Class {
 	#name : 'MRPointLabelTest',

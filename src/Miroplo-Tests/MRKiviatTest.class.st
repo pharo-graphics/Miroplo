@@ -296,7 +296,7 @@ MRKiviatTest >> testLimitsAreGivenToAllAxes [
 MRKiviatTest >> testLiveElementOfARowAloneIsAKiviat [
 
 	| row |
-	row := MRKiviatRow new
+	row := MRKiviatRowPlot new
 		       values: #( 1 2 3 );
 		       yourself.
 	self assert: row liveElement charts first class equals: MRKiviat.

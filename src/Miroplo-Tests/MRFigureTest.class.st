@@ -32,7 +32,7 @@ MRFigureTest >> testChartWithAnEqualPaletteIsNotRecomputed [
 	| figure chart patch |
 	chart := MRChart new.
 	chart palette: MRQualitativePalette set1.
-	patch := (chart addPlotter: MRLine instanceSine) patches first.
+	patch := (chart addPlotter: MRLinePlot instanceSine) patches first.
 	figure := MRFigure new.
 	figure uniquePalette: MRQualitativePalette set1.
 	figure chartAtRow: 1 column: 1 put: chart.

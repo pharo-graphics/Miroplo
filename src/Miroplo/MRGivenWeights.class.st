@@ -1,5 +1,5 @@
 "
-I hold the weights given to `MRHistogram>>weights:`, one collection of numbers per dataset, as the histogram cuts them (`MRHistogram>>datasetsOf:`, the same rule as for its values). `weightAt:` counts across my datasets put one after the other, so the weights of one dataset (`ofDataset:`) and of all of them (`concatenated`) are instances of mine with one dataset.
+I hold the weights given to `MRHistogramPlot>>weights:`, one collection of numbers per dataset, as the histogram cuts them (`MRHistogramPlot>>datasetsOf:`, the same rule as for its values). `weightAt:` counts across my datasets put one after the other, so the weights of one dataset (`ofDataset:`) and of all of them (`concatenated`) are instances of mine with one dataset.
 
 See `MRWeights` for who creates and uses me.
 

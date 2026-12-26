@@ -1,5 +1,5 @@
 "
-I am a chart in polar coordinates: the x of the data is an angle in radians, its y a radius. My plot area is a disk, with the angles labeled in degrees around it and the radii on its circles. Every plotter of a `MRChart` can be added to me: the bars of `barXValues:heightValues:` and of a `MRHistogram` become sectors, the lines, points and filled areas follow the angles.
+I am a chart in polar coordinates: the x of the data is an angle in radians, its y a radius. My plot area is a disk, with the angles labeled in degrees around it and the radii on its circles. Every plotter of a `MRChart` can be added to me: the bars of `barXValues:heightValues:` and of a `MRHistogramPlot` become sectors, the lines, points and filled areas follow the angles.
 
 ## Examples
 
@@ -100,10 +100,10 @@ MRPolarChart class >> instanceWindRose [
 { #category : 'private - demo' }
 MRPolarChart class >> showHistogramIn: aPolarChart random: aRandom [
 
-	(aPolarChart addPlotter: (MRHistogram xValues: ((1 to: 300) collect: [ :each | Float pi + aRandom nextNormal ])))
+	(aPolarChart addPlotter: (MRHistogramPlot xValues: ((1 to: 300) collect: [ :each | Float pi + aRandom nextNormal ])))
 		binEdges: ((0 to: 16) collect: [ :each | each * Float pi / 8 ]);
 		edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1).
-	aPolarChart title: 'MRHistogram'
+	aPolarChart title: 'MRHistogramPlot'
 ]
 
 { #category : 'private - demo' }

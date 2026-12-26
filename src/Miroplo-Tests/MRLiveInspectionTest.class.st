@@ -20,7 +20,7 @@ MRLiveInspectionTest >> figureWithALine [
 	| figure chart |
 	figure := MRFigure new.
 	chart := MRChart new.
-	chart addPlotter: MRLine instanceSine.
+	chart addPlotter: MRLinePlot instanceSine.
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure
 ]
@@ -85,7 +85,7 @@ MRLiveInspectionTest >> testLiveElementOfAFigureIsTheFigure [
 MRLiveInspectionTest >> testLiveElementOfAFreePlotterIsANewFigureShowingIt [
 
 	| line figure |
-	line := MRLine instanceSine.
+	line := MRLinePlot instanceSine.
 	figure := line liveElement.
 	self assert: (figure isKindOf: MRFigure).
 	self assert: figure charts first plotters asArray equals: { line }
@@ -131,9 +131,9 @@ MRLiveInspectionTest >> testLiveIsTheFirstPaneOfEveryVisualClass [
 		MRLegend.
 		MRText.
 		MRPieText.
-		MRHistogram.
+		MRHistogramPlot.
 		MRScatterPlot.
-		MRLine.
+		MRLinePlot.
 		MRBoxPlot.
 		MRMarker } do: [ :each |
 			| orders live |
@@ -183,7 +183,7 @@ MRLiveInspectionTest >> testLivePaneOpensInAToploInspector [
 	application := SpApplication new
 		               useBackend: #Toplo;
 		               yourself.
-	window := (StInspectorPresenter newApplication: application model: MRLine instanceSine) open.
+	window := (StInspectorPresenter newApplication: application model: MRLinePlot instanceSine) open.
 	[ self assert: window isOpen ] ensure: [ window close ]
 ]
 

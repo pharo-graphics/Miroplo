@@ -1,6 +1,6 @@
 # Histogram weights
 
-By default each value of a `MRHistogram` adds 1 to the bar of its bin. With `weights:`, each value adds its own weight instead, so a bar is the sum of the weights of the values in its bin.
+By default each value of a `MRHistogramPlot` adds 1 to the bar of its bin. With `weights:`, each value adds its own weight instead, so a bar is the sum of the weights of the values in its bin.
 
 Weights are shaped like the values: one number per value for a single dataset, or one collection of numbers per dataset.
 
@@ -9,10 +9,10 @@ Weights are shaped like the values: one number per value for a single dataset, o
 The histogram cuts both its values (`xValues:`) and its weights (`weights:`) into datasets with the same rule:
 
 ```smalltalk
-MRHistogram >> isFlat: aCollection
+MRHistogramPlot >> isFlat: aCollection
 	^ aCollection isEmpty or: [ aCollection first isNumber ]
 
-MRHistogram >> datasetsOf: aCollection
+MRHistogramPlot >> datasetsOf: aCollection
 	(self isFlat: aCollection) ifTrue: [ ^ { aCollection asArray } ].
 	^ aCollection asArray collect: [ :each | each asArray ]
 ```
@@ -22,7 +22,7 @@ MRHistogram >> datasetsOf: aCollection
 ## Example 1: one dataset
 
 ```smalltalk
-histogram := MRHistogram new.
+histogram := MRHistogramPlot new.
 histogram xValues: #( 1 3 ).
 histogram weights: #( 2 0.5 ).
 histogram binEdges: #( 0 2 4 ).
@@ -55,7 +55,7 @@ The counts are `#( 2 0.5 )`.
 ## Example 2: two datasets
 
 ```smalltalk
-histogram := MRHistogram new.
+histogram := MRHistogramPlot new.
 histogram xValues: #( #( 1 3 ) #( 1 ) ).
 histogram weights: #( #( 2 0.5 ) #( 4 ) ).
 histogram binEdges: #( 0 2 4 ).
@@ -88,7 +88,7 @@ When it computes, the histogram:
 Since the values and the weights are cut the same way, the histogram can compare them. Flat weights for two datasets:
 
 ```smalltalk
-MRHistogram new
+MRHistogramPlot new
 	xValues: #( #( 1 3 ) #( 1 ) );
 	weights: #( 2 0.5 ).
 ```

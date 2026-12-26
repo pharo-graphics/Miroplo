@@ -1,5 +1,5 @@
 "
-I am a plot area with its ticks, title, axis titles and legend. I hold plotters (`MRPlotter`), such as a `MRHistogram`, a `MRScatterPlot`, a `MRLine`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBar`, a `MRStairs`, a `MRFillBetween`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbin` or a `MRHeatmap` added by `addPlotter:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
+I am a plot area with its ticks, title, axis titles and legend. I hold plotters (`MRPlotter`), such as a `MRHistogramPlot`, a `MRScatterPlot`, a `MRLinePlot`, a `MRBoxPlot`, a `MRStemPlot`, a `MRDensityPlot`, a `MRErrorBarPlot`, a `MRStairsPlot`, a `MRFillBetweenPlot`, a `MRStackPlot`, a `MRViolinPlot`, a `MRHexbinPlot` or a `MRHeatmapPlot` added by `addPlotter:`, or a `MRBarPlot` added by `barXValues:heightValues:` or `barhYValues:widthValues:`, compute the limits and scales of the data from them, and show their patches in my `MRPlotArea` through a `MRDataTransform`.
 
 ## Examples
 
@@ -21,12 +21,12 @@ MRChart instanceLinePlotType
 - My title is a `MRText`, so a line break gives a title on several lines. The axis titles set by `xLabel:` and `yLabel:` are `MRText`s too; the y one is turned a quarter left. `xTickLabelAngle:` turns the x tick labels so that long ones do not overlap. `legendLocation:` puts my legend in another corner of my plot area. `tickLabelFontSize:` and `tickLabelColor:` style the labels of all my ticks.
 - The transform, the ticks, the grid lines and the place of the legend are created or chosen by methods of their own (`newTransform`, `newTickOn:location:text:`, `newGridLineFor:`, `showLegend:`), which `MRPolarChart` redefines, as well as the default settings (`initializeSettings`).
 - I have one slot per setting, hence many slots.
-- I hold both `MRHistogram` and `MRStairs`. The two can look the same on screen; the difference is what you give them.
-  - `MRHistogram` computes the counts from raw data. You give it observations, such as 1,000 measurements. It sorts them into bins (`binNumber:`, `binEdges:` or `binStrategy:`) and computes the height of each bin. It can normalize the heights, stack them, or make them cumulative. It also handles several datasets at once: grouped, stacked or overlaid, drawn as bars, areas or outlines.
-  - `MRStairs` draws values you already have. You give it the heights and, optionally, the edges between them (one more edge than values). It draws one horizontal step per value, joined by vertical risers, as an open outline or filled with `fill: true`. It computes nothing.
+- I hold both `MRHistogramPlot` and `MRStairsPlot`. The two can look the same on screen; the difference is what you give them.
+  - `MRHistogramPlot` computes the counts from raw data. You give it observations, such as 1,000 measurements. It sorts them into bins (`binNumber:`, `binEdges:` or `binStrategy:`) and computes the height of each bin. It can normalize the heights, stack them, or make them cumulative. It also handles several datasets at once: grouped, stacked or overlaid, drawn as bars, areas or outlines.
+  - `MRStairsPlot` draws values you already have. You give it the heights and, optionally, the edges between them (one more edge than values). It draws one horizontal step per value, joined by vertical risers, as an open outline or filled with `fill: true`. It computes nothing.
   - Stairs are also useful for things that aren't counts, for any value that holds over an interval: a price per period, a rate per time slot. `baseline:` controls where the outline starts and ends: 0 by default, one value per step for a varying bottom, or nil for no end risers. `beHorizontal` puts the steps along y.
 
-| | `MRHistogram` | `MRStairs` |
+| | `MRHistogramPlot` | `MRStairsPlot` |
 | --- | --- | --- |
 | Input | raw observations | values per interval (and edges) |
 | Computes | bins, counts, normalization, stacking, cumulative sums | nothing |
@@ -37,7 +37,7 @@ MRChart instanceLinePlotType
 ## Usage
 
 1. `MRFigure>>rows:columns:chartClass:` creates me, or I am built apart and placed with `MRFigure>>chartAtRow:column:put:`; I can also be shown alone.
-2. `addPlotter:` adds a plotter created by its class (`MRHistogram class>>xValues:`, `MRScatterPlot class>>xValues:yValues:`, `MRLine class>>xValues:yValues:`, `MRFillBetween class>>xValues:y1Values:y2Values:`, `MRHeatmap class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
+2. `addPlotter:` adds a plotter created by its class (`MRHistogramPlot class>>xValues:`, `MRScatterPlot class>>xValues:yValues:`, `MRLinePlot class>>xValues:yValues:`, `MRFillBetweenPlot class>>xValues:y1Values:y2Values:`, `MRHeatmapPlot class>>matrix:`…), gives it the next colors of my palette (`nextColors:`) and answers it; several plotters of different kinds can share me (`MRChart class>>instancePlottersInOneChart`). `barXValues:heightValues:` and `barhYValues:widthValues:` create a bar plot and add it the same way. `palette:` changes the palette and recolors the plotters already added.
 3. When a plotter changes, it sends me `plotterChanged:` and I `rebuild`: scales, limits (`autoScale:`), patches, legend, ticks (`MRTick`), color bars (`MRColorBar`, added by `addColorBarFor:`) after `grid: true`, grid lines (`MRGridLine`) and, after `showXZeroLine` or `showYZeroLine`, zero lines (`MRZeroLine`).
 4. `MRChartLayout` computes my plot bounds from the size of my tick labels, title, axis titles and color bars, which gives its extent to my data transform.
 
@@ -136,22 +136,22 @@ MRChart class >> instanceHistogram [
 	^ (self new
 		   extent: 400 @ 300;
 		   yourself)
-		  addPlotter: MRHistogram instanceNormalSamples;
+		  addPlotter: MRHistogramPlot instanceNormalSamples;
 		  title: 'normal samples';
 		  yourself
 ]
 
 { #category : 'instances' }
 MRChart class >> instanceLinePlotType [
-	"Answer the chart of the plot type of `MRLine`: markers only, a line, and a line with markers, with fixed limits and ticks."
+	"Answer the chart of the plot type of `MRLinePlot`: markers only, a line, and a line with markers, with fixed limits and ticks."
 
 	<sampleInstance>
 	| chart |
 	chart := self new.
 	chart
-		addPlotter: MRLine instancePlotTypeMarkers;
-		addPlotter: MRLine instancePlotTypeLine;
-		addPlotter: MRLine instancePlotTypeLineMarkers.
+		addPlotter: MRLinePlot instancePlotTypeMarkers;
+		addPlotter: MRLinePlot instancePlotTypeLine;
+		addPlotter: MRLinePlot instancePlotTypeLineMarkers.
 	chart
 		xLimits: #( 0 8 );
 		xTicks: (1 to: 7);
@@ -163,16 +163,16 @@ MRChart class >> instanceLinePlotType [
 
 { #category : 'instances' }
 MRChart class >> instanceLineStyles [
-	"Answer a chart of three curves told apart by their line style and markers (see `MRLine`) in the colors of the palette set1, with a legend."
+	"Answer a chart of three curves told apart by their line style and markers (see `MRLinePlot`) in the colors of the palette set1, with a legend."
 
 	<sampleInstance>
 	| chart |
 	chart := self new.
 	chart palette: MRQualitativePalette set1.
 	chart
-		addPlotter: MRLine instanceLinearDashed;
-		addPlotter: MRLine instanceQuadraticSquares;
-		addPlotter: MRLine instanceCubicTriangles.
+		addPlotter: MRLinePlot instanceLinearDashed;
+		addPlotter: MRLinePlot instanceQuadraticSquares;
+		addPlotter: MRLinePlot instanceCubicTriangles.
 	chart
 		title: 'Line styles and markers';
 		legend.
@@ -187,7 +187,7 @@ MRChart class >> instancePlottersInOneChart [
 	| random chart histogram edges |
 	random := Random seed: 19680801.
 	chart := self new.
-	histogram := chart addPlotter: ((MRHistogram xValues: ((1 to: 500) collect: [ :each | random nextNormal ]))
+	histogram := chart addPlotter: ((MRHistogramPlot xValues: ((1 to: 500) collect: [ :each | random nextNormal ]))
 		              binNumber: 15;
 		              yourself).
 	edges := histogram binEdges.
@@ -198,7 +198,7 @@ MRChart class >> instancePlottersInOneChart [
 			 label: 'counts';
 			 yourself).
 	^ chart
-		  title: 'MRHistogram and MRScatterPlot';
+		  title: 'MRHistogramPlot and MRScatterPlot';
 		  legend;
 		  grid: true;
 		  yourself

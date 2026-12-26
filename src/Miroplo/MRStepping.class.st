@@ -1,5 +1,5 @@
 "
-I say how a `MRFillBetween` joins its points: my subclasses turn the x values and the values of a curve into the vertices of its outline. `MRNoSteps` joins the points by straight lines; `MRStepsBefore`, `MRStepsAfter` and `MRStepsMiddle` draw steps that hold each value before its x, after it, or around it.
+I say how a `MRFillBetweenPlot` joins its points: my subclasses turn the x values and the values of a curve into the vertices of its outline. `MRNoSteps` joins the points by straight lines; `MRStepsBefore`, `MRStepsAfter` and `MRStepsMiddle` draw steps that hold each value before its x, after it, or around it.
 
 ## Usage
 

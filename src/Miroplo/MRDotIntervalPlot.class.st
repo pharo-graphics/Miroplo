@@ -561,7 +561,7 @@ MRDotIntervalPlot >> newSwatchOf: aSeriesIndex [
 
 	| extent swatch dot side aSeries |
 	aSeries := series at: aSeriesIndex.
-	extent := MRLine swatchExtent.
+	extent := MRLinePlot swatchExtent.
 	swatch := BlElement new
 		          extent: extent;
 		          yourself.

@@ -1,5 +1,5 @@
 "
-I am a color bar: a strip of the colors of a `MRColorScale` with ticks telling their numbers. I tell the numbers that my `source`, a `MRHeatmap`, a `MRHexbin`, a `MRScatterPlot` or a `MRTreeMap`, shows by colors.
+I am a color bar: a strip of the colors of a `MRColorScale` with ticks telling their numbers. I tell the numbers that my `source`, a `MRHeatmapPlot`, a `MRHexbinPlot`, a `MRScatterPlot` or a `MRTreeMap`, shows by colors.
 
 ## Examples
 
@@ -64,7 +64,7 @@ MRColorBar class >> instanceOfHarvest [
 	"Answer the color bar of a heatmap, out of its chart."
 
 	<sampleInstance>
-	^ (self on: MRHeatmap instanceHarvest)
+	^ (self on: MRHeatmapPlot instanceHarvest)
 		  label: 'harvest (tonnes per year)';
 		  yourself
 ]

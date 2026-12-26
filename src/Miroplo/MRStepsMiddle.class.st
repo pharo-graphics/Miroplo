@@ -1,5 +1,5 @@
 "
-I am a way of joining the points of a `MRFillBetween` (see `MRStepping`).
+I am a way of joining the points of a `MRFillBetweenPlot` (see `MRStepping`).
 "
 Class {
 	#name : 'MRStepsMiddle',

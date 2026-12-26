@@ -34,7 +34,7 @@ MRColorBarTest >> newChart [
 MRColorBarTest >> newHeatmap [
 	"Answer a heatmap of numbers from 0 to 50, in shades of grey."
 
-	^ (self newChart addPlotter: (MRHeatmap matrix: #( #( 0 10 ) #( 20 50 ) )))
+	^ (self newChart addPlotter: (MRHeatmapPlot matrix: #( #( 0 10 ) #( 20 50 ) )))
 		  colorMap: [ :fraction | Color gray: fraction ];
 		  yourself
 ]
@@ -112,7 +112,7 @@ MRColorBarTest >> testHexbinHasAColorBar [
 
 	| chart hexbin |
 	chart := self newChart.
-	hexbin := chart addPlotter: (MRHexbin xValues: #( 1 1 2 ) yValues: #( 1 1 2 )).
+	hexbin := chart addPlotter: (MRHexbinPlot xValues: #( 1 1 2 ) yValues: #( 1 1 2 )).
 	hexbin gridSize: 2.
 	self assert: (chart addColorBarFor: hexbin) ticks last location equals: 2
 ]
@@ -192,7 +192,7 @@ MRColorBarTest >> testOneNumberHasOneTick [
 
 	| chart heatmap |
 	chart := self newChart.
-	heatmap := chart addPlotter: (MRHeatmap matrix: #( #( 5 5 ) )).
+	heatmap := chart addPlotter: (MRHeatmapPlot matrix: #( #( 5 5 ) )).
 	self assert: (self labelsOf: (chart addColorBarFor: heatmap)) equals: #( '5' )
 ]
 
@@ -201,7 +201,7 @@ MRColorBarTest >> testPlotterWithoutNumbersRaisesError [
 
 	| chart line |
 	chart := self newChart.
-	line := chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 )).
+	line := chart addPlotter: (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 2 )).
 	self
 		should: [ chart addColorBarFor: line ]
 		raise: Error

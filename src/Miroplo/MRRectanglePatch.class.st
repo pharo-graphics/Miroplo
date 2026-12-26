@@ -1,5 +1,5 @@
 "
-I am a bar: the rectangle of one bin of one dataset of a `MRHistogram`, or of one bar of a `MRBarPlot`. I know the index of my `bin` (the index of the bar in a bar plot) and my `amount`, the count or density of the bin, or the height of the bar. In a `MRPolarChart` I am a sector. The cells of a `MRHeatmap` are instances of my subclass `MRHeatmapCell`. See `MRPatch` for the life cycle.
+I am a bar: the rectangle of one bin of one dataset of a `MRHistogramPlot`, or of one bar of a `MRBarPlot`. I know the index of my `bin` (the index of the bar in a bar plot) and my `amount`, the count or density of the bin, or the height of the bar. In a `MRPolarChart` I am a sector. The cells of a `MRHeatmapPlot` are instances of my subclass `MRHeatmapCell`. See `MRPatch` for the life cycle.
 
 ## Examples
 
@@ -25,7 +25,7 @@ MRRectanglePatch class >> instanceBar [
 	"Answer the bar of the second bin of a histogram, which holds two values."
 
 	<sampleInstance>
-	^ (MRHistogram new
+	^ (MRHistogramPlot new
 		   xValues: #( 1 2 2 3 );
 		   binNumber: 3;
 		   yourself) patches second

@@ -1,5 +1,5 @@
 "
-I hold the dot plots of the Plotly gallery (https://plotly.com/python/dot-plots/), with Plotly's data, so that the dot plot API of `MRDotIntervalPlot` can be compared with Plotly's. I am the dot plot counterpart of `MRLinePlotlyExamples` and `MRBarPlotPlotlyExamples`.
+I hold the dot plots of the Plotly gallery (https://plotly.com/python/dot-plots/), with Plotly's data, so that the dot plot API of `MRDotIntervalPlot` can be compared with Plotly's. I am the dot plot counterpart of `MRLinePlotPlotlyExamples` and `MRBarPlotPlotlyExamples`.
 
 ## Examples
 

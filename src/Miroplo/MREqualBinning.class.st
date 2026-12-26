@@ -1,5 +1,5 @@
 "
-I cut the values, or the range when one is given, into a fixed number of bins of equal width. I am the binning of a new histogram (10 bins), and `MRHistogram>>binNumber:` creates me with `count:`, which refuses anything but a positive integer.
+I cut the values, or the range when one is given, into a fixed number of bins of equal width. I am the binning of a new histogram (10 bins), and `MRHistogramPlot>>binNumber:` creates me with `count:`, which refuses anything but a positive integer.
 
 See `MRHistogramBinning` for who uses me.
 

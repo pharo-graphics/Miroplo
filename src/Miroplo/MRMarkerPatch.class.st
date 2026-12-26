@@ -1,5 +1,5 @@
 "
-I am the marker of one point of a `MRScatterPlot` or a `MRLine`, of a flier or a mean of a `MRBoxPlot`, of a head of a `MRStemPlot`, of a cap or limit arrow of a `MRErrorBar`, or of a value of a `MRKiviatRow`. I know the `index` of my point, its `dataPoint`, my `area` (in points squared, see `MRScatterPlot>>s:`) and my `amount` (the number of `MRScatterPlot>>c:` mapped to my color, or nil). I take the shape of my `MRMarker` at my size, centered on my point. See `MRPatch` for the life cycle.
+I am the marker of one point of a `MRScatterPlot` or a `MRLinePlot`, of a flier or a mean of a `MRBoxPlot`, of a head of a `MRStemPlot`, of a cap or limit arrow of a `MRErrorBarPlot`, or of a value of a `MRKiviatRowPlot`. I know the `index` of my point, its `dataPoint`, my `area` (in points squared, see `MRScatterPlot>>s:`) and my `amount` (the number of `MRScatterPlot>>c:` mapped to my color, or nil). I take the shape of my `MRMarker` at my size, centered on my point. See `MRPatch` for the life cycle.
 
 ## Examples
 

@@ -1,10 +1,10 @@
 "
-I choose the bins of a `MRHistogram`: I answer their edges for the values of its datasets. 
+I choose the bins of a `MRHistogramPlot`: I answer their edges for the values of its datasets. 
 I am abstract; each of my subclasses is one way to choose the bins, set by one message of the histogram:
 
-- `MREqualBinning`, a number of equal bins (`MRHistogram>>binNumber:`);
-- `MREdgeBinning`, the edges themselves (`MRHistogram>>binEdges:`);
-- `MRStrategyBinning`, a rule computing the bin width from the values (`MRHistogram>>binStrategy:`).
+- `MREqualBinning`, a number of equal bins (`MRHistogramPlot>>binNumber:`);
+- `MREdgeBinning`, the edges themselves (`MRHistogramPlot>>binEdges:`);
+- `MRStrategyBinning`, a rule computing the bin width from the values (`MRHistogramPlot>>binStrategy:`).
 
 My class side counts the values in the bins (`countsOf:weights:in:`) and turns counts into densities (`density:in:`).
 
@@ -23,8 +23,8 @@ MRStrategyBinning instanceSturges
 
 ## Usage
 
-1. `MRHistogram>>initialize` creates a `MREqualBinning` of 10 bins; `MRHistogram>>binNumber:`, `binEdges:` and `binStrategy:` replace it with a new instance of one of my subclasses.
-2. `MRHistogram>>compute` sends me `edgesFor:weights:range:` with all the values of its datasets, its weights and its range, then uses my class-side `countsOf:weights:in:` and `density:in:` for each dataset. `MRStairs` also uses `countsOf:weights:in:`.
+1. `MRHistogramPlot>>initialize` creates a `MREqualBinning` of 10 bins; `MRHistogramPlot>>binNumber:`, `binEdges:` and `binStrategy:` replace it with a new instance of one of my subclasses.
+2. `MRHistogramPlot>>compute` sends me `edgesFor:weights:range:` with all the values of its datasets, its weights and its range, then uses my class-side `countsOf:weights:in:` and `density:in:` for each dataset. `MRStairsPlot` also uses `countsOf:weights:in:`.
 
 - My instances are immutable: they hold only how to choose the bins, never a result, so one instance computes the edges of any values.
 

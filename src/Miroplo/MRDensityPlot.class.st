@@ -93,7 +93,7 @@ MRDensityPlot class >> exampleOptions [
 			 title: 'beHorizontal, alpha: 0.5';
 			 yourself);
 		chartAtRow: 2 column: 2 put: (MRChart new
-			 addPlotter: ((MRHistogram xValues: self twoGroups)
+			 addPlotter: ((MRHistogramPlot xValues: self twoGroups)
 				  binNumber: 25;
 				  normalizedAsDensity;
 				  color: ((MRSequentialPalette greys: 9) colorAt: 4);
