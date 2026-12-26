@@ -287,11 +287,11 @@ MRLinePlot class >> parametersOn: aBuilder [
 		maximum: 20;
 		step: 1;
 		showing: #( 6 12 );
-		baseExample: self class >> #baseSineWithMarkers;
+		baseExample: MRLinePlot class >> #baseSineWithMarkers;
 		help: 'Set the size of the markers, in points.'.
 	(aBuilder color: #markerFaceColor:)
 		showing: { Color white };
-		baseExample: self class >> #baseSineWithMarkers;
+		baseExample: MRLinePlot class >> #baseSineWithMarkers;
 		help: 'Fill the markers with another color than the line.'.
 	(aBuilder number: #markerEdgeWidth:)
 		default: 1;
@@ -299,7 +299,7 @@ MRLinePlot class >> parametersOn: aBuilder [
 		maximum: 5;
 		step: 0.5;
 		showing: #( 1 3 );
-		baseExample: self class >> #baseSineWithMarkers;
+		baseExample: MRLinePlot class >> #baseSineWithMarkers;
 		help: 'Set the width of the edges of the markers, in points.'.
 	self textPositionParameterOn: aBuilder baseExample: MRLinePlotPlotlyExamples class >> #basePlotlyConnectedScatter.
 	super parametersOn: aBuilder

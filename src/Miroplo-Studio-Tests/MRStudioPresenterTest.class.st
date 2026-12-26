@@ -212,6 +212,19 @@ MRStudioPresenterTest >> testCopyCodePutsTheCodeInTheClipboard [
 		self assert: Clipboard clipboardText asString equals: studio configuration code ] ensure: [ Clipboard clipboardText: saved ]
 ]
 
+{ #category : 'tests' }
+MRStudioPresenterTest >> testEveryBaseExampleOpensWithItsCode [
+	"Choosing a base example builds the form of the class of its plot, which may be a subclass of the listed plotter (an error bar plot among the line examples)."
+
+	| presenter |
+	presenter := MRStudioPresenter new.
+	presenter describedPlotters do: [ :plotter |
+		plotter baseExamples do: [ :each |
+			presenter exampleChosen: each.
+			self assert: presenter configuration newChart isNotNil.
+			self deny: presenter configuration code isEmpty ] ]
+]
+
 { #category : 'tests - my data' }
 MRStudioPresenterTest >> testExampleDataIsChosenAtFirst [
 
@@ -287,6 +300,13 @@ MRStudioPresenterTest >> testMyDataCannotBeChosenForPlottersWithoutTables [
 
 	studio plotterChosen: MRScatterPlot.
 	self deny: studio myDataButton isEnabled
+]
+
+{ #category : 'tests' }
+MRStudioPresenterTest >> testParametersOfASubclassWithoutBaseExampleAreShownOnTheSuperclassOne [
+
+	self assert: MRErrorBarPlot defaultBaseExample equals: MRLinePlot defaultBaseExample.
+	self deny: MRErrorBarPlot parameters isEmpty
 ]
 
 { #category : 'tests' }

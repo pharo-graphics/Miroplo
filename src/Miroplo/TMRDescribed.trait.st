@@ -42,11 +42,13 @@ TMRDescribed classSide >> baseExamples [
 
 { #category : 'description' }
 TMRDescribed classSide >> defaultBaseExample [
-	"Answer the base example on which my parameters are shown, unless they name another one: my first own base example, else the first one marked for me elsewhere."
+	"Answer the base example on which my parameters are shown, unless they name another one: my first own base example, else the first one marked for me elsewhere, else, when I have none and inherit my parameters, the one of my superclass."
 
 	| examples |
 	examples := self baseExamples.
-	examples ifEmpty: [ self error: ('{1} has no base example' format: { self name }) ].
+	examples ifEmpty: [
+		(self superclass respondsTo: #defaultBaseExample) ifTrue: [ ^ self superclass defaultBaseExample ].
+		self error: ('{1} has no base example' format: { self name }) ].
 	^ examples detect: [ :each | each methodClass = self class ] ifNone: [ examples first ]
 ]
 
