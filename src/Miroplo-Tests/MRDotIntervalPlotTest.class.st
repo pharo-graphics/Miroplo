@@ -23,6 +23,15 @@ MRDotIntervalPlotTest >> dotsOf: aPlot [
 ]
 
 { #category : 'helpers' }
+MRDotIntervalPlotTest >> dotsOnly [
+
+	| plot |
+	plot := MRDotIntervalPlot categories: #( 'a' 'b' ).
+	plot addSeries: 'first' values: #( 1 2 ).
+	^ plot
+]
+
+{ #category : 'helpers' }
 MRDotIntervalPlotTest >> intervalsOf: aPlot [
 
 	^ aPlot patches select: [ :each | each isKindOf: MRPolygonPatch ]
@@ -135,6 +144,25 @@ MRDotIntervalPlotTest >> testDotsAreAtTheirValuesOnTheirCategories [
 		(2 @ 1) }
 ]
 
+{ #category : 'tests - markers' }
+MRDotIntervalPlotTest >> testDotsAreCirclesOutlinedInWhiteByDefault [
+
+	| dot |
+	dot := (self dotsOf: self dotsOnly) first.
+	self assert: dot marker identicalTo: MRMarker circle.
+	self assert: dot border paint color equals: Color white
+]
+
+{ #category : 'tests - dots only' }
+MRDotIntervalPlotTest >> testDotsOnlyAndIntervalsCanBeMixed [
+
+	| plot |
+	plot := self plot.
+	plot addSeries: 'second' values: #( 5 6 ).
+	self assert: (self intervalsOf: plot) size equals: 2.
+	self assert: (self dotsOf: plot) size equals: 4
+]
+
 { #category : 'tests - bands' }
 MRDotIntervalPlotTest >> testHideBandsRemovesThem [
 
@@ -174,6 +202,14 @@ MRDotIntervalPlotTest >> testIntervalGoesFromLowToHigh [
 		(3 @ 0) }
 ]
 
+{ #category : 'tests - texts' }
+MRDotIntervalPlotTest >> testLabeledBenchmarksWriteTheValuesOfOneSeries [
+
+	self
+		assert: (MRDotIntervalPlot baseLabeledBenchmarks annotations collect: [ :each | each text asString ] as: Array)
+		equals: #( '-2.3' '-0.8' '+3.0' '+7.0' )
+]
+
 { #category : 'tests' }
 MRDotIntervalPlotTest >> testLegendHasOneEntryPerSeries [
 
@@ -208,6 +244,12 @@ MRDotIntervalPlotTest >> testNilValueDrawsNothingForItsCategory [
 	self assert: (self intervalsOf: plot) size equals: 1
 ]
 
+{ #category : 'tests - texts' }
+MRDotIntervalPlotTest >> testNoTextsByDefault [
+
+	self assertEmpty: self dotsOnly annotations
+]
+
 { #category : 'tests' }
 MRDotIntervalPlotTest >> testSeriesAreSpreadOverTheWidthOfTheirCategory [
 
@@ -228,6 +270,37 @@ MRDotIntervalPlotTest >> testSeriesColorColorsItsDotAndItsInterval [
 	self assert: (self intervalsOf: plot) first border paint color equals: Color red
 ]
 
+{ #category : 'tests - markers' }
+MRDotIntervalPlotTest >> testSeriesMarkerEdgeColorAndWidthOutlineItsDots [
+
+	| plot dot |
+	plot := self dotsOnly.
+	plot series first
+		markerEdgeColor: Color red;
+		markerEdgeWidth: 2.
+	dot := (self dotsOf: plot) first.
+	self assert: dot border paint color equals: Color red.
+	self assert: dot border width equals: 2 * MRPlotter pixelsPerPoint
+]
+
+{ #category : 'tests - errors' }
+MRDotIntervalPlotTest >> testSeriesMarkerGivenAsAStringRaisesError [
+
+	self
+		should: [ self dotsOnly series first marker: 'o' ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A marker must be an MRMarker, such as MRMarker circle' ]
+]
+
+{ #category : 'tests - markers' }
+MRDotIntervalPlotTest >> testSeriesMarkerShapesItsDots [
+
+	| plot |
+	plot := self dotsOnly.
+	plot series first marker: MRMarker diamond.
+	self assertCollection: ((self dotsOf: plot) collect: [ :each | each marker ]) hasSameElements: { MRMarker diamond }
+]
+
 { #category : 'tests' }
 MRDotIntervalPlotTest >> testSeriesTakeTheColorsOfThePalette [
 
@@ -235,6 +308,47 @@ MRDotIntervalPlotTest >> testSeriesTakeTheColorsOfThePalette [
 	dots := self dotsOf: self threeSeries.
 	self assert: dots first background paint color equals: (MRPalette default colorAt: 1).
 	self assert: dots second background paint color equals: (MRPalette default colorAt: 2)
+]
+
+{ #category : 'tests - texts' }
+MRDotIntervalPlotTest >> testSeriesTextsAreWrittenAtTheirDots [
+
+	| plot labels |
+	plot := self dotsOnly.
+	plot series first texts: #( '+1' '+2' ).
+	plot textPosition: #middleRight.
+	labels := plot annotations.
+	self assert: (labels collect: [ :each | each text asString ] as: Array) equals: #( '+1' '+2' ).
+	self
+		assert: (labels collect: [ :each | each dataPoint ] as: Array)
+		equals: ((self dotsOf: plot) collect: [ :each | each dataPoint ] as: Array).
+	self assert: labels first textPosition equals: #middleRight
+]
+
+{ #category : 'tests - errors' }
+MRDotIntervalPlotTest >> testSeriesTextsOfWrongSizeRaiseError [
+
+	self
+		should: [ self dotsOnly series first texts: #( 'x' ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 texts for 2 categories' ]
+]
+
+{ #category : 'tests - dots only' }
+MRDotIntervalPlotTest >> testSeriesWithoutIntervalsDrawOnlyDots [
+
+	| plot |
+	plot := self dotsOnly.
+	self assertEmpty: (self intervalsOf: plot).
+	self assert: ((self dotsOf: plot) collect: [ :each | each dataPoint x ] as: Array) equals: #( 1 2 )
+]
+
+{ #category : 'tests - dots only' }
+MRDotIntervalPlotTest >> testSeriesWithoutIntervalsHaveNoIntervalInTheirSwatch [
+
+	| swatch |
+	swatch := self dotsOnly legendEntries first value.
+	self assert: swatch children size equals: 1
 ]
 
 { #category : 'tests - bands' }
@@ -248,6 +362,26 @@ MRDotIntervalPlotTest >> testShowBandsShadesEveryOtherCategoryFromTheFirst [
 		(1.5 -> 2.5) }
 ]
 
+{ #category : 'tests - texts' }
+MRDotIntervalPlotTest >> testTextPositionParameterMovesTheTexts [
+
+	| parameter plot |
+	parameter := MRDotIntervalPlot parameters detect: [ :each | each name = #textPosition ].
+	self assert: parameter baseExample equals: MRDotIntervalPlot class >> #baseLabeledBenchmarks.
+	plot := MRDotIntervalPlot baseLabeledBenchmarks.
+	parameter applyValue: #bottomCenter to: plot.
+	self assertCollection: (plot annotations collect: [ :each | each textPosition ]) hasSameElements: #( #bottomCenter )
+]
+
+{ #category : 'tests - texts' }
+MRDotIntervalPlotTest >> testTextsOfEmptyCategoriesAreNotWritten [
+
+	| plot |
+	plot := MRDotIntervalPlot categories: #( 'a' 'b' ).
+	(plot addSeries: 'first' values: #( nil 2 )) texts: #( 'x' 'y' ).
+	self assert: (plot annotations collect: [ :each | each text asString ] as: Array) equals: #( 'y' )
+]
+
 { #category : 'tests' }
 MRDotIntervalPlotTest >> testUnderscoreLabelIsHiddenFromTheLegend [
 
@@ -255,6 +389,15 @@ MRDotIntervalPlotTest >> testUnderscoreLabelIsHiddenFromTheLegend [
 	plot := self threeSeries.
 	plot series second label: '_y'.
 	self assert: (plot legendEntries collect: [ :each | each key ]) asArray equals: #( 'x' 'z' )
+]
+
+{ #category : 'tests - errors' }
+MRDotIntervalPlotTest >> testUnknownTextPositionRaisesError [
+
+	self
+		should: [ self dotsOnly textPosition: #above ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: (error messageText beginsWith: 'Unknown text position #above') ]
 ]
 
 { #category : 'tests - ticks' }
@@ -273,6 +416,15 @@ MRDotIntervalPlotTest >> testValuesOfWrongSizeRaiseError [
 				values: #( 1 )
 				lows: #( 0 1 )
 				highs: #( 2 3 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 values for 2 categories' ]
+]
+
+{ #category : 'tests - errors' }
+MRDotIntervalPlotTest >> testValuesOfWrongSizeWithoutIntervalsRaiseError [
+
+	self
+		should: [ (MRDotIntervalPlot categories: #( 'a' 'b' )) addSeries: 'first' values: #( 1 ) ]
 		raise: Error
 		withExceptionDo: [ :error | self assert: error messageText equals: '1 values for 2 categories' ]
 ]

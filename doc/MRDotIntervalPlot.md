@@ -1,6 +1,6 @@
 # MRDotIntervalPlot
 
-I am a dot and interval plot, also called a forest plot: for each category, one dot per series (`MRDotIntervalSeries`) at its value, on a line from the low to the high end of its interval, such as a mean and its confidence interval. The dots of a category are spread across it so that the series can be compared side by side. Each dot is an `MRMarkerPatch` (a circle outlined in white) and each interval an `MRPolygonPatch`.
+I am a dot and interval plot, also called a forest plot: for each category, one dot per series (`MRDotIntervalSeries`) at its value, on a line from the low to the high end of its interval, such as a mean and its confidence interval. The dots of a category are spread across it so that the series can be compared side by side. Each dot is an `MRMarkerPatch` (a circle outlined in white by default) and each interval an `MRPolygonPatch`. A series added with `addSeries:values:` has no intervals: I am then a dot plot (`MRDotIntervalPlotPlotlyExamples`).
 
 ## Examples
 
@@ -14,6 +14,8 @@ MRDotIntervalPlot exampleVertical
 - I follow `MRBarPlot`: my class creates me with my categories (`MRDotIntervalPlot class>>categories:`), `addSeries:values:lows:highs:` adds each series and answers it, and what describes a measure (label, color, alpha) belongs to the series, what describes the layout (`width:`, `markerSize:`, `lineWidth:`, `beHorizontal` / `beVertical`) to me.
 - Horizontal is my default, unlike `MRBarPlot`: the categories are often long names (benchmarks, studies), easier to read on the y axis.
 - The series spread evenly over `width:` of their category, the first one lowest (leftmost when vertical), as the series of a grouped bar plot.
+- With `width: 0` all the series of a category are on one line, as in Plotly's dot plots. It stays a setting rather than the default without intervals, so that adding a series never moves the others.
+- `texts:` of a series writes a text by each of its dots, at my `textPosition:`, with an `MRPointLabel` per dot (my `annotations`).
 - A nil value leaves its category empty for that series, so that missing measures need no other data.
 - I draw no line at 0: my chart does (`MRChart>>showXZeroLine`, `MRChart>>showYZeroLine`).
 
@@ -28,11 +30,10 @@ MRDotIntervalPlot exampleVertical
 ## Implementation Notes
 
 - `showBands` shades every other category with an `MRBandPatch`, which spans the value axis whatever its limits and does not widen it.
-- Not supported yet: text annotations next to a category.
 
 ## Invariants and Assumptions
 
-- Each series has one value, low and high per category; `addSeries:values:lows:highs:` checks it.
+- Each series has one value per category, and one low and high per category or none; `addSeries:values:lows:highs:` checks it.
 
 ## Base examples
 
@@ -64,6 +65,137 @@ chart addPlotter: plot.
 chart
 ```
 
+### baseLabeledBenchmarks
+
+The benchmarks of baseBenchmarks, the mean of the optimized series written above its dot.
+
+![baseLabeledBenchmarks](images/MRDotIntervalPlot-baseLabeledBenchmarks.png)
+
+```smalltalk
+| plot chart |
+plot := MRDotIntervalPlot categories: #( 'Queens' 'List' 'NBody' 'Bounce' ).
+plot
+	addSeries: 'baseline'
+	values: #( -1.2 -0.2 -2.6 4.8 )
+	lows: #( -2.4 -2.1 -5.8 2.4 )
+	highs: #( 0.5 2.7 3.6 6.4 );
+	addSeries: 'tuned'
+	values: #( -2 -0.3 -2.7 3.2 )
+	lows: #( -2.8 -2.1 -5.7 0.8 )
+	highs: #( -0.4 2.7 3 6.6 ).
+(plot
+	 addSeries: 'optimized'
+	 values: #( -2.3 -0.8 3 7 )
+	 lows: #( -4.6 -0.8 -5.5 6.3 )
+	 highs: #( 0 1.1 6.3 7.5 )) texts: #( '-2.3' '-0.8' '+3.0' '+7.0' ).
+plot := plot.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### basePlotlyBasicDotPlot
+
+Plotly (Python) Basic Dot Plot: the medals of three nations (px.data.medals_long), one series per medal, told apart by color and marker, size 10. The colors are those of the chart's palette, not Plotly's.
+
+![basePlotlyBasicDotPlot](images/MRDotIntervalPlotPlotlyExamples-basePlotlyBasicDotPlot.png)
+
+```smalltalk
+| plot chart |
+plot := MRDotIntervalPlot categories: #( 'South Korea' 'China' 'Canada' ).
+plot
+	width: 0;
+	markerSize: 10.
+(plot addSeries: 'gold' values: #( 24 10 9 )) marker: MRMarker circle.
+(plot addSeries: 'silver' values: #( 13 15 12 )) marker: MRMarker diamond.
+(plot addSeries: 'bronze' values: #( 11 8 12 )) marker: MRMarker square.
+chart := MRChart new
+	  addPlotter: plot;
+	  xLabel: 'count';
+	  yLabel: 'nation';
+	  legend;
+	  yourself.
+chart
+```
+
+### basePlotlyGenderEarnings
+
+Plotly (Python) Dot Plot with Plotly Express: the annual salaries of men and women at sixteen schools. The colors are those of the chart's palette, not Plotly's, and the legend is in the plot, at the lower right, not outside it.
+
+![basePlotlyGenderEarnings](images/MRDotIntervalPlotPlotlyExamples-basePlotlyGenderEarnings.png)
+
+```smalltalk
+| plot chart |
+plot := MRDotIntervalPlot categories: #( 'Brown' 'NYU' 'Notre Dame' 'Cornell' 'Tufts' 'Yale' 'Dartmouth' 'Chicago' 'Columbia' 'Duke' 'Georgetown' 'Princeton' 'U.Penn' 'Stanford' 'MIT' 'Harvard' ).
+plot width: 0.
+plot addSeries: 'Men' values: #( 92 94 100 107 112 114 114 118 119 124 131 137 141 151 152 165 ).
+plot addSeries: 'Women' values: #( 72 67 73 80 76 79 84 78 86 93 94 90 92 96 94 112 ).
+chart := MRChart new
+	  addPlotter: plot;
+	  title: 'Gender Earnings Disparity';
+	  xLabel: 'Annual Salary (in thousands)';
+	  yLabel: 'school';
+	  legend;
+	  legendLocation: #lowerRight;
+	  yourself.
+chart
+```
+
+### basePlotlyGenderEarningsGraphObjects
+
+Plotly (Python) Dot Plot with graph objects: the salaries of women in crimson and of men in gold, size 12. The legend is in the plot, at the lower right, not outside it.
+
+![basePlotlyGenderEarningsGraphObjects](images/MRDotIntervalPlotPlotlyExamples-basePlotlyGenderEarningsGraphObjects.png)
+
+```smalltalk
+| plot chart |
+plot := MRDotIntervalPlot categories: #( 'Brown' 'NYU' 'Notre Dame' 'Cornell' 'Tufts' 'Yale' 'Dartmouth' 'Chicago' 'Columbia' 'Duke' 'Georgetown' 'Princeton' 'U.Penn' 'Stanford' 'MIT' 'Harvard' ).
+plot
+	width: 0;
+	markerSize: 12.
+(plot addSeries: 'Women' values: #( 72 67 73 80 76 79 84 78 86 93 94 90 92 96 94 112 ))
+	color: (Color r: 220 g: 20 b: 60 range: 255).
+(plot addSeries: 'Men' values: #( 92 94 100 107 112 114 114 118 119 124 131 137 141 151 152 165 ))
+	color: (Color r: 255 g: 215 b: 0 range: 255).
+chart := MRChart new
+	  addPlotter: plot;
+	  title: 'Gender Earnings Disparity';
+	  xLabel: 'Annual Salary (in thousands)';
+	  yLabel: 'School';
+	  legend;
+	  legendLocation: #lowerRight;
+	  yourself.
+chart
+```
+
+### basePlotlyStyledCategoricalDotPlot
+
+Plotly (Python) Styled Categorical Dot Plot: the votes cast in the ten OECD countries with the lowest turnout, as a percent of the voting age population and of the registered voters, in muted colors outlined by a one point edge, size 16, with x ticks every 10. Missing: hiding only the vertical grid lines, the grey x axis line and outside ticks, and the legend at the middle right, outside the plot.
+
+![basePlotlyStyledCategoricalDotPlot](images/MRDotIntervalPlotPlotlyExamples-basePlotlyStyledCategoricalDotPlot.png)
+
+```smalltalk
+| plot chart |
+plot := MRDotIntervalPlot categories: #( 'Switzerland (2011)' 'Chile (2013)' 'Japan (2014)' 'United States (2012)' 'Slovenia (2014)' 'Canada (2011)' 'Poland (2010)' 'Estonia (2015)' 'Luxembourg (2013)' 'Portugal (2011)' ).
+plot
+	width: 0;
+	markerSize: 16.
+(plot addSeries: 'Percent of estimated voting age population' values: #( 40 45.7 52 53.6 54.1 54.2 54.5 54.7 55.1 56.6 ))
+	color: ((Color r: 156 g: 165 b: 196 range: 255) alpha: 0.95);
+	markerEdgeColor: (Color r: 156 g: 165 b: 196 range: 255).
+(plot addSeries: 'Percent of estimated registered voters' values: #( 49.1 42 52.7 84.3 51.7 61.1 55.3 64.2 91.1 58.9 ))
+	color: ((Color r: 204 g: 204 b: 204 range: 255) alpha: 0.95);
+	markerEdgeColor: (Color r: 217 g: 217 b: 217 range: 255).
+chart := MRChart new
+	  addPlotter: plot;
+	  title: 'Votes cast for ten lowest voting age population in OECD countries';
+	  xTicks: (40 to: 90 by: 10);
+	  legend;
+	  legendLocation: #lowerRight;
+	  yourself.
+chart
+```
+
 ### baseShadedBenchmarks
 
 The benchmarks of `baseBenchmarks`, every other one shaded.
@@ -90,6 +222,7 @@ chart
 | Width | `width:` | `0.6` | Set the part of its category over which the series are spread. |
 | Marker size | `markerSize:` | `8` | Set the diameter of the dots, in points. |
 | Line width | `lineWidth:` | `2` | Set the thickness of the intervals, in points. |
+| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
 ### Orientation
@@ -140,6 +273,14 @@ Set the thickness of the intervals, in points. Shown on `baseBenchmarks`.
 | --- | --- | --- |
 | ![1](images/MRDotIntervalPlot-lineWidth-1.png) | ![2](images/MRDotIntervalPlot-lineWidth-2.png) | ![4](images/MRDotIntervalPlot-lineWidth-4.png) |
 
+### Text position
+
+Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `baseLabeledBenchmarks`.
+
+| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![topLeft](images/MRDotIntervalPlot-textPosition-topLeft.png) | ![topCenter](images/MRDotIntervalPlot-textPosition-topCenter.png) | ![topRight](images/MRDotIntervalPlot-textPosition-topRight.png) | ![middleLeft](images/MRDotIntervalPlot-textPosition-middleLeft.png) | ![middleCenter](images/MRDotIntervalPlot-textPosition-middleCenter.png) | ![middleRight](images/MRDotIntervalPlot-textPosition-middleRight.png) | ![bottomLeft](images/MRDotIntervalPlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRDotIntervalPlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRDotIntervalPlot-textPosition-bottomRight.png) |
+
 ### Alpha
 
 Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseBenchmarks`.
@@ -177,9 +318,14 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 
 - `categories: aCollection`: Answer a dot and interval plot of one row per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:values:lows:highs:.
 
+### accessing
+
+- `annotations`: Answer the label of each dot whose series was given texts.
+
 ### accessing - data
 
-- `addSeries: aString values: valueNumbers lows: lowNumbers highs: highNumbers`: Add a series named aString, with in each category a value, drawn as a dot, and the low and high ends of its interval, and answer it (an `MRDotIntervalSeries`), to style it. A nil value leaves its category empty.
+- `addSeries: aString values: valueNumbers`: Add a series named aString, with in each category a value drawn as a dot, without interval (a dot plot), and answer it (an `MRDotIntervalSeries`), to style it. A nil value leaves its category empty.
+- `addSeries: aString values: valueNumbers lows: lowNumbers highs: highNumbers`: Add a series named aString, with in each category a value, drawn as a dot, and the low and high ends of its interval, and answer it (an `MRDotIntervalSeries`), to style it. A nil value leaves its category empty. Empty lows and highs draw no interval (see addSeries:values:).
 - `categories`
 - `series`
 
@@ -196,6 +342,10 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 - `bandColor: aColor`: Set the color of the shaded bands; by default a light, translucent gray that lets the grid show through.
 - `lineWidth: aNumber`: Set the thickness of the intervals, in points.
 - `markerSize: aNumber`: Set the diameter of the dots, in points.
+
+### accessing - texts
+
+- `textPosition: aSymbol`: Write the texts of my series at this position around their dot: #topLeft, #topCenter (by default), #topRight, #middleLeft, #middleCenter, #middleRight, #bottomLeft, #bottomCenter or #bottomRight (Plotly's textposition).
 
 ### axes
 

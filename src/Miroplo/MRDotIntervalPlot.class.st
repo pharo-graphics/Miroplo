@@ -1,5 +1,5 @@
 "
-I am a dot and interval plot, also called a forest plot: for each category, one dot per series (`MRDotIntervalSeries`) at its value, on a line from the low to the high end of its interval, such as a mean and its confidence interval. The dots of a category are spread across it so that the series can be compared side by side. Each dot is an `MRMarkerPatch` (a circle outlined in white) and each interval an `MRPolygonPatch`.
+I am a dot and interval plot, also called a forest plot: for each category, one dot per series (`MRDotIntervalSeries`) at its value, on a line from the low to the high end of its interval, such as a mean and its confidence interval. The dots of a category are spread across it so that the series can be compared side by side. Each dot is an `MRMarkerPatch` (a circle outlined in white by default) and each interval an `MRPolygonPatch`. A series added with `addSeries:values:` has no intervals: I am then a dot plot (`MRDotIntervalPlotPlotlyExamples`).
 
 ## Examples
 
@@ -13,6 +13,8 @@ MRDotIntervalPlot exampleVertical
 - I follow `MRBarPlot`: my class creates me with my categories (`MRDotIntervalPlot class>>categories:`), `addSeries:values:lows:highs:` adds each series and answers it, and what describes a measure (label, color, alpha) belongs to the series, what describes the layout (`width:`, `markerSize:`, `lineWidth:`, `beHorizontal` / `beVertical`) to me.
 - Horizontal is my default, unlike `MRBarPlot`: the categories are often long names (benchmarks, studies), easier to read on the y axis.
 - The series spread evenly over `width:` of their category, the first one lowest (leftmost when vertical), as the series of a grouped bar plot.
+- With `width: 0` all the series of a category are on one line, as in Plotly's dot plots. It stays a setting rather than the default without intervals, so that adding a series never moves the others.
+- `texts:` of a series writes a text by each of its dots, at my `textPosition:`, with an `MRPointLabel` per dot (my `annotations`).
 - A nil value leaves its category empty for that series, so that missing measures need no other data.
 - I draw no line at 0: my chart does (`MRChart>>showXZeroLine`, `MRChart>>showYZeroLine`).
 
@@ -27,11 +29,10 @@ MRDotIntervalPlot exampleVertical
 ## Implementation Notes
 
 - `showBands` shades every other category with an `MRBandPatch`, which spans the value axis whatever its limits and does not widen it.
-- Not supported yet: text annotations next to a category.
 
 ## Invariants and Assumptions
 
-- Each series has one value, low and high per category; `addSeries:values:lows:highs:` checks it.
+- Each series has one value per category, and one low and high per category or none; `addSeries:values:lows:highs:` checks it.
 "
 Class {
 	#name : 'MRDotIntervalPlot',
@@ -44,7 +45,8 @@ Class {
 		'lineWidth',
 		'bandsShown',
 		'bandColor',
-		'horizontal'
+		'horizontal',
+		'textPosition'
 	],
 	#category : 'Miroplo-DotInterval',
 	#package : 'Miroplo',
@@ -71,6 +73,30 @@ MRDotIntervalPlot class >> baseBenchmarks [
 		values: #( -2.3 -0.8 3 7 )
 		lows: #( -4.6 -0.8 -5.5 6.3 )
 		highs: #( 0 1.1 6.3 7.5 ).
+	^ plot
+]
+
+{ #category : 'base examples' }
+MRDotIntervalPlot class >> baseLabeledBenchmarks [
+	"The benchmarks of baseBenchmarks, the mean of the optimized series written above its dot."
+
+	<baseExample>
+	| plot |
+	plot := MRDotIntervalPlot categories: #( 'Queens' 'List' 'NBody' 'Bounce' ).
+	plot
+		addSeries: 'baseline'
+		values: #( -1.2 -0.2 -2.6 4.8 )
+		lows: #( -2.4 -2.1 -5.8 2.4 )
+		highs: #( 0.5 2.7 3.6 6.4 );
+		addSeries: 'tuned'
+		values: #( -2 -0.3 -2.7 3.2 )
+		lows: #( -2.8 -2.1 -5.7 0.8 )
+		highs: #( -0.4 2.7 3 6.6 ).
+	(plot
+		 addSeries: 'optimized'
+		 values: #( -2.3 -0.8 3 7 )
+		 lows: #( -4.6 -0.8 -5.5 6.3 )
+		 highs: #( 0 1.1 6.3 7.5 )) texts: #( '-2.3' '-0.8' '+3.0' '+7.0' ).
 	^ plot
 ]
 
@@ -204,6 +230,7 @@ MRDotIntervalPlot class >> parametersOn: aBuilder [
 		default: 2;
 		minimum: 0;
 		showing: #( 1 2 4 ).
+	self textPositionParameterOn: aBuilder baseExample: self class >> #baseLabeledBenchmarks.
 	super parametersOn: aBuilder
 ]
 
@@ -215,13 +242,25 @@ MRDotIntervalPlot class >> partsSelector [
 ]
 
 { #category : 'accessing - data' }
+MRDotIntervalPlot >> addSeries: aString values: valueNumbers [
+	"Add a series named aString, with in each category a value drawn as a dot, without interval (a dot plot), and answer it (an `MRDotIntervalSeries`), to style it. A nil value leaves its category empty."
+
+	^ self
+		  addSeries: aString
+		  values: valueNumbers
+		  lows: #(  )
+		  highs: #(  )
+]
+
+{ #category : 'accessing - data' }
 MRDotIntervalPlot >> addSeries: aString values: valueNumbers lows: lowNumbers highs: highNumbers [
-	"Add a series named aString, with in each category a value, drawn as a dot, and the low and high ends of its interval, and answer it (an `MRDotIntervalSeries`), to style it. A nil value leaves its category empty."
+	"Add a series named aString, with in each category a value, drawn as a dot, and the low and high ends of its interval, and answer it (an `MRDotIntervalSeries`), to style it. A nil value leaves its category empty. Empty lows and highs draw no interval (see addSeries:values:)."
 
 	| newSeries |
 	self checkSize: valueNumbers of: 'values'.
-	self checkSize: lowNumbers of: 'lows'.
-	self checkSize: highNumbers of: 'highs'.
+	(lowNumbers isEmpty and: [ highNumbers isEmpty ]) ifFalse: [
+		self checkSize: lowNumbers of: 'lows'.
+		self checkSize: highNumbers of: 'highs' ].
 	newSeries := MRDotIntervalSeries
 		             plot: self
 		             label: aString
@@ -231,6 +270,20 @@ MRDotIntervalPlot >> addSeries: aString values: valueNumbers lows: lowNumbers hi
 	series add: newSeries.
 	self refresh.
 	^ newSeries
+]
+
+{ #category : 'accessing' }
+MRDotIntervalPlot >> annotations [
+	"Answer the label of each dot whose series was given texts."
+
+	^ (1 to: series size) flatCollect: [ :seriesIndex |
+		  | aSeries indexes |
+		  aSeries := series at: seriesIndex.
+		  indexes := aSeries texts ifEmpty: [ #(  ) ] ifNotEmpty: [ self indexesWithValueOf: aSeries ].
+		  self
+			  labelsAt: (indexes collect: [ :index | self dataPointOf: seriesIndex at: index ])
+			  texts: (indexes collect: [ :index | aSeries texts at: index ])
+			  position: textPosition ]
 ]
 
 { #category : 'accessing - style' }
@@ -308,6 +361,13 @@ MRDotIntervalPlot >> compute [
 	
 ]
 
+{ #category : 'private - patches' }
+MRDotIntervalPlot >> dataPointOf: aSeriesIndex at: anIndex [
+	"Answer where the dot of the series at aSeriesIndex is in the category at anIndex, in data coordinates."
+
+	^ self oriented: ((series at: aSeriesIndex) valueAt: anIndex) @ (self positionOf: aSeriesIndex at: anIndex)
+]
+
 { #category : 'description' }
 MRDotIntervalPlot >> describedParts [
 	"Answer my series, each with parameters of its own."
@@ -323,6 +383,13 @@ MRDotIntervalPlot >> hideBands [
 	self refresh
 ]
 
+{ #category : 'private - patches' }
+MRDotIntervalPlot >> indexesWithValueOf: aSeries [
+	"Answer the indexes of the categories in which aSeries has a value."
+
+	^ (1 to: categories size) reject: [ :index | (aSeries valueAt: index) isNil ]
+]
+
 { #category : 'initialization' }
 MRDotIntervalPlot >> initialize [
 
@@ -334,7 +401,8 @@ MRDotIntervalPlot >> initialize [
 	markerSize := 8.
 	lineWidth := 2.
 	bandsShown := false.
-	bandColor := Color black alpha: 0.05
+	bandColor := Color black alpha: 0.05.
+	textPosition := #topCenter
 ]
 
 { #category : 'initialization' }
@@ -403,7 +471,7 @@ MRDotIntervalPlot >> newBands [
 
 { #category : 'private - patches' }
 MRDotIntervalPlot >> newDotOf: aSeries number: aSeriesIndex at: anIndex [
-	"Answer the dot of the value of aSeries at anIndex, outlined in white so that it stands out from its interval."
+	"Answer the dot of the value of aSeries at anIndex, drawn with its marker and outlined, in white by default, so that it stands out from its interval."
 
 	| dot |
 	dot := MRMarkerPatch new
@@ -411,9 +479,9 @@ MRDotIntervalPlot >> newDotOf: aSeries number: aSeriesIndex at: anIndex [
 		       dataset: aSeriesIndex;
 		       index: anIndex;
 		       amount: (aSeries valueAt: anIndex);
-		       dataPoint: (self oriented: (aSeries valueAt: anIndex) @ (self positionOf: aSeriesIndex at: anIndex));
+		       dataPoint: (self dataPointOf: aSeriesIndex at: anIndex);
 		       area: markerSize squared;
-		       marker: MRMarker circle;
+		       marker: aSeries marker;
 		       yourself.
 	dot updateShape.
 	self paintDot: dot series: aSeriesIndex.
@@ -444,37 +512,44 @@ MRDotIntervalPlot >> newIntervalOf: aSeries number: aSeriesIndex at: anIndex [
 
 { #category : 'private - computing' }
 MRDotIntervalPlot >> newPatches [
-	"Answer my bands, behind everything, then, for each series in turn, the interval then the dot of each category with a value."
+	"Answer my bands, behind everything, then, for each series in turn, the interval, when it has intervals, then the dot of each category with a value."
 
 	^ self newBands , ((series withIndexCollect: [ :each :seriesIndex |
-		    ((1 to: categories size) reject: [ :index | (each valueAt: index) isNil ]) flatCollect: [ :index |
-			    {
-				    (self newIntervalOf: each number: seriesIndex at: index).
-				    (self newDotOf: each number: seriesIndex at: index) } ] ]) flatCollect: [ :each | each ] as: Array)
+		    (self indexesWithValueOf: each) flatCollect: [ :index |
+			    | dot |
+			    dot := self newDotOf: each number: seriesIndex at: index.
+			    each hasIntervals
+				    ifTrue: [
+					    {
+						    (self newIntervalOf: each number: seriesIndex at: index).
+						    dot } ]
+				    ifFalse: [ { dot } ] ] ]) flatCollect: [ :each | each ] as: Array)
 ]
 
 { #category : 'private - legend' }
 MRDotIntervalPlot >> newSwatchOf: aSeriesIndex [
-	"Answer a swatch of a short interval crossed by a dot, in the colors of the series at aSeriesIndex."
+	"Answer a swatch of a dot, crossed by a short interval when the series at aSeriesIndex has intervals, in its colors."
 
-	| extent swatch dot side |
+	| extent swatch dot side aSeries |
+	aSeries := series at: aSeriesIndex.
 	extent := MRLine swatchExtent.
 	swatch := BlElement new
 		          extent: extent;
 		          yourself.
-	swatch addChild: (BlElement new
-		 geometry: (BlLineGeometry from: 0 @ (extent y / 2) to: extent x @ (extent y / 2));
-		 border: (self strokeColor: (self colorOfSeries: aSeriesIndex) width: lineWidth style: #solid);
-		 extent: extent;
-		 yourself).
+	aSeries hasIntervals ifTrue: [
+		swatch addChild: (BlElement new
+			 geometry: (BlLineGeometry from: 0 @ (extent y / 2) to: extent x @ (extent y / 2));
+			 border: (self strokeColor: (self colorOfSeries: aSeriesIndex) width: lineWidth style: #solid);
+			 extent: extent;
+			 yourself) ].
 	dot := MRMarkerPatch new
 		       index: 1;
 		       area: markerSize squared;
-		       marker: MRMarker circle;
+		       marker: aSeries marker;
 		       yourself.
 	dot updateShape.
 	self paintDot: dot series: aSeriesIndex.
-	side := MRMarker circle extentWithSide: dot side.
+	side := aSeries marker extentWithSide: dot side.
 	dot
 		extent: side;
 		position: extent - side / 2.
@@ -494,9 +569,11 @@ MRDotIntervalPlot >> oriented: aPoint [
 { #category : 'private - style' }
 MRDotIntervalPlot >> paintDot: aMarkerPatch series: aSeriesIndex [
 
+	| aSeries |
+	aSeries := series at: aSeriesIndex.
 	aMarkerPatch
 		background: (self colorOfSeries: aSeriesIndex);
-		border: (BlBorder paint: Color white width: self class pixelsPerPoint)
+		border: (BlBorder paint: aSeries markerEdgeColor width: aSeries markerEdgeWidth * self class pixelsPerPoint)
 ]
 
 { #category : 'axes' }
@@ -538,6 +615,15 @@ MRDotIntervalPlot >> showBands [
 	"Shade every other category, from the first one, across the whole value axis, to guide the eye along the rows."
 
 	bandsShown := true.
+	self refresh
+]
+
+{ #category : 'accessing - texts' }
+MRDotIntervalPlot >> textPosition: aSymbol [
+	"Write the texts of my series at this position around their dot: #topLeft, #topCenter (by default), #topRight, #middleLeft, #middleCenter, #middleRight, #bottomLeft, #bottomCenter or #bottomRight (Plotly's textposition)."
+
+	MRPointLabel checkPosition: aSymbol.
+	textPosition := aSymbol.
 	self refresh
 ]
 

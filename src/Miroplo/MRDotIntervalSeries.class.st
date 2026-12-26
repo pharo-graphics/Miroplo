@@ -1,5 +1,5 @@
 "
-I am a series of an `MRDotIntervalPlot`: in each of its categories, a value drawn as a dot and the low and high ends of its interval, with my label in the legend and my color.
+I am a series of an `MRDotIntervalPlot`: in each of its categories, a value drawn as a dot and, unless I have none (`hasIntervals`), the low and high ends of its interval, with my label in the legend, my color, my marker and its edge, and optionally a text by each dot.
 
 ## Examples
 
@@ -9,7 +9,7 @@ MRDotIntervalPlot exampleBenchmarks
 
 ## Usage
 
-1. `MRDotIntervalPlot>>addSeries:values:lows:highs:` creates me and answers me, to style me with `color:`, `alpha:` or `label:`.
+1. `MRDotIntervalPlot>>addSeries:values:lows:highs:` or `MRDotIntervalPlot>>addSeries:values:` creates me and answers me, to style me with `color:`, `alpha:`, `label:`, `marker:`, `markerEdgeColor:`, `markerEdgeWidth:` or `texts:`.
 2. My plot reads my values, lows and highs (`valueAt:`, `lowAt:`, `highAt:`) and my color to build its patches.
 
 - My data do not change; each style setter refreshes my plot.
@@ -26,7 +26,11 @@ Class {
 		'lows',
 		'highs',
 		'color',
-		'alpha'
+		'alpha',
+		'marker',
+		'markerEdgeColor',
+		'markerEdgeWidth',
+		'texts'
 	],
 	#category : 'Miroplo-DotInterval',
 	#package : 'Miroplo',
@@ -113,6 +117,13 @@ MRDotIntervalSeries >> colorOf: aColor [
 		  ifFalse: [ aColor alpha: alpha ]
 ]
 
+{ #category : 'testing' }
+MRDotIntervalSeries >> hasIntervals [
+	"Answer whether I have an interval around each value, or only dots."
+
+	^ lows isNotEmpty
+]
+
 { #category : 'accessing' }
 MRDotIntervalSeries >> highAt: anIndex [
 
@@ -152,6 +163,49 @@ MRDotIntervalSeries >> lows [
 ]
 
 { #category : 'accessing' }
+MRDotIntervalSeries >> marker [
+
+	^ marker
+]
+
+{ #category : 'accessing - style' }
+MRDotIntervalSeries >> marker: aMarker [
+	"Draw my dots with aMarker, such as MRMarker diamond, instead of circles."
+
+	plot checkMarker: aMarker.
+	marker := aMarker.
+	plot refresh
+]
+
+{ #category : 'accessing' }
+MRDotIntervalSeries >> markerEdgeColor [
+
+	^ markerEdgeColor
+]
+
+{ #category : 'accessing - style' }
+MRDotIntervalSeries >> markerEdgeColor: aColor [
+	"Outline my dots in aColor instead of white."
+
+	markerEdgeColor := aColor.
+	plot refresh
+]
+
+{ #category : 'accessing' }
+MRDotIntervalSeries >> markerEdgeWidth [
+
+	^ markerEdgeWidth
+]
+
+{ #category : 'accessing - style' }
+MRDotIntervalSeries >> markerEdgeWidth: aNumber [
+	"Set the width of the outline of my dots, in points (1 by default, 0 for none)."
+
+	markerEdgeWidth := aNumber.
+	plot refresh
+]
+
+{ #category : 'accessing' }
 MRDotIntervalSeries >> plot [
 
 	^ plot
@@ -164,13 +218,32 @@ MRDotIntervalSeries >> plot: aDotIntervalPlot label: aString values: valueNumber
 	label := aString.
 	values := valueNumbers asArray.
 	lows := lowNumbers asArray.
-	highs := highNumbers asArray
+	highs := highNumbers asArray.
+	marker := MRMarker circle.
+	markerEdgeColor := Color white.
+	markerEdgeWidth := 1.
+	texts := #(  )
 ]
 
 { #category : 'accessing' }
 MRDotIntervalSeries >> size [
 
 	^ values size
+]
+
+{ #category : 'accessing' }
+MRDotIntervalSeries >> texts [
+
+	^ texts
+]
+
+{ #category : 'accessing - texts' }
+MRDotIntervalSeries >> texts: aCollectionOfStrings [
+	"Write these texts next to my dots, one per category, at the text position of my plot (Plotly's text). The text of a category without value is not written."
+
+	plot checkSize: aCollectionOfStrings of: 'texts'.
+	texts := aCollectionOfStrings asArray.
+	plot refresh
 ]
 
 { #category : 'accessing' }
