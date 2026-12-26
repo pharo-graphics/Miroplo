@@ -77,6 +77,52 @@ chart addPlotter: plot.
 chart
 ```
 
+### baseConnectedScatter
+
+Plotly (Python) Connected Scatterplots: the trajectory of Botswana and Canada from 1952 to 2007 through life expectancy and GDP per capita (gapminder). Each country is a line joining its points in the order of the years, and a scatter plot of the same points in the same color, each named with its year at its bottom right; only the lines are in the legend, at the lower right where it hides no point. MRLinePlotlyExamples class>>basePlotlyConnectedScatter draws it with lines only.
+
+![baseConnectedScatter](images/MRScatterPlot-baseConnectedScatter.png)
+
+```smalltalk
+| years botswana canada chart |
+years := (1952 to: 2007 by: 5) collect: [ :each | each printString ].
+botswana := MRPalette default colorAt: 1.
+canada := MRPalette default colorAt: 2.
+chart := MRChart new
+	addPlotter: ((MRLine
+		  xValues: #( 47.622 49.618 51.52 53.298 56.024 59.319 61.484 63.622 62.745 52.556 46.634 50.728 )
+		  yValues: #( 851.2411407 918.2325349 983.6539764 1214.709294 2263.611114 3214.857818 4551.14215 6205.88385 7954.111645 8647.142313 11003.60508 12569.85177 ))
+		label: 'Botswana';
+		color: botswana;
+		yourself);
+	addPlotter: ((MRScatterPlot
+		  xValues: #( 47.622 49.618 51.52 53.298 56.024 59.319 61.484 63.622 62.745 52.556 46.634 50.728 )
+		  yValues: #( 851.2411407 918.2325349 983.6539764 1214.709294 2263.611114 3214.857818 4551.14215 6205.88385 7954.111645 8647.142313 11003.60508 12569.85177 ))
+		color: botswana;
+		texts: years;
+		textPosition: #bottomRight;
+		yourself);
+	addPlotter: ((MRLine
+		  xValues: #( 68.75 69.96 71.3 72.13 72.88 74.21 75.76 76.86 77.95 78.61 79.77 80.653 )
+		  yValues: #( 11367.16112 12489.95006 13462.48555 16076.58803 18970.57086 22090.88306 22898.79214 26626.51503 26342.88426 28954.92589 33328.96507 36319.23501 ))
+		label: 'Canada';
+		color: canada;
+		yourself);
+	addPlotter: ((MRScatterPlot
+		  xValues: #( 68.75 69.96 71.3 72.13 72.88 74.21 75.76 76.86 77.95 78.61 79.77 80.653 )
+		  yValues: #( 11367.16112 12489.95006 13462.48555 16076.58803 18970.57086 22090.88306 22898.79214 26626.51503 26342.88426 28954.92589 33328.96507 36319.23501 ))
+		color: canada;
+		texts: years;
+		textPosition: #bottomRight;
+		yourself);
+	xLabel: 'lifeExp';
+	yLabel: 'gdpPercap';
+	legend;
+	legendLocation: #lowerRight;
+	yourself.
+chart
+```
+
 ### basePlanets
 
 The six planets known since antiquity: their mean distance from the Sun (astronomical units, on a log scale, so the inner planets do not crowd) and their diameter (Earth = 1), each point named right of it.
