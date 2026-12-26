@@ -294,7 +294,9 @@ MRHexbin class >> optionPoints [
 MRHexbin class >> points: aCollectionOfPoints [
 	"Answer a hexagonal binning of aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }."
 
-	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
+	^ self new
+		  setXValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ]);
+		  yourself
 ]
 
 { #category : 'instance creation' }
@@ -303,7 +305,7 @@ MRHexbin class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumb
 
 	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new
-		  setX: aCollectionOfNumbers y: anotherCollectionOfNumbers;
+		  setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers;
 		  yourself
 ]
 
@@ -622,7 +624,7 @@ MRHexbin >> scaled: aPoint [
 ]
 
 { #category : 'initialization' }
-MRHexbin >> setX: aCollectionOfNumbers y: anotherCollectionOfNumbers [
+MRHexbin >> setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
 
 	x := aCollectionOfNumbers asArray.
 	y := anotherCollectionOfNumbers asArray.

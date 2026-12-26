@@ -426,17 +426,18 @@ MRScatterPlot class >> parametersOn: aBuilder [
 MRScatterPlot class >> points: aCollectionOfPoints [
 	"Answer a scatter plot of aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }."
 
-	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
+	^ self new
+		  setXValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ]);
+		  yourself
 ]
 
 { #category : 'instance creation' }
 MRScatterPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
 	"Answer a scatter plot of the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size."
 
-	aCollectionOfNumbers size = anotherCollectionOfNumbers size 
-		ifFalse: [ ^ self error: 'x and y must be the same size' ].
+	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new
-		  setX: aCollectionOfNumbers y: anotherCollectionOfNumbers;
+		  setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers;
 		  yourself
 ]
 
@@ -686,7 +687,7 @@ MRScatterPlot >> offsets [
 ]
 
 { #category : 'initialization' }
-MRScatterPlot >> setX: aCollectionOfNumbers y: anotherCollectionOfNumbers [
+MRScatterPlot >> setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
 
 	x := aCollectionOfNumbers asArray.
 	y := anotherCollectionOfNumbers asArray.

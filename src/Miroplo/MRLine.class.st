@@ -323,7 +323,9 @@ MRLine class >> plotTypeX: aCount [
 MRLine class >> points: aCollectionOfPoints [
 	"Answer a line through aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }, in their order."
 
-	^ self xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])
+	^ self new
+		  setXValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ]);
+		  yourself
 ]
 
 { #category : 'private - demo' }
@@ -346,7 +348,7 @@ MRLine class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumber
 
 	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
 	^ self new
-		  setX: aCollectionOfNumbers y: anotherCollectionOfNumbers;
+		  setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers;
 		  yourself
 ]
 
@@ -586,7 +588,7 @@ MRLine >> setLineStyle: aSymbol [
 ]
 
 { #category : 'initialization' }
-MRLine >> setX: aCollectionOfNumbers y: anotherCollectionOfNumbers [
+MRLine >> setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
 
 	x := aCollectionOfNumbers asArray.
 	y := anotherCollectionOfNumbers asArray.
