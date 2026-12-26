@@ -41,7 +41,6 @@ Class {
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyAspect [
-	"Plotly Aspect of the histogram plot: translucent indian red bars on a logarithmic scale."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: MRHistogramPlotlyExamples tipsBills)
@@ -56,7 +55,6 @@ MRHistogramPlotlyExamples class >> basePlotlyAspect [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyBasic [
-	"Plotly Basic Histogram: 500 standard normal values."
 
 	<baseExampleOf: #MRHistogram>
 	"go.Histogram(x=np.random.randn(500)): the values are counted in 10 bins of equal width, the default."
@@ -65,22 +63,20 @@ MRHistogramPlotlyExamples class >> basePlotlyBasic [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyBySex [
-	"Plotly Several histograms for the different values of one column: the total bills of the tables paid by women and by men, stacked as Plotly Express does."
 
 	<baseExampleOf: #MRHistogram>
 	"color='sex': one dataset per value of the column."
 	^ (MRHistogram xValues: {
 			MRHistogramPlotlyExamples tipsBillsOfWomen.
 			MRHistogramPlotlyExamples tipsBillsOfMen })
-		"Plotly Express stacks the datasets (its barmode is 'relative')."
-		beStacked;
+
+	beStacked;
 		label: #( 'Female' 'Male' );
 		yourself
 ]
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyCumulative [
-	"Plotly Cumulative Histogram: 500 standard normal values, each bin counting the values up to its end."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: (MRHistogramPlotlyExamples normalSamples: 500 shiftedBy: 0))
@@ -91,7 +87,6 @@ MRHistogramPlotlyExamples class >> basePlotlyCumulative [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyHorizontal [
-	"Plotly Horizontal Histogram: 500 standard normal values along the y axis."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: (MRHistogramPlotlyExamples normalSamples: 500 shiftedBy: 0))
@@ -102,7 +97,6 @@ MRHistogramPlotlyExamples class >> basePlotlyHorizontal [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyNormalization [
-	"Plotly Type of normalization: the total bills as a probability density."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: MRHistogramPlotlyExamples tipsBills)
@@ -113,7 +107,6 @@ MRHistogramPlotlyExamples class >> basePlotlyNormalization [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyNumberOfBins [
-	"Plotly Choosing the number of bins: the total bills of the tips dataset in 20 bins."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: MRHistogramPlotlyExamples tipsBills)
@@ -124,7 +117,6 @@ MRHistogramPlotlyExamples class >> basePlotlyNumberOfBins [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyOverlaid [
-	"Plotly Overlaid Histogram: two traces of 500 normal values, the second shifted by 1, over each other."
 
 	<baseExampleOf: #MRHistogram>
 	"Two traces: one dataset each, sharing their bins."
@@ -142,7 +134,6 @@ MRHistogramPlotlyExamples class >> basePlotlyOverlaid [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyProbability [
-	"Plotly Normalized Histogram: 500 standard normal values, each bin giving the fraction of the values in it."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: (MRHistogramPlotlyExamples normalSamples: 500 shiftedBy: 0))
@@ -153,7 +144,6 @@ MRHistogramPlotlyExamples class >> basePlotlyProbability [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlySharedBins [
-	"Plotly Share bins between histograms: 100 and 20 random integers from 0 to 6, overlaid in the same bins."
 
 	<baseExampleOf: #MRHistogram>
 	| random |
@@ -166,14 +156,13 @@ MRHistogramPlotlyExamples class >> basePlotlySharedBins [
 		beOverlaid;
 		"bargap=0.1."
 		width: 0.9;
-		"Plotly names the traces it is not given a name for: shown in the legend."
-		label: #( 'trace 0' 'trace 1' );
+
+	label: #( 'trace 0' 'trace 1' );
 		yourself
 ]
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyStacked [
-	"Plotly Stacked Histograms: two traces of 2000 normal values, the second shifted by 1, on top of each other."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: {
@@ -187,7 +176,6 @@ MRHistogramPlotlyExamples class >> basePlotlyStacked [
 
 { #category : 'base examples' }
 MRHistogramPlotlyExamples class >> basePlotlyStyled [
-	"Plotly Styled Histogram: a control and an experimental group in percents, in bins of 0.5, with gaps between and within the bins."
 
 	<baseExampleOf: #MRHistogram>
 	^ (MRHistogram xValues: {
@@ -212,7 +200,6 @@ MRHistogramPlotlyExamples class >> basePlotlyStyled [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleAspect [
-	"Plotly: Aspect of the histogram plot. opacity is alpha:, log_y is log: true. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -224,7 +211,6 @@ MRHistogramPlotlyExamples class >> exampleAspect [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleBasic [
-	"Plotly: Basic Histogram. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -234,7 +220,6 @@ MRHistogramPlotlyExamples class >> exampleBasic [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleBySex [
-	"Plotly: Several histograms for the different values of one column (color='sex'). Plotly Express stacks the traces: beStacked. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -246,7 +231,6 @@ MRHistogramPlotlyExamples class >> exampleBySex [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleCounts [
-	"Plotly: Accessing the counts (y-axis) values. The counts of a histogram of the total bills in bins of 5 from 0 to 55, drawn as bars at the centers of the bins, as Plotly does with np.histogram and px.bar. The width of a bar plot is in data units: 4 leaves a fifth of each bin empty, as Plotly's bargap. Complete."
 
 	<example>
 	| histogram edges centers |
@@ -266,7 +250,6 @@ MRHistogramPlotlyExamples class >> exampleCounts [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleCumulative [
-	"Plotly: Cumulative Histogram. cumulative_enabled is cumulative: true. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -276,7 +259,6 @@ MRHistogramPlotlyExamples class >> exampleCumulative [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleHorizontal [
-	"Plotly: Horizontal Histogram. Plotly's y= is beHorizontal. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -286,7 +268,6 @@ MRHistogramPlotlyExamples class >> exampleHorizontal [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleNormalization [
-	"Plotly: Type of normalization. histnorm='probability density' is normalizedAsDensity. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -298,7 +279,6 @@ MRHistogramPlotlyExamples class >> exampleNormalization [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleNumberOfBins [
-	"Plotly: Choosing the number of bins (nbins=20). Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -310,7 +290,6 @@ MRHistogramPlotlyExamples class >> exampleNumberOfBins [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleOverlaid [
-	"Plotly: Overlaid Histogram. barmode='overlay' is beOverlaid. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -321,7 +300,6 @@ MRHistogramPlotlyExamples class >> exampleOverlaid [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleProbability [
-	"Plotly: Normalized Histogram. histnorm='probability' is normalizedAsProbabilities. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -332,7 +310,6 @@ MRHistogramPlotlyExamples class >> exampleProbability [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleSharedBins [
-	"Plotly: Share bins between histograms. The datasets of a histogram always share their bins, so Plotly's bingroup is not needed; its bargap of 0.1 is width: 0.9. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -342,7 +319,6 @@ MRHistogramPlotlyExamples class >> exampleSharedBins [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleStacked [
-	"Plotly: Stacked Histograms. barmode='stack' is beStacked. Complete."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -353,7 +329,6 @@ MRHistogramPlotlyExamples class >> exampleStacked [
 
 { #category : 'examples' }
 MRHistogramPlotlyExamples class >> exampleStyled [
-	"Plotly: Styled Histogram. Plotly's histnorm='percent' is normalizedAsPercents, its bargap of 0.2 is width: 0.8, its bargroupgap of 0.1 is barGap: 0.1, its xbins are binEdges:. Missing: a bin range per trace (the datasets share their bins)."
 
 	<example>
 	^ self figureOf: (MRChart new
@@ -377,21 +352,18 @@ MRHistogramPlotlyExamples class >> figureOf: aChart [
 
 { #category : 'data' }
 MRHistogramPlotlyExamples class >> normalSamples: aNumber shiftedBy: aShift [
-	"Answer aNumber standard normal samples plus aShift, as Plotly's np.random.randn(aNumber) + aShift. The generator is seeded, so that the examples draw the same each time."
 
 	^ (MRHistogram normalSamples: aNumber from: (Random seed: 1 + aShift)) collect: [ :each | each + aShift ]
 ]
 
 { #category : 'data' }
 MRHistogramPlotlyExamples class >> tipsBills [
-	"Answer the total bills of the 244 tables of Plotly's tips dataset: the total_bill column of px.data.tips()."
 
 	^ self tipsBillsOfWomen , self tipsBillsOfMen
 ]
 
 { #category : 'data' }
 MRHistogramPlotlyExamples class >> tipsBillsOfMen [
-	"Answer the total bills of the 157 tables paid by a man in Plotly's tips dataset (px.data.tips())."
 
 	^ #( 10.34 21.01 23.68 25.29 8.77 26.88 15.04 14.78 10.27 15.42 18.43 21.58 16.29 20.65 17.92 39.42 19.82 17.81 13.37 12.69 21.7
 	     9.55 18.35 17.78 24.06 16.31 18.69 31.27 16.04 17.46 13.94 9.68 30.4 18.29 22.23 32.4 28.55 18.04 12.54 9.94 25.56 19.49
@@ -405,7 +377,6 @@ MRHistogramPlotlyExamples class >> tipsBillsOfMen [
 
 { #category : 'data' }
 MRHistogramPlotlyExamples class >> tipsBillsOfWomen [
-	"Answer the total bills of the 87 tables paid by a woman in Plotly's tips dataset (px.data.tips())."
 
 	^ #( 16.99 24.59 35.26 14.83 10.33 16.97 20.29 15.77 19.65 15.06 20.69 16.93 10.29 34.81 26.41 16.45 3.07 17.07 26.86 25.28 14.73
 	     10.07 34.83 5.75 16.32 22.75 11.35 15.38 44.3 22.42 20.92 14.31 7.25 25.71 17.31 10.65 12.43 24.08 13.42 12.48 29.8 14.52

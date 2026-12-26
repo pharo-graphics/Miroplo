@@ -24,7 +24,7 @@ MRStemPlotTest >> stems [
 	"Three stems at 1, 2 and 3, with heads 4, -1 and 2."
 
 	^ MRStemPlot new
-		  locations: #( 1 2 3 ) heads: #( 4 -1 2 );
+		  setXValues: #( 1 2 3 ) yValues: #( 4 -1 2 );
 		  yourself
 ]
 
@@ -33,7 +33,7 @@ MRStemPlotTest >> testAddPlotterAddsAStemPlotToTheChart [
 
 	| chart stems |
 	chart := MRChart new.
-	stems := chart addPlotter: (MRStemPlot stem: #( 4 -1 2 )).
+	stems := chart addPlotter: (MRStemPlot yValues: #( 4 -1 2 )).
 	self assert: chart plotters asArray equals: { stems }
 ]
 
@@ -42,7 +42,7 @@ MRStemPlotTest >> testAddPlotterGivesTheChartToAStemPlotAtItsLocations [
 
 	| chart stems |
 	chart := MRChart new.
-	stems := chart addPlotter: (MRStemPlot stemLocations: #( 1 2 ) heads: #( 3 4 )).
+	stems := chart addPlotter: (MRStemPlot xValues: #( 1 2 ) yValues: #( 3 4 )).
 	self assert: stems chart identicalTo: chart.
 	self assert: (chart plotters includes: stems).
 	self assert: stems markerLine size equals: 2
@@ -92,6 +92,17 @@ MRStemPlotTest >> testBottomMovesTheStemsAndTheBaseline [
 		(3 @ 1) }
 ]
 
+{ #category : 'tests' }
+MRStemPlotTest >> testColorColorsTheStemsAndTheMarkers [
+
+	| stems |
+	stems := self stems
+		         color: Color red;
+		         yourself.
+	self assert: stems stemLines first border paint color equals: Color red.
+	self assert: stems markerLine first background paint color equals: Color red
+]
+
 { #category : 'tests - palette' }
 MRStemPlotTest >> testDefaultBaselineIsTheFourthColorOfThePalette [
 
@@ -126,7 +137,7 @@ MRStemPlotTest >> testDefaultStyleTakesTheColorsOfThePalette [
 	palette := MRQualitativePalette set1.
 	chart := MRChart new.
 	chart palette: palette.
-	stems := chart addPlotter: (MRStemPlot stem: #( 1 2 )).
+	stems := chart addPlotter: (MRStemPlot yValues: #( 1 2 )).
 	self assert: stems stemLines first border paint color equals: (palette colorAt: 1).
 	self assert: stems baseLine border paint color equals: (palette colorAt: 4)
 ]
@@ -141,18 +152,6 @@ MRStemPlotTest >> testHandlersAreKeptWhenTheStemsAreRebuilt [
 	stems lineStyleDashed.
 	BlEvent fireEvent: BlClickEvent new target: stems markerLine second.
 	self assert: clicked identicalTo: stems markerLine second
-]
-
-{ #category : 'tests' }
-MRStemPlotTest >> testHeadsAloneAreLocatedFromZero [
-
-	self
-		assert: ((MRStemPlot new
-			  heads: #( 5 6 );
-			  yourself) markerLine collect: [ :each | each dataPoint ] as: Array)
-		equals: {
-			(0 @ 5).
-			(1 @ 6) }
 ]
 
 { #category : 'tests' }
@@ -216,17 +215,6 @@ MRStemPlotTest >> testLabelGivesALegendEntry [
 ]
 
 { #category : 'tests' }
-MRStemPlotTest >> testLineColorColorsTheStemsAndTheMarkers [
-
-	| stems |
-	stems := self stems
-		         lineColor: Color red;
-		         yourself.
-	self assert: stems stemLines first border paint color equals: Color red.
-	self assert: stems markerLine first background paint color equals: Color red
-]
-
-{ #category : 'tests' }
 MRStemPlotTest >> testLineStyleStylesTheStems [
 
 	self denyEmpty: (self stems
@@ -234,18 +222,22 @@ MRStemPlotTest >> testLineStyleStylesTheStems [
 		 yourself) stemLines first border style dashArray
 ]
 
-{ #category : 'tests - errors' }
-MRStemPlotTest >> testLocationsAndHeadsOfDifferentSizesRaiseError [
+{ #category : 'tests' }
+MRStemPlotTest >> testLineWidthSetsTheWidthOfTheStems [
 
-	self should: [ MRStemPlot new locations: #( 1 2 3 ) heads: #( 1 2 ) ] raise: Error
+	| chart stems |
+	chart := MRChart new.
+	stems := chart addPlotter: ((MRStemPlot yValues: #( 1 2 )) lineWidth: 4; yourself).
+	self assert: stems stemLines first border width equals: 4 * MRPlotter pixelsPerPoint.
+	self assert: stems baseLine border width equals: MRLine defaultLineWidth * MRPlotter pixelsPerPoint
 ]
 
 { #category : 'tests' }
-MRStemPlotTest >> testMarkerColorColorsOnlyTheMarkers [
+MRStemPlotTest >> testMarkerEdgeColorColorsOnlyTheMarkers [
 
 	| stems |
 	stems := self stems
-		         markerColor: Color red;
+		         markerEdgeColor: Color red;
 		         yourself.
 	self assert: stems markerLine first background paint color equals: Color red.
 	self assert: stems stemLines first border paint color equals: (MRPalette default colorAt: 1)
@@ -321,26 +313,45 @@ MRStemPlotTest >> testStemGoesFromTheBottomToItsHead [
 		(2 @ -1) }
 ]
 
-{ #category : 'tests - instances' }
-MRStemPlotTest >> testStemLocatesTheHeadsFromZero [
+{ #category : 'tests' }
+MRStemPlotTest >> testStemsTakeTheNextColorOfTheCycle [
 
-	self assert: (MRStemPlot stem: #( 4 -1 2 )) locations asArray equals: #( 0 1 2 )
+	| chart stems |
+	chart := MRChart new.
+	chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 )).
+	stems := chart addPlotter: (MRStemPlot yValues: #( 1 2 )).
+	self assert: stems stemLines first border paint color equals: (MRPalette default colorAt: 2)
+]
+
+{ #category : 'tests - errors' }
+MRStemPlotTest >> testXAndYOfDifferentSizesRaiseError [
+
+	self should: [ MRStemPlot new setXValues: #( 1 2 3 ) yValues: #( 1 2 ) ] raise: Error
 ]
 
 { #category : 'tests - instances' }
-MRStemPlotTest >> testStemLocationsHeadsAnswersAStemPlotWithoutChart [
+MRStemPlotTest >> testXValuesYValuesAnswersAStemPlotWithoutChart [
 
 	| stems |
-	stems := MRStemPlot stemLocations: #( 1 2 3 ) heads: #( 4 -1 2 ).
-	self assert: stems heads equals: #( 4 -1 2 ).
+	stems := MRStemPlot xValues: #( 1 2 3 ) yValues: #( 4 -1 2 ).
+	self assert: stems yValues equals: #( 4 -1 2 ).
 	self assert: stems markerLine size equals: 3
 ]
 
 { #category : 'tests' }
-MRStemPlotTest >> testStemsTakeNoColorOfTheCycle [
+MRStemPlotTest >> testYValuesAloneAreLocatedFromZero [
 
-	| chart |
-	chart := MRChart new.
-	chart addPlotter: (MRStemPlot stem: #( 1 2 )).
-	self assert: (chart addPlotter: (MRLine xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (MRPalette default colorAt: 1)
+	self
+		assert: ((MRStemPlot new
+			  setXValues: nil yValues: #( 5 6 );
+			  yourself) markerLine collect: [ :each | each dataPoint ] as: Array)
+		equals: {
+			(0 @ 5).
+			(1 @ 6) }
+]
+
+{ #category : 'tests - instances' }
+MRStemPlotTest >> testYValuesLocatesTheHeadsFromZero [
+
+	self assert: (MRStemPlot yValues: #( 4 -1 2 )) xValues asArray equals: #( 0 1 2 )
 ]

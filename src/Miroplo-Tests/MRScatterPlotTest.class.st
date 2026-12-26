@@ -131,25 +131,6 @@ MRScatterPlotTest >> testColorsOfWrongSizeRaiseError [
 		withExceptionDo: [ :error | self assert: error messageText equals: '1 colors for 3 points' ]
 ]
 
-{ #category : 'tests - texts' }
-MRScatterPlotTest >> testConnectedScatterJoinsItsPointsAndNamesTheYears [
-
-	| chart lines scatters |
-	chart := MRScatterPlot baseConnectedScatter.
-	lines := chart plotters select: [ :each | each isKindOf: MRLine ].
-	scatters := chart plotters select: [ :each | each isKindOf: MRScatterPlot ].
-	self assert: (lines collect: [ :each | each legendEntries first key ] as: Array) equals: #( 'Botswana' 'Canada' ).
-	self assert: (scatters collect: [ :each | each offsets ] as: Array) equals: (lines collect: [ :each | each points ] as: Array).
-	self assert: (scatters collect: [ :each | each annotations first text asString ] as: Array) equals: #( '1952' '1952' ).
-	self
-		assertCollection: (scatters flatCollect: [ :each | each annotations collect: [ :label | label textPosition ] ])
-		hasSameElements: #( #bottomRight ).
-	self assert: (scatters collect: [ :each | each legendEntries size ] as: Array) equals: #( 0 0 ).
-	self
-		assert: (lines collect: [ :each | each patches first border paint color ] as: Array)
-		equals: (scatters collect: [ :each | each patches first background paint color ] as: Array)
-]
-
 { #category : 'tests' }
 MRScatterPlotTest >> testDefaultColorIsTheFirstColorOfTheCycle [
 

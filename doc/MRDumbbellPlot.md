@@ -44,7 +44,6 @@ plot := MRDumbbellPlot categories: #( 'Doctorate Degree' 'Master''s Degree' 'Bac
 plot
 	showValues;
 	showSeriesNames.
-plot := plot.
 chart := MRChart new.
 chart addPlotter: plot.
 chart

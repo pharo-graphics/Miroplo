@@ -59,7 +59,7 @@ Class {
 		'whiskerProperties',
 		'fillBoxes',
 		'flierMarker',
-		'horizontal'
+		'isHorizontal'
 	],
 	#category : 'Miroplo-Box',
 	#package : 'Miroplo',
@@ -365,7 +365,7 @@ MRBoxPlot >> addPartsOf: aStatistics at: aPosition width: aWidth dataset: anInde
 MRBoxPlot >> beHorizontal [
 	"Lay the boxes along the x axis, their positions on the y axis."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -373,7 +373,7 @@ MRBoxPlot >> beHorizontal [
 MRBoxPlot >> beVertical [
 	"Stand the boxes up, their positions on the x axis, the default."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -524,7 +524,7 @@ MRBoxPlot >> initialize [
 	statistics := #(  ).
 	whiskers := MRBoxStatistics defaultWhiskers.
 	notch := false.
-	horizontal := false.
+	isHorizontal := false.
 	fillBoxes := false.
 	showMeans := false.
 	meanLine := false.
@@ -544,7 +544,7 @@ MRBoxPlot >> initialize [
 { #category : 'accessing' }
 MRBoxPlot >> isHorizontal [
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'axes' }
@@ -753,7 +753,7 @@ MRBoxPlot >> notch: aBoolean [
 MRBoxPlot >> oriented: aPoint [
 	"Answer aPoint, given as (position @ value), in data coordinates: swapped for horizontal boxes."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -768,7 +768,7 @@ MRBoxPlot >> parts [
 { #category : 'axes' }
 MRBoxPlot >> positionAxis [
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ #y ]
 		  ifFalse: [ #x ]
 ]

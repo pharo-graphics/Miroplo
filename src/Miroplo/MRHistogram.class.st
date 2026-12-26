@@ -65,7 +65,7 @@ Class {
 		'barGap',
 		'width',
 		'normalization',
-		'horizontal'
+		'isHorizontal'
 	],
 	#category : 'Miroplo-Histogram',
 	#package : 'Miroplo',
@@ -1022,7 +1022,7 @@ MRHistogram >> beGrouped [
 MRHistogram >> beHorizontal [
 	"Lay the bars along the x axis, the bins on the y axis. As MRBarPlot>>beHorizontal."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -1046,7 +1046,7 @@ MRHistogram >> beStacked [
 MRHistogram >> beVertical [
 	"Stand the bars up, the bins on the x axis, the default. As MRBarPlot>>beVertical."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -1274,7 +1274,7 @@ MRHistogram >> initialize [
 	arrangement := #grouped.
 	shape := #bars.
 	align := #mid.
-	horizontal := false.
+	isHorizontal := false.
 	barGap := 0.
 	width := 1.
 	log := false.
@@ -1310,7 +1310,7 @@ MRHistogram >> isFlat: aCollection [
 MRHistogram >> isHorizontal [
 	"Answer whether my bars grow along the x axis (see beHorizontal)."
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'testing' }
@@ -1402,7 +1402,7 @@ MRHistogram >> logAxes [
 	"With log true, my value axis is on a log scale."
 
 	log ifFalse: [ ^ #(  ) ].
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ #( #x ) ]
 		  ifFalse: [ #( #y ) ]
 ]
@@ -1576,7 +1576,7 @@ MRHistogram >> normalizedAsProbabilities [
 MRHistogram >> oriented: aPoint [
 	"Answer aPoint, given as (bin position @ value), in data coordinates: swapped for horizontal histograms."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -1647,7 +1647,7 @@ MRHistogram >> shape [
 MRHistogram >> stickyValuesOn: anAxis [
 	"Answer the values autoscaling margins must not go past on anAxis: the bottoms of the bins on the value axis."
 
-	^ anAxis = #y = self isHorizontal not
+	^ anAxis = #y = isHorizontal not
 		  ifTrue: [ self bottomValues asSet asArray ]
 		  ifFalse: [ #(  ) ]
 ]

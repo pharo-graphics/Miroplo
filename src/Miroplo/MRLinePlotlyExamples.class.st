@@ -36,14 +36,13 @@ Class {
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyBasic [
-	"Plotly Basic Line Plot: two traces over the same four x values."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
 		"type: 'scatter' with its default mode, lines: one MRLine per trace."
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 10 15 13 17 ))
-			"Plotly names unnamed traces trace 0, trace 1..."
-			label: 'trace 0';
+
+	label: 'trace 0';
 			yourself);
 		addPlotter: ((MRLine xValues: #( 1 2 3 4 ) yValues: #( 16 5 11 9 ))
 			label: 'trace 1';
@@ -54,17 +53,18 @@ MRLinePlotlyExamples class >> basePlotlyBasic [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyConnectedScatter [
-	"Plotly (Python) Connected Scatterplots: the trajectory of Botswana and Canada from 1952 to 2007 through life expectancy and GDP per capita (gapminder), the points joined in the order of the years, each point labeled with its year."
 
 	<baseExampleOf: #MRLine>
 	| years |
 	years := (1952 to: 2007 by: 5) collect: [ :each | each printString ].
 	^ MRChart new
-		"px.line(df, x=""lifeExp"", y=""gdpPercap"", color=""country"", text=""year""): one line per country, its points in the order of the years, not of x."
+		"px.line(df, x=""lifeExp"", y=""gdpPercap"", color=""country"", text=""year"", markers=True): one line per country, its points in the order of the years, not of x."
 		addPlotter: ((MRLine
 			  xValues: #( 47.622 49.618 51.52 53.298 56.024 59.319 61.484 63.622 62.745 52.556 46.634 50.728 )
 			  yValues: #( 851.2411407 918.2325349 983.6539764 1214.709294 2263.611114 3214.857818 4551.14215 6205.88385 7954.111645 8647.142313 11003.60508 12569.85177 ))
 			label: 'Botswana';
+			marker: MRMarker circle;
+			markerSize: 8;
 			texts: years;
 			"fig.update_traces(textposition=""bottom right"")"
 			textPosition: #bottomRight;
@@ -73,24 +73,27 @@ MRLinePlotlyExamples class >> basePlotlyConnectedScatter [
 			  xValues: #( 68.75 69.96 71.3 72.13 72.88 74.21 75.76 76.86 77.95 78.61 79.77 80.653 )
 			  yValues: #( 11367.16112 12489.95006 13462.48555 16076.58803 18970.57086 22090.88306 22898.79214 26626.51503 26342.88426 28954.92589 33328.96507 36319.23501 ))
 			label: 'Canada';
+			marker: MRMarker circle;
+			markerSize: 8;
 			texts: years;
 			textPosition: #bottomRight;
 			yourself);
-		"Plotly Express names the axes after the columns."
-		xLabel: 'lifeExp';
+
+	xLabel: 'lifeExp';
 		yLabel: 'gdpPercap';
 		legend;
+		"At the upper right, the legend would hide the last points of Canada."
+		legendLocation: #lowerRight;
 		yourself
 ]
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyLabelledLines [
-	"Plotly Labelling Lines with Annotations, partly: the main source for news from 2001 to 2013, the Internet line thicker. Missing: the annotations giving the name and the first value at the left end of each line and the last value at its right end, the markers at the ends, and the hidden y axis."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
-		"Plotly skips 2012 in its x values."
-		addPlotter: ((MRLine xValues: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) yValues: #( 74 82 80 74 73 72 74 70 70 66 66 69 ))
+
+	addPlotter: ((MRLine xValues: #( 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2013 ) yValues: #( 74 82 80 74 73 72 74 70 70 66 66 69 ))
 			color: (Color r: 67 g: 67 b: 67 range: 255);
 			lineWidth: 2;
 			label: 'Television';
@@ -118,7 +121,6 @@ MRLinePlotlyExamples class >> basePlotlyLabelledLines [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyLineAndScatter [
-	"Plotly Line and Scatter Plot, with the names of Adding Names to Line and Scatter Plot: markers, lines, and both."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
@@ -144,7 +146,6 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatter [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyLineAndScatterStyling [
-	"Plotly Line and Scatter Styling: the colors and sizes of the markers and the lines."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
@@ -173,7 +174,6 @@ MRLinePlotlyExamples class >> basePlotlyLineAndScatterStyling [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyLineDash [
-	"Plotly Line Dash: four lines of width 4, solid, dash-dotted, solid and dotted, in fixed axis ranges."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
@@ -209,7 +209,6 @@ MRLinePlotlyExamples class >> basePlotlyLineDash [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyStyledTemperatures [
-	"Plotly (Python) Style Line Plots: the average high and low temperatures in New York in 2014, 2007 and 2000, a year per line style."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
@@ -250,8 +249,8 @@ MRLinePlotlyExamples class >> basePlotlyStyledTemperatures [
 			lineStyleDotted;
 			label: 'Low 2000';
 			yourself);
-		"The months are the x values, named by the tick labels; Plotly turns them when they do not fit."
-		xTicks: (1 to: 12) asArray labels: #( 'January' 'February' 'March' 'April' 'May' 'June' 'July' 'August' 'September' 'October' 'November' 'December' );
+
+	xTicks: (1 to: 12) asArray labels: #( 'January' 'February' 'March' 'April' 'May' 'June' 'July' 'August' 'September' 'October' 'November' 'December' );
 		xTickLabelAngle: 45;
 		title: 'Average High and Low Temperatures in New York';
 		xLabel: 'Month';
@@ -262,7 +261,6 @@ MRLinePlotlyExamples class >> basePlotlyStyledTemperatures [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyStylingLinePlot [
-	"Plotly Styling Line Plot: a thick red line and a thin blue one."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
@@ -284,7 +282,6 @@ MRLinePlotlyExamples class >> basePlotlyStylingLinePlot [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyTitles [
-	"Plotly Graph and Axes Titles: the three traces of Line and Scatter Plot under a title and axis titles."
 
 	<baseExampleOf: #MRLine>
 	^ MRChart new
@@ -310,7 +307,6 @@ MRLinePlotlyExamples class >> basePlotlyTitles [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleBasic [
-	"Plotly: Basic Line Plot. Complete."
 
 	<example>
 	^ self figureOf: self basePlotlyBasic
@@ -318,7 +314,6 @@ MRLinePlotlyExamples class >> exampleBasic [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleLabelledLines [
-	"Plotly: Labelling Lines with Annotations. Partial: no annotations at the ends of the lines, no end markers, the y axis shown."
 
 	<example>
 	^ self figureOf: self basePlotlyLabelledLines
@@ -326,7 +321,6 @@ MRLinePlotlyExamples class >> exampleLabelledLines [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleLineAndScatter [
-	"Plotly: Line and Scatter Plot, and Adding Names to Line and Scatter Plot. mode 'markers' is marker: with hideLine. Complete."
 
 	<example>
 	^ self figureOf: self basePlotlyLineAndScatter
@@ -334,7 +328,6 @@ MRLinePlotlyExamples class >> exampleLineAndScatter [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleLineAndScatterStyling [
-	"Plotly: Line and Scatter Styling. Complete."
 
 	<example>
 	^ self figureOf: self basePlotlyLineAndScatterStyling
@@ -342,7 +335,6 @@ MRLinePlotlyExamples class >> exampleLineAndScatterStyling [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleLineDash [
-	"Plotly: Line Dash. Complete, except the legend in reversed order and its font size."
 
 	<example>
 	^ self figureOf: self basePlotlyLineDash
@@ -350,7 +342,6 @@ MRLinePlotlyExamples class >> exampleLineDash [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleStyledTemperatures [
-	"Plotly (Python): Style Line Plots. Complete."
 
 	<example>
 	^ self figureOf: self basePlotlyStyledTemperatures
@@ -358,7 +349,6 @@ MRLinePlotlyExamples class >> exampleStyledTemperatures [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleStylingLinePlot [
-	"Plotly: Styling Line Plot. Complete, except the size of the figure (500 by 500)."
 
 	<example>
 	^ self figureOf: self basePlotlyStylingLinePlot
@@ -366,7 +356,6 @@ MRLinePlotlyExamples class >> exampleStylingLinePlot [
 
 { #category : 'examples' }
 MRLinePlotlyExamples class >> exampleTitles [
-	"Plotly: Graph and Axes Titles. Complete."
 
 	<example>
 	^ self figureOf: self basePlotlyTitles

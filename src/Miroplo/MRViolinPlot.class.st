@@ -54,7 +54,7 @@ Class {
 		'lineColor',
 		'parts',
 		'lineWidth',
-		'horizontal'
+		'isHorizontal'
 	],
 	#category : 'Miroplo-Violin',
 	#package : 'Miroplo',
@@ -450,7 +450,7 @@ MRViolinPlot >> bandwidth: aSymbolOrNumber [
 MRViolinPlot >> beHorizontal [
 	"Lay the violins along the x axis, their values on it and their positions on the y axis."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -458,7 +458,7 @@ MRViolinPlot >> beHorizontal [
 MRViolinPlot >> beVertical [
 	"Stand the violins up, their values on the y axis, the default."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -498,7 +498,7 @@ MRViolinPlot >> initialize [
 	datasets := #(  ).
 	statistics := #(  ).
 	widths := 0.5.
-	horizontal := false.
+	isHorizontal := false.
 	side := #both.
 	showMeans := false.
 	showExtrema := true.
@@ -511,7 +511,7 @@ MRViolinPlot >> initialize [
 { #category : 'accessing' }
 MRViolinPlot >> isHorizontal [
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'axes' }
@@ -629,7 +629,7 @@ MRViolinPlot >> newPatches [
 MRViolinPlot >> oriented: aPoint [
 	"Answer aPoint, given as (position @ value), in data coordinates: swapped when I am horizontal."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -674,7 +674,7 @@ MRViolinPlot >> points: anInteger [
 MRViolinPlot >> positionAxis [
 	"Answer the axis along which my violins are placed."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ #y ]
 		  ifFalse: [ #x ]
 ]

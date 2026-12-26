@@ -177,7 +177,7 @@ MRChartConfiguration >> codeOfTable [
 
 { #category : 'code' }
 MRChartConfiguration >> codeOfThePlotAfter: aString isChart: aBoolean [
-	"Answer the lines naming the plot and the chart answered by my base example (aString), and changing the plot and its parts."
+	"Answer the lines naming the plot and the chart answered by my base example (aString), and changing the plot and its parts. A name already given to the plot or chart by the example is not assigned to itself."
 
 	| lines |
 	lines := OrderedCollection new.
@@ -185,7 +185,7 @@ MRChartConfiguration >> codeOfThePlotAfter: aString isChart: aBoolean [
 		ifTrue: [
 			aString = 'chart' ifFalse: [ lines add: ('chart := {1}.' format: { aString }) ].
 			self changesThePlot ifTrue: [ lines add: 'plot := chart plotters first.' ] ]
-		ifFalse: [ lines add: ('plot := {1}.' format: { aString }) ].
+		ifFalse: [ aString = 'plot' ifFalse: [ lines add: ('plot := {1}.' format: { aString }) ] ].
 	lines addAll: (self codeOf: (self changesOf: #plot) sentTo: 'plot').
 	self partIndexes do: [ :index |
 		lines addAll: (self codeOf: (self changesOf: index) sentTo: ('(plot {1} at: {2})' format: {

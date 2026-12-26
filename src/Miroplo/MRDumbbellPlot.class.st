@@ -180,7 +180,7 @@ MRDumbbellPlot >> labelOf: aSeriesIndex at: anIndex [
 MRDumbbellPlot >> layGradient: aGradient along: aSegment [
 	"Lay aGradient from the low end of aSegment to its high end: left to right, or bottom to top when vertical."
 
-	self isHorizontal
+	isHorizontal
 		ifTrue: [
 			aGradient
 				start: 0 @ 0;
@@ -233,7 +233,7 @@ MRDumbbellPlot >> newSegments [
 MRDumbbellPlot >> outerPositionOfLow: aBoolean [
 	"Answer where a label is written around its dot: before it on the value axis for the lowest value of its category (aBoolean true), after it otherwise."
 
-	self isHorizontal ifTrue: [
+	isHorizontal ifTrue: [
 		^ aBoolean
 			  ifTrue: [ #middleLeft ]
 			  ifFalse: [ #middleRight ] ].

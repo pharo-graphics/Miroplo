@@ -45,8 +45,8 @@ Class {
 		'lineWidth',
 		'bandsShown',
 		'bandColor',
-		'horizontal',
-		'textPosition'
+		'textPosition',
+		'isHorizontal'
 	],
 	#category : 'Miroplo-DotInterval',
 	#package : 'Miroplo',
@@ -332,7 +332,7 @@ MRDotIntervalPlot >> bandsShown [
 MRDotIntervalPlot >> beHorizontal [
 	"Place my categories along the y axis and my values along the x axis, the default."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -340,7 +340,7 @@ MRDotIntervalPlot >> beHorizontal [
 MRDotIntervalPlot >> beVertical [
 	"Place my categories along the x axis and my values along the y axis."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -419,7 +419,7 @@ MRDotIntervalPlot >> initialize [
 	categories := #(  ).
 	series := OrderedCollection new.
 	width := 0.6.
-	horizontal := true.
+	isHorizontal := true.
 	markerSize := 8.
 	lineWidth := 2.
 	bandsShown := false.
@@ -437,7 +437,7 @@ MRDotIntervalPlot >> initializeCategories: aCollection [
 MRDotIntervalPlot >> isHorizontal [
 	"Answer whether my categories are on the y axis, the default."
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'private - legend' }
@@ -590,7 +590,7 @@ MRDotIntervalPlot >> newSwatchOf: aSeriesIndex [
 MRDotIntervalPlot >> oriented: aPoint [
 	"Answer aPoint, given as (value @ position), in data coordinates: swapped for vertical plots."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint ]
 		  ifFalse: [ aPoint y @ aPoint x ]
 ]
@@ -609,7 +609,7 @@ MRDotIntervalPlot >> paintDot: aMarkerPatch series: aSeriesIndex [
 MRDotIntervalPlot >> positionAxis [
 	"Answer the axis (#x or #y) along which my categories are placed."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ #y ]
 		  ifFalse: [ #x ]
 ]

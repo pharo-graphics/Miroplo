@@ -40,7 +40,7 @@ Class {
 		'lineStyle',
 		'estimates',
 		'curves',
-		'horizontal'
+		'isHorizontal'
 	],
 	#category : 'Miroplo-Density',
 	#package : 'Miroplo',
@@ -280,7 +280,7 @@ MRDensityPlot >> bandwidth: aSymbolOrNumber [
 MRDensityPlot >> beHorizontal [
 	"Put the values on the y axis and the densities on the x axis."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -288,7 +288,7 @@ MRDensityPlot >> beHorizontal [
 MRDensityPlot >> beVertical [
 	"Put the values on the x axis and the densities on the y axis, the default."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -374,14 +374,14 @@ MRDensityPlot >> initialize [
 	fill := true.
 	lineWidth := 1.5.
 	lineStyle := #solid.
-	horizontal := false
+	isHorizontal := false
 ]
 
 { #category : 'accessing - options' }
 MRDensityPlot >> isHorizontal [
 	"Answer whether my densities are on the x axis (see beHorizontal)."
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'axes' }
@@ -462,7 +462,7 @@ MRDensityPlot >> newPolygonThrough: somePoints closed: aBoolean dataset: anIndex
 MRDensityPlot >> oriented: aPoint [
 	"Answer aPoint, given as value @ density, in data coordinates."
 
-	^ horizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -502,7 +502,7 @@ MRDensityPlot >> setLineStyle: aSymbol [
 MRDensityPlot >> stickyValuesOn: anAxis [
 	"Answer 0 on the axis of the densities: the areas stand on it."
 
-	^ anAxis = #x = horizontal
+	^ anAxis = #x = isHorizontal
 		  ifTrue: [ #( 0 ) ]
 		  ifFalse: [ #(  ) ]
 ]

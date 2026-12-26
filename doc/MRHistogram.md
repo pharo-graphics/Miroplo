@@ -59,7 +59,7 @@ chart
 
 ### basePlotlyAspect
 
-Plotly Aspect of the histogram plot: translucent indian red bars on a logarithmic scale.
+
 
 ![basePlotlyAspect](images/MRHistogramPlotlyExamples-basePlotlyAspect.png)
 
@@ -80,7 +80,7 @@ chart
 
 ### basePlotlyBasic
 
-Plotly Basic Histogram: 500 standard normal values.
+go.Histogram(x=np.random.randn(500)): the values are counted in 10 bins of equal width, the default.
 
 ![basePlotlyBasic](images/MRHistogramPlotlyExamples-basePlotlyBasic.png)
 
@@ -94,7 +94,7 @@ chart
 
 ### basePlotlyBySex
 
-Plotly Several histograms for the different values of one column: the total bills of the tables paid by women and by men, stacked as Plotly Express does.
+color='sex': one dataset per value of the column.
 
 ![basePlotlyBySex](images/MRHistogramPlotlyExamples-basePlotlyBySex.png)
 
@@ -103,8 +103,8 @@ Plotly Several histograms for the different values of one column: the total bill
 plot := (MRHistogram xValues: {
 		MRHistogramPlotlyExamples tipsBillsOfWomen.
 		MRHistogramPlotlyExamples tipsBillsOfMen })
-	"Plotly Express stacks the datasets (its barmode is 'relative')."
-	beStacked;
+
+beStacked;
 	label: #( 'Female' 'Male' );
 	yourself.
 chart := MRChart new.
@@ -114,7 +114,7 @@ chart
 
 ### basePlotlyCumulative
 
-Plotly Cumulative Histogram: 500 standard normal values, each bin counting the values up to its end.
+
 
 ![basePlotlyCumulative](images/MRHistogramPlotlyExamples-basePlotlyCumulative.png)
 
@@ -131,7 +131,7 @@ chart
 
 ### basePlotlyHorizontal
 
-Plotly Horizontal Histogram: 500 standard normal values along the y axis.
+
 
 ![basePlotlyHorizontal](images/MRHistogramPlotlyExamples-basePlotlyHorizontal.png)
 
@@ -148,7 +148,7 @@ chart
 
 ### basePlotlyNormalization
 
-Plotly Type of normalization: the total bills as a probability density.
+
 
 ![basePlotlyNormalization](images/MRHistogramPlotlyExamples-basePlotlyNormalization.png)
 
@@ -165,7 +165,7 @@ chart
 
 ### basePlotlyNumberOfBins
 
-Plotly Choosing the number of bins: the total bills of the tips dataset in 20 bins.
+
 
 ![basePlotlyNumberOfBins](images/MRHistogramPlotlyExamples-basePlotlyNumberOfBins.png)
 
@@ -182,7 +182,7 @@ chart
 
 ### basePlotlyOverlaid
 
-Plotly Overlaid Histogram: two traces of 500 normal values, the second shifted by 1, over each other.
+Two traces: one dataset each, sharing their bins.
 
 ![basePlotlyOverlaid](images/MRHistogramPlotlyExamples-basePlotlyOverlaid.png)
 
@@ -205,7 +205,7 @@ chart
 
 ### basePlotlyProbability
 
-Plotly Normalized Histogram: 500 standard normal values, each bin giving the fraction of the values in it.
+
 
 ![basePlotlyProbability](images/MRHistogramPlotlyExamples-basePlotlyProbability.png)
 
@@ -222,7 +222,7 @@ chart
 
 ### basePlotlySharedBins
 
-Plotly Share bins between histograms: 100 and 20 random integers from 0 to 6, overlaid in the same bins.
+
 
 ![basePlotlySharedBins](images/MRHistogramPlotlyExamples-basePlotlySharedBins.png)
 
@@ -236,8 +236,8 @@ plot := (MRHistogram xValues: (#( 100 20 ) collect: [ :size | (1 to: size) colle
 	beOverlaid;
 	"bargap=0.1."
 	width: 0.9;
-	"Plotly names the traces it is not given a name for: shown in the legend."
-	label: #( 'trace 0' 'trace 1' );
+
+label: #( 'trace 0' 'trace 1' );
 	yourself.
 chart := MRChart new.
 chart addPlotter: plot.
@@ -246,7 +246,7 @@ chart
 
 ### basePlotlyStacked
 
-Plotly Stacked Histograms: two traces of 2000 normal values, the second shifted by 1, on top of each other.
+
 
 ![basePlotlyStacked](images/MRHistogramPlotlyExamples-basePlotlyStacked.png)
 
@@ -266,7 +266,7 @@ chart
 
 ### basePlotlyStyled
 
-Plotly Styled Histogram: a control and an experimental group in percents, in bins of 0.5, with gaps between and within the bins.
+
 
 ![basePlotlyStyled](images/MRHistogramPlotlyExamples-basePlotlyStyled.png)
 

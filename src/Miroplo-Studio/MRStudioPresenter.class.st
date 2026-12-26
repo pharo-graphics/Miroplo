@@ -170,7 +170,7 @@ MRStudioPresenter >> dataPane [
 
 { #category : 'layout' }
 MRStudioPresenter >> defaultLayout [
-	"The plotters, the data switch and the examples or the user's data on the left, the form in the middle, the chart above its code on the right."
+	"The plotters, the data switch and the examples or the user's data on the left, the form in the middle, the chart above its code on the right. A splitter between the chart and the code lets the user enlarge the code pane."
 
 	^ SpPanedLayout newLeftToRight
 		  positionOfSlider: 300;
@@ -189,16 +189,19 @@ MRStudioPresenter >> defaultLayout [
 		  add: (SpPanedLayout newLeftToRight
 			   positionOfSlider: 330;
 			   add: formPresenter;
-			   add: (SpBoxLayout newTopToBottom
-				    spacing: 6;
+			   add: (SpPanedLayout newTopToBottom
+				    positionOfSlider: 0.65;
 				    add: chartPresenter;
-				    add: codePresenter height: 220;
-				    add: (SpBoxLayout newLeftToRight
+				    add: (SpBoxLayout newTopToBottom
 					     spacing: 6;
-					     add: resetButton expand: false;
-					     add: copyButton expand: false;
-					     yourself)
-				    expand: false;
+					     add: codePresenter;
+					     add: (SpBoxLayout newLeftToRight
+						      spacing: 6;
+						      add: resetButton expand: false;
+						      add: copyButton expand: false;
+						      yourself)
+					     expand: false;
+					     yourself);
 				    yourself);
 			   yourself);
 		  yourself

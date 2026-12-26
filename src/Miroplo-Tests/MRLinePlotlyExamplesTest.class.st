@@ -41,6 +41,17 @@ MRLinePlotlyExamplesTest >> testConnectedScatterJoinsTheYearsInOrderEvenWhenTheL
 ]
 
 { #category : 'tests' }
+MRLinePlotlyExamplesTest >> testConnectedScatterMarksEachPointOnItsLine [
+	"Plotly draws a connected scatter with lines and markers: one line per country, its points marked, the data given once."
+
+	| chart |
+	chart := MRLinePlotlyExamples basePlotlyConnectedScatter.
+	self assert: chart plotters size equals: 2.
+	chart plotters do: [ :each | self assert: each markerPatches size equals: 12 ].
+	self assert: chart legendLocation equals: #lowerRight
+]
+
+{ #category : 'tests' }
 MRLinePlotlyExamplesTest >> testConnectedScatterWritesTheYearBelowRightOfEachPoint [
 
 	| labels |

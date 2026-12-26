@@ -35,9 +35,9 @@ MRStairsTest >> testAddPlotterAddsStairsWithTheirEdges [
 
 	| chart stairs |
 	chart := MRChart new.
-	stairs := chart addPlotter: (MRStairs values: #( 1 3 2 ) edges: #( 0 1 3 6 )).
+	stairs := chart addPlotter: (MRStairs values: #( 1 3 2 ) binEdges: #( 0 1 3 6 )).
 	self assert: chart plotters last identicalTo: stairs.
-	self assert: stairs edges asArray equals: #( 0 1 3 6 )
+	self assert: stairs binEdges asArray equals: #( 0 1 3 6 )
 ]
 
 { #category : 'tests' }
@@ -48,11 +48,20 @@ MRStairsTest >> testAlphaMakesTheOutlineTransparent [
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testBaselineCollectionIsFollowedUnderTheSteps [
+MRStairsTest >> testBeVerticalAfterBeHorizontalPutsTheEdgesBackOnX [
+
+	self deny: (self stairs
+		 beHorizontal;
+		 beVertical;
+		 isHorizontal)
+]
+
+{ #category : 'tests' }
+MRStairsTest >> testBottomCollectionIsFollowedUnderTheSteps [
 
 	self
 		assert: (self verticesOf: (self stairsWith: [ :stairs |
-			  stairs baseline: {
+			  stairs bottom: {
 				  0.
 				  1.
 				  (1 / 2) } ]))
@@ -76,34 +85,25 @@ MRStairsTest >> testBaselineCollectionIsFollowedUnderTheSteps [
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testBaselineIsStickyOnTheValueAxis [
+MRStairsTest >> testBottomIsStickyOnTheValueAxis [
 
-	self assert: ((self stairsWith: [ :stairs | stairs baseline: #( 2 1 3 ) ]) stickyValuesOn: #y) equals: #( 1 ).
+	self assert: ((self stairsWith: [ :stairs | stairs bottom: #( 2 1 3 ) ]) stickyValuesOn: #y) equals: #( 1 ).
 	self assert: (self stairs stickyValuesOn: #x) isEmpty
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testBaselineNumberShiftsTheEnds [
+MRStairsTest >> testBottomNumberShiftsTheEnds [
 
 	| vertices |
-	vertices := self verticesOf: (self stairsWith: [ :stairs | stairs baseline: 1 / 2 ]).
+	vertices := self verticesOf: (self stairsWith: [ :stairs | stairs bottom: 1 / 2 ]).
 	self assert: vertices first equals: 0 @ (1 / 2).
 	self assert: vertices last equals: 3 @ (1 / 2)
 ]
 
 { #category : 'tests - errors' }
-MRStairsTest >> testBaselineOfAnotherSizeRaisesError [
+MRStairsTest >> testBottomOfAnotherSizeRaisesError [
 
-	self should: [ self stairs baseline: #( 0 1 ) ] raise: Error
-]
-
-{ #category : 'tests' }
-MRStairsTest >> testBeVerticalAfterBeHorizontalPutsTheEdgesBackOnX [
-
-	self deny: (self stairs
-		 beHorizontal;
-		 beVertical;
-		 isHorizontal)
+	self should: [ self stairs bottom: #( 0 1 ) ] raise: Error
 ]
 
 { #category : 'tests' }
@@ -112,7 +112,7 @@ MRStairsTest >> testColorSetsTheFillWhenFilled [
 	| patch |
 	patch := (self stairsWith: [ :stairs |
 		          stairs
-			          fill: true;
+			          displayedAsAreas;
 			          color: Color red ]) patches first.
 	self assert: patch background paint color equals: Color red.
 	self assert: patch border width isZero
@@ -138,19 +138,19 @@ MRStairsTest >> testCurveInstancesAreNamedByTheirLegendEntry [
 { #category : 'tests' }
 MRStairsTest >> testDefaultEdgesAreTheIndices [
 
-	self assert: self stairs edges asArray equals: #( 0 1 2 3 )
+	self assert: self stairs binEdges asArray equals: #( 0 1 2 3 )
 ]
 
 { #category : 'tests - errors' }
 MRStairsTest >> testEdgesOfAnotherSizeRaiseError [
 
-	self should: [ self stairs edges: #( 0 1 2 ) ] raise: Error
+	self should: [ self stairs binEdges: #( 0 1 2 ) ] raise: Error
 ]
 
 { #category : 'tests' }
 MRStairsTest >> testEdgesPlaceTheSteps [
 
-	self assert: (self verticesOf: (self stairsWith: [ :stairs | stairs edges: #( 0 1 3 6 ) ])) asArray equals: {
+	self assert: (self verticesOf: (self stairsWith: [ :stairs | stairs binEdges: #( 0 1 3 6 ) ])) asArray equals: {
 		(0 @ 0).
 		(0 @ 1).
 		(1 @ 1).
@@ -165,7 +165,7 @@ MRStairsTest >> testEdgesPlaceTheSteps [
 MRStairsTest >> testFillFillsWithTheCycleColorWithoutOutline [
 
 	| patch |
-	patch := (self stairsWith: [ :stairs | stairs fill: true ]) patches first.
+	patch := (self stairsWith: [ :stairs | stairs displayedAsAreas ]) patches first.
 	self assert: patch isClosed.
 	self assert: patch background paint color equals: (MRPalette default colorAt: 1).
 	self assert: patch border width isZero
@@ -178,13 +178,13 @@ MRStairsTest >> testHandlersAreKeptWhenTheStairsAreRebuilt [
 	stairs := self stairs.
 	clicked := nil.
 	stairs whenPatch: BlClickEvent do: [ :event :polygon | clicked := polygon ].
-	stairs fill: true.
+	stairs displayedAsAreas.
 	BlEvent fireEvent: BlClickEvent new target: stairs patches first.
 	self assert: clicked identicalTo: stairs patches first
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testHorizontalBaselineIsStickyOnX [
+MRStairsTest >> testHorizontalBottomIsStickyOnX [
 
 	self assert: ((self stairsWith: [ :stairs | stairs beHorizontal ]) stickyValuesOn: #x) equals: #( 0 )
 ]
@@ -203,7 +203,7 @@ MRStairsTest >> testHorizontalSwapsTheCoordinates [
 { #category : 'tests - instances' }
 MRStairsTest >> testInstanceEightStepsHasNineEdges [
 
-	self assert: MRStairs instanceEightSteps edges size equals: 9
+	self assert: MRStairs instanceEightSteps binEdges size equals: 9
 ]
 
 { #category : 'tests' }
@@ -226,7 +226,7 @@ MRStairsTest >> testLineWidthOutlinesTheFill [
 	| patch |
 	patch := (self stairsWith: [ :stairs |
 		          stairs
-			          fill: true;
+			          displayedAsAreas;
 			          faceColor: Color yellow;
 			          edgeColor: Color black;
 			          lineWidth: 2 ]) patches first.
@@ -236,15 +236,15 @@ MRStairsTest >> testLineWidthOutlinesTheFill [
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testNoBaselineIsNotSticky [
+MRStairsTest >> testNoBottomIsNotSticky [
 
-	self assert: ((self stairsWith: [ :stairs | stairs baseline: nil ]) stickyValuesOn: #y) isEmpty
+	self assert: ((self stairsWith: [ :stairs | stairs bottom: nil ]) stickyValuesOn: #y) isEmpty
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testNoBaselineLeavesTheEndsOpen [
+MRStairsTest >> testNoBottomLeavesTheEndsOpen [
 
-	self assert: (self verticesOf: (self stairsWith: [ :stairs | stairs baseline: nil ])) equals: {
+	self assert: (self verticesOf: (self stairsWith: [ :stairs | stairs bottom: nil ])) equals: {
 		(0 @ 1).
 		(0 @ 1).
 		(1 @ 1).
@@ -262,7 +262,7 @@ MRStairsTest >> testNoLabelGivesNoLegendEntry [
 ]
 
 { #category : 'tests' }
-MRStairsTest >> testOutlineGoesUpAndDownTheStepsFromTheBaseline [
+MRStairsTest >> testOutlineGoesUpAndDownTheStepsFromTheBottom [
 
 	self assert: (self verticesOf: self stairs) equals: {
 		(0 @ 0).
@@ -285,13 +285,13 @@ MRStairsTest >> testStairsTakeTheNextColorOfTheCycle [
 ]
 
 { #category : 'tests - instances' }
-MRStairsTest >> testStepHistogramOnABaselineIsShiftedByFive [
+MRStairsTest >> testStepHistogramOnABottomIsShiftedByFive [
 
 	| simple shifted |
 	simple := MRStairs instanceStepHistogram.
-	shifted := MRStairs instanceStepHistogramOnABaseline.
-	self assert: shifted edges size equals: simple edges size.
-	self assert: shifted edges first equals: simple edges first + 5
+	shifted := MRStairs instanceStepHistogramOnABottom.
+	self assert: shifted binEdges size equals: simple binEdges size.
+	self assert: shifted binEdges first equals: simple binEdges first + 5
 ]
 
 { #category : 'tests' }
@@ -308,7 +308,7 @@ MRStairsTest >> testUnfilledIsAnOpenOutlineInTheCycleColor [
 { #category : 'tests - instances' }
 MRStairsTest >> testValuesCreatesStepsOnTheDefaultEdges [
 
-	self assert: (MRStairs values: #( 1 3 2 )) edges asArray equals: #( 0 1 2 3 )
+	self assert: (MRStairs values: #( 1 3 2 )) binEdges asArray equals: #( 0 1 2 3 )
 ]
 
 { #category : 'tests' }

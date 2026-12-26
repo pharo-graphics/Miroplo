@@ -49,7 +49,7 @@ Class {
 		'faceColor',
 		'edgeColor',
 		'lineWidth',
-		'horizontal'
+		'isHorizontal'
 	],
 	#category : 'Miroplo-Fill',
 	#package : 'Miroplo',
@@ -602,7 +602,7 @@ MRFillBetween class >> yValues: aCollection x1Values: aCollectionOrNumber x2Valu
 MRFillBetween >> beHorizontal [
 	"Fill between curves of x over y (`MRChart>>fillBetweenY:x1:x2:`), keeping the vocabulary of `MRFillBetween class>>xValues:y1Values:y2Values:`."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -610,7 +610,7 @@ MRFillBetween >> beHorizontal [
 MRFillBetween >> beVertical [
 	"Fill between curves of y over x (`MRChart>>fillBetweenX:y1:y2:`), the default."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -698,7 +698,7 @@ MRFillBetween >> initialize [
 	y1 := #(  ).
 	y2 := 0.
 	interpolate := false.
-	horizontal := false.
+	isHorizontal := false.
 	lineWidth := 1
 ]
 
@@ -719,7 +719,7 @@ MRFillBetween >> interpolate: aBoolean [
 { #category : 'accessing - options' }
 MRFillBetween >> isHorizontal [
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'axes' }
@@ -793,7 +793,7 @@ MRFillBetween >> newPolygonThrough: somePoints [
 MRFillBetween >> oriented: aPoint [
 	"Answer aPoint, given as (x @ y) of `MRChart>>fillBetweenX:y1:y2:`, in data coordinates: swapped for `MRChart>>fillBetweenY:x1:x2:`."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]

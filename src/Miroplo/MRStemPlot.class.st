@@ -12,13 +12,13 @@ MRStemPlot exampleInteraction
 ## Design Rationale
 
 - My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid.
-- I take no color of the palette in turn (`colorCount` is 0): stems and markers are drawn in its first color and the baseline in its fourth, unless `lineColor:`, `markerColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
+- I take the next color of the palette of my chart, as `MRLine`: stems and markers are drawn in it, and the baseline in the fourth color of the palette, unless `color:`, `markerEdgeColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
 - The styles are chosen by messages, not by matplotlib format strings: nothing has to be parsed.
 - `markerFaceColor:` sets the fill of the markers, the only part style the gallery changes; `Color transparent` gives hollow markers.
 
 ## Usage
 
-1. `MRStemPlot class>>stem:` (heads only, located from 0) and `MRStemPlot class>>stemLocations:heads:` create me with my data (`locations:heads:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
+1. `MRStemPlot class>>yValues:` (heads only, located from 0) and `MRStemPlot class>>xValues:yValues:` create me with my data (`setXValues:yValues:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
 2. My chart reads my `legendEntries`: a stem with its marker on a piece of baseline.
 
 ## Implementation Notes
@@ -27,7 +27,7 @@ MRStemPlot exampleInteraction
 
 ## Invariants and Assumptions
 
-- `locations` and `heads` have the same size; `locations:heads:` changes both at once.
+- `xValues` (the locations) and `yValues` (the heads) have the same size; `setXValues:yValues:` changes both at once.
 "
 Class {
 	#name : 'MRStemPlot',
@@ -35,25 +35,42 @@ Class {
 	#traits : 'TMRLineStyled',
 	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
-		'heads',
 		'bottom',
 		'markerFaceColor',
 		'stemLines',
 		'markerLine',
 		'baseLine',
-		'locations',
-		'lineColor',
-		'markerColor',
 		'baseColor',
 		'lineStyle',
 		'marker',
 		'baseLineStyle',
-		'horizontal'
+		'isHorizontal',
+		'x',
+		'y',
+		'color',
+		'markerEdgeColor',
+		'lineWidth'
 	],
 	#category : 'Miroplo-Stem',
 	#package : 'Miroplo',
 	#tag : 'Stem'
 }
+
+{ #category : 'base examples' }
+MRStemPlot class >> baseEightStems [
+	"Eight stems at 0.5, 1.5, ... 7.5."
+
+	<baseExample>
+	^ MRStemPlot xValues: ((0 to: 7) collect: [ :each | each + 0.5 ]) yValues: #( 4.8 5.5 3.5 4.6 6.5 6.6 2.6 3.0 )
+]
+
+{ #category : 'base examples' }
+MRStemPlot class >> baseExpSine [
+	"exp(sin(x)) at 41 locations between 0.1 and 2 pi."
+
+	<baseExample>
+	^ MRStemPlot xValues: MRStemPlot stemPlotLocations yValues: (MRStemPlot stemPlotLocations collect: [ :each | each sin exp ])
+]
 
 { #category : 'examples' }
 MRStemPlot class >> exampleInteraction [
@@ -73,8 +90,8 @@ MRStemPlot class >> exampleInteraction [
 		whenPatch: BlClickEvent do: [ :event :patch |
 			(stems markerLine includes: patch) ifTrue: [
 				chart title: ('stem {1}: head {2}' format: {
-					 (stems locations at: patch index).
-					 ((stems heads at: patch index) printShowingDecimalPlaces: 2) }) ] ].
+					 (stems xValues at: patch index).
+					 ((stems yValues at: patch index) printShowingDecimalPlaces: 2) }) ] ].
 	figure chartAtRow: 1 column: 1 put: chart.
 	^ figure show: 'Stem interaction'
 ]
@@ -120,7 +137,7 @@ MRStemPlot class >> instanceExpSine [
 	"Gallery: Stem plot (stem_plot), first figure: exp(sin(x)) at 41 locations between 0.1 and 2 pi."
 
 	<sampleInstance>
-	^ self stemLocations: self stemPlotLocations heads: (self stemPlotLocations collect: [ :each | each sin exp ])
+	^ self xValues: self stemPlotLocations yValues: (self stemPlotLocations collect: [ :each | each sin exp ])
 ]
 
 { #category : 'instances' }
@@ -131,7 +148,7 @@ MRStemPlot class >> instanceExpSineStyled [
 	| greys |
 	greys := MRSequentialPalette greys: 9.
 	^ self instanceExpSine
-		  lineColor: (greys colorAt: 6);
+		  color: (greys colorAt: 6);
 		  marker: MRMarker diamond;
 		  bottom: 1.1;
 		  markerFaceColor: (greys colorAt: 1);
@@ -143,7 +160,7 @@ MRStemPlot class >> instancePlotType [
 	"Plot types: stem(x, y), eight stems."
 
 	<sampleInstance>
-	^ self stemLocations: ((0 to: 7) collect: [ :each | each + 0.5 ]) heads: #( 4.8 5.5 3.5 4.6 6.5 6.6 2.6 3.0 )
+	^ self xValues: ((0 to: 7) collect: [ :each | each + 0.5 ]) yValues: #( 4.8 5.5 3.5 4.6 6.5 6.6 2.6 3.0 )
 ]
 
 { #category : 'instances' }
@@ -151,25 +168,66 @@ MRStemPlot class >> instanceStems [
 	"Answer five stems going up and down from the baseline, located from 0."
 
 	<sampleInstance>
-	^ self stem: #( 3 -1 4 -1 5 )
+	^ self yValues: #( 3 -1 4 -1 5 )
 ]
 
-{ #category : 'instance creation' }
-MRStemPlot class >> stem: aCollection [
-	"Answer a stem plot of the heads aCollection, located at 0, 1, 2, ..., to be configured with marker:, lineStyleDashed, baseLineStyleDotted, hideBaseLine, bottom:, beHorizontal, ... (see `MRStemPlot`)."
+{ #category : 'description' }
+MRStemPlot class >> parametersOn: aBuilder [
 
-	^ self new
-		  heads: aCollection;
-		  yourself
-]
-
-{ #category : 'instance creation' }
-MRStemPlot class >> stemLocations: aCollection heads: anotherCollection [
-	"Answer a stem plot of the heads anotherCollection at the locations aCollection (see `stem:`)."
-
-	^ self new
-		  locations: aCollection heads: anotherCollection;
-		  yourself
+	(aBuilder choice: #orientation)
+		option: #vertical send: #beVertical;
+		option: #horizontal send: #beHorizontal;
+		default: #vertical;
+		help: 'Stand the stems up from the baseline, or lay them along the x axis.'.
+	(aBuilder number: #bottom:)
+		default: 0;
+		step: 0.5;
+		showing: #( 0 1.1 );
+		baseExample: self class >> #baseExpSine;
+		help: 'Start the stems at this value, where the baseline lies.'.
+	(aBuilder choice: #lineStyle)
+		option: #solid send: #lineStyleSolid;
+		option: #dashed send: #lineStyleDashed;
+		option: #dotted send: #lineStyleDotted;
+		option: #dashdot send: #lineStyleDashdot;
+		default: #solid;
+		help: 'Draw the stems solid, with dashes, dots, or both.'.
+	(aBuilder number: #lineWidth:)
+		default: 1.5;
+		minimum: 0.5;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 1.5 4 );
+		help: 'Set the width of the stems, in points.'.
+	(aBuilder color: #color:)
+		showing: {
+			Color orange.
+			Color gray };
+		help:
+			'Set the color of the stems and, by default, of their markers. Without it, the stems take the next color of the palette of their chart.'.
+	(aBuilder choice: #marker)
+		option: MRMarker circle send: #marker:;
+		option: MRMarker square send: #marker:;
+		option: MRMarker diamond send: #marker:;
+		default: MRMarker circle;
+		help: 'Draw a circle, a square or a diamond on each head.'.
+	(aBuilder color: #markerFaceColor:)
+		showing: { Color white };
+		help: 'Fill the markers with another color than the stems.'.
+	(aBuilder color: #markerEdgeColor:)
+		showing: { Color black };
+		help: 'Set the color of the edges of the markers, the color of the stems by default.'.
+	(aBuilder choice: #baseLineStyle)
+		option: #solid send: #baseLineStyleSolid;
+		option: #dashed send: #baseLineStyleDashed;
+		option: #dotted send: #baseLineStyleDotted;
+		option: #none send: #hideBaseLine;
+		default: #solid;
+		help: 'Draw the baseline solid, with dashes or dots, or hide it.'.
+	(aBuilder color: #baseColor:)
+		showing: { Color black };
+		help: 'Set the color of the baseline, the fourth color of the palette by default.'.
+	super parametersOn: aBuilder
 ]
 
 { #category : 'private - demo' }
@@ -177,6 +235,31 @@ MRStemPlot class >> stemPlotLocations [
 	"Answer the 41 locations of the gallery stem plot, from 0.1 to 2 pi."
 
 	^ self linspaceFrom: 0.1 to: 2 * Float pi count: 41
+]
+
+{ #category : 'instance creation' }
+MRStemPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers [
+	"Answer a stem plot of the heads anotherCollectionOfNumbers at the locations aCollectionOfNumbers, of the same size. As MRLine class>>xValues:yValues:."
+
+	aCollectionOfNumbers size = anotherCollectionOfNumbers size ifFalse: [ ^ self error: 'x and y must be the same size' ].
+	^ self new
+		  setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers;
+		  yourself
+]
+
+{ #category : 'instance creation' }
+MRStemPlot class >> yValues: aCollectionOfNumbers [
+	"Answer a stem plot of the heads aCollectionOfNumbers, located at 0, 1, 2, ..., to be configured with marker:, lineStyleDashed, baseLineStyleDotted, hideBaseLine, bottom:, beHorizontal, ... (see `MRStemPlot`)."
+
+	^ self new
+		  setXValues: nil yValues: aCollectionOfNumbers;
+		  yourself
+]
+
+{ #category : 'accessing - style' }
+MRStemPlot >> baseColor [
+
+	^ baseColor
 ]
 
 { #category : 'accessing - style' }
@@ -232,7 +315,7 @@ MRStemPlot >> baseLineStyleSolid [
 MRStemPlot >> beHorizontal [
 	"Lay the stems along the x axis, going right from the baseline."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -240,7 +323,7 @@ MRStemPlot >> beHorizontal [
 MRStemPlot >> beVertical [
 	"Stand the stems up from the baseline, the default."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -258,11 +341,18 @@ MRStemPlot >> bottom: aNumber [
 	self refresh
 ]
 
-{ #category : 'axes' }
-MRStemPlot >> colorCount [
-	"Answer 0: my default colors are fixed colors of the palette (the first and the fourth), not the next ones."
+{ #category : 'accessing - style' }
+MRStemPlot >> color [
 
-	^ 0
+	^ color
+]
+
+{ #category : 'accessing - style' }
+MRStemPlot >> color: aColor [
+	"Set the color of my stems and, by default, of my markers. Without it, they take the next color of the palette of my chart. As MRLine>>color:."
+
+	color := aColor.
+	self refresh
 ]
 
 { #category : 'private - computing' }
@@ -275,20 +365,7 @@ MRStemPlot >> compute [
 { #category : 'private - style' }
 MRStemPlot >> headColor [
 
-	^ markerColor ifNil: [ self stemColor ] ifNotNil: [ self colorOf: markerColor ]
-]
-
-{ #category : 'accessing - data' }
-MRStemPlot >> heads [
-
-	^ heads
-]
-
-{ #category : 'accessing - data' }
-MRStemPlot >> heads: aCollection [
-	"Set the heads of the stems, located at 0, 1, 2, ..."
-
-	self locations: nil heads: aCollection
+	^ markerEdgeColor ifNil: [ self stemColor ] ifNotNil: [ self colorOf: markerEdgeColor ]
 ]
 
 { #category : 'options - base line' }
@@ -303,10 +380,11 @@ MRStemPlot >> initialize [
 
 	super initialize.
 	lineStyle := #solid.
+	lineWidth := MRLine defaultLineWidth.
 	marker := MRMarker circle.
 	baseLineStyle := #solid.
 	bottom := 0.
-	horizontal := false.
+	isHorizontal := false.
 	stemLines := #(  ).
 	markerLine := #(  )
 ]
@@ -320,7 +398,7 @@ MRStemPlot >> isBaseLineHidden [
 { #category : 'accessing - options' }
 MRStemPlot >> isHorizontal [
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'axes' }
@@ -331,38 +409,23 @@ MRStemPlot >> legendEntries [
 	^ { (label asString -> self newSwatch) }
 ]
 
-{ #category : 'accessing - style' }
-MRStemPlot >> lineColor: aColor [
-	"Set the color of the stems, the first color of my palette by default. The markers take it too, unless they have their own."
-
-	lineColor := aColor.
-	self refresh
-]
-
 { #category : 'accessing' }
 MRStemPlot >> lineStyle [
 
 	^ lineStyle
 ]
 
-{ #category : 'accessing - data' }
-MRStemPlot >> locations [
-	"Answer the locations of my stems: as given, or 0, 1, 2, ... when only the heads were given."
+{ #category : 'accessing - style' }
+MRStemPlot >> lineWidth [
 
-	heads ifNil: [ ^ #(  ) ].
-	^ locations ifNil: [ (0 to: heads size - 1) asArray ]
+	^ lineWidth
 ]
 
-{ #category : 'accessing - data' }
-MRStemPlot >> locations: aCollectionOrNil heads: anotherCollection [
-	"Set the locations of the stems and their heads at once. Without locations (nil), the stems are located at 0, 1, 2, ..."
+{ #category : 'accessing - style' }
+MRStemPlot >> lineWidth: aNumberOfPoints [
+	"Set the width of my stems, in points. As MRLine>>lineWidth:."
 
-	(aCollectionOrNil isNotNil and: [ aCollectionOrNil size ~= anotherCollection size ]) ifTrue: [
-		^ self error: ('locations and heads have different sizes: {1} and {2}' format: {
-			   aCollectionOrNil size.
-			   anotherCollection size }) ].
-	locations := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
-	heads := anotherCollection asArray.
+	lineWidth := aNumberOfPoints.
 	self refresh
 ]
 
@@ -382,10 +445,16 @@ MRStemPlot >> marker: aMarker [
 ]
 
 { #category : 'accessing - style' }
-MRStemPlot >> markerColor: aColor [
-	"Set the color of the markers, the color of the stems by default."
+MRStemPlot >> markerEdgeColor [
 
-	markerColor := aColor.
+	^ markerEdgeColor
+]
+
+{ #category : 'accessing - style' }
+MRStemPlot >> markerEdgeColor: aColor [
+	"Set the color of the edges of my markers; by default it is the color of my stems. As MRLine>>markerEdgeColor:."
+
+	markerEdgeColor := aColor.
 	self refresh
 ]
 
@@ -415,18 +484,19 @@ MRStemPlot >> newBaseLine [
 	"Answer my baseline from my first to my last location, or nil when hidden or empty."
 
 	| allLocations |
-	allLocations := self locations.
+	allLocations := self xValues.
 	(allLocations isEmpty or: [ self isBaseLineHidden ]) ifTrue: [ ^ nil ].
 	^ self
 		  newLineThrough: {
 			  (allLocations min @ bottom).
 			  (allLocations max @ bottom) }
 		  color: (self colorOf: (baseColor ifNil: [ self paletteColorAt: 4 ]))
+		  width: MRLine defaultLineWidth
 		  style: baseLineStyle
 ]
 
 { #category : 'private - computing' }
-MRStemPlot >> newLineThrough: somePoints color: aColor style: aLineStyle [
+MRStemPlot >> newLineThrough: somePoints color: aColor width: aNumberOfPoints style: aLineStyle [
 	"Answer an open line patch through somePoints, given as (location @ value)."
 
 	| patch |
@@ -437,7 +507,7 @@ MRStemPlot >> newLineThrough: somePoints color: aColor style: aLineStyle [
 		         yourself.
 	patch
 		background: Color transparent;
-		border: (self strokeColor: aColor width: MRLine defaultLineWidth style: aLineStyle).
+		border: (self strokeColor: aColor width: aNumberOfPoints style: aLineStyle).
 	patchHandlers do: [ :each | self addHandler: each to: patch ].
 	^ patch
 ]
@@ -464,20 +534,21 @@ MRStemPlot >> newMarkerAt: aPoint index: anIndex marker: aMarker color: aColor [
 MRStemPlot >> newPatches [
 	"Answer my stems, then my markers, then my baseline, in drawing order."
 
-	| allLocations color headColor |
-	allLocations := self locations.
-	color := self stemColor.
+	| allLocations stemColor headColor |
+	allLocations := self xValues.
+	stemColor := self stemColor.
 	headColor := self headColor.
-	stemLines := allLocations with: (heads ifNil: [ #(  ) ]) collect: [ :location :head |
+	stemLines := allLocations with: (y ifNil: [ #(  ) ]) collect: [ :location :head |
 		             self
 			             newLineThrough: {
 				             (location @ bottom).
 				             (location @ head) }
-			             color: color
+			             color: stemColor
+			             width: lineWidth
 			             style: lineStyle ].
 	markerLine := allLocations withIndexCollect: [ :location :index |
 		              self
-			              newMarkerAt: location @ (heads at: index)
+			              newMarkerAt: location @ (y at: index)
 			              index: index
 			              marker: marker
 			              color: headColor ].
@@ -485,7 +556,7 @@ MRStemPlot >> newPatches [
 	^ stemLines , markerLine , (baseLine ifNil: [ #(  ) ] ifNotNil: [ { baseLine } ])
 ]
 
-{ #category : 'axes' }
+{ #category : 'private - legend' }
 MRStemPlot >> newSwatch [
 
 	| width height swatch head side |
@@ -511,7 +582,7 @@ MRStemPlot >> newSwatch [
 	^ swatch
 ]
 
-{ #category : 'axes' }
+{ #category : 'private - legend' }
 MRStemPlot >> newSwatchLineFrom: aPoint to: anotherPoint border: aBorder [
 
 	^ BlElement new
@@ -525,7 +596,7 @@ MRStemPlot >> newSwatchLineFrom: aPoint to: anotherPoint border: aBorder [
 MRStemPlot >> oriented: aPoint [
 	"Answer aPoint, given as (location @ value), in data coordinates: swapped for horizontal stems."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -544,10 +615,23 @@ MRStemPlot >> setLineStyle: aSymbol [
 	self refresh
 ]
 
+{ #category : 'initialization' }
+MRStemPlot >> setXValues: aCollectionOrNil yValues: anotherCollection [
+	"Set the locations of the stems and their heads at once. Without locations (nil), the stems are located at 0, 1, 2, ..."
+
+	(aCollectionOrNil isNotNil and: [ aCollectionOrNil size ~= anotherCollection size ]) ifTrue: [
+		^ self error: ('x and y have different sizes: {1} and {2}' format: {
+			   aCollectionOrNil size.
+			   anotherCollection size }) ].
+	x := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
+	y := anotherCollection asArray.
+	self refresh
+]
+
 { #category : 'private - style' }
 MRStemPlot >> stemColor [
 
-	^ self colorOf: (lineColor ifNil: [ self paletteColorAt: 1 ])
+	^ self colorOf: (color ifNil: [ defaultColors first ])
 ]
 
 { #category : 'accessing - results' }
@@ -570,4 +654,19 @@ MRStemPlot >> style: aMarkerPatch color: aColor [
 	aMarkerPatch border: (marker isText
 		 ifTrue: [ BlBorder empty ]
 		 ifFalse: [ BlBorder paint: aColor width: MRLine defaultMarkerEdgeWidth * self class pixelsPerPoint ])
+]
+
+{ #category : 'accessing - data' }
+MRStemPlot >> xValues [
+	"Answer the locations of my stems: as given, or 0, 1, 2, ... when only the y values were given."
+
+	y ifNil: [ ^ #(  ) ].
+	^ x ifNil: [ (0 to: y size - 1) asArray ]
+]
+
+{ #category : 'accessing - data' }
+MRStemPlot >> yValues [
+	"Answer the heads of my stems."
+
+	^ y
 ]

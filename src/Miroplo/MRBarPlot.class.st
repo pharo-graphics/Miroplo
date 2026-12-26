@@ -59,7 +59,7 @@ Class {
 		'widthIsPerBar',
 		'valuesShown',
 		'valueFormat',
-		'horizontal'
+		'isHorizontal'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -524,7 +524,7 @@ MRBarPlot >> beGrouped [
 MRBarPlot >> beHorizontal [
 	"Place my groups along the y axis and let my bars grow to the right."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -540,7 +540,7 @@ MRBarPlot >> beStacked [
 MRBarPlot >> beVertical [
 	"Place my groups along the x axis and let my bars grow upwards (the default)."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
 ]
 
@@ -669,7 +669,7 @@ MRBarPlot >> initialize [
 	barGap := 0.
 	bottom := 0.
 	align := #center.
-	horizontal := false.
+	isHorizontal := false.
 	stacked := false.
 	log := false.
 	valuesShown := false.
@@ -695,7 +695,7 @@ MRBarPlot >> initializePositions: aCollectionOfNumbers [
 MRBarPlot >> isHorizontal [
 	"Answer whether my bars grow along the x axis (see beHorizontal)."
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'private - style' }
@@ -840,7 +840,7 @@ MRBarPlot >> newSwatchOf: aSeriesIndex at: anIndex [
 MRBarPlot >> oriented: aPoint [
 	"Answer aPoint, given as (position @ value), in data coordinates: swapped for horizontal bars."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -867,7 +867,7 @@ MRBarPlot >> paletteColorOf: aSeriesIndex [
 MRBarPlot >> positionAxis [
 	"Answer the axis (#x or #y) along which my bars are placed."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ #y ]
 		  ifFalse: [ #x ]
 ]
@@ -937,7 +937,7 @@ MRBarPlot >> showValues [
 MRBarPlot >> sideOfHeight: aNumber [
 	"Answer the end of a bar of height aNumber: up or right when positive, down or left when negative."
 
-	horizontal ifFalse: [
+	isHorizontal ifFalse: [
 		^ aNumber negative
 			  ifTrue: [ #down ]
 			  ifFalse: [ #up ] ].
@@ -1014,7 +1014,7 @@ MRBarPlot >> tickLabel: aStringOrCollection [
 MRBarPlot >> valueAxis [
 	"Answer the axis (#x or #y) along which my bars grow."
 
-	^ self isHorizontal
+	^ isHorizontal
 		  ifTrue: [ #x ]
 		  ifFalse: [ #y ]
 ]

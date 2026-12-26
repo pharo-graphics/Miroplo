@@ -16,7 +16,7 @@ MRDocumentationGenerator instanceForBars
 
 ## Usage
 
-`directory:` names where to write (its `images` subdirectory holds the images) and `describedClasses:` what to document (`MRBarPlot`, `MRHistogram` and `MRChart` by default); `writeAll` writes everything again. The documentation of the repository is in its `doc` directory, written by `writeAll` and committed.
+`directory:` names where to write (its `images` subdirectory holds the images) and `describedClasses:` what to document (the plotters of the Studio and `MRChart` by default); `writeAll` writes everything again. The documentation of the repository is in its `doc` directory, written by `writeAll` and committed.
 
 ## Implementation Notes
 
@@ -163,6 +163,8 @@ MRDocumentationGenerator >> initialize [
 		                    MRScatterPlot.
 		                    MRDotIntervalPlot.
 		                    MRDumbbellPlot.
+		                    MRStairs.
+		                    MRStemPlot.
 		                    MRChart }
 ]
 

@@ -99,7 +99,7 @@ chart
 
 ### basePlotlyBasic
 
-Plotly Basic Bar Chart: three animals.
+
 
 ![basePlotlyBasic](images/MRBarPlotPlotlyExamples-basePlotlyBasic.png)
 
@@ -115,7 +115,7 @@ chart
 
 ### basePlotlyColoredAndStyled
 
-Plotly Colored and Styled Bar Chart: the US export of plastic scrap per year, with gaps between and within the years.
+
 
 ![basePlotlyColoredAndStyled](images/MRBarPlotPlotlyExamples-basePlotlyColoredAndStyled.png)
 
@@ -145,7 +145,7 @@ chart
 
 ### basePlotlyDirectLabels
 
-Plotly Bar Chart with Direct Labels: the sales of three products, translucent and outlined, with their values.
+
 
 ![basePlotlyDirectLabels](images/MRBarPlotPlotlyExamples-basePlotlyDirectLabels.png)
 
@@ -176,7 +176,7 @@ chart
 
 ### basePlotlyGrouped
 
-Plotly Grouped Bar Chart: the animals of two zoos.
+
 
 ![basePlotlyGrouped](images/MRBarPlotPlotlyExamples-basePlotlyGrouped.png)
 
@@ -194,7 +194,7 @@ chart
 
 ### basePlotlyGroupedDirectLabels
 
-Plotly Grouped Bar Chart with Direct Labels: two series of sales, translucent and outlined, with their values.
+
 
 ![basePlotlyGroupedDirectLabels](images/MRBarPlotPlotlyExamples-basePlotlyGroupedDirectLabels.png)
 
@@ -236,7 +236,7 @@ chart
 
 ### basePlotlyHoverText
 
-Plotly Bar Chart with Hover Text: the graphs made by six people, close bars.
+
 
 ![basePlotlyHoverText](images/MRBarPlotPlotlyExamples-basePlotlyHoverText.png)
 
@@ -259,7 +259,7 @@ chart
 
 ### basePlotlyIndividualColors
 
-Plotly Customizing Individual Bar Colors: the least used feature in red.
+
 
 ![basePlotlyIndividualColors](images/MRBarPlotPlotlyExamples-basePlotlyIndividualColors.png)
 
@@ -290,7 +290,7 @@ chart
 
 ### basePlotlyIndividualWidths
 
-Plotly Customizing Individual Bar Widths: numbers place the bars, one width per bar.
+
 
 ![basePlotlyIndividualWidths](images/MRBarPlotPlotlyExamples-basePlotlyIndividualWidths.png)
 
@@ -308,7 +308,7 @@ chart
 
 ### basePlotlyRelative
 
-Plotly Bar Chart with Relative Barmode: four traces with negative values, stacked: the positive values go up from 0, the negative ones down.
+
 
 ![basePlotlyRelative](images/MRBarPlotPlotlyExamples-basePlotlyRelative.png)
 
@@ -330,7 +330,7 @@ chart
 
 ### basePlotlyRotatedLabels
 
-Plotly Bar Chart with Rotated Labels: the sales of two products per month.
+
 
 ![basePlotlyRotatedLabels](images/MRBarPlotPlotlyExamples-basePlotlyRotatedLabels.png)
 
@@ -358,7 +358,7 @@ chart
 
 ### basePlotlyStacked
 
-Plotly Stacked Bar Chart: the animals of two zoos, one on the other, in columns of 0.8.
+
 
 ![basePlotlyStacked](images/MRBarPlotPlotlyExamples-basePlotlyStacked.png)
 
@@ -378,7 +378,7 @@ chart
 
 ### basePlotlyWaterfall
 
-Plotly Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others, with the amount of each column written in it.
+
 
 ![basePlotlyWaterfall](images/MRBarPlotPlotlyExamples-basePlotlyWaterfall.png)
 

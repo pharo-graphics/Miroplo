@@ -1,5 +1,5 @@
 "
-I am a step curve of a `MRChart`: one horizontal step per value, between two consecutive `edges`, joined by vertical risers. I suit data that is constant over intervals, such as a histogram computed beforehand. I draw one `MRPolygonPatch`: an open outline, or a closed and filled polygon after `fill: true`.
+I am a step curve of a `MRChart`: one horizontal step per value, between two consecutive `binEdges`, joined by vertical risers. I suit data that is constant over intervals, such as a histogram computed beforehand. I draw one `MRPolygonPatch`: an open outline, or a closed and filled polygon after `displayedAsAreas`.
 
 ## Examples
 
@@ -12,25 +12,25 @@ MRStairs exampleInteraction
 ## Design Rationale
 
 - Unlike a line through points, my values hold over intervals: there is one more edge than values, and the edges default to 0, 1, 2, ...
-- `baseline:` sets where the outline starts and ends: a number (0 by default), one value per step for a bottom that varies (the outline then comes back along it), or nil for no vertical lines at both ends. Autoscaling adds no margin beyond the lowest baseline value, so steps stand on the axis as bars do.
+- `bottom:` sets where the outline starts and ends: a number (0 by default), one value per step for a bottom that varies (the outline then comes back along it), or nil for no vertical lines at both ends. Autoscaling adds no margin beyond the lowest bottom value, so steps stand on the axis as bars do.
 - `color:` colors what I show: the outline when I am not filled, the fill when I am. A filled curve has no outline unless `lineWidth:` is given; `faceColor:` and `edgeColor:` set the fill and the outline one at a time.
 - `beHorizontal` puts the edges on the y axis, keeping the same vocabulary.
 - Like all patches, I am drawn above the grid.
 
 ## Usage
 
-1. `MRStairs class>>values:` (edges 0, 1, 2, ...) and `MRStairs class>>values:edges:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
+1. `MRStairs class>>values:` (edges 0, 1, 2, ...) and `MRStairs class>>values:binEdges:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
 2. My chart reads my polygon (`patches`) for autoscaling and my `legendEntries` (a rectangle drawn as my outline or fill).
 
 ## Implementation Notes
 
-- My vertices follow the outline of a step patch: with a number as baseline, (e0, b), (e0, v1), (e1, v1), (e1, v2), ... (en, vn), (en, b); some vertices repeat, which draws nothing more.
+- My vertices follow the outline of a step patch: with a number as bottom, (e0, b), (e0, v1), (e1, v1), (e1, v2), ... (en, vn), (en, b); some vertices repeat, which draws nothing more.
 - I have one slot and setter per option, hence many slots.
 - Not supported yet: hatches, NaN values splitting the curve.
 
 ## Invariants and Assumptions
 
-- There is one more edge than values, and a baseline collection has one value per step; `values:edges:` changes both at once.
+- There is one more edge than values, and a bottom collection has one value per step; `values:binEdges:` changes both at once.
 "
 Class {
 	#name : 'MRStairs',
@@ -39,27 +39,43 @@ Class {
 	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
 		'values',
-		'edges',
-		'baseline',
-		'fill',
 		'color',
 		'faceColor',
 		'edgeColor',
 		'lineWidth',
 		'lineStyle',
-		'horizontal'
+		'isHorizontal',
+		'bottom',
+		'isFilled',
+		'binEdges'
 	],
 	#category : 'Miroplo-Stairs',
 	#package : 'Miroplo',
 	#tag : 'Stairs'
 }
 
+{ #category : 'base examples' }
+MRStairs class >> baseEightSteps [
+	"Eight steps between the edges 0 to 8."
+
+	<baseExample>
+	^ MRStairs values: #( 4.8 5.5 3.5 4.6 6.5 6.6 2.6 3.0 )
+]
+
+{ #category : 'base examples' }
+MRStairs class >> baseStepHistogram [
+	"The counts of 5000 normal samples drawn as steps on their 20 bin edges."
+
+	<baseExample>
+	^ MRStairs values: MRStairs stepHistogramCounts binEdges: MRStairs stepHistogramEdges
+]
+
 { #category : 'private - demo' }
 MRStairs class >> curveStepsOf: aBlock label: aString [
-	"Answer steps of the values of aBlock at the middles of the bins 0 to 12, without baseline, labeled aString."
+	"Answer steps of the values of aBlock at the middles of the bins 0 to 12, without bottom, labeled aString."
 
-	^ (self values: ((0 to: 11) collect: [ :index | aBlock value: index + (1 / 2) ]) edges: (0 to: 12))
-		  baseline: nil;
+	^ (self values: ((0 to: 11) collect: [ :index | aBlock value: index + (1 / 2) ]) binEdges: (0 to: 12))
+		  bottom: nil;
 		  label: aString;
 		  yourself
 ]
@@ -108,7 +124,7 @@ MRStairs class >> examplePlotType [
 
 { #category : 'examples' }
 MRStairs class >> exampleStairsDemo [
-	"Reproduce the gallery 'Stairs Demo': step histograms with a modified baseline or none, filled and horizontal steps, and steps over given edges in fixed limits."
+	"Reproduce the gallery 'Stairs Demo': step histograms with a modified bottom or none, filled and horizontal steps, and steps over given edges in fixed limits."
 
 	<example>
 	| figure |
@@ -117,8 +133,8 @@ MRStairs class >> exampleStairsDemo [
 	figure
 		chartAtRow: 1 column: 1 put: (MRChart new
 			 addPlotter: self instanceStepHistogram;
-			 addPlotter: self instanceStepHistogramOnABaseline;
-			 addPlotter: self instanceStepHistogramWithoutBaseline;
+			 addPlotter: self instanceStepHistogramOnABottom;
+			 addPlotter: self instanceStepHistogramWithoutBottom;
 			 title: 'Step Histograms';
 			 legend;
 			 yourself);
@@ -140,7 +156,7 @@ MRStairs class >> exampleStairsDemo [
 
 { #category : 'instances' }
 MRStairs class >> instanceCosineSteps [
-	"Answer steps following a cosine on 12 bins, without baseline, labeled cos."
+	"Answer steps following a cosine on 12 bins, without bottom, labeled cos."
 
 	<sampleInstance>
 	^ self curveStepsOf: [ :each | (each / 2) cos ] label: 'cos'
@@ -158,18 +174,18 @@ MRStairs class >> instanceEightSteps [
 
 { #category : 'instances' }
 MRStairs class >> instanceFilledSteps [
-	"Gallery: Stairs Demo (stairs_demo), second chart: filled steps of heights 1 to 5 between the edges 0 to 5 (see `MRStairs>>fill:`)."
+	"Gallery: Stairs Demo (stairs_demo), second chart: filled steps of heights 1 to 5 between the edges 0 to 5 (see `MRStairs>>displayedAsAreas`)."
 
 	<sampleInstance>
 	^ (self values: (1 to: 5))
-		  fill: true;
+		  displayedAsAreas;
 		  label: 'Filled histogram w/ automatic edges';
 		  yourself
 ]
 
 { #category : 'instances' }
 MRStairs class >> instanceHalfSineSteps [
-	"Answer steps following half a sine on 12 bins, without baseline, labeled half sin."
+	"Answer steps following half a sine on 12 bins, without bottom, labeled half sin."
 
 	<sampleInstance>
 	^ self curveStepsOf: [ :each | (each / 2) sin / 2 ] label: 'half sin'
@@ -180,7 +196,7 @@ MRStairs class >> instanceHorizontalSteps [
 	"Gallery: Stairs Demo (stairs_demo), second chart: steps along the y axis over the edges 2 to 7 (see `MRStairs>>beHorizontal`)."
 
 	<sampleInstance>
-	^ (self values: ((1 to: 5) collect: [ :each | each * 0.3 ]) edges: (2 to: 7))
+	^ (self values: ((1 to: 5) collect: [ :each | each * 0.3 ]) binEdges: (2 to: 7))
 		  beHorizontal;
 		  label: 'Histogram w/ horizontal orientation';
 		  yourself
@@ -191,14 +207,14 @@ MRStairs class >> instancePyramidSteps [
 	"Gallery: Stairs Demo (stairs_demo), third chart: steps of heights 1, 2, 3, 2 and 1 over the edges 1 to 6."
 
 	<sampleInstance>
-	^ (self values: #( 1 2 3 2 1 ) edges: (1 to: 6))
+	^ (self values: #( 1 2 3 2 1 ) binEdges: (1 to: 6))
 		  label: 'Plotter added to the chart';
 		  yourself
 ]
 
 { #category : 'instances' }
 MRStairs class >> instanceSineSteps [
-	"Answer steps following a sine on 12 bins, without baseline, labeled sin."
+	"Answer steps following a sine on 12 bins, without bottom, labeled sin."
 
 	<sampleInstance>
 	^ self curveStepsOf: [ :each | (each / 2) sin ] label: 'sin'
@@ -215,23 +231,23 @@ MRStairs class >> instanceStepHistogram [
 ]
 
 { #category : 'instances' }
-MRStairs class >> instanceStepHistogramOnABaseline [
-	"Gallery: Stairs Demo (stairs_demo), first chart: the same step histogram shifted by 5, standing on a baseline at 50 (see `MRStairs>>baseline:`)."
+MRStairs class >> instanceStepHistogramOnABottom [
+	"Gallery: Stairs Demo (stairs_demo), first chart: the same step histogram shifted by 5, standing on a bottom at 50 (see `MRStairs>>bottom:`)."
 
 	<sampleInstance>
 	^ (self stepHistogramShiftedBy: 5)
-		  baseline: 50;
-		  label: 'Modified baseline';
+		  bottom: 50;
+		  label: 'Modified bottom';
 		  yourself
 ]
 
 { #category : 'instances' }
-MRStairs class >> instanceStepHistogramWithoutBaseline [
-	"Gallery: Stairs Demo (stairs_demo), first chart: the same step histogram shifted by 10, without baseline, so without its outer edges."
+MRStairs class >> instanceStepHistogramWithoutBottom [
+	"Gallery: Stairs Demo (stairs_demo), first chart: the same step histogram shifted by 10, without bottom, so without its outer edges."
 
 	<sampleInstance>
 	^ (self stepHistogramShiftedBy: 10)
-		  baseline: nil;
+		  bottom: nil;
 		  label: 'No edges';
 		  yourself
 ]
@@ -242,6 +258,51 @@ MRStairs class >> instanceSteps [
 
 	<sampleInstance>
 	^ self values: #( 1 3 2 4 )
+]
+
+{ #category : 'description' }
+MRStairs class >> parametersOn: aBuilder [
+
+	(aBuilder choice: #shape)
+		option: #outlines send: #displayedAsOutlines;
+		option: #areas send: #displayedAsAreas;
+		default: #outlines;
+		help: 'Draw only the outline of the steps, or fill the area between them and the bottom.'.
+	(aBuilder choice: #orientation)
+		option: #vertical send: #beVertical;
+		option: #horizontal send: #beHorizontal;
+		default: #vertical;
+		help: 'Put the bin edges on the x axis, or lay the steps along the x axis with the edges on the y axis.'.
+	(aBuilder number: #bottom:)
+		default: 0;
+		step: 1;
+		showing: #( 0 2 );
+		baseExample: self class >> #baseEightSteps;
+		help: 'Start and end the outline at this value: the steps stand on it.'.
+	(aBuilder choice: #lineStyle)
+		option: #solid send: #lineStyleSolid;
+		option: #dashed send: #lineStyleDashed;
+		option: #dotted send: #lineStyleDotted;
+		option: #dashdot send: #lineStyleDashdot;
+		default: #solid;
+		help: 'Draw the outline solid, with dashes, dots, or both.'.
+	(aBuilder number: #lineWidth:)
+		default: 1;
+		minimum: 0.5;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 1 3 );
+		help: 'Set the width of the outline, in points. Filled steps have no outline unless it is given.'.
+	(aBuilder color: #color:)
+		showing: {
+			Color orange.
+			Color gray };
+		help:
+			'Set the color of the outline, or of the fill when the steps are filled. Without it, the steps take the next color of the palette of their chart.'.
+	(aBuilder color: #edgeColor:)
+		showing: { Color black };
+		help: 'Set the color of the outline only, also when the steps are filled.'.
+	super parametersOn: aBuilder
 ]
 
 { #category : 'private - demo' }
@@ -267,7 +328,7 @@ MRStairs class >> stepHistogramEdges [
 MRStairs class >> stepHistogramShiftedBy: aNumber [
 	"Answer the step histogram of the gallery stairs demo, its edges shifted by aNumber."
 
-	^ self values: self stepHistogramCounts edges: (self stepHistogramEdges collect: [ :each | each + aNumber ])
+	^ self values: self stepHistogramCounts binEdges: (self stepHistogramEdges collect: [ :each | each + aNumber ])
 ]
 
 { #category : 'instance creation' }
@@ -280,27 +341,19 @@ MRStairs class >> values: aCollectionOfNumbers [
 ]
 
 { #category : 'instance creation' }
-MRStairs class >> values: aCollectionOfNumbers edges: anotherCollectionOfNumbers [
-	"Answer steps of the heights aCollectionOfNumbers between the edges anotherCollectionOfNumbers, one more than the heights."
+MRStairs class >> values: aCollectionOfNumbers binEdges: anotherCollectionOfNumbers [
+	"Answer steps of the heights aCollectionOfNumbers between the bin edges anotherCollectionOfNumbers, one more than the heights."
 
 	^ self new
-		  values: aCollectionOfNumbers edges: anotherCollectionOfNumbers;
+		  values: aCollectionOfNumbers binEdges: anotherCollectionOfNumbers;
 		  yourself
-]
-
-{ #category : 'accessing' }
-MRStairs >> baseline: aNumberCollectionOrNil [
-	"Set where the outline starts and ends: a number (0 by default), one value per step for a varying bottom, or nil to leave the ends open, without vertical lines down to a baseline."
-
-	baseline := aNumberCollectionOrNil.
-	self refresh
 ]
 
 { #category : 'options' }
 MRStairs >> beHorizontal [
 	"Put my edges on the y axis and my values on the x axis, keeping the same vocabulary."
 
-	horizontal := true.
+	isHorizontal := true.
 	self refresh
 ]
 
@@ -308,8 +361,44 @@ MRStairs >> beHorizontal [
 MRStairs >> beVertical [
 	"Put my edges on the x axis and my values on the y axis, the default."
 
-	horizontal := false.
+	isHorizontal := false.
 	self refresh
+]
+
+{ #category : 'accessing - data' }
+MRStairs >> binEdges [
+	"Answer the edges of the bins: the given ones, or 0, 1, 2, ... one more than the values. As MRHistogram>>binEdges."
+
+	^ binEdges ifNil: [ (0 to: values size) asArray ]
+]
+
+{ #category : 'accessing - data' }
+MRStairs >> binEdges: aCollectionOrNil [
+	"Set the edges of the bins, one more than the values; nil places them at 0, 1, 2, ... As MRHistogram>>binEdges:."
+
+	binEdges := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
+	self refresh
+]
+
+{ #category : 'accessing - options' }
+MRStairs >> bottom [
+	"Answer where my outline starts and ends: a number, one value per step, or nil."
+
+	^ bottom
+]
+
+{ #category : 'accessing - options' }
+MRStairs >> bottom: aNumberCollectionOrNil [
+	"Set where the outline starts and ends: a number (0 by default), one value per step for a varying bottom, or nil to leave the ends open, without vertical lines down to a bottom. As MRHistogram>>bottom:."
+
+	bottom := aNumberCollectionOrNil.
+	self refresh
+]
+
+{ #category : 'accessing - style' }
+MRStairs >> color [
+
+	^ color
 ]
 
 { #category : 'accessing' }
@@ -322,16 +411,38 @@ MRStairs >> color: aColor [
 
 { #category : 'private - computing' }
 MRStairs >> compute [
-	"Check that there is one more edge than values, and one baseline value per step when the baseline is a collection."
+	"Check that there is one more edge than values, and one bottom value per step when the bottom is a collection."
 
-	self edges size = (values size + 1) ifFalse: [
+	self binEdges size = (values size + 1) ifFalse: [
 		^ self error: ('{1} edges for {2} values: there must be one more edge than values' format: {
-			   self edges size.
+			   self binEdges size.
 			   values size }) ].
-	((self isMany: baseline) and: [ baseline size ~= values size ]) ifTrue: [
-		^ self error: ('the baseline has {1} values for {2} steps' format: {
-			   baseline size.
+	((self isMany: bottom) and: [ bottom size ~= values size ]) ifTrue: [
+		^ self error: ('the bottom has {1} values for {2} steps' format: {
+			   bottom size.
 			   values size }) ]
+]
+
+{ #category : 'options' }
+MRStairs >> displayedAsAreas [
+	"Fill the area between the steps and my bottom. As MRHistogram>>displayedAsAreas."
+
+	isFilled := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRStairs >> displayedAsOutlines [
+	"Draw only the outline of the steps, the default. As MRHistogram>>displayedAsOutlines."
+
+	isFilled := false.
+	self refresh
+]
+
+{ #category : 'accessing - style' }
+MRStairs >> edgeColor [
+
+	^ edgeColor
 ]
 
 { #category : 'accessing' }
@@ -342,19 +453,10 @@ MRStairs >> edgeColor: aColor [
 	self refresh
 ]
 
-{ #category : 'accessing' }
-MRStairs >> edges [
-	"Answer the edges of the bins: the given ones, or 0, 1, 2, ... one more than the values."
+{ #category : 'accessing - style' }
+MRStairs >> faceColor [
 
-	^ edges ifNil: [ (0 to: values size) asArray ]
-]
-
-{ #category : 'accessing' }
-MRStairs >> edges: aCollectionOrNil [
-	"Set the edges of the bins, one more than the values; nil places them at 0, 1, 2, ..."
-
-	edges := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
-	self refresh
+	^ faceColor
 ]
 
 { #category : 'accessing' }
@@ -365,30 +467,29 @@ MRStairs >> faceColor: aColor [
 	self refresh
 ]
 
-{ #category : 'accessing' }
-MRStairs >> fill: aBoolean [
-	"Fill the area under the steps (true) or draw only their outline (false, the default)."
-
-	fill := aBoolean.
-	self refresh
-]
-
 { #category : 'initialization' }
 MRStairs >> initialize [
 
 	super initialize.
 	values := #(  ).
-	baseline := 0.
-	horizontal := false.
-	fill := false.
+	bottom := 0.
+	isHorizontal := false.
+	isFilled := false.
 	lineStyle := #solid
+]
+
+{ #category : 'testing' }
+MRStairs >> isFilled [
+	"Answer whether the area under my steps is filled (see displayedAsAreas)."
+
+	^ isFilled
 ]
 
 { #category : 'accessing - options' }
 MRStairs >> isHorizontal [
 	"Answer whether my edges are on the y axis (see beHorizontal)."
 
-	^ horizontal
+	^ isHorizontal
 ]
 
 { #category : 'axes' }
@@ -400,6 +501,18 @@ MRStairs >> legendEntries [
 		    extent: 20 @ 10;
 		    in: [ :swatch | self paint: swatch ];
 		    yourself)) }
+]
+
+{ #category : 'accessing - style' }
+MRStairs >> lineStyle [
+
+	^ lineStyle
+]
+
+{ #category : 'accessing - style' }
+MRStairs >> lineWidth [
+
+	^ lineWidth
 ]
 
 { #category : 'accessing' }
@@ -419,7 +532,7 @@ MRStairs >> newPatches [
 	polygon := MRPolygonPatch new
 		           plotter: self;
 		           dataset: 1;
-		           closed: fill;
+		           closed: isFilled;
 		           dataVertices: (self vertices collect: [ :each | self oriented: each ]);
 		           yourself.
 	self paint: polygon.
@@ -431,7 +544,7 @@ MRStairs >> newPatches [
 MRStairs >> oriented: aPoint [
 	"Answer aPoint, given as (edge @ value), in data coordinates: swapped when I am horizontal."
 
-	^ horizontal
+	^ isHorizontal
 		  ifTrue: [ aPoint y @ aPoint x ]
 		  ifFalse: [ aPoint ]
 ]
@@ -441,7 +554,7 @@ MRStairs >> outlineColor [
 	"Answer the color of my outline: the edge color, else my color when I am not filled (it is the fill color when I am), else the color my chart gave me."
 
 	edgeColor ifNotNil: [ ^ edgeColor ].
-	(fill not and: [ color isNotNil ]) ifTrue: [ ^ color ].
+	(isFilled not and: [ color isNotNil ]) ifTrue: [ ^ color ].
 	^ defaultColors first
 ]
 
@@ -450,7 +563,7 @@ MRStairs >> outlineWidth [
 	"Answer the width of my outline in points: the given one, else 1 when I am not filled and 0 (no outline) when I am."
 
 	lineWidth ifNotNil: [ ^ lineWidth ].
-	^ fill
+	^ isFilled
 		  ifTrue: [ 0 ]
 		  ifFalse: [ 1 ]
 ]
@@ -459,7 +572,7 @@ MRStairs >> outlineWidth [
 MRStairs >> paint: anElement [
 	"Give anElement my fill (transparent unless I am filled) and my outline."
 
-	anElement background: (fill
+	anElement background: (isFilled
 		 ifTrue: [ self paintOf: (faceColor ifNil: [ color ifNil: [ defaultColors first ] ]) ]
 		 ifFalse: [ Color transparent ]).
 	self outlineWidth isZero ifTrue: [ ^ self ].
@@ -475,19 +588,26 @@ MRStairs >> setLineStyle: aSymbol [
 
 { #category : 'axes' }
 MRStairs >> stickyValuesOn: anAxis [
-	"Answer the lowest value of my baseline on my value axis: autoscaling adds no margin beyond it."
+	"Answer the lowest value of my bottom on my value axis: autoscaling adds no margin beyond it."
 
 	| valueAxis |
-	valueAxis := horizontal
+	valueAxis := isHorizontal
 		             ifTrue: [ #x ]
 		             ifFalse: [ #y ].
-	(baseline isNil or: [ anAxis ~= valueAxis ]) ifTrue: [ ^ #(  ) ].
-	^ (self isMany: baseline)
-		  ifTrue: [ { baseline min } ]
-		  ifFalse: [ { baseline } ]
+	(bottom isNil or: [ anAxis ~= valueAxis ]) ifTrue: [ ^ #(  ) ].
+	^ (self isMany: bottom)
+		  ifTrue: [ { bottom min } ]
+		  ifFalse: [ { bottom } ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'accessing - data' }
+MRStairs >> values [
+	"Answer the heights of the steps, one per bin."
+
+	^ values
+]
+
+{ #category : 'accessing - data' }
 MRStairs >> values: aCollectionOfNumbers [
 	"Set the heights of the steps, one per bin."
 
@@ -495,21 +615,21 @@ MRStairs >> values: aCollectionOfNumbers [
 	self refresh
 ]
 
-{ #category : 'accessing' }
-MRStairs >> values: aCollectionOfNumbers edges: aCollectionOrNil [
+{ #category : 'accessing - data' }
+MRStairs >> values: aCollectionOfNumbers binEdges: aCollectionOrNil [
 	"Set the heights of the steps and the edges of their bins at once."
 
 	values := aCollectionOfNumbers asArray.
-	edges := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
+	binEdges := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
 	self refresh
 ]
 
 { #category : 'private - computing' }
 MRStairs >> vertices [
-	"Answer the vertices of my outline, as (edge @ value) before orientation: up from the baseline, along each step, and down to the baseline; along the baseline back when it varies, or without the vertical ends when there is none."
+	"Answer the vertices of my outline, as (edge @ value) before orientation: up from the bottom, along each step, and down to the bottom; along the bottom back when it varies, or without the vertical ends when there is none."
 
 	| xs ys bottoms |
-	xs := self edges flatCollect: [ :each |
+	xs := self binEdges flatCollect: [ :each |
 		      {
 			      each.
 			      each } ].
@@ -517,10 +637,10 @@ MRStairs >> vertices [
 		      {
 			      each.
 			      each } ].
-	baseline ifNil: [ ys := { ys first } , ys , { ys last } ].
-	(self isMany: baseline)
+	bottom ifNil: [ ys := { ys first } , ys , { ys last } ].
+	(self isMany: bottom)
 		ifTrue: [
-			bottoms := (baseline flatCollect: [ :each |
+			bottoms := (bottom flatCollect: [ :each |
 				            {
 					            each.
 					            each } ]) reversed.
@@ -528,6 +648,6 @@ MRStairs >> vertices [
 				      bottoms first.
 				      bottoms first } , bottoms , { bottoms last }.
 			xs := xs , xs reversed ]
-		ifFalse: [ baseline ifNotNil: [ ys := { baseline } , ys , { baseline } ] ].
+		ifFalse: [ bottom ifNotNil: [ ys := { bottom } , ys , { bottom } ] ].
 	^ xs with: ys collect: [ :edge :value | edge @ value ]
 ]

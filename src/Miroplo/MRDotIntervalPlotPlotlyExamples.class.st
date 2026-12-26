@@ -31,7 +31,6 @@ Class {
 
 { #category : 'base examples' }
 MRDotIntervalPlotPlotlyExamples class >> basePlotlyBasicDotPlot [
-	"Plotly (Python) Basic Dot Plot: the medals of three nations (px.data.medals_long), one series per medal, told apart by color and marker, size 10. The colors are those of the chart's palette, not Plotly's."
 
 	<baseExampleOf: #MRDotIntervalPlot>
 	| plot |
@@ -53,7 +52,6 @@ MRDotIntervalPlotPlotlyExamples class >> basePlotlyBasicDotPlot [
 
 { #category : 'base examples' }
 MRDotIntervalPlotPlotlyExamples class >> basePlotlyGenderEarnings [
-	"Plotly (Python) Dot Plot with Plotly Express: the annual salaries of men and women at sixteen schools. The colors are those of the chart's palette, not Plotly's, and the legend is in the plot, at the lower right, not outside it."
 
 	<baseExampleOf: #MRDotIntervalPlot>
 	| plot |
@@ -73,7 +71,6 @@ MRDotIntervalPlotPlotlyExamples class >> basePlotlyGenderEarnings [
 
 { #category : 'base examples' }
 MRDotIntervalPlotPlotlyExamples class >> basePlotlyGenderEarningsGraphObjects [
-	"Plotly (Python) Dot Plot with graph objects: the salaries of women in crimson and of men in gold, size 12. The legend is in the plot, at the lower right, not outside it."
 
 	<baseExampleOf: #MRDotIntervalPlot>
 	| plot |
@@ -97,7 +94,6 @@ MRDotIntervalPlotPlotlyExamples class >> basePlotlyGenderEarningsGraphObjects [
 
 { #category : 'base examples' }
 MRDotIntervalPlotPlotlyExamples class >> basePlotlyStyledCategoricalDotPlot [
-	"Plotly (Python) Styled Categorical Dot Plot: the votes cast in the ten OECD countries with the lowest turnout, as a percent of the voting age population and of the registered voters, in muted colors outlined by a one point edge, size 16, with x ticks every 10. Missing: hiding only the vertical grid lines, the grey x axis line and outside ticks, and the legend at the middle right, outside the plot."
 
 	<baseExampleOf: #MRDotIntervalPlot>
 	| plot |
@@ -122,7 +118,6 @@ MRDotIntervalPlotPlotlyExamples class >> basePlotlyStyledCategoricalDotPlot [
 
 { #category : 'examples' }
 MRDotIntervalPlotPlotlyExamples class >> exampleBasicDotPlot [
-	"Plotly: Basic Dot Plot. Complete, but for Plotly's colors."
 
 	<example>
 	^ self figureOf: self basePlotlyBasicDotPlot
@@ -130,7 +125,6 @@ MRDotIntervalPlotPlotlyExamples class >> exampleBasicDotPlot [
 
 { #category : 'examples' }
 MRDotIntervalPlotPlotlyExamples class >> exampleGenderEarnings [
-	"Plotly: Dot Plot with Plotly Express."
 
 	<example>
 	^ self figureOf: self basePlotlyGenderEarnings
@@ -138,7 +132,6 @@ MRDotIntervalPlotPlotlyExamples class >> exampleGenderEarnings [
 
 { #category : 'examples' }
 MRDotIntervalPlotPlotlyExamples class >> exampleGenderEarningsGraphObjects [
-	"Plotly: Dot Plot with graph objects."
 
 	<example>
 	^ self figureOf: self basePlotlyGenderEarningsGraphObjects
@@ -146,7 +139,6 @@ MRDotIntervalPlotPlotlyExamples class >> exampleGenderEarningsGraphObjects [
 
 { #category : 'examples' }
 MRDotIntervalPlotPlotlyExamples class >> exampleStyledCategoricalDotPlot [
-	"Plotly: Styled Categorical Dot Plot."
 
 	<example>
 	^ self figureOf: self basePlotlyStyledCategoricalDotPlot

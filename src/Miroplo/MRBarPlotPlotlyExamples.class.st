@@ -32,7 +32,6 @@ Class {
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyBasic [
-	"Plotly Basic Bar Chart: three animals."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -43,7 +42,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyBasic [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyColoredAndStyled [
-	"Plotly Colored and Styled Bar Chart: the US export of plastic scrap per year, with gaps between and within the years."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -68,7 +66,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyColoredAndStyled [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyDirectLabels [
-	"Plotly Bar Chart with Direct Labels: the sales of three products, translucent and outlined, with their values."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -94,7 +91,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyDirectLabels [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyGrouped [
-	"Plotly Grouped Bar Chart: the animals of two zoos."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -107,7 +103,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyGrouped [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyGroupedDirectLabels [
-	"Plotly Grouped Bar Chart with Direct Labels: two series of sales, translucent and outlined, with their values."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars edge |
@@ -144,7 +139,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyGroupedDirectLabels [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyHoverText [
-	"Plotly Bar Chart with Hover Text: the graphs made by six people, close bars."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -162,7 +156,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyHoverText [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyIndividualColors [
-	"Plotly Customizing Individual Bar Colors: the least used feature in red."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars gray |
@@ -188,7 +181,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyIndividualColors [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyIndividualWidths [
-	"Plotly Customizing Individual Bar Widths: numbers place the bars, one width per bar."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -201,7 +193,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyIndividualWidths [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyRelative [
-	"Plotly Bar Chart with Relative Barmode: four traces with negative values, stacked: the positive values go up from 0, the negative ones down."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -218,7 +209,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyRelative [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyRotatedLabels [
-	"Plotly Bar Chart with Rotated Labels: the sales of two products per month."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -241,7 +231,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyRotatedLabels [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyStacked [
-	"Plotly Stacked Bar Chart: the animals of two zoos, one on the other, in columns of 0.8."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -256,7 +245,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyStacked [
 
 { #category : 'base examples' }
 MRBarPlotPlotlyExamples class >> basePlotlyWaterfall [
-	"Plotly Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others, with the amount of each column written in it."
 
 	<baseExampleOf: #MRBarPlot>
 	| bars |
@@ -301,7 +289,6 @@ MRBarPlotPlotlyExamples class >> basePlotlyWaterfall [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleBasic [
-	"Plotly: Basic Bar Chart. Complete."
 
 	<example>
 	| bars chart figure |
@@ -317,7 +304,6 @@ MRBarPlotPlotlyExamples class >> exampleBasic [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
-	"Plotly: Colored and Styled Bar Chart. Plotly's bargap of 0.15 is width: 0.85, its bargroupgap of 0.1 is barGap: 0.1. Complete."
 
 	<example>
 	| bars chart figure |
@@ -344,7 +330,6 @@ MRBarPlotPlotlyExamples class >> exampleColoredAndStyled [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleDirectLabels [
-	"Plotly: Bar Chart with Direct Labels. Complete: the values are written above the bars (Plotly puts them inside long bars). Plotly stacks its single trace, which changes nothing."
 
 	<example>
 	| bars chart figure |
@@ -362,7 +347,6 @@ MRBarPlotPlotlyExamples class >> exampleDirectLabels [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleGrouped [
-	"Plotly: Grouped Bar Chart. Complete."
 
 	<example>
 	| bars chart figure |
@@ -380,7 +364,6 @@ MRBarPlotPlotlyExamples class >> exampleGrouped [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleGroupedDirectLabels [
-	"Plotly: Grouped Bar Chart with Direct Labels. Complete: the values are written above the bars, and each trace has its opacity, as Plotly's marker opacity, outline included."
 
 	<example>
 	| bars chart figure |
@@ -398,7 +381,6 @@ MRBarPlotPlotlyExamples class >> exampleGroupedDirectLabels [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleHoverText [
-	"Plotly: Bar Chart with Hover Text. Plotly's bargap of 0.05 is width: 0.95, its tickangle of -45 is xTickLabelAngle: 45. Missing: the text shown when the mouse is over a bar ('4.17 below the mean'...), the Raleway font, the grid width."
 
 	<example>
 	| bars chart figure |
@@ -417,7 +399,6 @@ MRBarPlotPlotlyExamples class >> exampleHoverText [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleIndividualColors [
-	"Plotly: Customizing Individual Bar Colors. Complete."
 
 	<example>
 	| bars chart figure |
@@ -435,7 +416,6 @@ MRBarPlotPlotlyExamples class >> exampleIndividualColors [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleIndividualWidths [
-	"Plotly: Customizing Individual Bar Widths. Complete: numbers place the bars, one width per bar."
 
 	<example>
 	| bars chart figure |
@@ -451,7 +431,6 @@ MRBarPlotPlotlyExamples class >> exampleIndividualWidths [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleRelative [
-	"Plotly: Bar Chart with Relative Barmode: beStacked puts the positive values up from 0 and the negative ones down, on Plotly's zero line."
 
 	<example>
 	| bars chart figure |
@@ -473,7 +452,6 @@ MRBarPlotPlotlyExamples class >> exampleRelative [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
-	"Plotly: Bar Chart with Rotated Labels. Plotly's tickangle of -45 is xTickLabelAngle: 45."
 
 	<example>
 	| bars chart figure |
@@ -493,7 +471,6 @@ MRBarPlotPlotlyExamples class >> exampleRotatedLabels [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleStacked [
-	"Plotly: Stacked Bar Chart. Complete."
 
 	<example>
 	| bars chart figure |
@@ -511,7 +488,6 @@ MRBarPlotPlotlyExamples class >> exampleStacked [
 
 { #category : 'examples' }
 MRBarPlotPlotlyExamples class >> exampleWaterfall [
-	"Plotly: Waterfall Bar Chart: stacked series whose first one, transparent, lifts the others; the amounts are the texts of the series, written in the columns. Missing: the background color, the names on two lines."
 
 	<example>
 	| bars chart figure |
