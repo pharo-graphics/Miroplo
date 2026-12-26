@@ -16,6 +16,7 @@ MRScatterPlot exampleColoredPoints
 - I speak the marker vocabulary of `MRLine`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
 - Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
 - My results are `offsets` and `patches`.
+- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default), as `MRLine` does: a `MRPointLabel` per point, given to the chart as my `annotations`.
 - Alpha applies to the faces and to the edges, and an unfilled marker ('+', 'x', an asterisk) is drawn with the face color.
 - Color values are mapped to colors by a `MRColorScale`: placed between the ends given by `colorValuesFrom:to:` (their smallest and largest by default), clipped, then mapped by the color map, a `MRInterpolatedPalette` (`MRInterpolatedPalette class>>viridis` by default) or a block.
 
@@ -50,7 +51,9 @@ Class {
 		'markerEdgeWidth',
 		'markerEdgeColor',
 		'markerSize',
-		'color'
+		'color',
+		'texts',
+		'textPosition'
 	],
 	#category : 'Miroplo-Scatter',
 	#package : 'Miroplo',
@@ -375,6 +378,13 @@ MRScatterPlot class >> xValues: aCollectionOfNumbers yValues: anotherCollectionO
 		  yourself
 ]
 
+{ #category : 'accessing' }
+MRScatterPlot >> annotations [
+	"Answer the label of each of my points when I was given texts."
+
+	^ self labelsAt: (x with: y collect: [ :eachX :eachY | eachX @ eachY ]) texts: texts position: textPosition
+]
+
 { #category : 'private - checking' }
 MRScatterPlot >> checkSize: aCollection of: aString [
 
@@ -499,7 +509,9 @@ MRScatterPlot >> initialize [
 	offsets := #(  ).
 	sizes := #(  ).
 	values := #(  ).
-	faceColors := #(  )
+	faceColors := #(  ).
+	texts := #(  ).
+	textPosition := #topCenter
 ]
 
 { #category : 'axes' }
@@ -641,4 +653,22 @@ MRScatterPlot >> style: aPatch [
 		 ifTrue: [ BlBorder empty ]
 		 ifFalse: [ BlBorder paint: edge width: (self setting: markerEdgeWidth at: aPatch index) * self class pixelsPerPoint ]).
 	patchHandlers do: [ :each | self addHandler: each to: aPatch ]
+]
+
+{ #category : 'accessing - texts' }
+MRScatterPlot >> textPosition: aSymbol [
+	"Write my texts at this position around their point: #topLeft, #topCenter (by default), #topRight, #middleLeft, #middleCenter, #middleRight, #bottomLeft, #bottomCenter or #bottomRight (Plotly's textposition)."
+
+	MRPointLabel checkPosition: aSymbol.
+	textPosition := aSymbol.
+	self refresh
+]
+
+{ #category : 'accessing - texts' }
+MRScatterPlot >> texts: aCollectionOfStrings [
+	"Write these texts next to my points, one per point, at my text position (Plotly's text)."
+
+	self checkSize: aCollectionOfStrings of: 'texts'.
+	texts := aCollectionOfStrings asArray.
+	self refresh
 ]

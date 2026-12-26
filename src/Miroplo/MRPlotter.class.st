@@ -267,6 +267,16 @@ MRPlotter >> label: aStringOrCollection [
 	self refresh
 ]
 
+{ #category : 'private - annotations' }
+MRPlotter >> labelsAt: someDataPoints texts: someTexts position: aPosition [
+	"Answer a label per text, each written at aPosition around the data point with its index, for plotters writing a text next to each of their points (Plotly's text and textposition); none without texts."
+
+	someTexts ifEmpty: [ ^ #(  ) ].
+	^ someTexts
+		  with: someDataPoints
+		  collect: [ :eachText :eachPoint | MRPointLabel text: eachText at: eachPoint position: aPosition ]
+]
+
 { #category : 'axes' }
 MRPlotter >> legendEntries [
 	"Answer my legend entries: associations from a label to a swatch element."

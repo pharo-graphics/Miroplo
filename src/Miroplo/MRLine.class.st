@@ -14,6 +14,7 @@ MRLine exampleFormats
 - My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
 - My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
 - Like all patches, mine are drawn above the grid.
+- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default): a `MRPointLabel` per point, given to the chart as my `annotations`.
 
 ## Usage
 
@@ -42,7 +43,9 @@ Class {
 		'markerSize',
 		'markerEdgeColor',
 		'lineStyle',
-		'markerEdgeWidth'
+		'markerEdgeWidth',
+		'texts',
+		'textPosition'
 	],
 	#category : 'Miroplo-Line',
 	#package : 'Miroplo',
@@ -339,6 +342,13 @@ MRLine class >> xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumber
 		  yourself
 ]
 
+{ #category : 'accessing' }
+MRLine >> annotations [
+	"Answer the label of each of my points when I was given texts."
+
+	^ self labelsAt: (x with: y collect: [ :eachX :eachY | eachX @ eachY ]) texts: texts position: textPosition
+]
+
 { #category : 'accessing - style' }
 MRLine >> color: aColor [
 	"Set the color of my line and, by default, of my markers."
@@ -390,7 +400,9 @@ MRLine >> initialize [
 	lineWidth := self class defaultLineWidth.
 	markerSize := self class defaultMarkerSize.
 	markerEdgeWidth := self class defaultMarkerEdgeWidth.
-	markerPatches := #(  )
+	markerPatches := #(  ).
+	texts := #(  ).
+	textPosition := #topCenter
 ]
 
 { #category : 'axes' }
@@ -584,4 +596,25 @@ MRLine >> styleMarker: aMarkerPatch [
 	aMarkerPatch border: (marker isText
 		 ifTrue: [ BlBorder empty ]
 		 ifFalse: [ BlBorder paint: self edgeColor width: markerEdgeWidth * self class pixelsPerPoint ])
+]
+
+{ #category : 'accessing - texts' }
+MRLine >> textPosition: aSymbol [
+	"Write my texts at this position around their point: #topLeft, #topCenter (by default), #topRight, #middleLeft, #middleCenter, #middleRight, #bottomLeft, #bottomCenter or #bottomRight (Plotly's textposition)."
+
+	MRPointLabel checkPosition: aSymbol.
+	textPosition := aSymbol.
+	self refresh
+]
+
+{ #category : 'accessing - texts' }
+MRLine >> texts: aCollectionOfStrings [
+	"Write these texts next to my points, one per point, at my text position (Plotly's text)."
+
+	aCollectionOfStrings size = x size ifFalse: [
+		^ self error: ('{1} texts for {2} points' format: {
+				   aCollectionOfStrings size.
+				   x size }) ].
+	texts := aCollectionOfStrings asArray.
+	self refresh
 ]

@@ -372,6 +372,12 @@ MRScatterPlotTest >> testNoLegendEntryWithoutLabel [
 	self assert: self scatter legendEntries isEmpty
 ]
 
+{ #category : 'tests - texts' }
+MRScatterPlotTest >> testNoTextsByDefault [
+
+	self assertEmpty: self scatter annotations
+]
+
 { #category : 'tests' }
 MRScatterPlotTest >> testOffsetsArePointsOfXAndY [
 
@@ -445,6 +451,31 @@ MRScatterPlotTest >> testScatterHasBaseExamples [
 		includesAll: #( #baseBodySizes #baseColorValues #baseThreeGroups )
 ]
 
+{ #category : 'tests - texts' }
+MRScatterPlotTest >> testTextsGiveOneLabelPerPoint [
+
+	| scatter |
+	scatter := self scatter.
+	scatter
+		texts: #( 'a' 'b' 'c' );
+		textPosition: #middleRight.
+	self assert: (scatter annotations collect: [ :each | each text asString ] as: Array) equals: #( 'a' 'b' 'c' ).
+	self assert: (scatter annotations collect: [ :each | each dataPoint ] as: Array) equals: {
+		(1 @ 4).
+		(2 @ 5).
+		(3 @ 6) }.
+	self assert: (scatter annotations collect: [ :each | each textPosition ] as: Set) equals: #( #middleRight ) asSet
+]
+
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testTextsOfWrongSizeRaiseError [
+
+	self
+		should: [ self scatter texts: #( 'a' ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 texts for 3 points' ]
+]
+
 { #category : 'tests' }
 MRScatterPlotTest >> testUnfilledMarkerIsDrawnWithItsColor [
 
@@ -455,6 +486,15 @@ MRScatterPlotTest >> testUnfilledMarkerIsDrawnWithItsColor [
 		          yourself) patches first.
 	self assert: patch background isTransparent.
 	self assert: patch border paint color equals: Color red
+]
+
+{ #category : 'tests - errors' }
+MRScatterPlotTest >> testUnknownTextPositionRaisesError [
+
+	self
+		should: [ self scatter textPosition: #above ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: (error messageText beginsWith: 'Unknown text position #above') ]
 ]
 
 { #category : 'tests - errors' }

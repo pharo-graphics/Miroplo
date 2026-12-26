@@ -41,6 +41,18 @@ MRLinePlotlyExamplesTest >> testConnectedScatterJoinsTheYearsInOrderEvenWhenTheL
 ]
 
 { #category : 'tests' }
+MRLinePlotlyExamplesTest >> testConnectedScatterWritesTheYearBelowRightOfEachPoint [
+
+	| labels |
+	labels := MRLinePlotlyExamples basePlotlyConnectedScatter plotters first annotations.
+	self assert: labels size equals: 12.
+	self assert: labels first text asString equals: '1952'.
+	self assert: labels last text asString equals: '2007'.
+	self assert: (labels at: 11) dataPoint equals: 46.634 @ 11003.60508.
+	self assert: (labels collect: [ :each | each textPosition ] as: Set) equals: #( #bottomRight ) asSet
+]
+
+{ #category : 'tests' }
 MRLinePlotlyExamplesTest >> testLabelledLinesMakesTheInternetThicker [
 
 	| lines |

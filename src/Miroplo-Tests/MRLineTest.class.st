@@ -97,6 +97,15 @@ MRLineTest >> testDefaultMarkerSizeIsSixPoints [
 		equals: 36
 ]
 
+{ #category : 'tests - texts' }
+MRLineTest >> testDefaultTextPositionIsTopCenter [
+
+	| line |
+	line := self line.
+	line texts: #( 'a' 'b' 'c' ).
+	self assert: line annotations first textPosition equals: #topCenter
+]
+
 { #category : 'tests - instances' }
 MRLineTest >> testFormatInstancesAreLabeledLines [
 
@@ -268,6 +277,12 @@ MRLineTest >> testNoMarkersByDefault [
 	self assert: self line markerPatches isEmpty
 ]
 
+{ #category : 'tests - texts' }
+MRLineTest >> testNoTextsByDefault [
+
+	self assertEmpty: self line annotations
+]
+
 { #category : 'tests' }
 MRLineTest >> testPatchesAreTheLineThenTheMarkers [
 
@@ -296,6 +311,64 @@ MRLineTest >> testPlotTypeInstancesAreOneLineEach [
 MRLineTest >> testSolidLineHasNoDashes [
 
 	self assert: self line linePatch border style dashArray isEmpty
+]
+
+{ #category : 'tests - texts' }
+MRLineTest >> testTextPositionIsGivenToTheLabels [
+
+	| line |
+	line := self line.
+	line
+		texts: #( 'a' 'b' 'c' );
+		textPosition: #bottomRight.
+	self assert: (line annotations collect: [ :each | each textPosition ] as: Set) equals: #( #bottomRight ) asSet
+]
+
+{ #category : 'tests - texts' }
+MRLineTest >> testTextsArePlacedAtTheirPointInTheChart [
+
+	| line chart label |
+	line := self line.
+	line
+		texts: #( 'a' 'b' 'c' );
+		textPosition: #bottomRight.
+	chart := MRChart new.
+	chart addPlotter: line.
+	chart extent: 400 @ 300.
+	chart forceLayout.
+	label := chart plotArea annotations last.
+	self assert: label bounds inParent asRectangle origin equals: (chart dataTransform pointFor: 2 @ 4) + label spacing
+]
+
+{ #category : 'tests - texts' }
+MRLineTest >> testTextsGiveOneLabelPerPoint [
+
+	| line |
+	line := self line.
+	line texts: #( 'a' 'b' 'c' ).
+	self assert: (line annotations collect: [ :each | each text asString ] as: Array) equals: #( 'a' 'b' 'c' ).
+	self assert: (line annotations collect: [ :each | each dataPoint ] as: Array) equals: {
+		(0 @ 0).
+		(1 @ 1).
+		(2 @ 4) }
+]
+
+{ #category : 'tests - errors' }
+MRLineTest >> testTextsOfWrongSizeRaiseError [
+
+	self
+		should: [ self line texts: #( 'a' ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 texts for 3 points' ]
+]
+
+{ #category : 'tests - errors' }
+MRLineTest >> testUnknownTextPositionRaisesError [
+
+	self
+		should: [ self line textPosition: #above ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: (error messageText beginsWith: 'Unknown text position #above') ]
 ]
 
 { #category : 'tests - errors' }

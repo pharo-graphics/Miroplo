@@ -17,6 +17,7 @@ MRScatterPlot exampleColoredPoints
 - I speak the marker vocabulary of `MRLine`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
 - Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
 - My results are `offsets` and `patches`.
+- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default), as `MRLine` does: a `MRPointLabel` per point, given to the chart as my `annotations`.
 - Alpha applies to the faces and to the edges, and an unfilled marker ('+', 'x', an asterisk) is drawn with the face color.
 - Color values are mapped to colors by a `MRColorScale`: placed between the ends given by `colorValuesFrom:to:` (their smallest and largest by default), clipped, then mapped by the color map, a `MRInterpolatedPalette` (`MRInterpolatedPalette class>>viridis` by default) or a block.
 
@@ -172,6 +173,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `points: aCollectionOfPoints`: Answer a scatter plot of aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }.
 - `xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers`: Answer a scatter plot of the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size.
 
+### accessing
+
+- `annotations`: Answer the label of each of my points when I was given texts.
+
 ### accessing - options
 
 - `color: aColor`: Draw every point in aColor, instead of the color my chart gives me from its palette.
@@ -190,6 +195,11 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### accessing - results
 
 - `offsets`: Answer the points shown, in data coordinates.
+
+### accessing - texts
+
+- `textPosition: aSymbol`: Write my texts at this position around their point: #topLeft, #topCenter (by default), #topRight, #middleLeft, #middleCenter, #middleRight, #bottomLeft, #bottomCenter or #bottomRight (Plotly's textposition).
+- `texts: aCollectionOfStrings`: Write these texts next to my points, one per point, at my text position (Plotly's text).
 
 ### axes
 

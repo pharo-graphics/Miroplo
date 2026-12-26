@@ -54,20 +54,27 @@ MRLinePlotlyExamples class >> basePlotlyBasic [
 
 { #category : 'base examples' }
 MRLinePlotlyExamples class >> basePlotlyConnectedScatter [
-	"Plotly (Python) Connected Scatterplots: the trajectory of Botswana and Canada from 1952 to 2007 through life expectancy and GDP per capita (gapminder), the points joined in the order of the years. Missing: the year written at the bottom right of each point (text=""year"")."
+	"Plotly (Python) Connected Scatterplots: the trajectory of Botswana and Canada from 1952 to 2007 through life expectancy and GDP per capita (gapminder), the points joined in the order of the years, each point labeled with its year."
 
 	<baseExampleOf: #MRLine>
+	| years |
+	years := (1952 to: 2007 by: 5) collect: [ :each | each printString ].
 	^ MRChart new
-		"px.line(df, x=""lifeExp"", y=""gdpPercap"", color=""country""): one line per country, its points in the order of the years, not of x."
+		"px.line(df, x=""lifeExp"", y=""gdpPercap"", color=""country"", text=""year""): one line per country, its points in the order of the years, not of x."
 		addPlotter: ((MRLine
 			  xValues: #( 47.622 49.618 51.52 53.298 56.024 59.319 61.484 63.622 62.745 52.556 46.634 50.728 )
 			  yValues: #( 851.2411407 918.2325349 983.6539764 1214.709294 2263.611114 3214.857818 4551.14215 6205.88385 7954.111645 8647.142313 11003.60508 12569.85177 ))
 			label: 'Botswana';
+			texts: years;
+			"fig.update_traces(textposition=""bottom right"")"
+			textPosition: #bottomRight;
 			yourself);
 		addPlotter: ((MRLine
 			  xValues: #( 68.75 69.96 71.3 72.13 72.88 74.21 75.76 76.86 77.95 78.61 79.77 80.653 )
 			  yValues: #( 11367.16112 12489.95006 13462.48555 16076.58803 18970.57086 22090.88306 22898.79214 26626.51503 26342.88426 28954.92589 33328.96507 36319.23501 ))
 			label: 'Canada';
+			texts: years;
+			textPosition: #bottomRight;
 			yourself);
 		"Plotly Express names the axes after the columns."
 		xLabel: 'lifeExp';
