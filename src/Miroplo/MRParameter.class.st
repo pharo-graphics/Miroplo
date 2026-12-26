@@ -42,7 +42,8 @@ Class {
 		'help',
 		'baseExample',
 		'describedClass',
-		'step'
+		'step',
+		'getter'
 	],
 	#category : 'Miroplo-Description',
 	#package : 'Miroplo',
@@ -62,6 +63,16 @@ MRParameter class >> kind: aSymbol name: aName for: aClass [
 	^ self new
 		  initializeKind: aSymbol name: aName for: aClass;
 		  yourself
+]
+
+{ #category : 'testing' }
+MRParameter >> accepts: aValue [
+	"Answer whether aValue is one I can take: one of my options when I have some, else a number or a color after my kind."
+
+	options ifNotEmpty: [ ^ options anySatisfy: [ :each | each key = aValue ] ].
+	kind = #number ifTrue: [ ^ aValue isNumber ].
+	kind = #color ifTrue: [ ^ aValue isColor ].
+	^ false
 ]
 
 { #category : 'applying' }
@@ -158,6 +169,13 @@ MRParameter >> fileNameOf: aValue [
 				  stream
 					  nextPutAll: 'char';
 					  print: each asInteger ] ] ]
+]
+
+{ #category : 'describing' }
+MRParameter >> getter: aSelector [
+	"Read my value on a plot, a chart or a part with aSelector, a getter, so that a tool starts from the value of its base example instead of my default."
+
+	getter := aSelector
 ]
 
 { #category : 'testing' }
@@ -316,4 +334,16 @@ MRParameter >> step: aNumber [
 	"Change my number by aNumber when it is increased or decreased by one step (1 by default)."
 
 	step := aNumber
+]
+
+{ #category : 'applying' }
+MRParameter >> valueOn: anObject [
+	"Answer the value I take on anObject: the one my getter answers when I have one and it is one of my values, else my default."
+
+	| value |
+	getter ifNil: [ ^ default ].
+	value := anObject perform: getter.
+	^ (self accepts: value)
+		  ifTrue: [ value ]
+		  ifFalse: [ default ]
 ]

@@ -27,6 +27,12 @@ MRChartConfigurationTest >> parameterNamed: aSymbol of: aClass [
 	^ aClass parameters detect: [ :each | each name = aSymbol ]
 ]
 
+{ #category : 'helpers' }
+MRChartConfigurationTest >> shadedDumbbell [
+
+	^ MRChartConfiguration on: MRDumbbellPlot class >> #baseShadedEducationLevels
+]
+
 { #category : 'tests' }
 MRChartConfigurationTest >> testALaterChangeReplacesAnEarlierOne [
 
@@ -89,6 +95,18 @@ MRChartConfigurationTest >> testBackToTheDefaultDropsTheChange [
 	configuration
 		at: #plot set: arrangement to: #stacked;
 		at: #plot set: arrangement to: #grouped.
+	self assertEmpty: configuration changes
+]
+
+{ #category : 'tests - base values' }
+MRChartConfigurationTest >> testBackToTheValueOfTheBaseExampleDropsTheChange [
+
+	| configuration bands |
+	configuration := self shadedDumbbell.
+	bands := self parameterNamed: #bandsShown of: MRDumbbellPlot.
+	configuration
+		at: #plot set: bands to: false;
+		at: #plot set: bands to: true.
 	self assertEmpty: configuration changes
 ]
 
@@ -190,6 +208,15 @@ MRChartConfigurationTest >> testCodeOfATableConfigurationStartsWithTheTable [
 		'chart' }
 ]
 
+{ #category : 'tests' }
+MRChartConfigurationTest >> testCodeOfEveryBaseExampleRuns [
+	"Regression: a base example sending another one to self gave code whose self is nil in the studio."
+
+	MRPlotter withAllSubclasses , { MRChart } do: [ :each |
+		each baseExamples do: [ :method |
+			self assert: ((Smalltalk compiler evaluate: (MRChartConfiguration on: method) code) isKindOf: MRChart) ] ]
+]
+
 { #category : 'tests - code' }
 MRChartConfigurationTest >> testCodeWithoutChangesIsTheBaseExample [
 
@@ -248,6 +275,29 @@ MRChartConfigurationTest >> testSeriesChangeIsSentToItsSeries [
 	plot := configuration newChart plotters first.
 	self assert: (plot patches detect: [ :each | each dataset = 2 ]) background paint color equals: Color orange.
 	self deny: (plot patches detect: [ :each | each dataset = 1 ]) background paint color equals: Color orange
+]
+
+{ #category : 'tests - base values' }
+MRChartConfigurationTest >> testUnsettingWhatTheBaseExampleSetsIsAChange [
+
+	| configuration |
+	configuration := self shadedDumbbell.
+	configuration at: #plot set: (self parameterNamed: #bandsShown of: MRDumbbellPlot) to: false.
+	self assert: configuration changes size equals: 1.
+	self deny: configuration newChart plotters first bandsShown.
+	self assert: (configuration code includesSubstring: 'hideBands')
+]
+
+{ #category : 'tests - base values' }
+MRChartConfigurationTest >> testValueIsTheDefaultWhenThePlotDoesNotAnswerIt [
+
+	self assert: (self shadedDumbbell valueAt: #plot of: (self parameterNamed: #segmentWidth: of: MRDumbbellPlot)) equals: 6
+]
+
+{ #category : 'tests - base values' }
+MRChartConfigurationTest >> testValueIsTheOneOfTheBaseExampleWhenThePlotAnswersIt [
+
+	self assert: (self shadedDumbbell valueAt: #plot of: (self parameterNamed: #bandsShown of: MRDumbbellPlot))
 ]
 
 { #category : 'tests' }

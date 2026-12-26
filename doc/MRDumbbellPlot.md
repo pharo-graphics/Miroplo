@@ -58,7 +58,7 @@ The education levels of baseEducationLevels with every other level shaded.
 
 ```smalltalk
 | plot chart |
-plot := self baseEducationLevels
+plot := MRDumbbellPlot baseEducationLevels
 	  showBands;
 	  yourself.
 chart := MRChart new.

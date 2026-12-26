@@ -62,6 +62,7 @@ MRDotIntervalPlot class >> bandParametersOn: aBuilder baseExample: aMethod [
 		option: true send: #showBands;
 		option: false send: #hideBands;
 		default: false;
+		getter: #bandsShown;
 		help: 'Shade every other category across the whole value axis.'.
 	(aBuilder color: #bandColor:)
 		showing: { Color paleBlue };

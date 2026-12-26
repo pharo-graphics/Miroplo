@@ -204,7 +204,7 @@ The benchmarks of `baseBenchmarks`, every other one shaded.
 
 ```smalltalk
 | plot chart |
-plot := self baseBenchmarks
+plot := MRDotIntervalPlot baseBenchmarks
 	  showBands;
 	  yourself.
 chart := MRChart new.

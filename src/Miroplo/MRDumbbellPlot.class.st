@@ -107,12 +107,14 @@ MRDumbbellPlot class >> ownParametersOn: aBuilder [
 		option: true send: #showValues;
 		option: false send: #hideValues;
 		default: true;
+		getter: #valuesShown;
 		help: 'Write each value next to its dot, on the outer side of its category.'.
 	(aBuilder boolean: #seriesNamesShown)
 		label: 'Series names';
 		option: true send: #showSeriesNames;
 		option: false send: #hideSeriesNames;
 		default: true;
+		getter: #seriesNamesShown;
 		help: 'Write the name of each series on the top row, instead of a legend.'
 ]
 

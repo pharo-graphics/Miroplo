@@ -13,7 +13,7 @@ MRChartConfiguration instanceStackedFruitTable
 - I exist because a tool must both show a chart and give back the code building it, and a chart cannot give back its code: it does not remember how it was built, and reading its state back would need a getter for every setting and knowing which values are defaults. A record of changes can be both replayed and written.
 - I replay changes on a fresh chart instead of editing a live one: nothing is read back from the chart, so no getter is needed, and the code shows the user's changes only, with the messages of the real API (`beStacked`, not a setter added for a tool). Undoing a change, or setting a value back to its default, only edits my record: editing a live chart would need to know how to undo each setting (`beStacked`, `barWidth:`…).
 - I am separate from the studio so that the studio and the documentation share me: `MRDocumentationGenerator`, in this package, renders variations without any UI, and the studio is in another package (`Miroplo-Studio`). I can be tested without a window.
-- A value set back to its default removes its change, so the code never shows a default.
+- A value set back to the one of my base removes its change, so the code never repeats what the base example already does. The value of my base is the one a parameter with a getter (`MRParameter>>getter:`) reads on a fresh base, such as `bandsShown` for a base example sending `showBands`, else its default: the studio shows the settings of the base example as they are.
 - My base is a base example or a table (`table:`, read by `MRBarPlot class>>table:`), never both: `table:` and `baseExample:` switch between them and keep my changes, so a user can try their settings on their own data and back. The code of a table starts with `plot := MRBarPlot table: …`, the table written as a literal array.
 - The code is the source of the base example (its statements, the answer named `plot` or `chart`), then the changes of the plot, of each part (`(plot series at: 2) color: …`) and of the chart.
 
@@ -85,10 +85,11 @@ MRChartConfiguration >> applyChangesTo: aPlot [
 
 { #category : 'changing' }
 MRChartConfiguration >> at: aTarget set: aParameter to: aValue [
-	"Record that aParameter takes aValue on aTarget: #chart, #plot or the index of a part of the plot. A value back to the default removes the change."
+	"Record that aParameter takes aValue on aTarget: #chart, #plot or the index of a part of the plot. A value back to the one of my base removes the change."
 
 	changes removeAllSuchThat: [ :each | each changes: aTarget parameter: aParameter ].
-	(aParameter isDefault: aValue) ifFalse: [ changes add: (MRSettingChange target: aTarget parameter: aParameter value: aValue) ]
+	aValue = (self baseValueAt: aTarget of: aParameter) ifFalse: [
+		changes add: (MRSettingChange target: aTarget parameter: aParameter value: aValue) ]
 ]
 
 { #category : 'accessing' }
@@ -103,6 +104,13 @@ MRChartConfiguration >> baseExample: aCompiledMethod [
 
 	baseExample := aCompiledMethod.
 	table := #(  )
+]
+
+{ #category : 'accessing' }
+MRChartConfiguration >> baseValueAt: aTarget of: aParameter [
+	"Answer the value aParameter takes on aTarget in my base, before my changes: the one its getter answers on a fresh base (bandsShown...), else its default."
+
+	^ aParameter valueOn: (self newBaseTargetAt: aTarget)
 ]
 
 { #category : 'accessing' }
@@ -220,6 +228,26 @@ MRChartConfiguration >> newBase [
 ]
 
 { #category : 'building' }
+MRChartConfiguration >> newBaseTargetAt: aTarget [
+	"Answer aTarget in a new base, without my changes: its chart (#chart), its plot (#plot) or the part of its plot at the index aTarget."
+
+	| base plot |
+	base := self newBase.
+	plot := base isChart
+		        ifTrue: [ base plotters first ]
+		        ifFalse: [ base ].
+	aTarget = #chart ifTrue: [
+		^ base isChart
+			  ifTrue: [ base ]
+			  ifFalse: [
+				  MRChart new
+					  addPlotter: plot;
+					  yourself ] ].
+	aTarget = #plot ifTrue: [ ^ plot ].
+	^ (plot perform: plot class partsSelector) at: aTarget
+]
+
+{ #category : 'building' }
 MRChartConfiguration >> newChart [
 	"Answer a new chart of my base example, with my changes sent to it, its plot and the parts of its plot."
 
@@ -271,9 +299,14 @@ MRChartConfiguration >> reset [
 
 { #category : 'private - code' }
 MRChartConfiguration >> sourceOf: aNode [
-	"Answer the code of aNode as written in my base example, with its comments, moved one tab left: a statement of a method is indented by one tab."
+	"Answer the code of aNode as written in my base example, with its comments, moved one tab left: a statement of a method is indented by one tab. The receiver self, the class of my base example, is named, so that the code runs in a playground."
 
-	^ String cr join: (aNode sourceCode lines collect: [ :each |
+	| source className |
+	className := baseExample methodClass instanceSide name.
+	source := baseExample sourceCode copyFrom: aNode start to: aNode stop.
+	((aNode allChildren select: [ :each | each isSelfVariable ]) asIdentitySet asSortedCollection: [ :a :b | a start > b start ])
+		do: [ :each | source := source copyReplaceFrom: each start - aNode start + 1 to: each stop - aNode start + 1 with: className ].
+	^ String cr join: (source lines collect: [ :each |
 		   (each beginsWith: String tab)
 			   ifTrue: [ each allButFirst ]
 			   ifFalse: [ each ] ])
@@ -296,7 +329,8 @@ MRChartConfiguration >> table: aCollectionOfRows [
 
 { #category : 'accessing' }
 MRChartConfiguration >> valueAt: aTarget of: aParameter [
-	"Answer the value aParameter takes on aTarget: the one set, or its default."
+	"Answer the value aParameter takes on aTarget: the one set, or the one of my base (see baseValueAt:of:)."
 
-	^ (changes detect: [ :each | each changes: aTarget parameter: aParameter ] ifNone: [ ^ aParameter default ]) settingValue
+	^ (changes detect: [ :each | each changes: aTarget parameter: aParameter ] ifNone: [ ^ self baseValueAt: aTarget of: aParameter ])
+		  settingValue
 ]
