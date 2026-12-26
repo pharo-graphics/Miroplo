@@ -88,6 +88,23 @@ MRScatterPlot class >> baseColorValues [
 ]
 
 { #category : 'base examples' }
+MRScatterPlot class >> basePlanets [
+	"The six planets known since antiquity: their mean distance from the Sun (astronomical units, on a log scale, so the inner planets do not crowd) and their diameter (Earth = 1), each point named right of it."
+
+	<baseExample>
+	^ MRChart new
+		  addPlotter: ((MRScatterPlot xValues: #( 0.39 0.72 1.0 1.52 5.2 9.54 ) yValues: #( 0.38 0.95 1.0 0.53 11.21 9.45 ))
+			   texts: #( 'Mercury' 'Venus' 'Earth' 'Mars' 'Jupiter' 'Saturn' );
+			   textPosition: #middleRight;
+			   yourself);
+		  xScale: #log;
+		  xLimits: #( 0.3 30 );
+		  xLabel: 'distance from the Sun (AU)';
+		  yLabel: 'diameter (Earth = 1)';
+		  yourself
+]
+
+{ #category : 'base examples' }
 MRScatterPlot class >> baseThreeGroups [
 	"The petal length and width (cm) of five irises of three species, a scatter per species, with a legend."
 
@@ -358,6 +375,7 @@ MRScatterPlot class >> parametersOn: aBuilder [
 		step: 0.5;
 		showing: #( 0 3 );
 		help: 'Set the width of the edges of the markers, in points; 0 draws none.'.
+	self textPositionParameterOn: aBuilder baseExample: self class >> #basePlanets.
 	super parametersOn: aBuilder
 ]
 

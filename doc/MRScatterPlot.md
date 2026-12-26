@@ -77,6 +77,27 @@ chart addPlotter: plot.
 chart
 ```
 
+### basePlanets
+
+The six planets known since antiquity: their mean distance from the Sun (astronomical units, on a log scale, so the inner planets do not crowd) and their diameter (Earth = 1), each point named right of it.
+
+![basePlanets](images/MRScatterPlot-basePlanets.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	  addPlotter: ((MRScatterPlot xValues: #( 0.39 0.72 1.0 1.52 5.2 9.54 ) yValues: #( 0.38 0.95 1.0 0.53 11.21 9.45 ))
+		   texts: #( 'Mercury' 'Venus' 'Earth' 'Mars' 'Jupiter' 'Saturn' );
+		   textPosition: #middleRight;
+		   yourself);
+	  xScale: #log;
+	  xLimits: #( 0.3 30 );
+	  xLabel: 'distance from the Sun (AU)';
+	  yLabel: 'diameter (Earth = 1)';
+	  yourself.
+chart
+```
+
 ### baseThreeGroups
 
 The petal length and width (cm) of five irises of three species, a scatter per species, with a legend.
@@ -112,6 +133,7 @@ chart
 | Color | `color:` | `-` | Draw every point in this color. Without it, the points take the next color of the palette of their chart. |
 | Marker edge color | `markerEdgeColor:` | `-` | Draw the edges of the markers in another color than their faces. |
 | Marker edge width | `markerEdgeWidth:` | `1.5` | Set the width of the edges of the markers, in points; 0 draws none. |
+| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
 ### Marker
@@ -153,6 +175,14 @@ Set the width of the edges of the markers, in points; 0 draws none. Shown on `ba
 | `markerEdgeWidth: 0` | `markerEdgeWidth: 3` |
 | --- | --- |
 | ![0](images/MRScatterPlot-markerEdgeWidth-0.png) | ![3](images/MRScatterPlot-markerEdgeWidth-3.png) |
+
+### Text position
+
+Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `basePlanets`.
+
+| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![topLeft](images/MRScatterPlot-textPosition-topLeft.png) | ![topCenter](images/MRScatterPlot-textPosition-topCenter.png) | ![topRight](images/MRScatterPlot-textPosition-topRight.png) | ![middleLeft](images/MRScatterPlot-textPosition-middleLeft.png) | ![middleCenter](images/MRScatterPlot-textPosition-middleCenter.png) | ![middleRight](images/MRScatterPlot-textPosition-middleRight.png) | ![bottomLeft](images/MRScatterPlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRScatterPlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRScatterPlot-textPosition-bottomRight.png) |
 
 ### Alpha
 

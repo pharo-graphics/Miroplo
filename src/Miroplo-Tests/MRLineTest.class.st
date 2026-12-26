@@ -325,6 +325,19 @@ MRLineTest >> testTextPositionIsGivenToTheLabels [
 ]
 
 { #category : 'tests - texts' }
+MRLineTest >> testTextPositionParameterMovesTheYears [
+
+	| parameter chart |
+	parameter := MRLine parameters detect: [ :each | each name = #textPosition ].
+	self assert: parameter baseExample equals: MRLinePlotlyExamples class >> #basePlotlyConnectedScatter.
+	chart := MRLinePlotlyExamples basePlotlyConnectedScatter.
+	chart plotters do: [ :each | parameter applyValue: #topLeft to: each ].
+	self
+		assertCollection: (chart plotters flatCollect: [ :each | each annotations collect: [ :label | label textPosition ] ])
+		hasSameElements: #( #topLeft )
+]
+
+{ #category : 'tests - texts' }
 MRLineTest >> testTextsArePlacedAtTheirPointInTheChart [
 
 	| line chart label |

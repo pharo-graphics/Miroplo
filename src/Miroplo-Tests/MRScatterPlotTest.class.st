@@ -417,6 +417,17 @@ MRScatterPlotTest >> testPatchesKnowTheirIndex [
 	self assert: (self scatter patches collect: [ :each | each index ] as: Array) equals: #( 1 2 3 )
 ]
 
+{ #category : 'tests - texts' }
+MRScatterPlotTest >> testPlanetsAreNamedRightOfTheirPoint [
+
+	| labels |
+	labels := MRScatterPlot basePlanets plotters first annotations.
+	self
+		assert: (labels collect: [ :each | each text asString ] as: Array)
+		equals: #( 'Mercury' 'Venus' 'Earth' 'Mars' 'Jupiter' 'Saturn' ).
+	self assert: labels first textPosition equals: #middleRight
+]
+
 { #category : 'tests' }
 MRScatterPlotTest >> testPointsGiveTheOffsets [
 
@@ -440,7 +451,7 @@ MRScatterPlotTest >> testScatterDescribesItsMarkersAndColors [
 
 	self
 		assert: (MRScatterPlot parameters collect: [ :each | each name ] as: Array)
-		equals: #( #marker #markerSize: #color: #markerEdgeColor: #markerEdgeWidth: #alpha: )
+		equals: #( #marker #markerSize: #color: #markerEdgeColor: #markerEdgeWidth: #textPosition #alpha: )
 ]
 
 { #category : 'tests - description' }
@@ -448,7 +459,17 @@ MRScatterPlotTest >> testScatterHasBaseExamples [
 
 	self
 		assertCollection: (MRScatterPlot baseExamples collect: [ :each | each selector ])
-		includesAll: #( #baseBodySizes #baseColorValues #baseThreeGroups )
+		includesAll: #( #baseBodySizes #baseColorValues #basePlanets #baseThreeGroups )
+]
+
+{ #category : 'tests - description' }
+MRScatterPlotTest >> testTextPositionParameterMovesTheTexts [
+
+	| parameter scatter |
+	parameter := MRScatterPlot parameters detect: [ :each | each name = #textPosition ].
+	scatter := MRScatterPlot basePlanets plotters first.
+	parameter applyValue: #bottomRight to: scatter.
+	self assertCollection: (scatter annotations collect: [ :each | each textPosition ]) hasSameElements: #( #bottomRight )
 ]
 
 { #category : 'tests - texts' }

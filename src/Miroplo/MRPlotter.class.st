@@ -128,6 +128,19 @@ MRPlotter class >> readsTables [
 	^ false
 ]
 
+{ #category : 'description' }
+MRPlotter class >> textPositionParameterOn: aBuilder baseExample: aMethod [
+	"Describe the position of the texts written next to the points (see MRPointLabel class>>positions), shown on aMethod, a base example whose points have texts."
+
+	| choice |
+	choice := aBuilder choice: #textPosition.
+	MRPointLabel positions do: [ :each | choice option: each send: #textPosition: ].
+	choice
+		default: #topCenter;
+		baseExample: aMethod;
+		help: 'Write the texts of the points above, below or level with them, and left of them, right of them or centered on them.'
+]
+
 { #category : 'private - interaction' }
 MRPlotter >> addHandler: anAssociation to: aPatch [
 

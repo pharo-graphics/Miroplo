@@ -301,6 +301,7 @@ MRLine class >> parametersOn: aBuilder [
 		showing: #( 1 3 );
 		baseExample: self class >> #baseSineWithMarkers;
 		help: 'Set the width of the edges of the markers, in points.'.
+	self textPositionParameterOn: aBuilder baseExample: MRLinePlotlyExamples class >> #basePlotlyConnectedScatter.
 	super parametersOn: aBuilder
 ]
 

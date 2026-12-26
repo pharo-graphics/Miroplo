@@ -404,6 +404,7 @@ chart
 | Marker size | `markerSize:` | `6` | Set the size of the markers, in points. |
 | Marker face color | `markerFaceColor:` | `-` | Fill the markers with another color than the line. |
 | Marker edge width | `markerEdgeWidth:` | `1` | Set the width of the edges of the markers, in points. |
+| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
 ### Line style
@@ -461,6 +462,14 @@ Set the width of the edges of the markers, in points. Shown on `baseSineWithMark
 | `markerEdgeWidth: 1` | `markerEdgeWidth: 3` |
 | --- | --- |
 | ![1](images/MRLine-markerEdgeWidth-1.png) | ![3](images/MRLine-markerEdgeWidth-3.png) |
+
+### Text position
+
+Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `basePlotlyConnectedScatter`.
+
+| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![topLeft](images/MRLine-textPosition-topLeft.png) | ![topCenter](images/MRLine-textPosition-topCenter.png) | ![topRight](images/MRLine-textPosition-topRight.png) | ![middleLeft](images/MRLine-textPosition-middleLeft.png) | ![middleCenter](images/MRLine-textPosition-middleCenter.png) | ![middleRight](images/MRLine-textPosition-middleRight.png) | ![bottomLeft](images/MRLine-textPosition-bottomLeft.png) | ![bottomCenter](images/MRLine-textPosition-bottomCenter.png) | ![bottomRight](images/MRLine-textPosition-bottomRight.png) |
 
 ### Alpha
 
