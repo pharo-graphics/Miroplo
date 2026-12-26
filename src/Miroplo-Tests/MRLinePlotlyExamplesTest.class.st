@@ -26,6 +26,21 @@ MRLinePlotlyExamplesTest >> testBasicDrawsTwoNamedLines [
 ]
 
 { #category : 'tests' }
+MRLinePlotlyExamplesTest >> testConnectedScatterJoinsTheYearsInOrderEvenWhenTheLineTurnsBack [
+
+	| chart botswana |
+	chart := MRLinePlotlyExamples basePlotlyConnectedScatter.
+	self assert: (chart plotters collect: [ :each | each legendEntries first key ] as: Array) equals: #( 'Botswana' 'Canada' ).
+	botswana := chart plotters first linePatch dataVertices.
+	self assert: botswana size equals: 12.
+	"From 1987 to 2002, life expectancy falls while GDP grows: the line goes back to the left."
+	self assert: (botswana at: 8) equals: 63.622 @ 6205.88385.
+	self assert: (botswana at: 11) equals: 46.634 @ 11003.60508.
+	self assert: chart xLabel equals: 'lifeExp'.
+	self assert: chart yLabel equals: 'gdpPercap'
+]
+
+{ #category : 'tests' }
 MRLinePlotlyExamplesTest >> testLabelledLinesMakesTheInternetThicker [
 
 	| lines |
