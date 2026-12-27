@@ -150,6 +150,44 @@ MRKiviat class >> instanceRestaurants [
 	^ kiviat
 ]
 
+{ #category : 'description' }
+MRKiviat class >> parametersOn: aBuilder [
+	"Declare the settings the Studio offers for kiviats. Not those of charts: a kiviat has no x and y axes."
+
+	(aBuilder string: #title:)
+		default: '';
+		showing: #( 'Cars' );
+		help: 'Write a title above the kiviat.'.
+	(aBuilder boolean: #legend)
+		option: true send: #legend;
+		default: false;
+		help: 'Show a legend with the label of each row that has one.'.
+	(aBuilder choice: #shape)
+		option: #polygonal send: #bePolygonal;
+		option: #circular send: #beCircular;
+		default: #polygonal;
+		help: 'Draw the frame and the rings as polygons with a corner on each axis, or as circles.'.
+	(aBuilder number: #ringCount:)
+		default: 5;
+		minimum: 1;
+		maximum: 10;
+		step: 1;
+		showing: #( 2 8 );
+		help: 'Set the number of rings, equal steps from the center to the edge.'.
+	(aBuilder color: #backgroundColor:)
+		default: Color white;
+		showing: { (Color r: 0.92 g: 0.92 b: 0.95) };
+		help: 'Fill the plot area with this color.'.
+	(aBuilder color: #gridColor:)
+		showing: { Color white };
+		help: 'Draw the grid lines in this color instead of their grey.'.
+	(aBuilder choice: #frame)
+		option: #shown send: #showFrame;
+		option: #hidden send: #hideFrame;
+		default: #shown;
+		help: 'Draw a black edge around the plot area, or none.'.
+]
+
 { #category : 'private - demo' }
 MRKiviat class >> showCarsIn: aKiviat [
 
@@ -202,8 +240,8 @@ MRKiviat class >> showRestaurantsIn: aKiviat [
 		do: [ :label :row |
 			row
 				label: label;
-				fill: false;
-				showMarkers: true ].
+				displayedAsOutlines;
+				showMarkers ].
 	aKiviat legend
 ]
 
@@ -218,7 +256,7 @@ MRKiviat >> addKiviatRow: aRow [
 
 { #category : 'plotting' }
 MRKiviat >> addRow: aCollectionOfNumbers [
-	"Draw aCollectionOfNumbers, one per axis, and answer the row, to be configured with label:, color:, fill:, showMarkers:, ... (see `MRKiviatRowPlot`). Without axis names, the axes are numbered."
+	"Draw aCollectionOfNumbers, one per axis, and answer the row, to be configured with label:, color:, displayedAsOutlines, showMarkers, ... (see `MRKiviatRowPlot`). Without axis names, the axes are numbered."
 
 	^ self addKiviatRow: (MRKiviatRowPlot new
 		   values: aCollectionOfNumbers;

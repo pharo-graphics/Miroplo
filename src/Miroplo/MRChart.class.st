@@ -84,7 +84,10 @@ Class {
 		'xTickLabelAngle',
 		'legendLocation',
 		'tickLabelFontSize',
-		'tickLabelColor'
+		'tickLabelColor',
+		'backgroundColor',
+		'gridColor',
+		'showsFrame'
 	],
 	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
@@ -277,7 +280,19 @@ MRChart class >> parametersOn: aBuilder [
 		option: true send: #showYZeroLine;
 		option: false send: #hideYZeroLine;
 		default: false;
-		help: 'Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down.'
+		help: 'Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down.'.
+	(aBuilder color: #backgroundColor:)
+		default: Color white;
+		showing: { (Color r: 0.92 g: 0.92 b: 0.95) };
+		help: 'Fill the plot area with this color.'.
+	(aBuilder color: #gridColor:)
+		showing: { Color white };
+		help: 'Draw the grid lines in this color instead of their grey.'.
+	(aBuilder choice: #frame)
+		option: #shown send: #showFrame;
+		option: #hidden send: #hideFrame;
+		default: #shown;
+		help: 'Draw a black edge around the plot area, or none.'.
 ]
 
 { #category : 'plotting' }
@@ -343,6 +358,20 @@ MRChart >> axisLabelMargin [
 	"Answer the space between an axis title and the edge of my bounds."
 
 	^ 4
+]
+
+{ #category : 'accessing' }
+MRChart >> backgroundColor [
+
+	^ backgroundColor
+]
+
+{ #category : 'options' }
+MRChart >> backgroundColor: aColor [
+	"Fill my plot area, behind the grid and the patches, with aColor (white by default)."
+
+	backgroundColor := aColor.
+	self rebuild
 ]
 
 { #category : 'plotting' }
@@ -448,6 +477,29 @@ MRChart >> grid: aBoolean [
 	self rebuild
 ]
 
+{ #category : 'accessing' }
+MRChart >> gridColor [
+	"Answer the color of my grid lines, nil for their own grey."
+
+	^ gridColor
+]
+
+{ #category : 'options' }
+MRChart >> gridColor: aColorOrNil [
+	"Draw my grid lines in aColorOrNil; nil keeps their own grey. White grid lines on a light background color give the look of seaborn's darkgrid style."
+
+	gridColor := aColorOrNil.
+	self rebuild
+]
+
+{ #category : 'options' }
+MRChart >> hideFrame [
+	"Draw no edge around my plot area: its background color alone shows where it is."
+
+	showsFrame := false.
+	self rebuild
+]
+
 { #category : 'options' }
 MRChart >> hideTicks [
 	"Hide the ticks and tick labels of both axes."
@@ -549,6 +601,8 @@ MRChart >> initializeSettings [
 	showLegend := false.
 	legendLocation := #upperRight.
 	showGrid := false.
+	backgroundColor := Color white.
+	showsFrame := true.
 	self initializeAxisSettings.
 	palette := MRPalette default.
 	colorIndex := 0.
@@ -717,6 +771,16 @@ MRChart >> newLegend [
 ]
 
 { #category : 'private - building' }
+MRChart >> newStyledGridLines [
+	"Answer my grid lines, in my grid color when I have one."
+
+	| lines |
+	lines := self newGridLines.
+	gridColor ifNotNil: [ lines do: [ :each | each color: gridColor ] ].
+	^ lines
+]
+
+{ #category : 'private - building' }
 MRChart >> newTickOn: anAxis location: aNumber text: aString [
 
 	| tick |
@@ -823,7 +887,7 @@ MRChart >> plotters [
 	^ plotters
 ]
 
-{ #category : 'private - building' }
+{ #category : 'building' }
 MRChart >> rebuild [
 	"Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars."
 
@@ -837,9 +901,10 @@ MRChart >> rebuild [
 	patches := self patches.
 	patches do: [ :each | transform preparePatch: each ].
 	plotArea patches: patches.
+	self updatePlotAreaStyle.
 	self showLegend: self newLegend.
 	self rebuildTicks.
-	plotArea gridLines: self newGridLines.
+	plotArea gridLines: self newStyledGridLines.
 	plotArea zeroLines: self newZeroLines.
 	plotArea annotations: (plotters flatCollect: [ :each | each annotations ]).
 	colorBars do: [ :each | each refresh ]
@@ -869,6 +934,14 @@ MRChart >> scaleOf: anAxis [
 	^ anAxis = #x
 		  ifTrue: [ xScale ]
 		  ifFalse: [ yScale ]
+]
+
+{ #category : 'options' }
+MRChart >> showFrame [
+	"Draw a black edge around my plot area, the default."
+
+	showsFrame := true.
+	self rebuild
 ]
 
 { #category : 'private - building' }
@@ -917,6 +990,12 @@ MRChart >> showYZeroLine [
 
 	yZeroLineVisible := true.
 	self rebuild
+]
+
+{ #category : 'accessing' }
+MRChart >> showsFrame [
+
+	^ showsFrame
 ]
 
 { #category : 'private - building' }
@@ -994,6 +1073,17 @@ MRChart >> titleBottom [
 MRChart >> titleElement [
 
 	^ titleElement
+]
+
+{ #category : 'private - building' }
+MRChart >> updatePlotAreaStyle [
+	"Give my plot area my background color and, when shown, my frame."
+
+	plotArea
+		background: backgroundColor;
+		border: (showsFrame
+			 ifTrue: [ BlBorder paint: Color black width: 1 ]
+			 ifFalse: [ BlBorder empty ])
 ]
 
 { #category : 'private - building' }

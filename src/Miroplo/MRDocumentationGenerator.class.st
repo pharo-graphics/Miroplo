@@ -88,7 +88,7 @@ MRDocumentationGenerator >> describedLevelsOf: aClass [
 
 	| parts |
 	(aClass includesBehavior: MRChart) ifTrue: [ ^ { (#chart -> aClass) } ].
-	parts := (MRChartConfiguration on: aClass defaultBaseExample) newBase describedParts.
+	parts := (MRChartConfiguration on: aClass defaultBaseExample) newPlot describedParts.
 	^ parts ifEmpty: [ { (#plot -> aClass) } ] ifNotEmpty: [
 		  {
 			  (#plot -> aClass).
@@ -173,6 +173,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRErrorBarPlot.
 		                    MRHeatmapPlot.
 		                    MRHexbinPlot.
+		                    MRKiviatRowPlot.
 		                    MRChart }
 ]
 

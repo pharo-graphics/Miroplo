@@ -1,39 +1,121 @@
 "
-I am one row of a `MRKiviat`: a value on each of its axes, shown by a polygon and, after `showMarkers: true`, by a dot on each value.
+I am one row of a `MRKiviat`: a value on each of its axes, shown by a polygon and, after `showMarkers`, by a dot on each value.
 
 ## Examples
 
 ```
-MRKiviatRowPlot instanceMaterial
+MRKiviatRowPlot instanceMaterial.
+MRKiviat exampleRestaurants
 ```
 
 ## Design Rationale
 
 - I do not know the scales: my kiviat turns my values into the points of my patches (`MRKiviat>>pointsFor:`), again at each rebuild because another row may change the limits.
-- My outline and my dots have my color and my fill the same one made transparent by `alpha:` (0.25 by default), so that the rows below me stay visible. `fill: false` leaves my outline only.
+- My outline and my dots have my color and my fill the same one made transparent by `alpha:` (0.25 by default), so that the rows below me stay visible. `displayedAsOutlines` leaves my outline only.
 
 ## Usage
 
 1. `MRKiviat>>addRow:` and `MRKiviat>>addRows:` create me and add me to the kiviat, which gives me the next color of its palette; see `MRPlotter` for the rest of the life cycle.
 2. `MRKiviat>>rebuild` sends me `place`.
+3. My base examples answer a whole `MRKiviat`: the Studio shows the parameters of the kiviat (`MRKiviat class>>parametersOn:`) for the chart, and mine for its first row.
 "
 Class {
 	#name : 'MRKiviatRowPlot',
 	#superclass : 'MRPlotter',
+	#traits : 'TMRLineStyled',
+	#classTraits : 'TMRLineStyled classTrait',
 	#instVars : [
 		'values',
 		'color',
-		'fill',
 		'lineWidth',
-		'showMarkers',
 		'markerSize',
 		'polygonPatch',
-		'markerPatches'
+		'markerPatches',
+		'lineStyle',
+		'showsMarkers',
+		'isFilled'
 	],
 	#category : 'Miroplo-Kiviat',
 	#package : 'Miroplo',
 	#tag : 'Kiviat'
 }
+
+{ #category : 'examples' }
+MRKiviatRowPlot class >> baseCars [
+	"Two cars on five axes, each axis with its own limits, the production on a log scale."
+
+	<baseExample>
+	| kiviat |
+	kiviat := MRKiviat new.
+	MRKiviat showCarsIn: kiviat.
+	^ kiviat
+]
+
+{ #category : 'examples' }
+MRKiviatRowPlot class >> baseRestaurants [
+	"Three restaurants rated from 1 to 5, as outlines with dots, in a circular kiviat."
+
+	<baseExample>
+	| kiviat |
+	kiviat := MRKiviat new.
+	kiviat
+		axisNames: #( 'Food Quality' 'Food Variety' 'Service Quality' 'Ambience' 'Affordability' );
+		beCircular;
+		limits: #( 0 5 ).
+	#( 'Restaurant A' 'Restaurant B' 'Restaurant C' )
+		with: (kiviat addRows: #( #( 4 4 5 4 3 ) #( 5 5 4 5 2 ) #( 3 4 5 3 5 ) ))
+		do: [ :label :row |
+			row
+				label: label;
+				displayedAsOutlines;
+				showMarkers ].
+	^ kiviat
+		  legend;
+		  yourself
+]
+
+{ #category : 'examples' }
+MRKiviatRowPlot class >> baseShadedRestaurants [
+	"The restaurants on a shaded frame, as Roassal draws its kiviats: a pale background color, white rings and spokes, no edge."
+
+	<baseExample>
+	| kiviat |
+	kiviat := MRKiviat new.
+	kiviat
+		axisNames: #( 'Food Quality' 'Food Variety' 'Service Quality' 'Ambience' 'Affordability' );
+		beCircular;
+		limits: #( 0 5 );
+		backgroundColor: (Color r: 0.89 g: 0.91 b: 0.96);
+		gridColor: Color white;
+		hideFrame.
+	#( 'Restaurant A' 'Restaurant B' 'Restaurant C' )
+		with: (kiviat addRows: #( #( 4 4 5 4 3 ) #( 5 5 4 5 2 ) #( 3 4 5 3 5 ) ))
+		do: [ :label :row |
+			row
+				label: label;
+				displayedAsOutlines;
+				showMarkers ].
+	^ kiviat
+		  legend;
+		  yourself
+]
+
+{ #category : 'examples' }
+MRKiviatRowPlot class >> baseTwoProfiles [
+	"Two profiles on six skills, filled, on the same scale from 0 to 10."
+
+	<baseExample>
+	| kiviat |
+	kiviat := MRKiviat new.
+	kiviat
+		axisNames: #( 'Speed' 'Strength' 'Stamina' 'Agility' 'Technique' 'Vision' );
+		limits: #( 0 10 ).
+	(kiviat addRow: #( 8 4 6 9 7 5 )) label: 'Winger'.
+	(kiviat addRow: #( 5 9 8 4 6 7 )) label: 'Defender'.
+	^ kiviat
+		  legend;
+		  yourself
+]
 
 { #category : 'instances' }
 MRKiviatRowPlot class >> instanceMaterial [
@@ -42,8 +124,49 @@ MRKiviatRowPlot class >> instanceMaterial [
 	<sampleInstance>
 	^ self new
 		  values: #( 1 5 2 2 3 );
-		  showMarkers: true;
+		  showMarkers;
 		  yourself
+]
+
+{ #category : 'description' }
+MRKiviatRowPlot class >> parametersOn: aBuilder [
+	"Declare the settings the Studio offers for the rows of kiviats."
+
+	(aBuilder choice: #display)
+		option: #areas send: #displayedAsAreas;
+		option: #outlines send: #displayedAsOutlines;
+		default: #areas;
+		help: 'Fill the polygon of the row with its color made transparent, or draw only its outline.'.
+	(aBuilder choice: #markers)
+		option: #hidden send: #hideMarkers;
+		option: #shown send: #showMarkers;
+		default: #hidden;
+		help: 'Show a dot on each value of the row, or not.'.
+	(aBuilder number: #markerSize:)
+		default: 6;
+		minimum: 1;
+		maximum: 20;
+		step: 1;
+		showing: #( 10 );
+		help: 'Set the diameter of the dots, in points.'.
+	(aBuilder color: #color:)
+		showing: { Color red };
+		help: 'Draw the outline, the dots and the fill of the row in this color.'.
+	(aBuilder number: #lineWidth:)
+		default: 1.5;
+		minimum: 0;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 4 );
+		help: 'Set the width of the outline, in points.'.
+	(aBuilder choice: #lineStyle)
+		option: #solid send: #lineStyleSolid;
+		option: #dashed send: #lineStyleDashed;
+		option: #dotted send: #lineStyleDotted;
+		option: #dashdot send: #lineStyleDashdot;
+		default: #solid;
+		help: 'Draw the outline solid, with dashes, dots, or both.'.
+	super parametersOn: aBuilder
 ]
 
 { #category : 'accessing - style' }
@@ -74,17 +197,27 @@ MRKiviatRowPlot >> dataPoints [
 	^ chart ifNil: [ #(  ) ] ifNotNil: [ chart pointsFor: values ]
 ]
 
-{ #category : 'accessing - style' }
-MRKiviatRowPlot >> fill [
+{ #category : 'options' }
+MRKiviatRowPlot >> displayedAsAreas [
+	"Fill my polygon with my color made transparent by alpha:, the default."
 
-	^ fill
+	isFilled := true.
+	self refresh
 ]
 
-{ #category : 'accessing - style' }
-MRKiviatRowPlot >> fill: aBoolean [
-	"Set whether I am filled (the default) or only outlined."
+{ #category : 'options' }
+MRKiviatRowPlot >> displayedAsOutlines [
+	"Draw only the outline of my polygon."
 
-	fill := aBoolean.
+	isFilled := false.
+	self refresh
+]
+
+{ #category : 'options' }
+MRKiviatRowPlot >> hideMarkers [
+	"Show no dot on my values, the default."
+
+	showsMarkers := false.
 	self refresh
 ]
 
@@ -94,18 +227,32 @@ MRKiviatRowPlot >> initialize [
 	super initialize.
 	values := #(  ).
 	alpha := 0.25.
-	fill := true.
+	isFilled := true.
 	lineWidth := 1.5.
-	showMarkers := false.
+	lineStyle := #solid.
+	showsMarkers := false.
 	markerSize := 6.
 	markerPatches := #(  )
 ]
 
+{ #category : 'accessing' }
+MRKiviatRowPlot >> isFilled [
+
+	^ isFilled
+]
+
 { #category : 'axes' }
 MRKiviatRowPlot >> legendEntries [
+	"Answer my label with a swatch painted as my polygon, or nothing without a label."
 
 	label ifNil: [ ^ #(  ) ].
 	^ { (label asString -> self newSwatch) }
+]
+
+{ #category : 'accessing' }
+MRKiviatRowPlot >> lineStyle [
+
+	^ lineStyle
 ]
 
 { #category : 'accessing - style' }
@@ -178,7 +325,7 @@ MRKiviatRowPlot >> newPatches [
 	| points |
 	points := self dataPoints.
 	polygonPatch := self newPolygonThrough: points.
-	markerPatches := showMarkers
+	markerPatches := showsMarkers
 		                 ifTrue: [ points withIndexCollect: [ :each :index | self newMarkerAt: each index: index ] ]
 		                 ifFalse: [ #(  ) ].
 	^ { polygonPatch } , markerPatches
@@ -200,6 +347,7 @@ MRKiviatRowPlot >> newPolygonThrough: aCollectionOfPoints [
 
 { #category : 'axes' }
 MRKiviatRowPlot >> newSwatch [
+	"Answer the rectangle of my legend entry, outlined and filled as my polygon."
 
 	| swatch |
 	swatch := BlElement new
@@ -209,15 +357,15 @@ MRKiviatRowPlot >> newSwatch [
 	^ swatch
 ]
 
-{ #category : 'private - style' }
+{ #category : 'private - computing' }
 MRKiviatRowPlot >> paint: anElement [
 	"Give anElement my outline and my fill."
 
 	anElement
-		background: (fill
+		background: (isFilled
 			 ifTrue: [ self colorOf: self shownColor ]
 			 ifFalse: [ Color transparent ]);
-		border: (self strokeColor: self shownColor width: lineWidth style: #solid)
+		border: (self strokeColor: self shownColor width: lineWidth style: lineStyle)
 ]
 
 { #category : 'axes' }
@@ -236,17 +384,18 @@ MRKiviatRowPlot >> polygonPatch [
 	^ polygonPatch
 ]
 
-{ #category : 'accessing - style' }
-MRKiviatRowPlot >> showMarkers [
+{ #category : 'private - style' }
+MRKiviatRowPlot >> setLineStyle: aSymbol [
 
-	^ showMarkers
+	lineStyle := aSymbol.
+	self refresh
 ]
 
-{ #category : 'accessing - style' }
-MRKiviatRowPlot >> showMarkers: aBoolean [
-	"Set whether a dot is shown on each of my values (false by default)."
+{ #category : 'options' }
+MRKiviatRowPlot >> showMarkers [
+	"Show a dot on each of my values."
 
-	showMarkers := aBoolean.
+	showsMarkers := true.
 	self refresh
 ]
 
@@ -254,6 +403,12 @@ MRKiviatRowPlot >> showMarkers: aBoolean [
 MRKiviatRowPlot >> shownColor [
 
 	^ color ifNil: [ defaultColors first ]
+]
+
+{ #category : 'accessing' }
+MRKiviatRowPlot >> showsMarkers [
+
+	^ showsMarkers
 ]
 
 { #category : 'accessing - data' }

@@ -66,6 +66,13 @@ MRGridLine >> boundsWith: aTransform in: anExtent [
 	^ 0 @ (position - (width / 2)) extent: anExtent x @ width
 ]
 
+{ #category : 'accessing' }
+MRGridLine >> color: aColor [
+	"Draw me in aColor."
+
+	self background: aColor
+]
+
 { #category : 'initialization' }
 MRGridLine >> initialize [
 

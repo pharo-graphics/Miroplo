@@ -42,6 +42,13 @@ MRPolarGridLine >> boundsWith: aTransform in: anExtent [
 ]
 
 { #category : 'accessing' }
+MRPolarGridLine >> color: aColor [
+	"Draw me in aColor: I am drawn by my border, a ring or a spoke."
+
+	self border: (BlBorder paint: aColor width: self border width)
+]
+
+{ #category : 'accessing' }
 MRPolarGridLine >> setAxis: anAxis location: aNumber [
 
 	super setAxis: anAxis location: aNumber.

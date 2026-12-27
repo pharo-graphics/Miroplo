@@ -200,6 +200,17 @@ MRKiviatTest >> testDifferentScalesAreLabeledOnEachAxis [
 ]
 
 { #category : 'tests' }
+MRKiviatTest >> testDisplayedAsOutlinesLeavesTheOutline [
+
+	| kiviat row |
+	kiviat := self newKiviat.
+	row := kiviat addRow: #( 1 2 3 4 ).
+	row displayedAsOutlines.
+	self assert: row polygonPatch background paint color isTransparent.
+	self deny: row polygonPatch border paint color isTransparent
+]
+
+{ #category : 'tests' }
 MRKiviatTest >> testEachAxisHasALine [
 
 	| kiviat |
@@ -214,17 +225,6 @@ MRKiviatTest >> testEqualZeroValuesAreAtTheCenter [
 	kiviat := self newKiviat.
 	row := kiviat addRow: #( 0 0 0 0 ).
 	self assertRadiiOf: row are: #( 0 0 0 0 )
-]
-
-{ #category : 'tests' }
-MRKiviatTest >> testFillFalseLeavesTheOutline [
-
-	| kiviat row |
-	kiviat := self newKiviat.
-	row := kiviat addRow: #( 1 2 3 4 ).
-	row fill: false.
-	self assert: row polygonPatch background paint color isTransparent.
-	self deny: row polygonPatch border paint color isTransparent
 ]
 
 { #category : 'tests' }
@@ -373,7 +373,7 @@ MRKiviatTest >> testMarkersAreOnTheValues [
 	| kiviat row |
 	kiviat := self newKiviat.
 	row := kiviat addRow: #( 1 2 3 5 ).
-	row showMarkers: true.
+	row showMarkers.
 	self assert: (row markerPatches collect: [ :each | each dataPoint ] as: Array) equals: row polygonPatch dataVertices
 ]
 
@@ -383,7 +383,7 @@ MRKiviatTest >> testMarkersFollowTheScale [
 	| kiviat row |
 	kiviat := self newKiviat.
 	row := kiviat addRow: #( 1 2 3 5 ).
-	row showMarkers: true.
+	row showMarkers.
 	kiviat limits: #( 0 10 ).
 	self assert: row markerPatches last dataPoint y equals: 1 / 2
 ]

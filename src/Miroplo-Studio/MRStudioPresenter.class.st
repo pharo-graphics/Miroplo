@@ -209,12 +209,12 @@ MRStudioPresenter >> defaultLayout [
 
 { #category : 'private' }
 MRStudioPresenter >> describedLevels [
-	"Answer a title -> target -> described class per level of the chart: the chart, the plot and each of its parts."
+	"Answer a title -> target -> described class per level of the chart: the chart (an `MRChart`, or a subclass such as `MRKiviat` when the example answers one), the plot and each of its parts."
 
 	| plot |
 	plot := configuration newPlot.
 	^ {
-		  ('Chart' -> (#chart -> MRChart)).
+		  ('Chart' -> (#chart -> (configuration newBaseTargetAt: #chart) class)).
 		  ('Plot' -> (#plot -> plot class)) } , (plot describedParts withIndexCollect: [ :each :index |
 			   ('{1} {2}' format: {
 				    each class name.

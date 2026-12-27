@@ -82,6 +82,9 @@ chart
 | Tick label font size | `tickLabelFontSize:` | `11` | Write the labels of my ticks in aNumber points. |
 | Tick label color | `tickLabelColor:` | `Color black` | Write the labels of my ticks in aColor. |
 | Y zero line | `hideYZeroLine, showYZeroLine` | `false` | Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down. |
+| Background color | `backgroundColor:` | `Color white` | Fill the plot area with this color. |
+| Grid color | `gridColor:` | `-` | Draw the grid lines in this color instead of their grey. |
+| Frame | `hideFrame, showFrame` | `#shown` | Draw a black edge around the plot area, or none. |
 
 ### Title
 
@@ -195,12 +198,38 @@ Draw a line at the value 0 of the y axis, above the plots: the base of bars goin
 | --- | --- |
 | ![false](images/MRChart-yZeroLineShown-false.png) | ![true](images/MRChart-yZeroLineShown-true.png) |
 
+### Background color
+
+Fill the plot area with this color. Shown on `basePenguinMasses`.
+
+| `backgroundColor: (Color r: 0.9198435972629521 g: 0.9198435972629521 b: 0.9501466275659824 alpha: 1.0)` |
+| --- |
+| ![unnamed](images/MRChart-backgroundColor-unnamed.png) |
+
+### Grid color
+
+Draw the grid lines in this color instead of their grey. Shown on `basePenguinMasses`.
+
+| `gridColor: Color white` |
+| --- |
+| ![white](images/MRChart-gridColor-white.png) |
+
+### Frame
+
+Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
+
+| `showFrame` | `hideFrame` |
+| --- | --- |
+| ![shown](images/MRChart-frame-shown.png) | ![hidden](images/MRChart-frame-hidden.png) |
+
 ## API
 
 ### accessing
 
+- `backgroundColor`
 - `colorBars`
 - `dataTransform`: Answer the transform from data coordinates to the pixels of my plot area.
+- `gridColor`: Answer the color of my grid lines, nil for their own grey.
 - `legendElement`: Answer the element showing my legend.
 - `legendLocation`
 - `palette`
@@ -210,6 +239,7 @@ Draw a line at the value 0 of the y axis, above the plots: the base of bars goin
 - `plotBounds`: Answer the bounds of my plot area, as computed by my layout.
 - `plotBounds: aRectangle`: Set the data rectangle that my plot area shows, and size my transform to it.
 - `plotters`
+- `showsFrame`
 - `tickLabelColor`
 - `tickLabelFontSize`
 - `ticks`
@@ -242,6 +272,10 @@ Draw a line at the value 0 of the y axis, above the plots: the base of bars goin
 - `yTicks: aCollectionOfNumbers`: Put the ticks of the y axis at aCollectionOfNumbers instead of choosing them.
 - `yTicks: aCollectionOfNumbers labels: aCollectionOfStrings`: Put the ticks of the y axis at aCollectionOfNumbers, each labeled by the string at the same index.
 
+### building
+
+- `rebuild`: Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars.
+
 ### layout
 
 - `axisLabelMargin`: Answer the space between an axis title and the edge of my bounds.
@@ -256,12 +290,16 @@ Draw a line at the value 0 of the y axis, above the plots: the base of bars goin
 
 ### options
 
+- `backgroundColor: aColor`: Fill my plot area, behind the grid and the patches, with aColor (white by default).
+- `gridColor: aColorOrNil`: Draw my grid lines in aColorOrNil; nil keeps their own grey. White grid lines on a light background color give the look of seaborn's darkgrid style.
+- `hideFrame`: Draw no edge around my plot area: its background color alone shows where it is.
 - `hideTicks`: Hide the ticks and tick labels of both axes.
 - `hideXTicks`: Hide the ticks and tick labels of the x axis.
 - `hideXZeroLine`: Do not draw the vertical line at x = 0.
 - `hideYTicks`: Hide the ticks and tick labels of the y axis.
 - `hideYZeroLine`: Do not draw the horizontal line at y = 0.
 - `legendLocation: aSymbol`: Show my legend in a corner of my plot area: #upperRight (the default), #upperLeft, #lowerLeft or #lowerRight.
+- `showFrame`: Draw a black edge around my plot area, the default.
 - `showTicks`: Show the ticks and tick labels of both axes, as by default.
 - `showXTicks`: Show the ticks and tick labels of the x axis, as by default.
 - `showXZeroLine`: Draw a vertical line at the value 0 of the x axis, above the patches, when 0 is within my x limits.

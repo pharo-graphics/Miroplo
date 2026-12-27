@@ -92,6 +92,10 @@ Four charts per plotter; each name links to the page of the plotter, with its AP
 
 ![MRHexbinPlot](doc/images/overview-MRHexbinPlot.png)
 
+### [MRKiviatRowPlot](doc/MRKiviatRowPlot.md)
+
+![MRKiviatRowPlot](doc/images/overview-MRKiviatRowPlot.png)
+
 ## Loading
 
 ```smalltalk

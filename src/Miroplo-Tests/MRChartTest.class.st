@@ -84,6 +84,15 @@ MRChartTest >> testAxisLabelsAreEmptyByDefault [
 	self assert: chart yLabel equals: ''
 ]
 
+{ #category : 'tests - plot area' }
+MRChartTest >> testBackgroundColorFillsThePlotArea [
+
+	| chart |
+	chart := MRChart new.
+	chart backgroundColor: Color yellow.
+	self assert: chart plotArea background paint color equals: Color yellow
+]
+
 { #category : 'tests - box plot' }
 MRChartTest >> testBoxPlotLimitsAreHalfAUnitAroundThePositions [
 
@@ -177,6 +186,28 @@ MRChartTest >> testFixedTicksWinOverTheBoxPlotTicks [
 	self assert: ((chart ticks select: [ :each | each axis = #x ]) collect: [ :each | each location ] as: Array) equals: #( 1 1.5 2 )
 ]
 
+{ #category : 'tests - plot area' }
+MRChartTest >> testGridColorColorsTheGridLines [
+
+	| chart |
+	chart := MRChart new.
+	chart
+		addPlotter: MRLinePlot instanceSine;
+		grid: true;
+		gridColor: Color red.
+	chart plotArea gridLines do: [ :each | self assert: each background paint color equals: Color red ]
+]
+
+{ #category : 'tests - plot area' }
+MRChartTest >> testGridColorColorsTheRingsOfAKiviat [
+
+	| kiviat |
+	kiviat := MRKiviat new.
+	kiviat addRow: #( 1 2 3 4 ).
+	kiviat gridColor: Color red.
+	kiviat plotArea gridLines do: [ :each | self assert: each border paint color equals: Color red ]
+]
+
 { #category : 'tests - grid' }
 MRChartTest >> testGridFalseRemovesTheLines [
 
@@ -245,6 +276,15 @@ MRChartTest >> testGridLinesCrossThePlotArea [
 	chart inNewHeadlessSpaceDo: [ :space |
 		space settle.
 		self assert: (chart plotArea gridLines detect: [ :each | each axis = #x ]) height equals: chart plotArea height ]
+]
+
+{ #category : 'tests - plot area' }
+MRChartTest >> testHideFrameRemovesTheEdgeOfThePlotArea [
+
+	| chart |
+	chart := MRChart new.
+	chart hideFrame.
+	self assert: chart plotArea border equals: BlBorder empty
 ]
 
 { #category : 'tests - ticks' }
@@ -595,6 +635,17 @@ MRChartTest >> testScatterTakesTheNextCycleColor [
 	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 )).
 	scatter := chart addPlotter: (MRScatterPlot xValues: #( 1 ) yValues: #( 1 )).
 	self assert: scatter patches first background paint color equals: (MRPalette default colorAt: 2)
+]
+
+{ #category : 'tests - plot area' }
+MRChartTest >> testShowFrameDrawsTheEdgeOfThePlotArea [
+
+	| chart |
+	chart := MRChart new.
+	chart
+		hideFrame;
+		showFrame.
+	self assert: chart plotArea border paint color equals: Color black
 ]
 
 { #category : 'tests - ticks' }
