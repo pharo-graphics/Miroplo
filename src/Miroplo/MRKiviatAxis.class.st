@@ -15,7 +15,7 @@ MRKiviatAxis instancePrice
 ## Usage
 
 1. `MRKiviat>>axisNames:` creates me, and so does `MRKiviat>>addRow:` when the kiviat has no axis yet.
-2. `limits:`, `scale:` and `tickFormatter:` configure me; each one rebuilds my kiviat.
+2. `limits:`, `logScale` / `linearScale` and `tickFormatter:` configure me; each one rebuilds my kiviat.
 3. My kiviat gives me my `shownLimits:` at each rebuild, asks me the places of the values of its rows (`fractionOf:`) and the labels of its rings (`labelsAt:`).
 
 ## Invariants and Assumptions
@@ -29,9 +29,9 @@ Class {
 		'name',
 		'kiviat',
 		'limits',
-		'scale',
 		'tickFormatter',
-		'shownLimits'
+		'shownLimits',
+		'isLogarithmic'
 	],
 	#category : 'Miroplo-Kiviat',
 	#package : 'Miroplo',
@@ -58,29 +58,38 @@ MRKiviatAxis class >> name: aString in: aKiviat [
 MRKiviatAxis >> canShow: aCollectionOrNil [
 	"Answer whether aCollectionOrNil holds limits for my scale: a logarithmic one has no place for 0 and the negative values."
 
-	^ aCollectionOrNil isNotNil and: [ scale = #linear or: [ aCollectionOrNil allSatisfy: [ :each | each > 0 ] ] ]
+	^ aCollectionOrNil isNotNil and: [ isLogarithmic not or: [ aCollectionOrNil allSatisfy: [ :each | each > 0 ] ] ]
 ]
 
-{ #category : 'scaling' }
+{ #category : 'computing' }
 MRKiviatAxis >> fractionOf: aValue [
 	"Answer where aValue is between my shown limits: 0 at the center, 1 at the edge."
 
-	^ kiviat dataTransform fractionOf: aValue limits: shownLimits scale: scale
+	^ kiviat dataTransform fractionOf: aValue limits: shownLimits scale: (isLogarithmic
+		   ifTrue: [ #log ]
+		   ifFalse: [ #linear ])
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 MRKiviatAxis >> hasScaleOf: anAxis [
 	"Answer whether I show the same values as anAxis at the same places."
 
-	^ scale = anAxis scale and: [ shownLimits first = anAxis shownLimits first and: [ shownLimits last = anAxis shownLimits last ] ]
+	^ isLogarithmic = anAxis isLogarithmic and: [
+		  shownLimits first = anAxis shownLimits first and: [ shownLimits last = anAxis shownLimits last ] ]
 ]
 
 { #category : 'initialization' }
 MRKiviatAxis >> initialize [
 
 	super initialize.
-	scale := #linear.
+	isLogarithmic := false.
 	shownLimits := #( 0 1 )
+]
+
+{ #category : 'accessing' }
+MRKiviatAxis >> isLogarithmic [
+
+	^ isLogarithmic
 ]
 
 { #category : 'labels' }
@@ -90,7 +99,7 @@ MRKiviatAxis >> labelsAt: aCollectionOfFractions [
 	| values |
 	values := aCollectionOfFractions collect: [ :each | self rounded: (self valueAt: each) ] as: Array.
 	tickFormatter ifNotNil: [ ^ values collect: [ :each | (tickFormatter value: each) asString ] ].
-	scale = #log ifTrue: [ ^ values collect: [ :each | (MRTickLocator labelsFor: { each }) first ] ].
+	isLogarithmic ifTrue: [ ^ values collect: [ :each | (MRTickLocator labelsFor: { each }) first ] ].
 	^ MRTickLocator labelsFor: values
 ]
 
@@ -108,11 +117,11 @@ MRKiviatAxis >> limits: aCollectionOrNil [
 	kiviat rebuild
 ]
 
-{ #category : 'scaling' }
+{ #category : 'computing' }
 MRKiviatAxis >> limitsCovering: aCollectionOfNumbers count: anInteger [
 	"Answer limits covering aCollectionOfNumbers such that anInteger equal steps fall on nice values."
 
-	^ scale = #log
+	^ isLogarithmic
 		  ifTrue: [ self logLimitsCovering: (aCollectionOfNumbers select: [ :each | each > 0 ]) ]
 		  ifFalse: [ self linearLimitsCovering: aCollectionOfNumbers count: anInteger ]
 ]
@@ -136,6 +145,14 @@ MRKiviatAxis >> linearLimitsCovering: aCollectionOfNumbers count: anInteger [
 		  (start + (anInteger * step)) }
 ]
 
+{ #category : 'options' }
+MRKiviatAxis >> linearScale [
+	"Place my values on a linear scale, the default."
+
+	isLogarithmic := false.
+	kiviat rebuild
+]
+
 { #category : 'scaling' }
 MRKiviatAxis >> logLimitsCovering: aCollectionOfPositiveNumbers [
 	"Answer the powers of ten around aCollectionOfPositiveNumbers."
@@ -149,11 +166,19 @@ MRKiviatAxis >> logLimitsCovering: aCollectionOfPositiveNumbers [
 		  (10 raisedTo: (high max: low + 1)) }
 ]
 
-{ #category : 'labels' }
+{ #category : 'options' }
+MRKiviatAxis >> logScale [
+	"Place my values on a log scale: each power of ten an equal step from the center."
+
+	isLogarithmic := true.
+	kiviat rebuild
+]
+
+{ #category : 'private' }
 MRKiviatAxis >> magnitudeFor: aValue [
 	"Answer the number whose order of magnitude says how to round aValue: the length of my axis on a linear scale, aValue on a log scale."
 
-	^ scale = #log
+	^ isLogarithmic
 		  ifTrue: [ aValue ]
 		  ifFalse: [ (shownLimits last - shownLimits first) abs ]
 ]
@@ -172,21 +197,6 @@ MRKiviatAxis >> rounded: aValue [
 	magnitude := self magnitudeFor: aValue.
 	magnitude > 0 ifFalse: [ ^ aValue ].
 	^ aValue roundTo: (10 raisedTo: ((magnitude log: 10) + 1.0e-9) floor - 2)
-]
-
-{ #category : 'accessing' }
-MRKiviatAxis >> scale [
-
-	^ scale
-]
-
-{ #category : 'accessing' }
-MRKiviatAxis >> scale: aSymbol [
-	"Set #linear or #log."
-
-	(#( #linear #log ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown scale: ' , aSymbol printString ].
-	scale := aSymbol.
-	kiviat rebuild
 ]
 
 { #category : 'initialization' }
@@ -228,7 +238,7 @@ MRKiviatAxis >> valueAt: aFraction [
 	"Answer the value at aFraction of the way from the center (0) to the edge (1)."
 
 	| low high |
-	scale = #log ifFalse: [ ^ shownLimits first + (aFraction * (shownLimits last - shownLimits first)) ].
+	isLogarithmic ifFalse: [ ^ shownLimits first + (aFraction * (shownLimits last - shownLimits first)) ].
 	low := shownLimits first log: 10.
 	high := shownLimits last log: 10.
 	^ 10 raisedTo: low + (aFraction * (high - low))

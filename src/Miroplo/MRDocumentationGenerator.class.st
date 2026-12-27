@@ -173,7 +173,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRErrorBarPlot.
 		                    MRHeatmapPlot.
 		                    MRHexbinPlot.
-		                    MRKiviatRowPlot.
+		                    MRKiviatPlot.
 		                    MRChart }
 ]
 

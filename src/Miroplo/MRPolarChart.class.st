@@ -11,6 +11,8 @@ MRPolarChart examplePolarPlotters
 
 ## Design Rationale
 
+- Polar coordinates are a coordinate system, not a way of drawing data: so I am a chart, not a plotter. Plotters build their patches in data coordinates; only my transform knows that x is an angle and y a radius. This is the split of `MRChart` between the chart and its plotters, as polar axes are a projection of matplotlib's axes in which `plot`, `bar` and `fill` draw as usual.
+
 - I am a `MRChart` with another transform (`MRPolarTransform`), other ticks (`MRPolarTick`) and other grid lines (`MRPolarGridLine`), so the plotters do not know whether they are in a polar chart.
 - The radii start at 0, or at the lowest value when it is negative: an area around the center would be misread otherwise.
 - `startAngle:` and `counterClock:` mean the same as for a `MRPie`.

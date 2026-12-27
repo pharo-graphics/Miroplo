@@ -1,5 +1,5 @@
 "
-I am a Kiviat chart (also called radar chart): one axis per variable around a center, and a polygon per row of values (`MRKiviatRowPlot`), with a corner on each axis. `axisNames:` names the axes and `addRow:` adds a row. Each axis (`MRKiviatAxis`) can have its own scale.
+I am a Kiviat chart (also called radar chart): one axis per variable around a center, and a polygon per row of values (`MRKiviatRow`, held by my plotter `MRKiviatPlot`), with a corner on each axis. `axisNames:` names the axes and `addRow:` adds a row. Each axis (`MRKiviatAxis`) can have its own scale.
 
 ## Examples
 
@@ -11,6 +11,8 @@ MRKiviat exampleCars
 ```
 
 ## Design Rationale
+
+- I am a chart, not a plotter, because my axes are a coordinate system: one radial axis per variable, each with its own limits, scale and tick format, mapped to fractions of the radius. My rows are the data drawn in it, held by my only plotter, a `MRKiviatPlot`, with each row (`MRKiviatRow`) as one of its parts. This is the split of `MRChart` between the chart and its plotters: the Studio shows my settings (frame shape, rings, background) at the chart level, the plot below, and each row as one of its parts.
 
 - I am a `MRPolarChart` whose radii are fractions, from 0 at the center to 1 at the edge: each axis turns its values into fractions with its own limits and scale, so the axes can show different units.
 - The limits of an axis are its own (`MRKiviatAxis>>limits:`), else mine (`limits:`), else computed from the values: the ones of all the axes without limits of their own (`shareScale:` true, the default), or the ones of that axis only. Sharing is the default because rows are compared most often on one scale. Computed limits start at 0, or below the lowest value when it is negative, and put nice values on the rings.
@@ -24,7 +26,7 @@ MRKiviat exampleCars
 1. `MRFigure>>rows:columns:chartClass:` creates me; I can also be shown alone.
 2. `axisNames:` creates my axes. `axisNamed:` and `axisAt:` answer one of them, to give it limits, a scale or a formatter.
 3. `addRow:` and `addRows:` answer the rows they create, to give them a label, a color or markers. `legend` shows the labels.
-4. When a row, an axis or a setting changes, I `rebuild`: the limits of the axes are computed, and the rows place their patches on them (`MRKiviatRowPlot>>place`).
+4. When a row, an axis or a setting changes, I `rebuild`: the limits of the axes are computed, and the rows place their patches on them (`MRKiviatPlot>>place`).
 
 ## Implementation Notes
 
@@ -40,11 +42,11 @@ Class {
 	#superclass : 'MRPolarChart',
 	#instVars : [
 		'axes',
-		'rows',
 		'limits',
 		'shareScale',
 		'ringCount',
-		'polygonal'
+		'polygonal',
+		'kiviatPlot'
 	],
 	#category : 'Miroplo-Kiviat',
 	#package : 'Miroplo',
@@ -222,7 +224,7 @@ MRKiviat class >> showCarsIn: aKiviat [
 		limits: #( 60000 10000 );
 		tickFormatter: [ :each | (each / 1000) printString , ' k' ].
 	(aKiviat axisNamed: 'Produced')
-		scale: #log;
+		logScale;
 		limits: #( 1 100000 ).
 	(aKiviat axisNamed: 'Seats') limits: #( 0 10 ).
 	(aKiviat axisNamed: 'Trunk (l)') limits: #( 0 1000 ).
@@ -280,22 +282,23 @@ MRKiviat class >> showShadedFactors: aCollectionOfRows in: aKiviat [
 		hideFrame
 ]
 
-{ #category : 'plotting' }
-MRKiviat >> addKiviatRow: aRow [
+{ #category : 'adding' }
+MRKiviat >> addKiviatPlot: aKiviatPlot [
+	"Show the rows of aKiviatPlot, my only plotter. Without axis names, the axes are numbered. Answer aKiviatPlot."
 
-	axes ifEmpty: [ axes := self newAxesNamed: ((1 to: aRow values size) collect: [ :each | each printString ]) ].
-	self checkValues: aRow values.
-	rows add: aRow.
-	^ self addPlotter: aRow
+	kiviatPlot := aKiviatPlot.
+	(axes isEmpty and: [ aKiviatPlot rows isNotEmpty ]) ifTrue: [
+		axes := self newAxesNamed: ((1 to: aKiviatPlot rows first values size) collect: [ :each | each printString ]) ].
+	aKiviatPlot rows do: [ :each | self checkValues: each values ].
+	^ self addPlotter: aKiviatPlot
 ]
 
-{ #category : 'plotting' }
+{ #category : 'adding' }
 MRKiviat >> addRow: aCollectionOfNumbers [
-	"Draw aCollectionOfNumbers, one per axis, and answer the row, to be configured with label:, color:, displayedAsOutlines, showMarkers, ... (see `MRKiviatRowPlot`). Without axis names, the axes are numbered."
+	"Draw aCollectionOfNumbers, one per axis, and answer the row, to be configured with label:, color:, displayedAsOutlines, showMarkers, ... (see `MRKiviatRow`). Without axis names, the axes are numbered."
 
-	^ self addKiviatRow: (MRKiviatRowPlot new
-		   values: aCollectionOfNumbers;
-		   yourself)
+	axes ifEmpty: [ axes := self newAxesNamed: ((1 to: aCollectionOfNumbers size) collect: [ :each | each printString ]) ].
+	^ self kiviatPlot addRow: aCollectionOfNumbers
 ]
 
 { #category : 'plotting' }
@@ -357,7 +360,7 @@ MRKiviat >> axisNames [
 MRKiviat >> axisNames: aCollectionOfStrings [
 	"Replace my axes by new ones named by aCollectionOfStrings, one per value of my rows."
 
-	rows do: [ :each | self check: each values size for: aCollectionOfStrings size ].
+	self rows do: [ :each | self check: each values size for: aCollectionOfStrings size ].
 	axes := self newAxesNamed: aCollectionOfStrings.
 	self rebuild
 ]
@@ -414,7 +417,6 @@ MRKiviat >> initializeSettings [
 
 	super initializeSettings.
 	axes := #(  ).
-	rows := OrderedCollection new.
 	shareScale := true.
 	ringCount := 5.
 	polygonal := true
@@ -425,6 +427,13 @@ MRKiviat >> isPolygonal [
 	"Answer whether my frame and my rings are polygons: it takes at least three axes."
 
 	^ polygonal and: [ axes size > 2 ]
+]
+
+{ #category : 'accessing' }
+MRKiviat >> kiviatPlot [
+	"Answer the plotter holding my rows, created and added on first use."
+
+	^ kiviatPlot ifNil: [ self addKiviatPlot: MRKiviatPlot new ]
 ]
 
 { #category : 'private - building' }
@@ -516,12 +525,12 @@ MRKiviat >> pointsFor: aCollectionOfNumbers [
 	^ aCollectionOfNumbers withIndexCollect: [ :each :index | (self angleAt: index) @ ((self axisAt: index) fractionOf: each) ]
 ]
 
-{ #category : 'private - building' }
+{ #category : 'building' }
 MRKiviat >> rebuild [
 	"Compute the limits of my axes and move my rows there, then show all."
 
 	axes withIndexDo: [ :each :index | each shownLimits: (self limitsOf: each at: index) ].
-	rows do: [ :each | each place ].
+	kiviatPlot ifNotNil: [ kiviatPlot place ].
 	self updateFrame.
 	super rebuild
 ]
@@ -548,8 +557,9 @@ MRKiviat >> ringFractions [
 
 { #category : 'accessing' }
 MRKiviat >> rows [
+	"Answer my rows (`MRKiviatRow`)."
 
-	^ rows
+	^ kiviatPlot ifNil: [ #(  ) ] ifNotNil: [ kiviatPlot rows ]
 ]
 
 { #category : 'accessing' }
@@ -575,11 +585,11 @@ MRKiviat >> updateFrame [
 		 ifFalse: [ BlCircleGeometry new ])
 ]
 
-{ #category : 'private - building' }
+{ #category : 'private' }
 MRKiviat >> valuesAt: anIndex [
 	"Answer the values of my rows on the axis at anIndex."
 
-	^ rows collect: [ :each | each values at: anIndex ] as: Array
+	^ self rows collect: [ :each | each values at: anIndex ] as: Array
 ]
 
 { #category : 'private - building' }
@@ -589,6 +599,6 @@ MRKiviat >> valuesSharedWith: anAxis [
 	| values |
 	values := OrderedCollection new.
 	axes withIndexDo: [ :each :index |
-		(each limits isNil and: [ each scale = anAxis scale ]) ifTrue: [ values addAll: (self valuesAt: index) ] ].
+		(each limits isNil and: [ each isLogarithmic = anAxis isLogarithmic ]) ifTrue: [ values addAll: (self valuesAt: index) ] ].
 	^ values
 ]

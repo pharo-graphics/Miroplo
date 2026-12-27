@@ -49,12 +49,22 @@ MRKiviatTest >> ringLabelsOf: aKiviat at: anIndex [
 ]
 
 { #category : 'tests' }
+MRKiviatTest >> testAKiviatHasOnePlotHoldingItsRows [
+
+	| kiviat rows |
+	kiviat := MRKiviat new.
+	rows := kiviat addRows: #( #( 1 2 3 ) #( 3 2 1 ) ).
+	self assert: kiviat plotters size equals: 1.
+	self assert: kiviat plotters first rows asArray equals: rows asArray
+]
+
+{ #category : 'tests' }
 MRKiviatTest >> testAddRowAnswersARowOfTheKiviat [
 
 	| kiviat row |
 	kiviat := self newKiviat.
 	row := kiviat addRow: #( 1 2 3 4 ).
-	self assert: row chart identicalTo: kiviat.
+	self assert: row plot chart identicalTo: kiviat.
 	self assert: kiviat rows asArray equals: { row }.
 	self assert: row values equals: #( 1 2 3 4 )
 ]
@@ -181,7 +191,7 @@ MRKiviatTest >> testClickInsideTheRowReachesIt [
 	kiviat := self newKiviat.
 	kiviat limits: #( 0 10 ).
 	row := kiviat addRow: #( 5 5 5 5 ).
-	row whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
+	kiviat kiviatPlot whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
 	kiviat inNewHeadlessSpaceDo: [ :space |
 		space settle.
 		kiviat eventSimulator clickAt: kiviat plotBounds center + (10 @ 10) ].
@@ -293,14 +303,13 @@ MRKiviatTest >> testLimitsAreGivenToAllAxes [
 ]
 
 { #category : 'tests' }
-MRKiviatTest >> testLiveElementOfARowAloneIsAKiviat [
+MRKiviatTest >> testLiveElementOfAPlotAloneIsAKiviat [
 
-	| row |
-	row := MRKiviatRowPlot new
-		       values: #( 1 2 3 );
-		       yourself.
-	self assert: row liveElement charts first class equals: MRKiviat.
-	self assert: (row liveElement isKindOf: MRFigure)
+	| plot |
+	plot := MRKiviatPlot new.
+	plot addRow: #( 1 2 3 ).
+	self assert: (plot liveElement isKindOf: MRFigure).
+	self assert: plot liveElement charts first class equals: MRKiviat
 ]
 
 { #category : 'tests' }
@@ -310,7 +319,7 @@ MRKiviatTest >> testLogAxis [
 	kiviat := self newKiviat.
 	kiviat limits: #( 0 10 ).
 	(kiviat axisAt: 1)
-		scale: #log;
+		logScale;
 		limits: #( 1 10000 ).
 	row := kiviat addRow: #( 100 2 2 2 ).
 	self assertRadiiOf: row are: #( 0.5 0.2 0.2 0.2 )
@@ -322,7 +331,7 @@ MRKiviatTest >> testLogAxisCoversWholeDecades [
 	| kiviat row |
 	kiviat := self newKiviat.
 	kiviat shareScale: false.
-	(kiviat axisAt: 1) scale: #log.
+	(kiviat axisAt: 1) logScale.
 	row := kiviat addRow: #( 10 5 5 5 ).
 	kiviat addRow: #( 300 5 5 5 ).
 	self assert: (kiviat axisAt: 1) shownLimits equals: #( 10 1000 ).
@@ -335,7 +344,7 @@ MRKiviatTest >> testLogAxisIgnoresLimitsIncludingZero [
 	| kiviat |
 	kiviat := self newKiviat.
 	kiviat limits: #( 0 10 ).
-	(kiviat axisAt: 1) scale: #log.
+	(kiviat axisAt: 1) logScale.
 	kiviat addRow: #( 20 2 2 2 ).
 	self assert: (kiviat axisAt: 1) shownLimits equals: #( 10 100 ).
 	self assert: (kiviat axisAt: 2) shownLimits equals: #( 0 10 )
@@ -348,7 +357,7 @@ MRKiviatTest >> testLogAxisLabels [
 	kiviat := self newKiviat.
 	kiviat ringCount: 4.
 	(kiviat axisAt: 1)
-		scale: #log;
+		logScale;
 		limits: #( 1 10000 ).
 	self assert: (self ringLabelsOf: kiviat at: 1) equals: #( '10' '100' '1000' '10000' )
 ]
@@ -359,7 +368,7 @@ MRKiviatTest >> testLogScaleOfValuesBelowTheLimitIsAtTheCenter [
 	| kiviat row points |
 	kiviat := self newKiviat.
 	(kiviat axisAt: 1)
-		scale: #log;
+		logScale;
 		limits: #( 10 1000 ).
 	row := kiviat addRow: #( 1 5 5 5 ).
 	kiviat plotBounds: (0 @ 0 corner: 100 @ 100).
@@ -568,18 +577,6 @@ MRKiviatTest >> testTwoAxesHaveACircularFrame [
 MRKiviatTest >> testUnknownAxisRaisesError [
 
 	self should: [ self newKiviat axisNamed: 'z' ] raise: NotFound
-]
-
-{ #category : 'tests - errors' }
-MRKiviatTest >> testUnknownScaleRaisesError [
-
-	| axis |
-	axis := self newKiviat axisAt: 1.
-	self
-		should: [ axis scale: #cubic ]
-		raise: Error
-		whoseDescriptionIncludes: 'Unknown scale'
-		description: 'the scale is unknown'
 ]
 
 { #category : 'tests' }

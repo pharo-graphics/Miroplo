@@ -16,6 +16,10 @@ MRChart instanceLinePlotType
 
 ## Design Rationale
 
+- Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
+- So a new kind of coordinates is a subclass of me, not of `MRPlotter`: `MRPolarChart` replaces my transform, ticks and grid lines, and every plotter draws in it unchanged. A new way of drawing data is a plotter, and it works in all the charts.
+- The plotters with several datasets keep each one as a part (`MRPlotter>>describedParts`): the series of a `MRBarPlot`, the rows of a `MRKiviatPlot`. The Studio and the documentation show three levels: me, the plot, and each of its parts.
+
 - Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
 - My scales follow my plotters (`MRPlotter>>logAxes`): a histogram with `log: true` puts its value axis on a log scale. A plotter can also turn an axis around (`MRPlotter>>invertedAxes`), as the rows of a heatmap; limits given from the largest to the smallest value do it too.
 - Ticks are placed at fixed locations when given (`xTicks:`, `yTicks:`), else where a plotter manages them (`MRPlotter>>managedTicksOn:`: a box plot puts one at each box, a bar plot one at each category), otherwise their number is a setting (`xTickCount`, 6 by default, and `yTickCount`, 8) instead of depending on the axis length: computing it from my size would change my children during the layout pass and trigger another layout.

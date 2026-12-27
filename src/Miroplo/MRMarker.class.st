@@ -17,7 +17,7 @@ MRMarker exampleAllMarkers
 
 ## Usage
 
-1. Users give me to `MRLinePlot>>marker:` and `MRScatterPlot>>marker:`; `MRScatterPlot>>initialize` uses `MRMarker circle`. `MRStemPlot>>marker:` and `MRBoxPlot>>flierMarker:` take me as well; `MRErrorBarPlot>>capOn:`, `MRKiviatRowPlot` and the means of `MRBoxPlot` use named markers.
+1. Users give me to `MRLinePlot>>marker:` and `MRScatterPlot>>marker:`; `MRScatterPlot>>initialize` uses `MRMarker circle`. `MRStemPlot>>marker:` and `MRBoxPlot>>flierMarker:` take me as well; `MRErrorBarPlot>>capOn:`, `MRKiviatRow` and the means of `MRBoxPlot` use named markers.
 2. Each `MRMarkerPatch` asks me `geometryWithSide:`, `extentWithSide:` and `offsetWithSide:` to take my shape at its size.
 
 - I am immutable: the named markers are shared by every plot.

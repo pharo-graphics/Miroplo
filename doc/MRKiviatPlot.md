@@ -1,38 +1,54 @@
-# MRKiviatRowPlot
+# MRKiviatPlot
 
-I am one row of a `MRKiviat`: a value on each of its axes, shown by a polygon and, after `showMarkers`, by a dot on each value.
+I am the plotter of a `MRKiviat`: I hold its rows (`MRKiviatRow`), each a polygon with a corner on each axis, and draw them.
 
 ## Examples
 
 ```
-MRKiviatRowPlot instanceMaterial.
-MRKiviat exampleRestaurants
+MRKiviat exampleRestaurants.
+MRKiviat exampleCars
 ```
 
 ## Design Rationale
 
-- I do not know the scales: my kiviat turns my values into the points of my patches (`MRKiviat>>pointsFor:`), again at each rebuild because another row may change the limits.
-- My outline and my dots have my color and my fill the same one made transparent by `alpha:` (0.25 by default), so that the rows below me stay visible. `displayedAsOutlines` leaves my outline only.
+- The work is split as for the other charts: my kiviat owns the coordinate system (its axes, their limits and scales, the rings, the frame) and I own the data drawn in it. A kiviat holds one plotter, me, so that the Studio and the documentation see a kiviat as they see any chart: the kiviat at the chart level, me at the plot level, and my rows as my parts, as the series of a `MRBarPlot`.
+- My rows take the colors of their places in the palette of my kiviat, and my alpha (0.25 by default) for their fill, so that the rows below stay visible.
 
 ## Usage
 
-1. `MRKiviat>>addRow:` and `MRKiviat>>addRows:` create me and add me to the kiviat, which gives me the next color of its palette; see `MRPlotter` for the rest of the life cycle.
-2. `MRKiviat>>rebuild` sends me `place`.
-3. My base examples answer a whole `MRKiviat`: the Studio shows the parameters of the kiviat (`MRKiviat class>>parametersOn:`) for the chart, and mine for its first row.
+1. `MRKiviat>>addRow:` creates me on its first row, and adds me to itself; `MRKiviat>>addKiviatPlot:` adds one built elsewhere.
+2. `addRow:` creates a row and answers it, to be configured.
+3. At each rebuild my kiviat computes the limits of its axes from my values, then asks me to `place` my rows on them.
 
 ## Base examples
 
 ### baseCars
 
-Two cars on five axes, each axis with its own limits, the production on a log scale.
+Two cars on five axes, each with its own limits: the price axis runs from expensive at the center to cheap at the edge, with its ticks in thousands, and the production is on a log scale.
 
-![baseCars](images/MRKiviatRowPlot-baseCars.png)
+![baseCars](images/MRKiviatPlot-baseCars.png)
 
 ```smalltalk
 | kiviat chart |
 kiviat := MRKiviat new.
-MRKiviat showCarsIn: kiviat.
-chart := kiviat.
+kiviat
+	axisNames: #( 'Speed (km/h)' 'Price' 'Produced' 'Seats' 'Trunk (l)' );
+	title: 'Cars'.
+(kiviat axisNamed: 'Speed (km/h)') limits: #( 100 250 ).
+(kiviat axisNamed: 'Price')
+	limits: #( 60000 10000 );
+	tickFormatter: [ :each | (each / 1000) printString , ' k' ].
+(kiviat axisNamed: 'Produced')
+	logScale;
+	limits: #( 1 100000 ).
+(kiviat axisNamed: 'Seats') limits: #( 0 10 ).
+(kiviat axisNamed: 'Trunk (l)') limits: #( 0 1000 ).
+#( 'City' 'Family' )
+	with: (kiviat addRows: #( #( 140 15000 80000 4 250 ) #( 210 42000 3000 7 800 ) ))
+	do: [ :label :row | row label: label ].
+chart := kiviat
+	  legend;
+	  yourself.
 chart
 ```
 
@@ -40,7 +56,7 @@ chart
 
 Five factors and their shares in nine chemicals: spiky rows, most values near 0, on a shaded circular frame as in Roassal.
 
-![baseChemistry](images/MRKiviatRowPlot-baseChemistry.png)
+![baseChemistry](images/MRKiviatPlot-baseChemistry.png)
 
 ```smalltalk
 | kiviat chart |
@@ -57,7 +73,7 @@ chart
 
 Three restaurants rated from 1 to 5, as outlines with dots, in a circular kiviat.
 
-![baseRestaurants](images/MRKiviatRowPlot-baseRestaurants.png)
+![baseRestaurants](images/MRKiviatPlot-baseRestaurants.png)
 
 ```smalltalk
 | kiviat chart |
@@ -83,7 +99,7 @@ chart
 
 The restaurants on a shaded frame, as Roassal draws its kiviats: a pale background color, white rings and spokes, no edge.
 
-![baseShadedRestaurants](images/MRKiviatRowPlot-baseShadedRestaurants.png)
+![baseShadedRestaurants](images/MRKiviatPlot-baseShadedRestaurants.png)
 
 ```smalltalk
 | kiviat chart |
@@ -112,7 +128,7 @@ chart
 
 Two profiles on six skills, filled, on the same scale from 0 to 10.
 
-![baseTwoProfiles](images/MRKiviatRowPlot-baseTwoProfiles.png)
+![baseTwoProfiles](images/MRKiviatPlot-baseTwoProfiles.png)
 
 ```smalltalk
 | kiviat chart |
@@ -128,7 +144,21 @@ chart := kiviat
 chart
 ```
 
-## Parameters of MRKiviatRowPlot
+## Parameters of MRKiviatPlot
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseCars`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRKiviatPlot-alpha-0.4.png) | ![1](images/MRKiviatPlot-alpha-1.png) |
+
+## Parameters of MRKiviatRow (shown on the first one)
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -138,7 +168,7 @@ chart
 | Color | `color:` | `-` | Draw the outline, the dots and the fill of the row in this color. |
 | Line width | `lineWidth:` | `1.5` | Set the width of the outline, in points. |
 | Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the outline solid, with dashes, dots, or both. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+| Alpha | `alpha:` | `-` | Set the opacity of the fill of the row; without it, the row takes the one of its plot. |
 
 ### Display
 
@@ -146,7 +176,7 @@ Fill the polygon of the row with its color made transparent, or draw only its ou
 
 | `displayedAsAreas` | `displayedAsOutlines` |
 | --- | --- |
-| ![areas](images/MRKiviatRowPlot-display-areas.png) | ![outlines](images/MRKiviatRowPlot-display-outlines.png) |
+| ![areas](images/MRKiviatRow-display-areas.png) | ![outlines](images/MRKiviatRow-display-outlines.png) |
 
 ### Markers
 
@@ -154,7 +184,7 @@ Show a dot on each value of the row, or not. Shown on `baseCars`.
 
 | `hideMarkers` | `showMarkers` |
 | --- | --- |
-| ![hidden](images/MRKiviatRowPlot-markers-hidden.png) | ![shown](images/MRKiviatRowPlot-markers-shown.png) |
+| ![hidden](images/MRKiviatRow-markers-hidden.png) | ![shown](images/MRKiviatRow-markers-shown.png) |
 
 ### Marker size
 
@@ -162,7 +192,7 @@ Set the diameter of the dots, in points. Shown on `baseCars`.
 
 | `markerSize: 10` |
 | --- |
-| ![10](images/MRKiviatRowPlot-markerSize-10.png) |
+| ![10](images/MRKiviatRow-markerSize-10.png) |
 
 ### Color
 
@@ -170,7 +200,7 @@ Draw the outline, the dots and the fill of the row in this color. Shown on `base
 
 | `color: Color red` |
 | --- |
-| ![red](images/MRKiviatRowPlot-color-red.png) |
+| ![red](images/MRKiviatRow-color-red.png) |
 
 ### Line width
 
@@ -178,7 +208,7 @@ Set the width of the outline, in points. Shown on `baseCars`.
 
 | `lineWidth: 4` |
 | --- |
-| ![4](images/MRKiviatRowPlot-lineWidth-4.png) |
+| ![4](images/MRKiviatRow-lineWidth-4.png) |
 
 ### Line style
 
@@ -186,52 +216,39 @@ Draw the outline solid, with dashes, dots, or both. Shown on `baseCars`.
 
 | `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
 | --- | --- | --- | --- |
-| ![solid](images/MRKiviatRowPlot-lineStyle-solid.png) | ![dashed](images/MRKiviatRowPlot-lineStyle-dashed.png) | ![dotted](images/MRKiviatRowPlot-lineStyle-dotted.png) | ![dashdot](images/MRKiviatRowPlot-lineStyle-dashdot.png) |
+| ![solid](images/MRKiviatRow-lineStyle-solid.png) | ![dashed](images/MRKiviatRow-lineStyle-dashed.png) | ![dotted](images/MRKiviatRow-lineStyle-dotted.png) | ![dashdot](images/MRKiviatRow-lineStyle-dashdot.png) |
 
 ### Alpha
 
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseCars`.
+Set the opacity of the fill of the row; without it, the row takes the one of its plot. Shown on `baseCars`.
 
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRKiviatRowPlot-alpha-0.4.png) | ![1](images/MRKiviatRowPlot-alpha-1.png) |
+| `alpha: 1` |
+| --- |
+| ![1](images/MRKiviatRow-alpha-1.png) |
 
 ## API
 
 ### accessing
 
-- `isFilled`
-- `lineStyle`
-- `markerPatches`
-- `polygonPatch`
-- `showsMarkers`
+- `colorCount`: Answer one color of the palette per row.
+- `defaultColorAt: anIndex`: Answer the color my kiviat gave to my row at anIndex, or the one of that place in its palette for a row added later.
+- `describedParts`: Answer my rows, each with parameters of its own.
+- `legendEntries`: Answer the legend entry of each of my rows that has a label.
+- `rows`
 
-### accessing - data
+### adding
 
-- `values`
-- `values: aCollectionOfNumbers`: Set my values, one per axis.
+- `addRow: aCollectionOfNumbers`: Draw aCollectionOfNumbers, one per axis of my kiviat, and answer the row (`MRKiviatRow`), to be configured.
 
-### accessing - style
+### computing
 
-- `color`
-- `color: aColorOrNil`: Set the color of my outline, markers and fill; nil takes the one given by the palette of my kiviat. The fill is made transparent by alpha:.
-- `lineWidth`
-- `lineWidth: aNumber`: Set the width of my outline in points (1.5 by default).
-- `markerSize`
-- `markerSize: aNumber`: Set the diameter of my dots in points (6 by default).
+- `compute`: Nothing to compute: the axes of my kiviat place my values (see place).
+- `newPatches`: Answer the patches of all my rows, each row a dataset, with my interaction handlers.
+- `place`: Move the patches of my rows to where the axes of my kiviat now show their values.
 
-### axes
+### inspecting
 
-- `legendEntries`: Answer my label with a swatch painted as my polygon, or nothing without a label.
-- `newSwatch`: Answer the rectangle of my legend entry, outlined and filled as my polygon.
-- `place`: Move my patches to where the axes of my kiviat now show my values.
-
-### options
-
-- `displayedAsAreas`: Fill my polygon with my color made transparent by alpha:, the default.
-- `displayedAsOutlines`: Draw only the outline of my polygon.
-- `hideMarkers`: Show no dot on my values, the default.
-- `showMarkers`: Show a dot on each of my values.
+- `liveElement`: Answer the figure showing me. When I am in no kiviat yet, I am added to the one of a new figure.
 
 ## API inherited from MRPlotter
 

@@ -285,10 +285,10 @@ MRStudioPresenterTest >> testHistogramSpeaksTheVocabularyOfTheBarPlot [
 { #category : 'tests' }
 MRStudioPresenterTest >> testKiviatExampleDescribesTheKiviatAtTheChartLevel [
 
-	studio plotterList selectItem: MRKiviatRowPlot.
+	studio plotterList selectItem: MRKiviatPlot.
 	self assert: studio configuration newChart class equals: MRKiviat.
 	self assert: studio describedLevels first value value equals: MRKiviat.
-	self assert: studio describedLevels second value value equals: MRKiviatRowPlot
+	self assert: studio describedLevels second value value equals: MRKiviatPlot
 ]
 
 { #category : 'tests' }
