@@ -111,20 +111,20 @@ MRPiePlotTest >> testExplodedWedgeMovesAlongItsBisector [
 ]
 
 { #category : 'tests - texts' }
+MRPiePlotTest >> testHideLabelsKeepsThemForTheLegendOnly [
+
+	plot
+		labels: #( 'Frogs' 'Hogs' 'Dogs' 'Logs' );
+		hideLabels.
+	self assertEmpty: self texts.
+	self assert: plot legendEntries size equals: 4
+]
+
+{ #category : 'tests - texts' }
 MRPiePlotTest >> testInsideTextIsCentered [
 
 	plot addLabels: #( 'a' 'b' 'c' 'd' ) distance: 0.6.
 	self assert: (self texts first alignmentWith: chart dataTransform) equals: #center
-]
-
-{ #category : 'tests - texts' }
-MRPiePlotTest >> testLabelDistanceNilKeepsTheLabelsForTheLegendOnly [
-
-	plot
-		labels: #( 'Frogs' 'Hogs' 'Dogs' 'Logs' );
-		labelDistance: nil.
-	self assertEmpty: self texts.
-	self assert: plot legendEntries size equals: 4
 ]
 
 { #category : 'tests - texts' }

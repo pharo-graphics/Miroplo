@@ -42,7 +42,8 @@ Class {
 		'wedgeStyle',
 		'textStyle',
 		'labelSets',
-		'wedges'
+		'wedges',
+		'showsLabels'
 	],
 	#category : 'Miroplo-Pie',
 	#package : 'Miroplo',
@@ -96,7 +97,7 @@ MRPiePlot class >> baseSpamWithLegend [
 	plot := MRPiePlot values: #( 36 24 8 12 ).
 	plot
 		labels: #( 'spam' 'eggs' 'bacon' 'sausage' );
-		labelDistance: nil;
+		hideLabels;
 		addLabels: '{absval:d}\n{frac:.1%}' distance: 0.65.
 	chart := MRPieChart new.
 	chart
@@ -145,6 +146,11 @@ MRPiePlot class >> parametersOn: aBuilder [
 		step: 0.05;
 		showing: #( 0.6 );
 		help: 'Set the distance of the labels from the center, as a fraction of the radius.'.
+	(aBuilder choice: #labels)
+		option: #shown send: #showLabels;
+		option: #hidden send: #hideLabels;
+		default: #shown;
+		help: 'Write the labels around the pie, or only in the legend.'.
 	(aBuilder choice: #shadows)
 		option: #hidden send: #hideShadows;
 		option: #shown send: #showShadows;
@@ -224,11 +230,11 @@ MRPiePlot >> addLabels: aSource distance: aNumber rotate: aBoolean textStyle: aB
 
 { #category : 'labels' }
 MRPiePlot >> allLabelSets [
-	"Answer the label sets of my labels and percentages (labels: and percentFormat:), followed by the ones added with addLabels:..."
+	"Answer the label sets of my labels, when shown, and of my percentages (labels: and percentFormat:), followed by the ones added with addLabels:..."
 
 	| sets |
 	sets := OrderedCollection new.
-	(labels isNotNil and: [ labelDistance isNotNil ]) ifTrue: [
+	(labels isNotNil and: [ showsLabels ]) ifTrue: [
 		sets add: ((MRPieLabelSet labels: labels distance: labelDistance)
 			 textStyle: textStyle;
 			 yourself) ].
@@ -348,6 +354,14 @@ MRPiePlot >> explode: aCollectionOfNumbers [
 ]
 
 { #category : 'options' }
+MRPiePlot >> hideLabels [
+	"Write no label around the pie: my labels are then only in the legend, as with matplotlib's labeldistance=None."
+
+	showsLabels := false.
+	self refresh
+]
+
+{ #category : 'options' }
 MRPiePlot >> hideShadows [
 	"Draw no shadow, the default."
 
@@ -361,12 +375,12 @@ MRPiePlot >> initialize [
 	super initialize.
 	values := #(  ).
 	explode := #(  ).
+	showsLabels := true.
 	labelDistance := 1.1.
 	percentDistance := 0.6.
 	radius := 1.
 	showsShadows := false.
 	isNormalized := true.
-	edgeColor := nil.
 	lineWidth := 1.
 	labelSets := OrderedCollection new.
 	wedges := #(  )
@@ -385,10 +399,10 @@ MRPiePlot >> labelDistance [
 ]
 
 { #category : 'accessing' }
-MRPiePlot >> labelDistance: aNumberOrNil [
-	"Set the distance of the labels from the center, as a fraction of the radius (1.1 by default). Nil writes no label around the pie, as matplotlib's labeldistance=None: the labels are then only in the legend."
+MRPiePlot >> labelDistance: aNumber [
+	"Set the distance of the labels from the center, as a fraction of the radius (1.1 by default)."
 
-	labelDistance := aNumberOrNil.
+	labelDistance := aNumber.
 	self refresh
 ]
 
@@ -607,11 +621,25 @@ MRPiePlot >> requiredValuesOn: anAxis [
 ]
 
 { #category : 'options' }
+MRPiePlot >> showLabels [
+	"Write my labels around the pie at labelDistance, the default."
+
+	showsLabels := true.
+	self refresh
+]
+
+{ #category : 'options' }
 MRPiePlot >> showShadows [
 	"Draw a darker, half transparent copy of each wedge below it, moved down right."
 
 	showsShadows := true.
 	self refresh
+]
+
+{ #category : 'accessing' }
+MRPiePlot >> showsLabels [
+
+	^ showsLabels
 ]
 
 { #category : 'accessing' }

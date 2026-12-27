@@ -79,7 +79,7 @@ The values and percentages of each wedge inside, the names in a legend.
 plot := MRPiePlot values: #( 36 24 8 12 ).
 plot
 	labels: #( 'spam' 'eggs' 'bacon' 'sausage' );
-	labelDistance: nil;
+	hideLabels;
 	addLabels: '{absval:d}\n{frac:.1%}' distance: 0.65.
 chart := MRPieChart new.
 chart
@@ -95,6 +95,7 @@ chart
 | Percent format | `percentFormat:` | `-` | Write the percentage of each wedge with this printf format, such as %1.1f%%. |
 | Percent distance | `percentDistance:` | `0.6` | Set the distance of the percentages from the center, as a fraction of the radius. |
 | Label distance | `labelDistance:` | `1.1` | Set the distance of the labels from the center, as a fraction of the radius. |
+| Labels | `hideLabels, showLabels` | `#shown` | Write the labels around the pie, or only in the legend. |
 | Shadows | `hideShadows, showShadows` | `#hidden` | Draw a darker copy of each wedge below it, or not. |
 | Sizes | `asFractions, normalized` | `#normalized` | Divide the values by their sum to fill the pie, or take them as fractions of the pie. |
 | Edge color | `edgeColor:` | `-` | Outline the wedges in this color. |
@@ -124,6 +125,14 @@ Set the distance of the labels from the center, as a fraction of the radius. Sho
 | `labelDistance: 0.6` |
 | --- |
 | ![0.6](images/MRPiePlot-labelDistance-0.6.png) |
+
+### Labels
+
+Write the labels around the pie, or only in the legend. Shown on `baseExplodedWithShadows`.
+
+| `showLabels` | `hideLabels` |
+| --- | --- |
+| ![shown](images/MRPiePlot-labels-shown.png) | ![hidden](images/MRPiePlot-labels-hidden.png) |
 
 ### Shadows
 
@@ -183,7 +192,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `explode: aCollectionOfNumbers`: Set, for each wedge, how far it is moved away from the center along its bisector, as a fraction of the radius.
 - `isNormalized`
 - `labelDistance`
-- `labelDistance: aNumberOrNil`: Set the distance of the labels from the center, as a fraction of the radius (1.1 by default). Nil writes no label around the pie, as matplotlib's labeldistance=None: the labels are then only in the legend.
+- `labelDistance: aNumber`: Set the distance of the labels from the center, as a fraction of the radius (1.1 by default).
 - `labelSets`: Answer the label sets added with addLabels:...
 - `labels`
 - `labels: aCollectionOfStrings`: Set one label per wedge, written at labelDistance and shown in my legend.
@@ -197,6 +206,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `radius`
 - `radius: aNumber`: Set my radius in data units (1 by default): in a pie chart, it matters only next to other pies.
 - `requiredValuesOn: anAxis`: Answer the radii my wedges reach, exploded ones and shadows included, for the radius limits of my chart.
+- `showsLabels`
 - `showsShadows`
 - `textStyle`
 - `textStyle: aBlockOrNil`: aBlockOrNil receives the BlText of each label and percentage, to change its font, size or color.
@@ -230,13 +240,15 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `addLabels: aSource`: Write a text per wedge at 0.6 of the radius (see addLabels:distance:rotate:textStyle:) and answer the label set.
 - `addLabels: aSource distance: aNumber`: Write a text per wedge at aNumber times the radius (see addLabels:distance:rotate:textStyle:) and answer the label set.
 - `addLabels: aSource distance: aNumber rotate: aBoolean textStyle: aBlockOrNil`: Write a text per wedge. aSource is a collection of strings, a format string such as '{absval:d}\n{frac:.1%}', or a block receiving the wedge. aNumber is the distance from the center as a fraction of the radius. Answer the new label set.
-- `allLabelSets`: Answer the label sets of my labels and percentages (labels: and percentFormat:), followed by the ones added with addLabels:...
+- `allLabelSets`: Answer the label sets of my labels, when shown, and of my percentages (labels: and percentFormat:), followed by the ones added with addLabels:...
 
 ### options
 
 - `asFractions`: Take my values as fractions of the pie: a sum below 1 leaves a gap.
+- `hideLabels`: Write no label around the pie: my labels are then only in the legend, as with matplotlib's labeldistance=None.
 - `hideShadows`: Draw no shadow, the default.
 - `normalized`: Divide my values by their sum to make a full pie, the default.
+- `showLabels`: Write my labels around the pie at labelDistance, the default.
 - `showShadows`: Draw a darker, half transparent copy of each wedge below it, moved down right.
 
 ## API inherited from MRPlotter
