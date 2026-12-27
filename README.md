@@ -24,6 +24,54 @@ Plan:
 
 Miroplo depends on [Bloc](https://github.com/pharo-graphics/Bloc) and [Rainbows](https://github.com/pharo-graphics/Rainbows), which holds the color palettes.
 
+## Gallery
+
+Four charts per plotter; each name links to the page of the plotter, with its API, parameters and examples.
+
+### [MRBarPlot](doc/MRBarPlot.md)
+
+![MRBarPlot](doc/images/overview-MRBarPlot.png)
+
+### [MRHistogramPlot](doc/MRHistogramPlot.md)
+
+![MRHistogramPlot](doc/images/overview-MRHistogramPlot.png)
+
+### [MRLinePlot](doc/MRLinePlot.md)
+
+![MRLinePlot](doc/images/overview-MRLinePlot.png)
+
+### [MRScatterPlot](doc/MRScatterPlot.md)
+
+![MRScatterPlot](doc/images/overview-MRScatterPlot.png)
+
+### [MRDotIntervalPlot](doc/MRDotIntervalPlot.md)
+
+![MRDotIntervalPlot](doc/images/overview-MRDotIntervalPlot.png)
+
+### [MRDumbbellPlot](doc/MRDumbbellPlot.md)
+
+![MRDumbbellPlot](doc/images/overview-MRDumbbellPlot.png)
+
+### [MRStairsPlot](doc/MRStairsPlot.md)
+
+![MRStairsPlot](doc/images/overview-MRStairsPlot.png)
+
+### [MRStemPlot](doc/MRStemPlot.md)
+
+![MRStemPlot](doc/images/overview-MRStemPlot.png)
+
+### [MRFillBetweenPlot](doc/MRFillBetweenPlot.md)
+
+![MRFillBetweenPlot](doc/images/overview-MRFillBetweenPlot.png)
+
+### [MRStackPlot](doc/MRStackPlot.md)
+
+![MRStackPlot](doc/images/overview-MRStackPlot.png)
+
+### [MRDensityPlot](doc/MRDensityPlot.md)
+
+![MRDensityPlot](doc/images/overview-MRDensityPlot.png)
+
 ## Loading
 
 ```smalltalk

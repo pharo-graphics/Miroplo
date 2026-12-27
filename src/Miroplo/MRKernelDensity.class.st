@@ -81,13 +81,10 @@ MRKernelDensity >> factor [
 ]
 
 { #category : 'private - computing' }
-MRKernelDensity >> factorFor: aSymbolOrNumber [
-	"Answer the factor of the standard deviation giving the kernel width: Scott's rule n^(-1/5), Silverman's rule (3n/4)^(-1/5), or the given number."
+MRKernelDensity >> factorFor: aBandwidthSymbolOrNumber [
+	"Answer the factor of the standard deviation giving the kernel width, from a `MRBandwidth`, or #scott, #silverman or a number (see `MRBandwidth class>>from:`)."
 
-	aSymbolOrNumber isNumber ifTrue: [ ^ aSymbolOrNumber ].
-	aSymbolOrNumber = #scott ifTrue: [ ^ values size ** -0.2 ].
-	aSymbolOrNumber = #silverman ifTrue: [ ^ values size * 3 / 4 ** -0.2 ].
-	^ self error: 'Unknown bandwidth: ' , aSymbolOrNumber printString
+	^ (MRBandwidth from: aBandwidthSymbolOrNumber) factorForCount: values size
 ]
 
 { #category : 'private - computing' }

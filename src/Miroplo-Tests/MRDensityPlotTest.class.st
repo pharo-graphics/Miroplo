@@ -31,7 +31,7 @@ MRDensityPlotTest >> newChart [
 { #category : 'tests' }
 MRDensityPlotTest >> newPlot [
 
-	^ self newChart addPlotter: (MRDensityPlot of: #( 0 1 2 3 10 ))
+	^ self newChart addPlotter: (MRDensityPlot values: #( 0 1 2 3 10 ))
 ]
 
 { #category : 'tests' }
@@ -39,7 +39,7 @@ MRDensityPlotTest >> testAddPlotterAddsADensityPlotToTheChart [
 
 	| chart plot |
 	chart := self newChart.
-	plot := chart addPlotter: (MRDensityPlot of: #( 1 2 3 )).
+	plot := chart addPlotter: (MRDensityPlot values: #( 1 2 3 )).
 	self assert: plot class equals: MRDensityPlot.
 	self assert: chart plotters asArray equals: { plot }
 ]
@@ -69,9 +69,8 @@ MRDensityPlotTest >> testAreaGoesDownToZero [
 	| plot area |
 	plot := self newPlot.
 	area := (self areasOf: plot) first.
-	self assert: area dataVertices first y equals: 0.
-	self assert: area dataVertices last y equals: 0.
-	self assert: area dataVertices size equals: 202
+	self assert: area dataVertices size equals: 400.
+	self assert: ((area dataVertices last: 200) allSatisfy: [ :each | each y = 0 ])
 ]
 
 { #category : 'tests' }
@@ -88,7 +87,7 @@ MRDensityPlotTest >> testBandwidthChangesTheEstimate [
 
 	| plot |
 	plot := self newPlot.
-	plot bandwidth: 0.5.
+	plot bandwidthFactor: 0.5.
 	self assert: plot estimates first factor equals: 0.5
 ]
 
@@ -100,7 +99,19 @@ MRDensityPlotTest >> testBandwidthInstancesAreLabeledWithTheirBandwidth [
 			 MRDensityPlot instanceNarrowBandwidth.
 			 MRDensityPlot instanceScottBandwidth.
 			 MRDensityPlot instanceWideBandwidth } collect: [ :each | each legendEntries first key ])
-		equals: #( '0.1' '#scott' '1' )
+		equals: #( '0.1' 'Scott' '1' )
+]
+
+{ #category : 'tests' }
+MRDensityPlotTest >> testBandwidthMessagesChooseTheirRule [
+
+	| plot |
+	plot := self newPlot.
+	plot bandwidthBySilverman.
+	self assert: plot bandwidth class equals: MRSilvermanBandwidth.
+	self assert: plot estimates first factor closeTo: 5 * 3 / 4 ** -0.2.
+	plot bandwidthByScott.
+	self assert: plot estimates first factor closeTo: 5 ** -0.2
 ]
 
 { #category : 'tests' }
@@ -146,7 +157,7 @@ MRDensityPlotTest >> testCurveIsTheKernelDensity [
 
 	| plot density |
 	plot := self newPlot.
-	density := MRKernelDensity of: #( 0 1 2 3 10 ) bandwidth: #scott.
+	density := MRKernelDensity of: #( 0 1 2 3 10 ) bandwidth: MRScottBandwidth new.
 	(self curvesOf: plot) first dataVertices do: [ :each |
 		self assert: each y closeTo: (density densityAt: each x) precision: 1.0e-9 ]
 ]
@@ -178,24 +189,25 @@ MRDensityPlotTest >> testDatasetsTakeTheColorsOfThePalette [
 		(MRPalette default colorAt: 2) }
 ]
 
+{ #category : 'tests' }
+MRDensityPlotTest >> testDisplayedAsOutlinesDrawsTheCurvesOnly [
+
+	| plot |
+	plot := self twoPlots.
+	plot displayedAsOutlines.
+	self deny: plot isFilled.
+	self assert: (self areasOf: plot) isEmpty.
+	self assert: (self curvesOf: plot) size equals: 2
+]
+
 { #category : 'tests - errors' }
 MRDensityPlotTest >> testEqualValuesRaiseError [
 
 	self
-		should: [ self newChart addPlotter: (MRDensityPlot of: #( 2 2 )) ]
+		should: [ self newChart addPlotter: (MRDensityPlot values: #( 2 2 )) ]
 		raise: Error
 		whoseDescriptionIncludes: 'two different values'
 		description: 'equal values have no deviation'
-]
-
-{ #category : 'tests' }
-MRDensityPlotTest >> testFillFalseDrawsTheCurvesOnly [
-
-	| plot |
-	plot := self twoPlots.
-	plot fill: false.
-	self assert: (self areasOf: plot) isEmpty.
-	self assert: (self curvesOf: plot) size equals: 2
 ]
 
 { #category : 'tests' }
@@ -256,7 +268,7 @@ MRDensityPlotTest >> testLineWidthAndStyle [
 MRDensityPlotTest >> testMoreDatasetsThanColors [
 
 	| plot |
-	plot := self newChart addPlotter: (MRDensityPlot of: ((1 to: 12) collect: [ :each |
+	plot := self newChart addPlotter: (MRDensityPlot values: ((1 to: 12) collect: [ :each |
 	  {
 		  each.
 		  (each + 1) } ])).
@@ -288,6 +300,33 @@ MRDensityPlotTest >> testPoints [
 ]
 
 { #category : 'tests' }
+MRDensityPlotTest >> testStackedAsFractionsSumsToOne [
+
+	| plot |
+	plot := (MRDensityPlot values: #( #( 0 1 2 ) #( 3 4 5 6 ) ))
+		        stackedAsFractions;
+		        yourself.
+	plot patches.
+	self assert: plot isNormalized.
+	plot curves last do: [ :each | self assert: (each y closeTo: 1) ]
+]
+
+{ #category : 'tests' }
+MRDensityPlotTest >> testStackedTopIsTheDensityOfAllTheValues [
+
+	| plot all |
+	plot := (MRDensityPlot values: #( #( 0 1 2 ) #( 3 4 5 6 ) ))
+		        bandwidthFactor: 0.5;
+		        stacked;
+		        yourself.
+	plot patches.
+	self assert: plot curves first size equals: plot curves last size.
+	self assert: plot bottoms second equals: (plot curves first collect: [ :each | each y ]).
+	all := plot curves last inject: 0 into: [ :sum :each | sum + each y ].
+	self assert: all * (plot curves last second x - plot curves last first x) closeTo: 1 precision: 0.02
+]
+
+{ #category : 'tests' }
 MRDensityPlotTest >> testWhenPatchDoReceivesTheClickedArea [
 
 	| plot chart clicked |
@@ -304,5 +343,5 @@ MRDensityPlotTest >> testWhenPatchDoReceivesTheClickedArea [
 { #category : 'tests' }
 MRDensityPlotTest >> twoPlots [
 
-	^ self newChart addPlotter: (MRDensityPlot of: #( #( 0 1 2 ) #( 5 6 9 ) ))
+	^ self newChart addPlotter: (MRDensityPlot values: #( #( 0 1 2 ) #( 5 6 9 ) ))
 ]

@@ -167,6 +167,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRStemPlot.
 		                    MRFillBetweenPlot.
 		                    MRStackPlot.
+		                    MRDensityPlot.
 		                    MRChart }
 ]
 
