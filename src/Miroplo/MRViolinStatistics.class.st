@@ -34,7 +34,8 @@ Class {
 		'median',
 		'minimum',
 		'maximum',
-		'quantiles'
+		'quantiles',
+		'boxStatistics'
 	],
 	#category : 'Miroplo-Violin',
 	#package : 'Miroplo',
@@ -49,20 +50,40 @@ MRViolinStatistics class >> instanceTwoGroups [
 	^ self
 		  of: #( 0.5 1 1 1.5 2 4 4.5 5 5 5.5 6 )
 		  points: 50
-		  bandwidth: #scott
+		  bandwidth: MRScottBandwidth new
 		  quantiles: #( 0.25 0.75 )
 ]
 
 { #category : 'instance creation' }
-MRViolinStatistics class >> of: aCollectionOfNumbers points: anInteger bandwidth: aSymbolOrNumber quantiles: aCollectionOfFractions [
-	"Answer the statistics of a violin: the kernel density estimate of aCollectionOfNumbers at anInteger points evenly spaced from its minimum to its maximum, with the bandwidth rule #scott, #silverman or a number as factor, and the quantiles at aCollectionOfFractions (between 0 and 1)."
+MRViolinStatistics class >> of: aCollectionOfNumbers points: anInteger bandwidth: aBandwidth quantiles: aCollectionOfFractions [
+	"Answer the statistics of a violin whose density stops at the extreme values (see `of:points:bandwidth:quantiles:cut:`)."
+
+	^ self
+		  of: aCollectionOfNumbers
+		  points: anInteger
+		  bandwidth: aBandwidth
+		  quantiles: aCollectionOfFractions
+		  cut: 0
+]
+
+{ #category : 'instance creation' }
+MRViolinStatistics class >> of: aCollectionOfNumbers points: anInteger bandwidth: aBandwidth quantiles: aCollectionOfFractions cut: aNumber [
+	"Answer the statistics of a violin: the kernel density estimate of aCollectionOfNumbers at anInteger points evenly spaced from its minimum to its maximum, extended on both sides by aNumber kernel widths, with aBandwidth (see `MRBandwidth`), and the quantiles at aCollectionOfFractions (between 0 and 1)."
 
 	^ self new
 		  setValues: aCollectionOfNumbers
 		  points: anInteger
-		  bandwidth: aSymbolOrNumber
-		  quantiles: aCollectionOfFractions;
+		  bandwidth: aBandwidth
+		  quantiles: aCollectionOfFractions
+		  cut: aNumber;
 		  yourself
+]
+
+{ #category : 'accessing' }
+MRViolinStatistics >> boxStatistics [
+	"Answer the `MRBoxStatistics` of my values: the quartiles and whiskers of the inner box."
+
+	^ boxStatistics
 ]
 
 { #category : 'accessing' }
@@ -114,10 +135,16 @@ MRViolinStatistics >> quantiles [
 	^ quantiles
 ]
 
-{ #category : 'private - computing' }
-MRViolinStatistics >> setValues: aCollectionOfNumbers points: anInteger bandwidth: aSymbolOrNumber quantiles: aCollectionOfFractions [
+{ #category : 'initialization' }
+MRViolinStatistics >> setValues: aCollectionOfNumbers points: anInteger bandwidth: aBandwidth quantiles: aCollectionOfFractions [
 
-	| sorted |
+	self setValues: aCollectionOfNumbers points: anInteger bandwidth: aBandwidth quantiles: aCollectionOfFractions cut: 0
+]
+
+{ #category : 'initialization' }
+MRViolinStatistics >> setValues: aCollectionOfNumbers points: anInteger bandwidth: aBandwidth quantiles: aCollectionOfFractions cut: aNumber [
+
+	| sorted margin |
 	sorted := aCollectionOfNumbers asArray sorted.
 	minimum := sorted first.
 	maximum := sorted last.
@@ -125,7 +152,9 @@ MRViolinStatistics >> setValues: aCollectionOfNumbers points: anInteger bandwidt
 	mean := sorted sum / sorted size.
 	median := MRBoxStatistics percentile: 50 of: sorted.
 	quantiles := aCollectionOfFractions asArray collect: [ :each | MRBoxStatistics percentile: each * 100 of: sorted ].
-	kernelDensity := MRKernelDensity of: sorted bandwidth: aSymbolOrNumber.
-	coordinates := MRPlotter linspaceFrom: minimum to: maximum count: anInteger.
+	boxStatistics := MRBoxStatistics of: sorted.
+	kernelDensity := MRKernelDensity of: sorted bandwidth: aBandwidth.
+	margin := aNumber * kernelDensity bandwidth.
+	coordinates := MRPlotter linspaceFrom: minimum - margin to: maximum + margin count: anInteger.
 	densities := coordinates collect: [ :each | kernelDensity densityAt: each ]
 ]

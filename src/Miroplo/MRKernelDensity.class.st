@@ -44,7 +44,7 @@ MRKernelDensity class >> instanceTwoGroups [
 	"Answer the density of values gathered in two groups, around 1 and around 5, with Scott's rule."
 
 	<sampleInstance>
-	^ self of: #( 0.5 1 1 1.5 2 4 4.5 5 5 5.5 6 ) bandwidth: #scott
+	^ self of: #( 0.5 1 1 1.5 2 4 4.5 5 5 5.5 6 ) bandwidth: MRScottBandwidth new
 ]
 
 { #category : 'instance creation' }
@@ -81,10 +81,10 @@ MRKernelDensity >> factor [
 ]
 
 { #category : 'private - computing' }
-MRKernelDensity >> factorFor: aBandwidthSymbolOrNumber [
-	"Answer the factor of the standard deviation giving the kernel width, from a `MRBandwidth`, or #scott, #silverman or a number (see `MRBandwidth class>>from:`)."
+MRKernelDensity >> factorFor: aBandwidth [
+	"Answer the factor of the standard deviation giving the kernel width, from aBandwidth (see `MRBandwidth`)."
 
-	^ (MRBandwidth from: aBandwidthSymbolOrNumber) factorForCount: values size
+	^ aBandwidth factorForCount: values size
 ]
 
 { #category : 'private - computing' }

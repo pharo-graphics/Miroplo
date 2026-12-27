@@ -33,7 +33,7 @@ MRViolinPlotTest >> testAlphaSetsTheOpacityOfTheBodies [
 { #category : 'tests' }
 MRViolinPlotTest >> testBandwidthIsGivenToTheStatistics [
 
-	self assert: (self violinsWith: [ :violins | violins bandwidth: 0.5 ]) statistics first factor equals: 0.5
+	self assert: (self violinsWith: [ :violins | violins bandwidthFactor: 0.5 ]) statistics first factor equals: 0.5
 ]
 
 { #category : 'tests' }
@@ -52,6 +52,21 @@ MRViolinPlotTest >> testBodiesAreTheCycleColorWithAlpha [
 	color := (self violins parts at: #bodies) first background paint color.
 	self assert: (color alpha closeTo: 0.3 precision: 0.01).
 	self assert: (color alpha: 1) equals: ((MRPalette default colorAt: 1) alpha: 1)
+]
+
+{ #category : 'tests' }
+MRViolinPlotTest >> testBodyEdgeColorOutlinesTheBodies [
+
+	| violins body |
+	violins := (MRViolinPlot values: #( #( 1 2 3 5 ) ))
+		           bodyEdgeColor: Color red;
+		           bodyLineWidth: 2;
+		           lineStyleDashed;
+		           yourself.
+	body := (violins parts at: #bodies) first.
+	self assert: body border paint color equals: Color red.
+	self assert: body border width equals: 2 * MRViolinPlot pixelsPerPoint.
+	self deny: body border style dashArray isEmpty
 ]
 
 { #category : 'tests' }
@@ -85,11 +100,46 @@ MRViolinPlotTest >> testChartShowsATickUnderEachViolin [
 	self assert: (chart ticks select: [ :each | each axis = #x ] thenCollect: [ :each | each location ]) asArray equals: #( 1.5 3 7 )
 ]
 
+{ #category : 'tests' }
+MRViolinPlotTest >> testColorSetsTheBodiesAndTheLines [
+
+	| violins |
+	violins := (MRViolinPlot values: #( #( 1 2 3 5 ) ))
+		           color: Color red;
+		           lineStyleDashed;
+		           yourself.
+	self assert: violins faceColor equals: Color red.
+	self assert: violins edgeColor equals: Color red.
+	self assert: ((violins parts at: #maxima) first border paint color) equals: Color red.
+	self deny: (violins parts at: #maxima) first border style dashArray isEmpty
+]
+
 { #category : 'tests - instances' }
 MRViolinPlotTest >> testCustomInstancesHaveSixViolins [
 
 	self assert: MRViolinPlot instanceCustomFour statistics size equals: 6.
 	self assert: MRViolinPlot instanceHorizontalCustomFour statistics size equals: 6
+]
+
+{ #category : 'tests' }
+MRViolinPlotTest >> testCutExtendsTheBodyBeyondTheValues [
+
+	| violins bandwidth |
+	violins := MRViolinPlot values: #( #( 1 2 3 5 ) ).
+	self assert: violins statistics first coordinates first equals: 1.
+	violins cut: 2.
+	bandwidth := violins statistics first coordinates first.
+	self
+		assert: violins statistics first coordinates first
+		closeTo: 1 - (2 * (MRKernelDensity of: #( 1 2 3 5 ) bandwidth: MRScottBandwidth new) bandwidth)
+]
+
+{ #category : 'tests' }
+MRViolinPlotTest >> testEdgeColorColorsTheLines [
+
+	self
+		assert: ((self violinsWith: [ :violins | violins edgeColor: Color black ]) parts at: #bars) first border paint color
+		equals: Color black
 ]
 
 { #category : 'tests' }
@@ -109,9 +159,9 @@ MRViolinPlotTest >> testExtremaAreShownByDefault [
 ]
 
 { #category : 'tests' }
-MRViolinPlotTest >> testExtremaOfOneSideReachThePositionAndHalfTheWidth [
+MRViolinPlotTest >> testExtremaOfOneHalfReachThePositionAndHalfTheWidth [
 
-	self assert: (self verticesOf: ((self violinsWith: [ :violins | violins side: #low ]) parts at: #maxima) first) equals: {
+	self assert: (self verticesOf: ((self violinsWith: [ :violins | violins displayedAsLowHalf ]) parts at: #maxima) first) equals: {
 		(0.75 @ 3).
 		(1 @ 3) }
 ]
@@ -129,6 +179,30 @@ MRViolinPlotTest >> testFaceColorCanBeGivenPerViolin [
 			Color green }
 ]
 
+{ #category : 'tests' }
+MRViolinPlotTest >> testGroupsAreDodgedAroundTheLabeledPositions [
+
+	| plotters |
+	plotters := MRViolinPlot groups: #( #( #( 1 2 3 ) #( 2 3 5 ) ) #( #( 4 5 7 ) #( 1 3 4 ) ) ) labels: #( 'Day 1' 'Day 2' ).
+	self assert: (plotters collect: [ :each | each drawnPositionAt: 1 ]) equals: #( 0.8 1.2 ).
+	self assert: (plotters first managedTicksOn: #x) equals: {
+		(1 -> 'Day 1').
+		(2 -> 'Day 2') }
+]
+
+{ #category : 'tests' }
+MRViolinPlotTest >> testHalvesAreTwoBooleans [
+
+	| violins |
+	violins := MRViolinPlot values: #( #( 1 2 3 5 ) ).
+	self assert: (violins showsLowHalf and: [ violins showsHighHalf ]).
+	violins displayedAsLowHalf.
+	self deny: violins showsHighHalf.
+	violins displayedAsHighHalf.
+	self deny: violins showsLowHalf.
+	self assert: violins showsHighHalf
+]
+
 { #category : 'tests - instances' }
 MRViolinPlotTest >> testHalvesInstancesAreOnBothSides [
 
@@ -143,16 +217,24 @@ MRViolinPlotTest >> testHandlersAreKeptWhenTheViolinsAreRebuilt [
 	violins := self violins.
 	clicked := nil.
 	violins whenPatch: BlClickEvent do: [ :event :patch | clicked := patch ].
-	violins showMeans: true.
+	violins showMeans.
 	BlEvent fireEvent: BlClickEvent new target: (violins parts at: #bodies) first.
 	self assert: clicked identicalTo: (violins parts at: #bodies) first
 ]
 
 { #category : 'tests' }
-MRViolinPlotTest >> testHighSideKeepsTheHalfAboveThePosition [
+MRViolinPlotTest >> testHideExtremaHidesThem [
+
+	| parts |
+	parts := (self violinsWith: [ :violins | violins hideExtrema ]) parts.
+	self assert: (#( #maxima #minima #bars ) allSatisfy: [ :each | (parts at: each) isEmpty ])
+]
+
+{ #category : 'tests' }
+MRViolinPlotTest >> testHighHalfKeepsTheHalfAboveThePosition [
 
 	| xs |
-	xs := self xsOf: ((self violinsWith: [ :violins | violins side: #high ]) parts at: #bodies) first.
+	xs := self xsOf: ((self violinsWith: [ :violins | violins displayedAsHighHalf ]) parts at: #bodies) first.
 	self assert: xs min equals: 1.
 	self assert: (xs max closeTo: 1.25)
 ]
@@ -175,6 +257,22 @@ MRViolinPlotTest >> testHorizontalTicksAreOnTheYAxis [
 	self assert: ((violins managedTicksOn: #y) collect: [ :each | each key ] as: Array) equals: #( 2 4 6 )
 ]
 
+{ #category : 'tests' }
+MRViolinPlotTest >> testInnerBoxSpansTheQuartiles [
+
+	| violins box statistics |
+	violins := MRViolinPlot values: #( #( 1 2 3 4 5 6 7 8 9 30 ) ).
+	statistics := violins statistics first boxStatistics.
+	box := (violins parts at: #innerBoxes) first.
+	self assert: (box dataVertices collect: [ :each | each y ]) asSet equals: {
+		statistics q1.
+		statistics q3 } asSet.
+	self assert: (violins parts at: #innerMedians) first dataVertices first y equals: statistics median.
+	self assert: (violins parts at: #innerWhiskers) first dataVertices last y equals: statistics whiskerHigh.
+	violins hideInnerBox.
+	self assert: (violins parts at: #innerBoxes) isEmpty
+]
+
 { #category : 'tests - instances' }
 MRViolinPlotTest >> testInstanceWideViolinsIsAtItsPositions [
 
@@ -187,14 +285,6 @@ MRViolinPlotTest >> testLabelGivesALegendEntry [
 	self
 		assert: ((self violinsWith: [ :violins | violins label: 'samples' ]) legendEntries collect: [ :each | each key ] as: Array)
 		equals: #( 'samples' )
-]
-
-{ #category : 'tests' }
-MRViolinPlotTest >> testLineColorColorsTheLines [
-
-	self
-		assert: ((self violinsWith: [ :violins | violins lineColor: Color black ]) parts at: #bars) first border paint color
-		equals: Color black
 ]
 
 { #category : 'tests' }
@@ -211,6 +301,8 @@ MRViolinPlotTest >> testLinesAreDrawnAboveTheBodies [
 	| violins |
 	violins := self violins.
 	self assert: violins patches first identicalTo: (violins parts at: #bodies) first.
+	self assert: violins patches last identicalTo: (violins parts at: #innerMedians) last.
+	violins hideInnerBox.
 	self assert: violins patches last identicalTo: (violins parts at: #bars) last
 ]
 
@@ -224,10 +316,10 @@ MRViolinPlotTest >> testLinesAreTheCycleColor [
 ]
 
 { #category : 'tests' }
-MRViolinPlotTest >> testLowSideKeepsTheHalfBelowThePosition [
+MRViolinPlotTest >> testLowHalfKeepsTheHalfBelowThePosition [
 
 	| xs |
-	xs := self xsOf: ((self violinsWith: [ :violins | violins side: #low ]) parts at: #bodies) first.
+	xs := self xsOf: ((self violinsWith: [ :violins | violins displayedAsLowHalf ]) parts at: #bodies) first.
 	self assert: xs max equals: 1.
 	self assert: (xs min closeTo: 0.75)
 ]
@@ -308,19 +400,11 @@ MRViolinPlotTest >> testQuantilesDrawALineAtEachQuantile [
 ]
 
 { #category : 'tests' }
-MRViolinPlotTest >> testShowExtremaFalseHidesThem [
-
-	| parts |
-	parts := (self violinsWith: [ :violins | violins showExtrema: false ]) parts.
-	self assert: (#( #maxima #minima #bars ) allSatisfy: [ :each | (parts at: each) isEmpty ])
-]
-
-{ #category : 'tests' }
 MRViolinPlotTest >> testShowMeansDrawsALineAtEachMean [
 
 	self
 		assert:
-		(((self violinsWith: [ :violins | violins showMeans: true ]) parts at: #means) collect: [ :each | (self ysOf: each) first ])
+		(((self violinsWith: [ :violins | violins showMeans ]) parts at: #means) collect: [ :each | (self ysOf: each) first ])
 		equals: #( 2 4 )
 ]
 
@@ -329,7 +413,7 @@ MRViolinPlotTest >> testShowMediansDrawsALineAtEachMedian [
 
 	self
 		assert:
-		(((self violinsWith: [ :violins | violins showMedians: true ]) parts at: #medians) collect: [ :each | (self ysOf: each) first ])
+		(((self violinsWith: [ :violins | violins showMedians ]) parts at: #medians) collect: [ :each | (self ysOf: each) first ])
 		equals: #( 2 4 )
 ]
 
@@ -340,12 +424,6 @@ MRViolinPlotTest >> testTicksAreAtThePositions [
 		(2 -> '2').
 		(4 -> '4').
 		(6 -> '6') }
-]
-
-{ #category : 'tests - errors' }
-MRViolinPlotTest >> testUnknownSideRaisesError [
-
-	self should: [ self violins side: #middle ] raise: Error
 ]
 
 { #category : 'tests - data' }

@@ -72,6 +72,10 @@ Four charts per plotter; each name links to the page of the plotter, with its AP
 
 ![MRDensityPlot](doc/images/overview-MRDensityPlot.png)
 
+### [MRViolinPlot](doc/MRViolinPlot.md)
+
+![MRViolinPlot](doc/images/overview-MRViolinPlot.png)
+
 ## Loading
 
 ```smalltalk

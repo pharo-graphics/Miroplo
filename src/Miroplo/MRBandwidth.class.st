@@ -7,7 +7,7 @@ I say how wide the kernel of a `MRKernelDensity` is: my subclasses answer the fa
 
 ## Design Rationale
 
-- One object per rule, instead of a Symbol or a number tested in the estimate. `MRBandwidth class>>from:` still turns #scott, #silverman or a number into one of us, for the plotters not migrated yet (`MRViolinPlot`).
+- One object per rule, instead of a Symbol or a number tested in the estimate.
 "
 Class {
 	#name : 'MRBandwidth',
@@ -16,17 +16,6 @@ Class {
 	#package : 'Miroplo',
 	#tag : 'Density'
 }
-
-{ #category : 'instance creation' }
-MRBandwidth class >> from: aBandwidthSymbolOrNumber [
-	"Answer the bandwidth aBandwidthSymbolOrNumber stands for: itself when it is one, the rule #scott or #silverman, or a factor."
-
-	(aBandwidthSymbolOrNumber isKindOf: MRBandwidth) ifTrue: [ ^ aBandwidthSymbolOrNumber ].
-	aBandwidthSymbolOrNumber isNumber ifTrue: [ ^ MRFactorBandwidth new factor: aBandwidthSymbolOrNumber ].
-	aBandwidthSymbolOrNumber = #scott ifTrue: [ ^ MRScottBandwidth new ].
-	aBandwidthSymbolOrNumber = #silverman ifTrue: [ ^ MRSilvermanBandwidth new ].
-	^ self error: 'Unknown bandwidth: ' , aBandwidthSymbolOrNumber printString
-]
 
 { #category : 'computing' }
 MRBandwidth >> factorForCount: anInteger [

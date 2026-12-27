@@ -217,6 +217,7 @@ MRStudioPresenterTest >> testEveryBaseExampleOpensWithItsCode [
 	"Choosing a base example builds the form of the class of its plot, which may be a subclass of the listed plotter (an error bar plot among the line examples)."
 
 	| presenter |
+	self timeLimit: 60 seconds.
 	presenter := MRStudioPresenter new.
 	presenter describedPlotters do: [ :plotter |
 		plotter baseExamples do: [ :each |
