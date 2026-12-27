@@ -376,7 +376,7 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 
 ### accessing - style
 
-- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `alpha: aNumber`: Set the opacity of my patches, between 0 (transparent) and 1 (opaque).
 - `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
 
 ### axes
@@ -397,6 +397,10 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 ### interaction
 
 - `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### options
+
+- `opaque`: Draw my patches opaque, without changing the transparency of their colors, the default.
 
 ### testing
 

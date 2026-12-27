@@ -452,6 +452,14 @@ MRChart >> dataValuesOn: anAxis [
 	  , (plotters flatCollect: [ :each | each requiredValuesOn: anAxis ])
 ]
 
+{ #category : 'options' }
+MRChart >> defaultGridColor [
+	"Draw my grid lines in their own grey, the default."
+
+	gridColor := nil.
+	self rebuild
+]
+
 { #category : 'private - building' }
 MRChart >> defaultLabelsFor: aCollectionOfLocations on: anAxis [
 
@@ -483,16 +491,16 @@ MRChart >> grid: aBoolean [
 
 { #category : 'accessing' }
 MRChart >> gridColor [
-	"Answer the color of my grid lines, nil for their own grey."
+	"Answer the color of my grid lines, or nil while they keep their own grey."
 
 	^ gridColor
 ]
 
 { #category : 'options' }
-MRChart >> gridColor: aColorOrNil [
-	"Draw my grid lines in aColorOrNil; nil keeps their own grey. White grid lines on a light background color give the look of seaborn's darkgrid style."
+MRChart >> gridColor: aColor [
+	"Draw my grid lines in aColor instead of their grey. White grid lines on a light background color give the look of seaborn's darkgrid style."
 
-	gridColor := aColorOrNil.
+	gridColor := aColor.
 	self rebuild
 ]
 

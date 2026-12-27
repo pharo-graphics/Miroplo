@@ -79,10 +79,26 @@ MRColorBar class >> on: aSource [
 		  yourself
 ]
 
+{ #category : 'options' }
+MRColorBar >> automaticTickLocations [
+	"Choose the places of my ticks from my limits, the default."
+
+	tickLocations := nil.
+	self refresh
+]
+
 { #category : 'private - building' }
 MRColorBar >> colorScale [
 
 	^ source colorScale
+]
+
+{ #category : 'options' }
+MRColorBar >> defaultTickFormatter [
+	"Print the numbers of my ticks, the default."
+
+	tickFormatter := nil.
+	self refresh
 ]
 
 { #category : 'layout' }
@@ -233,18 +249,18 @@ MRColorBar >> tickCount: anInteger [
 ]
 
 { #category : 'accessing' }
-MRColorBar >> tickFormatter: aBlockOrNil [
-	"Set a block answering the label of a tick from its number; nil prints the numbers."
+MRColorBar >> tickFormatter: aBlock [
+	"Set a block answering the label of a tick from its number."
 
-	tickFormatter := aBlockOrNil.
+	tickFormatter := aBlock.
 	self refresh
 ]
 
 { #category : 'accessing' }
-MRColorBar >> tickLocations: aCollectionOfNumbersOrNil [
-	"Put my ticks at aCollectionOfNumbersOrNil, those out of my limits being left out; nil chooses them again."
+MRColorBar >> tickLocations: aCollectionOfNumbers [
+	"Put my ticks at aCollectionOfNumbers, those out of my limits being left out."
 
-	tickLocations := aCollectionOfNumbersOrNil.
+	tickLocations := aCollectionOfNumbers.
 	self refresh
 ]
 

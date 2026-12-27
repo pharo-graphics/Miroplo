@@ -75,7 +75,7 @@ MRStairsPlot class >> curveStepsOf: aBlock label: aString [
 	"Answer steps of the values of aBlock at the middles of the bins 0 to 12, without bottom, labeled aString."
 
 	^ (self values: ((0 to: 11) collect: [ :index | aBlock value: index + (1 / 2) ]) binEdges: (0 to: 12))
-		  bottom: nil;
+		  openEnds;
 		  label: aString;
 		  yourself
 ]
@@ -247,7 +247,7 @@ MRStairsPlot class >> instanceStepHistogramWithoutBottom [
 
 	<sampleInstance>
 	^ (self stepHistogramShiftedBy: 10)
-		  bottom: nil;
+		  openEnds;
 		  label: 'No edges';
 		  yourself
 ]
@@ -373,10 +373,10 @@ MRStairsPlot >> binEdges [
 ]
 
 { #category : 'accessing - data' }
-MRStairsPlot >> binEdges: aCollectionOrNil [
-	"Set the edges of the bins, one more than the values; nil places them at 0, 1, 2, ... As MRHistogramPlot>>binEdges:."
+MRStairsPlot >> binEdges: aCollection [
+	"Set the edges of the bins, one more than the values. As MRHistogramPlot>>binEdges:."
 
-	binEdges := aCollectionOrNil ifNotNil: [ aCollectionOrNil asArray ].
+	binEdges := aCollection asArray.
 	self refresh
 ]
 
@@ -388,10 +388,10 @@ MRStairsPlot >> bottom [
 ]
 
 { #category : 'accessing - options' }
-MRStairsPlot >> bottom: aNumberCollectionOrNil [
-	"Set where the outline starts and ends: a number (0 by default), one value per step for a varying bottom, or nil to leave the ends open, without vertical lines down to a bottom. As MRHistogramPlot>>bottom:."
+MRStairsPlot >> bottom: aNumberOrCollection [
+	"Set where the outline starts and ends: a number (0 by default), or one value per step for a varying bottom. As MRHistogramPlot>>bottom:."
 
-	bottom := aNumberCollectionOrNil.
+	bottom := aNumberOrCollection.
 	self refresh
 ]
 
@@ -421,6 +421,14 @@ MRStairsPlot >> compute [
 		^ self error: ('the bottom has {1} values for {2} steps' format: {
 			   bottom size.
 			   values size }) ]
+]
+
+{ #category : 'options' }
+MRStairsPlot >> defaultLineWidth [
+	"Draw an outline of 1 point when I am not filled, and none when I am, the default."
+
+	lineWidth := nil.
+	self refresh
 ]
 
 { #category : 'options' }
@@ -516,10 +524,10 @@ MRStairsPlot >> lineWidth [
 ]
 
 { #category : 'accessing' }
-MRStairsPlot >> lineWidth: aNumberOfPointsOrNil [
-	"Set the width of the outline in points; nil, the default, gives 1 point when I am not filled and no outline when I am."
+MRStairsPlot >> lineWidth: aNumberOfPoints [
+	"Set the width of the outline in points."
 
-	lineWidth := aNumberOfPointsOrNil.
+	lineWidth := aNumberOfPoints.
 	self refresh
 ]
 
@@ -538,6 +546,14 @@ MRStairsPlot >> newPatches [
 	self paint: polygon.
 	patchHandlers do: [ :each | self addHandler: each to: polygon ].
 	^ { polygon }
+]
+
+{ #category : 'options' }
+MRStairsPlot >> openEnds [
+	"Leave the ends of the outline open, without vertical lines down to a bottom."
+
+	bottom := nil.
+	self refresh
 ]
 
 { #category : 'private - computing' }
@@ -598,6 +614,14 @@ MRStairsPlot >> stickyValuesOn: anAxis [
 	^ (self isMany: bottom)
 		  ifTrue: [ { bottom min } ]
 		  ifFalse: [ { bottom } ]
+]
+
+{ #category : 'options' }
+MRStairsPlot >> unitBins [
+	"Put the edges of the bins at 0, 1, 2, ..., the default."
+
+	binEdges := nil.
+	self refresh
 ]
 
 { #category : 'accessing - data' }

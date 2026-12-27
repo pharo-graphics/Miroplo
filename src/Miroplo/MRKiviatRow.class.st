@@ -115,10 +115,18 @@ MRKiviatRow >> alpha [
 ]
 
 { #category : 'accessing' }
-MRKiviatRow >> alpha: aNumberOrNil [
-	"Set the opacity of my fill, between 0 and 1; nil takes the one of my plot (0.25 by default)."
+MRKiviatRow >> alpha: aNumber [
+	"Set the opacity of my fill, between 0 and 1."
 
-	alpha := aNumberOrNil.
+	alpha := aNumber.
+	self refresh
+]
+
+{ #category : 'options' }
+MRKiviatRow >> alphaOfPlot [
+	"Take the opacity of my plot for my fill (0.25 by default), the default."
+
+	alpha := nil.
 	self refresh
 ]
 
@@ -129,10 +137,10 @@ MRKiviatRow >> color [
 ]
 
 { #category : 'accessing' }
-MRKiviatRow >> color: aColorOrNil [
-	"Set the color of my outline, markers and fill; nil takes the one of my place in the palette of my kiviat."
+MRKiviatRow >> color: aColor [
+	"Set the color of my outline, markers and fill."
 
-	color := aColorOrNil.
+	color := aColor.
 	self refresh
 ]
 
@@ -315,6 +323,14 @@ MRKiviatRow >> paint: anElement [
 			 ifTrue: [ self colorOf: self shownColor ]
 			 ifFalse: [ Color transparent ]);
 		border: (plot strokeColor: self shownColor width: lineWidth style: lineStyle)
+]
+
+{ #category : 'options' }
+MRKiviatRow >> paletteColor [
+	"Take the color of my place in the palette of my kiviat, the default."
+
+	color := nil.
+	self refresh
 ]
 
 { #category : 'computing' }

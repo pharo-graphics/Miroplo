@@ -47,6 +47,14 @@ MRColorScale class >> instanceOrdersOfMagnitude [
 ]
 
 { #category : 'options' }
+MRColorScale >> automaticLimits [
+	"Map the smallest and the largest of the numbers given to fitTo: to the ends of the color map, the default."
+
+	vMin := nil.
+	vMax := nil
+]
+
+{ #category : 'options' }
 MRColorScale >> beLinear [
 	"Map the numbers to colors along a linear scale, the default."
 
@@ -67,10 +75,10 @@ MRColorScale >> center [
 ]
 
 { #category : 'accessing' }
-MRColorScale >> center: aNumberOrNil [
-	"Map aNumberOrNil to the middle of the color map, the ends being as far from it on both sides, so that a diverging color map shows the numbers above and below it alike; nil does not center."
+MRColorScale >> center: aNumber [
+	"Map aNumber to the middle of the color map, the ends being as far from it on both sides, so that a diverging color map shows the numbers above and below it alike."
 
-	center := aNumberOrNil
+	center := aNumber
 ]
 
 { #category : 'mapping' }
@@ -161,6 +169,13 @@ MRColorScale >> limits [
 		  high }
 ]
 
+{ #category : 'options' }
+MRColorScale >> noCenter [
+	"Map the ends of the color map to my limits, whatever is in the middle, the default."
+
+	center := nil
+]
+
 { #category : 'private' }
 MRColorScale >> scaled: aNumber [
 
@@ -179,15 +194,15 @@ MRColorScale >> ticksCount: anInteger [
 ]
 
 { #category : 'accessing' }
-MRColorScale >> vMax: aNumberOrNil [
-	"Set the number mapped to the end of the color map; nil takes the largest one of the numbers given to fitTo:."
+MRColorScale >> vMax: aNumber [
+	"Set the number mapped to the end of the color map."
 
-	vMax := aNumberOrNil
+	vMax := aNumber
 ]
 
 { #category : 'accessing' }
-MRColorScale >> vMin: aNumberOrNil [
-	"Set the number mapped to the start of the color map; nil takes the smallest one of the numbers given to fitTo:."
+MRColorScale >> vMin: aNumber [
+	"Set the number mapped to the start of the color map."
 
-	vMin := aNumberOrNil
+	vMin := aNumber
 ]

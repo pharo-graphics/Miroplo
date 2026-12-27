@@ -225,9 +225,9 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `binCount`
 - `binEdges`
 - `cValues`
-- `cValues: aCollectionOfNumbersOrNil`: Set a number per point: each hexagon shows its numbers reduced to one (see reduction:) instead of its number of points. nil counts the points again.
+- `cValues: aCollectionOfNumbers`: Set a number per point: each hexagon shows its numbers reduced to one (see reduction:) instead of its number of points.
 - `edgeColor`
-- `edgeColor: aColorOrNil`: Set the edge color of the hexagons. Without it (nil) the edge has the color of the hexagon; `Color transparent` draws no edge.
+- `edgeColor: aColor`: Outline the hexagons in aColor; `Color transparent` leaves gaps of lineWidth between them.
 - `gridColumns`
 - `gridColumns: aColumnCount rows: aRowCount`: Set the number of hexagons in a row and in a column.
 - `gridRows`: Answer the number of rows of hexagons, nil when they follow from the columns.
@@ -246,7 +246,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### accessing - options
 
 - `colorMap: aPaletteOrBlock`: Set what maps the amounts to colors: a `MRInterpolatedPalette`, or a block from a fraction between 0 and 1 to a color.
-- `minCount: anIntegerOrNil`: Show only the hexagons of at least anIntegerOrNil points. With nil the hexagons without points are shown too, unless c: was given.
+- `minCount: anInteger`: Show only the hexagons of at least anInteger points.
 - `reduction: aBlock`: Set the block answering the amount of a hexagon from the numbers of c: of its points (their average by default).
 - `region: aRectangleOrNil`: Set the region covered by the hexagons, in data coordinates; the points out of it are ignored. Nil takes the one of the data.
 - `vMax: aNumberOrNil`: Set the amount mapped to the end of the color map (the largest one by default).
@@ -272,12 +272,15 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `binCount: anInteger`: Color the amounts in anInteger steps of equal width between the smallest and the largest one: the amounts of a step have the same color.
 - `binEdges: aCollectionOfNumbers`: Color the amounts in the steps between aCollectionOfNumbers: the amounts between the same two edges have the same color.
 - `continuousColors`: Color each amount along the color map, without steps, the default.
+- `countPoints`: Show the number of points of each hexagon, the default.
 - `linearScale`: Map the amounts to colors along a linear scale, the default.
 - `linearXScale`: Lay my hexagons on a linear scale of x, the default.
 - `linearYScale`: Lay my hexagons on a linear scale of y, the default.
 - `logScale`: Map the amounts to colors by their orders of magnitude; the hexagons of amounts that are not positive, such as the empty ones, are transparent.
 - `logXScale`: Lay my hexagons, and my chart, on a log scale of x: they are regular in the logarithms of x. x must be positive.
 - `logYScale`: Lay my hexagons, and my chart, on a log scale of y: they are regular in the logarithms of y. y must be positive.
+- `noEdges`: Outline each hexagon in its own color, so that no edge shows, the default.
+- `noMinCount`: Show every hexagon of the grid, the empty ones too unless cValues: was given, the default.
 
 ## API inherited from MRPlotter
 
@@ -295,7 +298,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing - style
 
-- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `alpha: aNumber`: Set the opacity of my patches, between 0 (transparent) and 1 (opaque).
 - `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
 
 ### axes
@@ -316,6 +319,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### interaction
 
 - `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### options
+
+- `opaque`: Draw my patches opaque, without changing the transparency of their colors, the default.
 
 ### testing
 

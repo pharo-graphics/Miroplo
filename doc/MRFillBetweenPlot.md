@@ -511,14 +511,14 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `interpolate: aBoolean`: When true, each region selected by where ends where y1 and y2 cross, instead of on its last selected x.
 - `isHorizontal`
 - `where`
-- `where: aCollectionOfBooleansOrNil`: Fill only at the x values whose boolean is true; each run of true values is a separate region. nil fills everywhere.
+- `where: aCollectionOfBooleans`: Fill only at the x values whose boolean is true; each run of true values is a separate region.
 
 ### accessing - style
 
 - `color`
 - `color: aColor`: Set the color of the fill and of its outline.
 - `edgeAlpha`
-- `edgeAlpha: aNumberOrNil`: Set the opacity of my outline alone, between 0 and 1; nil, the default, gives it my alpha, as my fill.
+- `edgeAlpha: aNumber`: Set the opacity of my outline alone, between 0 and 1.
 - `edgeColor`
 - `edgeColor: aColor`: Set the color of the outline only. The fill has no outline by default.
 - `faceColor`
@@ -537,6 +537,8 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `beVertical`: Fill between curves of y over x (`MRChart>>fillBetweenX:y1:y2:`), the default.
 - `displayedAsAreas`: Fill the area between my curves, the default. As MRHistogramPlot>>displayedAsAreas.
 - `displayedAsOutlines`: Draw only the outline of the area between my curves, in my edge color, else my color, else the color my chart gave me. As MRHistogramPlot>>displayedAsOutlines.
+- `fillEverywhere`: Fill at all the x values, the default.
+- `sameEdgeAlpha`: Give my outline my alpha, as my fill, the default.
 
 ### options - steps
 
@@ -565,7 +567,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing - style
 
-- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `alpha: aNumber`: Set the opacity of my patches, between 0 (transparent) and 1 (opaque).
 - `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
 
 ### axes
@@ -586,6 +588,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### interaction
 
 - `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### options
+
+- `opaque`: Draw my patches opaque, without changing the transparency of their colors, the default.
 
 ### testing
 

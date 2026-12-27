@@ -164,6 +164,21 @@ MRChartTest >> testChartPlottersTakeTheColorsOfACubehelixPalette [
 	self assert: (chart addPlotter: (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 2 ))) linePatch border paint color equals: (palette colorAt: 1)
 ]
 
+{ #category : 'tests - plot area' }
+MRChartTest >> testDefaultGridColorGivesTheGridLinesTheirGrey [
+
+	| chart grey |
+	chart := MRChart new.
+	chart
+		addPlotter: MRLinePlot instanceSine;
+		grid: true.
+	grey := chart plotArea gridLines first background paint color.
+	chart
+		gridColor: Color red;
+		defaultGridColor.
+	chart plotArea gridLines do: [ :each | self assert: each background paint color equals: grey ]
+]
+
 { #category : 'tests' }
 MRChartTest >> testExplicitLimitsReplaceAutoScaling [
 

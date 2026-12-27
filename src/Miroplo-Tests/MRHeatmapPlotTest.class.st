@@ -332,6 +332,17 @@ MRHeatmapPlotTest >> testMissingNumberHasNoCell [
 	self assert: (self newChart addPlotter: (MRHeatmapPlot matrix: #( #( 1 nil ) #( 3 4 ) ))) patches size equals: 3
 ]
 
+{ #category : 'tests - defaults' }
+MRHeatmapPlotTest >> testNoEdgesDrawsEachCellInItsColor [
+
+	| plot |
+	plot := MRHeatmapPlot instanceHarvest.
+	plot
+		edgeColor: Color black;
+		noEdges.
+	self assert: plot edgeColor isNil
+]
+
 { #category : 'tests' }
 MRHeatmapPlotTest >> testNoLabelsInTheCellsByDefault [
 
@@ -350,6 +361,17 @@ MRHeatmapPlotTest >> testNoSeamBetweenCellsOfTheSameColor [
 	area := (chart plotBounds insetBy: 3) rounded.
 	self assert: ((area left to: area right) allSatisfy: [ :eachX |
 		 (area top to: area bottom) allSatisfy: [ :eachY | self is: (form colorAt: eachX @ eachY) within: 3 of: color ] ])
+]
+
+{ #category : 'tests - defaults' }
+MRHeatmapPlotTest >> testNumberedColumnsForgetsTheNames [
+
+	| plot |
+	plot := MRHeatmapPlot instanceHarvest.
+	plot
+		columnNames: ((1 to: plot columnCount) collect: [ :each | each printString ]);
+		numberedColumns.
+	self assert: plot columnNames equals: MRHeatmapPlot instanceHarvest numberedColumns columnNames
 ]
 
 { #category : 'tests' }

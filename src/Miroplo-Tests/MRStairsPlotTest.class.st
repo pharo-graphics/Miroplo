@@ -238,13 +238,13 @@ MRStairsPlotTest >> testLineWidthOutlinesTheFill [
 { #category : 'tests' }
 MRStairsPlotTest >> testNoBottomIsNotSticky [
 
-	self assert: ((self stairsWith: [ :stairs | stairs bottom: nil ]) stickyValuesOn: #y) isEmpty
+	self assert: ((self stairsWith: [ :stairs | stairs openEnds ]) stickyValuesOn: #y) isEmpty
 ]
 
 { #category : 'tests' }
 MRStairsPlotTest >> testNoBottomLeavesTheEndsOpen [
 
-	self assert: (self verticesOf: (self stairsWith: [ :stairs | stairs bottom: nil ])) equals: {
+	self assert: (self verticesOf: (self stairsWith: [ :stairs | stairs openEnds ])) equals: {
 		(0 @ 1).
 		(0 @ 1).
 		(1 @ 1).

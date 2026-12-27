@@ -120,6 +120,15 @@ MRPiePlotTest >> testHideLabelsKeepsThemForTheLegendOnly [
 	self assert: plot legendEntries size equals: 4
 ]
 
+{ #category : 'tests - defaults' }
+MRPiePlotTest >> testHidePercentagesRemovesThem [
+
+	plot
+		percentFormat: '%1.1f%%';
+		hidePercentages.
+	self assertEmpty: self texts
+]
+
 { #category : 'tests - texts' }
 MRPiePlotTest >> testInsideTextIsCentered [
 
@@ -152,6 +161,17 @@ MRPiePlotTest >> testLegendHasAnEntryPerLabeledWedge [
 
 	plot labels: #( 'Frogs' 'Hogs' 'Dogs' 'Logs' ).
 	self assert: (plot legendEntries collect: [ :each | each key ] as: Array) equals: #( 'Frogs' 'Hogs' 'Dogs' 'Logs' )
+]
+
+{ #category : 'tests - defaults' }
+MRPiePlotTest >> testNoEdgesRemovesTheOutline [
+
+	| border |
+	border := plot wedges first border.
+	plot
+		edgeColor: Color white;
+		noEdges.
+	self assert: plot wedges first border equals: border
 ]
 
 { #category : 'tests - wedges' }
@@ -205,6 +225,17 @@ MRPiePlotTest >> testOutsideTextsStayInsideTheChart [
 	plot addLabels: #( 'a long label' 'a long label' 'a long label' 'a long label' ) distance: 1.1.
 	self layOut.
 	self texts do: [ :each | self assert: ((0 @ 0 extent: chart extent) containsRect: (each bounds inParent: chart) asRectangle) ]
+]
+
+{ #category : 'tests - defaults' }
+MRPiePlotTest >> testPaletteColorsTakeTheColorsOfThePaletteAgain [
+
+	| colors |
+	colors := plot wedges collect: [ :each | each background paint color ] as: Array.
+	plot
+		colors: { Color black };
+		paletteColors.
+	self assert: (plot wedges collect: [ :each | each background paint color ] as: Array) equals: colors
 ]
 
 { #category : 'tests - texts' }

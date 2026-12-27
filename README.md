@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="Miroplo" src="doc/logo/miroplo-logo.svg" width="220" />
+</p>
+
 # Miroplo
 
 <a href="https://www.pharo.org">

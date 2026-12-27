@@ -222,7 +222,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### accessing
 
 - `colors: aColorOrCollection`: Set the fill colors of the layers, one color for all or one per layer, repeated when there are fewer colors than layers. Without it, each layer takes the next color of the palette of my chart.
-- `edgeColor: aColorOrNil`: Outline each layer with aColorOrNil; nil, the default, draws no outline.
+- `edgeColor: aColor`: Outline each layer with aColor.
 - `lineWidth: aNumberOfPoints`: Set the width of the outlines, in points (1 by default).
 - `xValues: aCollection layers: aCollectionOfCollections`: Set the x values and the layers to stack: one collection of numbers per layer, one number per x. A single collection of numbers is one layer.
 
@@ -249,6 +249,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `beVertical`: Stack the layers up along the y axis, the default.
 - `displayedAsAreas`: Fill each layer, the default. As MRHistogramPlot>>displayedAsAreas.
 - `displayedAsOutlines`: Draw only the outline of each layer, in its color unless I have an edge color. As MRHistogramPlot>>displayedAsOutlines.
+- `noEdges`: Draw no outline around the layers, the default.
 
 ### options - baseline
 
@@ -289,7 +290,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing - style
 
-- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `alpha: aNumber`: Set the opacity of my patches, between 0 (transparent) and 1 (opaque).
 - `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
 
 ### axes
@@ -310,6 +311,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### interaction
 
 - `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### options
+
+- `opaque`: Draw my patches opaque, without changing the transparency of their colors, the default.
 
 ### testing
 

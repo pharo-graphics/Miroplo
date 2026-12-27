@@ -311,10 +311,10 @@ MRPiePlot >> colors [
 ]
 
 { #category : 'accessing' }
-MRPiePlot >> colors: aCollectionOfColorsOrNil [
-	"Set the colors of my wedges, used in turn when there are fewer colors than wedges; nil takes the ones of the palette of my chart."
+MRPiePlot >> colors: aCollectionOfColors [
+	"Set the colors of my wedges, used in turn when there are fewer colors than wedges."
 
-	colors := aCollectionOfColorsOrNil.
+	colors := aCollectionOfColors.
 	self refresh
 ]
 
@@ -332,10 +332,10 @@ MRPiePlot >> edgeColor [
 ]
 
 { #category : 'accessing' }
-MRPiePlot >> edgeColor: aColorOrNil [
-	"Outline my wedges in aColorOrNil; nil draws no outline, the default."
+MRPiePlot >> edgeColor: aColor [
+	"Outline my wedges in aColor."
 
-	edgeColor := aColorOrNil.
+	edgeColor := aColor.
 	self refresh
 ]
 
@@ -358,6 +358,14 @@ MRPiePlot >> hideLabels [
 	"Write no label around the pie: my labels are then only in the legend, as with matplotlib's labeldistance=None."
 
 	showsLabels := false.
+	self refresh
+]
+
+{ #category : 'options' }
+MRPiePlot >> hidePercentages [
+	"Write no percentage, the default."
+
+	percentFormat := nil.
 	self refresh
 ]
 
@@ -552,10 +560,26 @@ MRPiePlot >> newWedges [
 ]
 
 { #category : 'options' }
+MRPiePlot >> noEdges [
+	"Draw no outline around my wedges, the default."
+
+	edgeColor := nil.
+	self refresh
+]
+
+{ #category : 'options' }
 MRPiePlot >> normalized [
 	"Divide my values by their sum to make a full pie, the default."
 
 	isNormalized := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRPiePlot >> paletteColors [
+	"Take the colors of the palette of my chart, one per wedge, the default."
+
+	colors := nil.
 	self refresh
 ]
 
@@ -580,10 +604,10 @@ MRPiePlot >> percentFormat [
 ]
 
 { #category : 'accessing' }
-MRPiePlot >> percentFormat: aStringOrBlockOrNil [
-	"Write the percentage of each wedge at percentDistance, formatted with a printf string such as '%1.1f%%' or by a block receiving the percentage; nil writes none."
+MRPiePlot >> percentFormat: aStringOrBlock [
+	"Write the percentage of each wedge at percentDistance, formatted with a printf string such as '%1.1f%%' or by a block receiving the percentage."
 
-	percentFormat := aStringOrBlockOrNil.
+	percentFormat := aStringOrBlock.
 	self refresh
 ]
 

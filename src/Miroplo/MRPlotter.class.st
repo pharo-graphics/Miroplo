@@ -164,10 +164,10 @@ MRPlotter >> alpha [
 ]
 
 { #category : 'accessing - style' }
-MRPlotter >> alpha: aNumberOrNil [
-	"Set the opacity of my patches, between 0 and 1 (nil for opaque)."
+MRPlotter >> alpha: aNumber [
+	"Set the opacity of my patches, between 0 (transparent) and 1 (opaque)."
 
-	alpha := aNumberOrNil.
+	alpha := aNumber.
 	self refresh
 ]
 
@@ -334,6 +334,14 @@ MRPlotter >> newPatches [
 	"Answer new patches showing my last computation."
 
 	^ self subclassResponsibility
+]
+
+{ #category : 'options' }
+MRPlotter >> opaque [
+	"Draw my patches opaque, without changing the transparency of their colors, the default."
+
+	alpha := nil.
+	self refresh
 ]
 
 { #category : 'private - style' }

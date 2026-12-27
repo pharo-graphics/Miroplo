@@ -291,10 +291,10 @@ MRHeatmapPlot >> amountFormatter [
 ]
 
 { #category : 'accessing - options' }
-MRHeatmapPlot >> amountFormatter: aBlockOrNil [
-	"Set a block answering the string written in a cell from its number; nil prints the numbers with the decimals they all need, two at most."
+MRHeatmapPlot >> amountFormatter: aBlock [
+	"Set a block answering the string written in a cell from its number."
 
-	amountFormatter := aBlockOrNil.
+	amountFormatter := aBlock.
 	self refresh
 ]
 
@@ -327,10 +327,10 @@ MRHeatmapPlot >> cellFormatter [
 ]
 
 { #category : 'accessing' }
-MRHeatmapPlot >> center: aNumberOrNil [
-	"Map aNumberOrNil to the middle of the color map, the ends being as far from it on both sides, for diverging color maps; nil does not center."
+MRHeatmapPlot >> center: aNumber [
+	"Map aNumber to the middle of the color map, the ends being as far from it on both sides, for diverging color maps."
 
-	colorScale center: aNumberOrNil.
+	colorScale center: aNumber.
 	self refresh
 ]
 
@@ -377,12 +377,11 @@ MRHeatmapPlot >> columnNames [
 ]
 
 { #category : 'accessing - options' }
-MRHeatmapPlot >> columnNames: aCollectionOfStringsOrNil [
-	"Set the names of the columns, shown along the x axis; nil shows their numbers."
+MRHeatmapPlot >> columnNames: aCollectionOfStrings [
+	"Set the names of the columns, shown along the x axis."
 
-	(aCollectionOfStringsOrNil isNil or: [ aCollectionOfStringsOrNil size = self columnCount ]) ifFalse: [
-		^ self error: 'One name per column is needed' ].
-	columnNames := aCollectionOfStringsOrNil.
+	aCollectionOfStrings size = self columnCount ifFalse: [ ^ self error: 'One name per column is needed' ].
+	columnNames := aCollectionOfStrings.
 	self refresh
 ]
 
@@ -401,6 +400,14 @@ MRHeatmapPlot >> countOn: anAxis [
 		  ifFalse: [ self rowCount ]
 ]
 
+{ #category : 'options' }
+MRHeatmapPlot >> defaultAmountFormatter [
+	"Print the numbers of the cells with the decimals they all need, two at most, the default."
+
+	amountFormatter := nil.
+	self refresh
+]
+
 { #category : 'accessing' }
 MRHeatmapPlot >> edgeColor [
 
@@ -408,10 +415,10 @@ MRHeatmapPlot >> edgeColor [
 ]
 
 { #category : 'accessing' }
-MRHeatmapPlot >> edgeColor: aColorOrNil [
-	"Set the edge color of the cells. Without it (nil) the edge has the color of the cell; `Color transparent` draws no edge."
+MRHeatmapPlot >> edgeColor: aColor [
+	"Outline the cells in aColor; `Color transparent` leaves gaps of lineWidth between them."
 
-	edgeColor := aColorOrNil.
+	edgeColor := aColor.
 	self refresh
 ]
 
@@ -550,6 +557,38 @@ MRHeatmapPlot >> newPatches [
 	^ cells asArray
 ]
 
+{ #category : 'options' }
+MRHeatmapPlot >> noCenter [
+	"Map the ends of the color map to the limits of my numbers, whatever is in the middle, the default."
+
+	colorScale noCenter.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> noEdges [
+	"Outline each cell in its own color, so that no edge shows, the default."
+
+	edgeColor := nil.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> numberedColumns [
+	"Show the numbers of the columns along the x axis, the default."
+
+	columnNames := nil.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> numberedRows [
+	"Show the numbers of the rows along the y axis, the default."
+
+	rowNames := nil.
+	self refresh
+]
+
 { #category : 'private - computing' }
 MRHeatmapPlot >> paint: aCell with: aColor [
 	"Fill aCell with aColor, and draw its edge in my edge color, or in aColor so that no seam shows between two cells."
@@ -580,12 +619,11 @@ MRHeatmapPlot >> rowNames [
 ]
 
 { #category : 'accessing - options' }
-MRHeatmapPlot >> rowNames: aCollectionOfStringsOrNil [
-	"Set the names of the rows, shown along the y axis; nil shows their numbers."
+MRHeatmapPlot >> rowNames: aCollectionOfStrings [
+	"Set the names of the rows, shown along the y axis."
 
-	(aCollectionOfStringsOrNil isNil or: [ aCollectionOfStringsOrNil size = self rowCount ]) ifFalse: [
-		^ self error: 'One name per row is needed' ].
-	rowNames := aCollectionOfStringsOrNil.
+	aCollectionOfStrings size = self rowCount ifFalse: [ ^ self error: 'One name per row is needed' ].
+	rowNames := aCollectionOfStrings.
 	self refresh
 ]
 

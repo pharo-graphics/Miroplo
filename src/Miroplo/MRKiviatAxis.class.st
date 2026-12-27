@@ -61,6 +61,14 @@ MRKiviatAxis >> canShow: aCollectionOrNil [
 	^ aCollectionOrNil isNotNil and: [ isLogarithmic not or: [ aCollectionOrNil allSatisfy: [ :each | each > 0 ] ] ]
 ]
 
+{ #category : 'options' }
+MRKiviatAxis >> defaultTickFormatter [
+	"Print the values, the default."
+
+	tickFormatter := nil.
+	kiviat rebuild
+]
+
 { #category : 'computing' }
 MRKiviatAxis >> fractionOf: aValue [
 	"Answer where aValue is between my shown limits: 0 at the center, 1 at the edge."
@@ -226,10 +234,10 @@ MRKiviatAxis >> tickFormatter [
 ]
 
 { #category : 'accessing' }
-MRKiviatAxis >> tickFormatter: aBlockOrNil [
-	"Set a block answering the label of a value; nil prints the values."
+MRKiviatAxis >> tickFormatter: aBlock [
+	"Set a block answering the label of a value."
 
-	tickFormatter := aBlockOrNil.
+	tickFormatter := aBlock.
 	kiviat rebuild
 ]
 

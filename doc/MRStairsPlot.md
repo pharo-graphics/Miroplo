@@ -152,12 +152,12 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `color: aColor`: Set the color of the outline, or of the fill when I am filled.
 - `edgeColor: aColor`: Set the color of the outline.
 - `faceColor: aColor`: Set the fill color, used when I am filled.
-- `lineWidth: aNumberOfPointsOrNil`: Set the width of the outline in points; nil, the default, gives 1 point when I am not filled and no outline when I am.
+- `lineWidth: aNumberOfPoints`: Set the width of the outline in points.
 
 ### accessing - data
 
 - `binEdges`: Answer the edges of the bins: the given ones, or 0, 1, 2, ... one more than the values. As MRHistogramPlot>>binEdges.
-- `binEdges: aCollectionOrNil`: Set the edges of the bins, one more than the values; nil places them at 0, 1, 2, ... As MRHistogramPlot>>binEdges:.
+- `binEdges: aCollection`: Set the edges of the bins, one more than the values. As MRHistogramPlot>>binEdges:.
 - `values`: Answer the heights of the steps, one per bin.
 - `values: aCollectionOfNumbers`: Set the heights of the steps, one per bin.
 - `values: aCollectionOfNumbers binEdges: aCollectionOrNil`: Set the heights of the steps and the edges of their bins at once.
@@ -165,7 +165,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### accessing - options
 
 - `bottom`: Answer where my outline starts and ends: a number, one value per step, or nil.
-- `bottom: aNumberCollectionOrNil`: Set where the outline starts and ends: a number (0 by default), one value per step for a varying bottom, or nil to leave the ends open, without vertical lines down to a bottom. As MRHistogramPlot>>bottom:.
+- `bottom: aNumberOrCollection`: Set where the outline starts and ends: a number (0 by default), or one value per step for a varying bottom. As MRHistogramPlot>>bottom:.
 - `isHorizontal`: Answer whether my edges are on the y axis (see beHorizontal).
 
 ### accessing - style
@@ -185,8 +185,11 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `beHorizontal`: Put my edges on the y axis and my values on the x axis, keeping the same vocabulary.
 - `beVertical`: Put my edges on the x axis and my values on the y axis, the default.
+- `defaultLineWidth`: Draw an outline of 1 point when I am not filled, and none when I am, the default.
 - `displayedAsAreas`: Fill the area between the steps and my bottom. As MRHistogramPlot>>displayedAsAreas.
 - `displayedAsOutlines`: Draw only the outline of the steps, the default. As MRHistogramPlot>>displayedAsOutlines.
+- `openEnds`: Leave the ends of the outline open, without vertical lines down to a bottom.
+- `unitBins`: Put the edges of the bins at 0, 1, 2, ..., the default.
 
 ### testing
 
@@ -208,7 +211,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing - style
 
-- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `alpha: aNumber`: Set the opacity of my patches, between 0 (transparent) and 1 (opaque).
 - `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
 
 ### axes
@@ -229,6 +232,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### interaction
 
 - `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### options
+
+- `opaque`: Draw my patches opaque, without changing the transparency of their colors, the default.
 
 ### testing
 

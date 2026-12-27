@@ -233,7 +233,7 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `backgroundColor`
 - `colorBars`
 - `dataTransform`: Answer the transform from data coordinates to the pixels of my plot area.
-- `gridColor`: Answer the color of my grid lines, nil for their own grey.
+- `gridColor`: Answer the color of my grid lines, or nil while they keep their own grey.
 - `legendElement`: Answer the element showing my legend.
 - `legendLocation`
 - `palette`
@@ -295,7 +295,8 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 ### options
 
 - `backgroundColor: aColor`: Fill my plot area, behind the grid and the patches, with aColor (white by default).
-- `gridColor: aColorOrNil`: Draw my grid lines in aColorOrNil; nil keeps their own grey. White grid lines on a light background color give the look of seaborn's darkgrid style.
+- `defaultGridColor`: Draw my grid lines in their own grey, the default.
+- `gridColor: aColor`: Draw my grid lines in aColor instead of their grey. White grid lines on a light background color give the look of seaborn's darkgrid style.
 - `hideFrame`: Draw no edge around my plot area: its background color alone shows where it is.
 - `hideTicks`: Hide the ticks and tick labels of both axes.
 - `hideXTicks`: Hide the ticks and tick labels of the x axis.

@@ -775,10 +775,10 @@ MRFillBetweenPlot >> edgeAlpha [
 ]
 
 { #category : 'accessing - style' }
-MRFillBetweenPlot >> edgeAlpha: aNumberOrNil [
-	"Set the opacity of my outline alone, between 0 and 1; nil, the default, gives it my alpha, as my fill."
+MRFillBetweenPlot >> edgeAlpha: aNumber [
+	"Set the opacity of my outline alone, between 0 and 1."
 
-	edgeAlpha := aNumberOrNil.
+	edgeAlpha := aNumber.
 	self refresh
 ]
 
@@ -807,6 +807,14 @@ MRFillBetweenPlot >> faceColor: aColor [
 	"Set the color of the fill only; `Color transparent` leaves it empty."
 
 	faceColor := aColor.
+	self refresh
+]
+
+{ #category : 'options' }
+MRFillBetweenPlot >> fillEverywhere [
+	"Fill at all the x values, the default."
+
+	where := nil.
 	self refresh
 ]
 
@@ -979,6 +987,14 @@ MRFillBetweenPlot >> regions [
 	^ runs
 ]
 
+{ #category : 'options' }
+MRFillBetweenPlot >> sameEdgeAlpha [
+	"Give my outline my alpha, as my fill, the default."
+
+	edgeAlpha := nil.
+	self refresh
+]
+
 { #category : 'private - style' }
 MRFillBetweenPlot >> setLineStyle: aSymbol [
 
@@ -1051,10 +1067,10 @@ MRFillBetweenPlot >> where [
 ]
 
 { #category : 'accessing - options' }
-MRFillBetweenPlot >> where: aCollectionOfBooleansOrNil [
-	"Fill only at the x values whose boolean is true; each run of true values is a separate region. nil fills everywhere."
+MRFillBetweenPlot >> where: aCollectionOfBooleans [
+	"Fill only at the x values whose boolean is true; each run of true values is a separate region."
 
-	where := aCollectionOfBooleansOrNil.
+	where := aCollectionOfBooleans.
 	self refresh
 ]
 

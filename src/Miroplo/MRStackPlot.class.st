@@ -460,10 +460,10 @@ MRStackPlot >> edgeColor [
 ]
 
 { #category : 'accessing' }
-MRStackPlot >> edgeColor: aColorOrNil [
-	"Outline each layer with aColorOrNil; nil, the default, draws no outline."
+MRStackPlot >> edgeColor: aColor [
+	"Outline each layer with aColor."
 
-	edgeColor := aColorOrNil.
+	edgeColor := aColor.
 	self refresh
 ]
 
@@ -585,6 +585,14 @@ MRStackPlot >> newPolygonFor: anIndex tops: someTops bottoms: someBottoms [
 	self paint: polygon layer: anIndex.
 	patchHandlers do: [ :each | self addHandler: each to: polygon ].
 	^ polygon
+]
+
+{ #category : 'options' }
+MRStackPlot >> noEdges [
+	"Draw no outline around the layers, the default."
+
+	edgeColor := nil.
+	self refresh
 ]
 
 { #category : 'options - normalization' }

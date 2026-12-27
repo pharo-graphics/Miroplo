@@ -16,6 +16,19 @@ MRColorScaleTest >> newScale [
 		  yourself
 ]
 
+{ #category : 'tests - defaults' }
+MRColorScaleTest >> testAutomaticLimitsFitTheNumbersAgain [
+
+	| scale |
+	scale := MRColorScale new.
+	scale
+		vMin: -5;
+		vMax: 50;
+		automaticLimits;
+		fitTo: #( 1 2 3 ).
+	self assert: scale limits equals: #( 1 3 )
+]
+
 { #category : 'tests' }
 MRColorScaleTest >> testBeLinearAfterBeLogarithmicMapsLinearly [
 
@@ -130,4 +143,16 @@ MRColorScaleTest >> testLogarithmicScaleIgnoresZeroAndNegativeNumbers [
 	self assert: (scale fractionOf: 1) equals: 0.
 	self assert: (scale colorFor: 0) isTransparent.
 	self assert: (scale colorFor: -1) isTransparent
+]
+
+{ #category : 'tests - defaults' }
+MRColorScaleTest >> testNoCenterForgetsTheCenter [
+
+	| scale |
+	scale := MRColorScale new.
+	scale
+		center: 10;
+		noCenter;
+		fitTo: #( 1 2 3 ).
+	self assert: scale limits equals: #( 1 3 )
 ]

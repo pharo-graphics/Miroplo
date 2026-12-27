@@ -185,9 +185,9 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `annotations`: Answer the texts of my label sets, one per wedge each.
 - `colorCount`: Answer one color of the palette per wedge.
 - `colors`
-- `colors: aCollectionOfColorsOrNil`: Set the colors of my wedges, used in turn when there are fewer colors than wedges; nil takes the ones of the palette of my chart.
+- `colors: aCollectionOfColors`: Set the colors of my wedges, used in turn when there are fewer colors than wedges.
 - `edgeColor`
-- `edgeColor: aColorOrNil`: Outline my wedges in aColorOrNil; nil draws no outline, the default.
+- `edgeColor: aColor`: Outline my wedges in aColor.
 - `explode`
 - `explode: aCollectionOfNumbers`: Set, for each wedge, how far it is moved away from the center along its bisector, as a fraction of the radius.
 - `isNormalized`
@@ -202,7 +202,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `percentDistance`
 - `percentDistance: aNumber`: Set the distance of the percentages from the center, as a fraction of the radius (0.6 by default).
 - `percentFormat`
-- `percentFormat: aStringOrBlockOrNil`: Write the percentage of each wedge at percentDistance, formatted with a printf string such as '%1.1f%%' or by a block receiving the percentage; nil writes none.
+- `percentFormat: aStringOrBlock`: Write the percentage of each wedge at percentDistance, formatted with a printf string such as '%1.1f%%' or by a block receiving the percentage.
 - `radius`
 - `radius: aNumber`: Set my radius in data units (1 by default): in a pie chart, it matters only next to other pies.
 - `requiredValuesOn: anAxis`: Answer the radii my wedges reach, exploded ones and shadows included, for the radius limits of my chart.
@@ -246,8 +246,11 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `asFractions`: Take my values as fractions of the pie: a sum below 1 leaves a gap.
 - `hideLabels`: Write no label around the pie: my labels are then only in the legend, as with matplotlib's labeldistance=None.
+- `hidePercentages`: Write no percentage, the default.
 - `hideShadows`: Draw no shadow, the default.
+- `noEdges`: Draw no outline around my wedges, the default.
 - `normalized`: Divide my values by their sum to make a full pie, the default.
+- `paletteColors`: Take the colors of the palette of my chart, one per wedge, the default.
 - `showLabels`: Write my labels around the pie at labelDistance, the default.
 - `showShadows`: Draw a darker, half transparent copy of each wedge below it, moved down right.
 
@@ -267,7 +270,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing - style
 
-- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `alpha: aNumber`: Set the opacity of my patches, between 0 (transparent) and 1 (opaque).
 - `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
 
 ### axes
@@ -288,6 +291,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### interaction
 
 - `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### options
+
+- `opaque`: Draw my patches opaque, without changing the transparency of their colors, the default.
 
 ### testing
 

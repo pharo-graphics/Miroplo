@@ -439,12 +439,11 @@ MRHexbinPlot >> cValues [
 ]
 
 { #category : 'accessing' }
-MRHexbinPlot >> cValues: aCollectionOfNumbersOrNil [
-	"Set a number per point: each hexagon shows its numbers reduced to one (see reduction:) instead of its number of points. nil counts the points again."
+MRHexbinPlot >> cValues: aCollectionOfNumbers [
+	"Set a number per point: each hexagon shows its numbers reduced to one (see reduction:) instead of its number of points."
 
-	(aCollectionOfNumbersOrNil isNil or: [ aCollectionOfNumbersOrNil size = x size ]) ifFalse: [
-		^ self error: 'cValues must be the same size as x and y' ].
-	cValues := aCollectionOfNumbersOrNil.
+	aCollectionOfNumbers size = x size ifFalse: [ ^ self error: 'cValues must be the same size as x and y' ].
+	cValues := aCollectionOfNumbers.
 	self rebin
 ]
 
@@ -493,6 +492,14 @@ MRHexbinPlot >> continuousColors [
 	self refresh
 ]
 
+{ #category : 'options' }
+MRHexbinPlot >> countPoints [
+	"Show the number of points of each hexagon, the default."
+
+	cValues := nil.
+	self rebin
+]
+
 { #category : 'accessing - results' }
 MRHexbinPlot >> counts [
 	"Answer the number of points in each hexagon of my grid."
@@ -525,10 +532,10 @@ MRHexbinPlot >> edgeColor [
 ]
 
 { #category : 'accessing' }
-MRHexbinPlot >> edgeColor: aColorOrNil [
-	"Set the edge color of the hexagons. Without it (nil) the edge has the color of the hexagon; `Color transparent` draws no edge."
+MRHexbinPlot >> edgeColor: aColor [
+	"Outline the hexagons in aColor; `Color transparent` leaves gaps of lineWidth between them."
 
-	edgeColor := aColorOrNil.
+	edgeColor := aColor.
 	self refresh
 ]
 
@@ -701,10 +708,10 @@ MRHexbinPlot >> minCount [
 ]
 
 { #category : 'accessing - options' }
-MRHexbinPlot >> minCount: anIntegerOrNil [
-	"Show only the hexagons of at least anIntegerOrNil points. With nil the hexagons without points are shown too, unless c: was given."
+MRHexbinPlot >> minCount: anInteger [
+	"Show only the hexagons of at least anInteger points."
 
-	minCount := anIntegerOrNil.
+	minCount := anInteger.
 	self rebin
 ]
 
@@ -741,6 +748,22 @@ MRHexbinPlot >> newPatches [
 	shown := (1 to: grid size) select: [ :each | (amounts at: each) isNotNil ].
 	levels := self levelsOf: (shown collect: [ :each | amounts at: each ]).
 	^ shown with: levels collect: [ :index :level | self newHexagonAt: index level: level ]
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> noEdges [
+	"Outline each hexagon in its own color, so that no edge shows, the default."
+
+	edgeColor := nil.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> noMinCount [
+	"Show every hexagon of the grid, the empty ones too unless cValues: was given, the default."
+
+	minCount := nil.
+	self rebin
 ]
 
 { #category : 'private - computing' }

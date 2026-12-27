@@ -202,12 +202,12 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `amountAtRow: aRow column: aColumn`: Answer the number of a cell, nil when it is missing.
 - `amountFormatter`
-- `center: aNumberOrNil`: Map aNumberOrNil to the middle of the color map, the ends being as far from it on both sides, for diverging color maps; nil does not center.
+- `center: aNumber`: Map aNumber to the middle of the color map, the ends being as far from it on both sides, for diverging color maps.
 - `columnCount`: Answer the number of columns of my matrix.
 - `columnNameAt: anInteger`: Answer the name of a column, or its number without names.
 - `columnNames`
 - `edgeColor`
-- `edgeColor: aColorOrNil`: Set the edge color of the cells. Without it (nil) the edge has the color of the cell; `Color transparent` draws no edge.
+- `edgeColor: aColor`: Outline the cells in aColor; `Color transparent` leaves gaps of lineWidth between them.
 - `hasSquareCells`
 - `isLogarithmic`: Answer whether my numbers are mapped to colors by their orders of magnitude.
 - `lineWidth`
@@ -220,10 +220,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing - options
 
-- `amountFormatter: aBlockOrNil`: Set a block answering the string written in a cell from its number; nil prints the numbers with the decimals they all need, two at most.
+- `amountFormatter: aBlock`: Set a block answering the string written in a cell from its number.
 - `colorMap: aPaletteOrBlock`: Set what maps the numbers to colors: a `MRInterpolatedPalette`, or a block from a fraction between 0 and 1 to a color.
-- `columnNames: aCollectionOfStringsOrNil`: Set the names of the columns, shown along the x axis; nil shows their numbers.
-- `rowNames: aCollectionOfStringsOrNil`: Set the names of the rows, shown along the y axis; nil shows their numbers.
+- `columnNames: aCollectionOfStrings`: Set the names of the columns, shown along the x axis.
+- `rowNames: aCollectionOfStrings`: Set the names of the rows, shown along the y axis.
 - `vMax: aNumberOrNil`: Set the number mapped to the end of the color map (the largest one by default).
 - `vMin: aNumberOrNil`: Set the number mapped to the start of the color map (the smallest one by default).
 
@@ -242,10 +242,15 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### options
 
+- `defaultAmountFormatter`: Print the numbers of the cells with the decimals they all need, two at most, the default.
 - `freeCells`: Let my cells take the shape of the plot area, the default.
 - `hideAmounts`: Write no number in the cells, the default.
 - `linearScale`: Map the numbers to colors along a linear scale, the default.
 - `logScale`: Map the numbers to colors by their orders of magnitude; the cells of numbers that are not positive have no color.
+- `noCenter`: Map the ends of the color map to the limits of my numbers, whatever is in the middle, the default.
+- `noEdges`: Outline each cell in its own color, so that no edge shows, the default.
+- `numberedColumns`: Show the numbers of the columns along the x axis, the default.
+- `numberedRows`: Show the numbers of the rows along the y axis, the default.
 - `showAmounts`: Write the number of each cell in it. A cell too small for its number does not show it.
 - `squareCells`: Make my cells square: my chart narrows its plot area to my columns and rows.
 
@@ -265,7 +270,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing - style
 
-- `alpha: aNumberOrNil`: Set the opacity of my patches, between 0 and 1 (nil for opaque).
+- `alpha: aNumber`: Set the opacity of my patches, between 0 (transparent) and 1 (opaque).
 - `label: aStringOrCollection`: Set the label shown in the legend: one string, or one per dataset for a histogram of several datasets.
 
 ### axes
@@ -286,6 +291,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### interaction
 
 - `whenPatch: anEventClass do: aBlock`: Evaluate aBlock with the event and the patch each time one of my patches receives an event of anEventClass. The handler is kept when my patches are rebuilt.
+
+### options
+
+- `opaque`: Draw my patches opaque, without changing the transparency of their colors, the default.
 
 ### testing
 
