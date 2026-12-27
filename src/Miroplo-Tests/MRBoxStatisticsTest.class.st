@@ -54,7 +54,7 @@ MRBoxStatisticsTest >> testQuartilesOfNineValues [
 MRBoxStatisticsTest >> testShorterWhiskers [
 
 	| stats |
-	stats := MRBoxStatistics of: #( 0 4 5 6 7 8 12 ) whiskers: 0.75.
+	stats := MRBoxStatistics of: #( 0 4 5 6 7 8 12 ) whiskers: (MRInterquartileWhiskers factor: 0.75).
 	self assert: stats q1 equals: 9 / 2.
 	self assert: stats q3 equals: 15 / 2.
 	self assert: stats whiskerLow equals: 4.
@@ -76,10 +76,20 @@ MRBoxStatisticsTest >> testValuesBeyondTheWhiskersAreFliers [
 MRBoxStatisticsTest >> testWhiskersAsPercentiles [
 
 	| stats |
-	stats := MRBoxStatistics of: (1 to: 9) whiskers: #( 5 95 ).
+	stats := MRBoxStatistics of: (1 to: 9) whiskers: (MRPercentileWhiskers from: 5 to: 95).
 	self assert: stats whiskerLow equals: 2.
 	self assert: stats whiskerHigh equals: 8.
 	self assert: stats fliers sorted equals: #( 1 9 )
+]
+
+{ #category : 'tests' }
+MRBoxStatisticsTest >> testWhiskersAtExtremaLeaveNoFlier [
+
+	| stats |
+	stats := MRBoxStatistics of: #( -50 1 2 3 4 5 90 ) whiskers: MRExtremaWhiskers new.
+	self assert: stats whiskerLow equals: -50.
+	self assert: stats whiskerHigh equals: 90.
+	self assertEmpty: stats fliers
 ]
 
 { #category : 'tests' }
@@ -96,7 +106,7 @@ MRBoxStatisticsTest >> testWhiskersReachTheExtremeDataWithinOneAndAHalfIqr [
 MRBoxStatisticsTest >> testWhiskersStopAtTheBoxWhenNoDataIsBeyondIt [
 
 	| stats |
-	stats := MRBoxStatistics of: #( 0 1 9 10 ) whiskers: 0.
+	stats := MRBoxStatistics of: #( 0 1 9 10 ) whiskers: (MRInterquartileWhiskers factor: 0).
 	self assert: stats whiskerLow equals: stats q1.
 	self assert: stats whiskerHigh equals: stats q3
 ]

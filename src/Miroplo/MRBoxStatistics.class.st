@@ -47,8 +47,9 @@ Class {
 
 { #category : 'computing' }
 MRBoxStatistics class >> defaultWhiskers [
+	"Answer the whiskers of Tukey, 1.5 interquartile ranges beyond the quartiles."
 
-	^ 1.5
+	^ MRInterquartileWhiskers factor: 1.5
 ]
 
 { #category : 'instances' }
@@ -67,12 +68,12 @@ MRBoxStatistics class >> of: aCollectionOfNumbers [
 ]
 
 { #category : 'instance creation' }
-MRBoxStatistics class >> of: aCollectionOfNumbers whiskers: aNumberOrPair [
-	"Answer the statistics of a box plot of aCollectionOfNumbers. aNumberOrPair is a number of interquartile ranges, or the two percentiles where the whiskers end (see `MRBoxPlot>>whiskers:`)."
+MRBoxStatistics class >> of: aCollectionOfNumbers whiskers: aWhiskers [
+	"Answer the statistics of a box plot of aCollectionOfNumbers, whose whiskers reach as far as aWhiskers says (an `MRWhiskers`)."
 
 	aCollectionOfNumbers isEmpty ifTrue: [ ^ self error: 'A box plot needs at least one value' ].
 	^ self new
-		  setValues: aCollectionOfNumbers asArray sorted whiskers: aNumberOrPair;
+		  setValues: aCollectionOfNumbers asArray sorted whiskers: aWhiskers;
 		  yourself
 ]
 
@@ -159,7 +160,7 @@ MRBoxStatistics >> q3 [
 ]
 
 { #category : 'initialization' }
-MRBoxStatistics >> setValues: aSortedArray whiskers: aNumberOrPair [
+MRBoxStatistics >> setValues: aSortedArray whiskers: aWhiskers [
 
 	| limits |
 	values := aSortedArray.
@@ -169,7 +170,7 @@ MRBoxStatistics >> setValues: aSortedArray whiskers: aNumberOrPair [
 	mean := values sum / values size.
 	confidenceLow := median - (1.57 * self iqr / values size sqrt).
 	confidenceHigh := median + (1.57 * self iqr / values size sqrt).
-	limits := self whiskerLimitsFor: aNumberOrPair.
+	limits := aWhiskers limitsIn: self.
 	whiskerLow := self lowestValueAbove: limits first.
 	whiskerHigh := self highestValueBelow: limits last.
 	fliers := values select: [ :each | each < whiskerLow or: [ each > whiskerHigh ] ]
@@ -185,19 +186,6 @@ MRBoxStatistics >> values [
 MRBoxStatistics >> whiskerHigh [
 
 	^ whiskerHigh
-]
-
-{ #category : 'private - computing' }
-MRBoxStatistics >> whiskerLimitsFor: aNumberOrPair [
-	"Answer the lowest and highest values the whiskers may reach: percentiles for a pair, otherwise a factor of the interquartile range beyond the quartiles."
-
-	aNumberOrPair isCollection ifTrue: [
-		^ {
-			  (self percentile: aNumberOrPair first).
-			  (self percentile: aNumberOrPair last) } ].
-	^ {
-		  (q1 - (aNumberOrPair * self iqr)).
-		  (q3 + (aNumberOrPair * self iqr)) }
 ]
 
 { #category : 'accessing' }

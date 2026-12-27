@@ -96,6 +96,17 @@ MRChartTest >> testBoxPlotLimitsAreHalfAUnitAroundThePositions [
 ]
 
 { #category : 'tests - box plot' }
+MRChartTest >> testBoxPlotPositionLabels [
+
+	| chart |
+	chart := MRChart new.
+	(chart addPlotter: (MRBoxPlot values: #( #( 1 2 3 ) #( 4 5 6 ) ))) positionLabels: #( 'A' 'B' ).
+	self
+		assert: ((chart ticks select: [ :each | each axis = #x ]) collect: [ :each | each label text asString ] as: Array)
+		equals: #( 'A' 'B' )
+]
+
+{ #category : 'tests - box plot' }
 MRChartTest >> testBoxPlotPutsATickAtEachPosition [
 
 	| chart |
@@ -109,19 +120,6 @@ MRChartTest >> testBoxPlotPutsATickAtEachPosition [
 		equals: {
 			(1 -> '1').
 			(2 -> '2') }
-]
-
-{ #category : 'tests - box plot' }
-MRChartTest >> testBoxPlotTickLabels [
-
-	| chart |
-	chart := MRChart new.
-	(chart addPlotter: (MRBoxPlot new
-	  values: #( #( 1 2 3 ) #( 4 5 6 ) );
-	  yourself)) tickLabels: #( 'A' 'B' ).
-	self
-		assert: ((chart ticks select: [ :each | each axis = #x ]) collect: [ :each | each label text asString ] as: Array)
-		equals: #( 'A' 'B' )
 ]
 
 { #category : 'tests' }

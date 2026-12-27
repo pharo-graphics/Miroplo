@@ -61,27 +61,23 @@ MRBoxPlotTest >> testBoxIsABlackOutlineByDefault [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testBoxPropertiesStyleTheBox [
-
-	| box |
-	box := ((self boxPlot
-		         fillBoxes: true;
-		         boxProperties: {
-			         (#faceColor -> (MRPalette default colorAt: 2)).
-			         (#edgeColor -> Color white).
-			         (#lineWidth -> 0.5) } asDictionary;
-		         yourself) parts at: #boxes) first.
-	self assert: box background paint color equals: (MRPalette default colorAt: 2).
-	self assert: box border paint color equals: Color white.
-	self assert: (box border width closeTo: 0.5 * self ppp)
-]
-
-{ #category : 'tests' }
 MRBoxPlotTest >> testCapsAreHalfAsWideAsTheBox [
 
 	self assert: (self boxPlot parts at: #caps) first dataVertices equals: {
 		(0.875 @ 1).
 		(1.125 @ 1) }
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testColorSetsTheFaceAndTheEdge [
+
+	| boxPlot |
+	boxPlot := self boxPlot
+		           displayedAsAreas;
+		           color: Color red;
+		           yourself.
+	self assert: (boxPlot parts at: #boxes) first background paint color equals: Color red.
+	self assert: (boxPlot parts at: #whiskers) first border paint color equals: Color red
 ]
 
 { #category : 'tests' }
@@ -112,11 +108,9 @@ MRBoxPlotTest >> testDefaultStyleTakesTheColorsOfThePalette [
 	palette := MRQualitativePalette set1.
 	chart := MRChart new.
 	chart palette: palette.
-	boxPlot := (chart addPlotter: (MRBoxPlot new
-	  values: #( #( 1 2 3 4 5 ) );
-	  yourself))
-		           fillBoxes: true;
-		           showMeans: true;
+	boxPlot := (chart addPlotter: (MRBoxPlot values: #( #( 1 2 3 4 5 ) )))
+		           displayedAsAreas;
+		           showMeans;
 		           yourself.
 	self assert: (boxPlot parts at: #boxes) first background paint color equals: (palette colorAt: 1).
 	self assert: (boxPlot parts at: #medians) first border paint color equals: (palette colorAt: 2).
@@ -161,13 +155,65 @@ MRBoxPlotTest >> testDemoInstancesShareTheirData [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testFillBoxesFillsTheBoxWithTheFirstColorOfTheCycle [
+MRBoxPlotTest >> testDisplayedAsAreasFillsTheBoxWithTheFirstColorOfThePalette [
 
 	| box |
 	box := ((self boxPlot
-		         fillBoxes: true;
+		         displayedAsAreas;
 		         yourself) parts at: #boxes) first.
 	self assert: box background paint color equals: (MRPalette default colorAt: 1)
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testDisplayedAsOutlinesAfterAreasLeavesTheBoxEmpty [
+
+	| box |
+	box := ((self boxPlot
+		         displayedAsAreas;
+		         displayedAsOutlines;
+		         yourself) parts at: #boxes) first.
+	self assert: box background paint color equals: Color transparent
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testDodgedBoxesShareThePosition [
+
+	| boxPlot |
+	boxPlot := self boxPlot
+		           widths: 0.8;
+		           dodgedAt: 2 among: 2;
+		           yourself.
+	self assert: (boxPlot parts at: #medians) first dataVertices equals: {
+		(1 @ (11 / 2)).
+		(1.4 @ (11 / 2)) }
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testFaceAndEdgeColorStyleTheBox [
+
+	| box |
+	box := ((self boxPlot
+		         displayedAsAreas;
+		         faceColor: (MRPalette default colorAt: 2);
+		         edgeColor: Color white;
+		         lineWidth: 0.5;
+		         yourself) parts at: #boxes) first.
+	self assert: box background paint color equals: (MRPalette default colorAt: 2).
+	self assert: box border paint color equals: Color white.
+	self assert: (box border width closeTo: 0.5 * self ppp)
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testFlierColorsStyleTheFliers [
+
+	| flier |
+	flier := ((self boxPlot
+		           flierFaceColor: Color green;
+		           flierColor: Color red;
+		           flierMarker: MRMarker diamond;
+		           yourself) parts at: #fliers) first.
+	self assert: flier background paint color equals: Color green.
+	self assert: flier border paint color equals: Color red
 ]
 
 { #category : 'tests - errors' }
@@ -190,20 +236,52 @@ MRBoxPlotTest >> testFlierMarkerGivesTheMarker [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testFlierMarkerKeepsTheColorsOfTheFlierProperties [
-
-	self
-		assert: ((self boxPlot
-			  flierProperties: { (#markerFaceColor -> Color green) } asDictionary;
-			  flierMarker: MRMarker diamond;
-			  yourself) parts at: #fliers) first background paint color
-		equals: Color green
-]
-
-{ #category : 'tests' }
 MRBoxPlotTest >> testFliersAreMarkersAtTheirValues [
 
 	self assert: (self boxPlot parts at: #fliers) first dataPoint equals: 1 @ 100
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testGroupsGiveOneDodgedBoxPlotPerGroup [
+
+	| chart boxPlots |
+	chart := MRChart new.
+	boxPlots := MRBoxPlot groups: #( #( #( 1 2 3 ) #( 4 5 6 ) ) #( #( 2 3 4 ) #( 5 6 7 ) ) ) labels: #( 'a' 'b' ).
+	boxPlots do: [ :each | chart addPlotter: each ].
+	self assert: (boxPlots collect: [ :each | each dodgeIndex ] as: Array) equals: #( 1 2 ).
+	self assert: boxPlots first isFilled.
+	self
+		deny: (boxPlots first parts at: #boxes) first background paint color
+		equals: (boxPlots last parts at: #boxes) first background paint color
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testHideCapsAndHideBoxes [
+
+	| parts |
+	parts := (self boxPlot
+		          hideCaps;
+		          hideBoxes;
+		          yourself) parts.
+	self assertEmpty: (parts at: #caps).
+	self assertEmpty: (parts at: #boxes)
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testHideFliersHidesThem [
+
+	self assertEmpty: ((self boxPlot
+		  hideFliers;
+		  yourself) parts at: #fliers)
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testHideMeansAfterShowMeansDrawsNoMean [
+
+	self assertEmpty: ((self boxPlot
+		  showMeans;
+		  hideMeans;
+		  yourself) parts at: #means)
 ]
 
 { #category : 'tests' }
@@ -263,17 +341,37 @@ MRBoxPlotTest >> testLabelGivesALegendEntry [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testMeanLineCrossesTheBoxDashed [
+MRBoxPlotTest >> testLineStyleDashesTheBox [
+
+	self deny: ((self boxPlot
+		  lineStyleDashed;
+		  yourself) parts at: #boxes) first border style dashArray isEmpty
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testMeansAsLinesCrossTheBoxDashed [
 
 	| mean |
 	mean := ((self boxPlot
-		          showMeans: true;
-		          meanLine: true;
+		          showMeans;
+		          meansAsLines;
 		          yourself) parts at: #means) first.
 	self assert: mean dataVertices equals: {
 		(0.75 @ (145 / 10)).
 		(1.25 @ (145 / 10)) }.
 	self deny: mean border style dashArray isEmpty
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testMedianColorStyleTheMedian [
+
+	| median |
+	median := ((self boxPlot
+		            medianColor: Color white;
+		            lineWidth: 0.5;
+		            yourself) parts at: #medians) first.
+	self assert: median border paint color equals: Color white.
+	self assert: (median border width closeTo: 0.5 * self ppp)
 ]
 
 { #category : 'tests' }
@@ -288,34 +386,6 @@ MRBoxPlotTest >> testMedianCrossesTheBox [
 MRBoxPlotTest >> testMedianIsOrangeByDefault [
 
 	self assert: (self boxPlot parts at: #medians) first border paint color equals: (MRPalette default colorAt: 2)
-]
-
-{ #category : 'tests' }
-MRBoxPlotTest >> testMedianPropertiesStyleTheMedian [
-
-	| median |
-	median := ((self boxPlot
-		            medianProperties: {
-			            (#color -> Color white).
-			            (#lineWidth -> 0.5) } asDictionary;
-		            yourself) parts at: #medians) first.
-	self assert: median border paint color equals: Color white.
-	self assert: (median border width closeTo: 0.5 * self ppp)
-]
-
-{ #category : 'tests' }
-MRBoxPlotTest >> testNotchNarrowsTheBoxAtTheMedian [
-
-	| boxPlot box |
-	boxPlot := self boxPlot
-		           notch: true;
-		           yourself.
-	box := (boxPlot parts at: #boxes) first.
-	self assert: box dataVertices size equals: 10.
-	self assert: (box dataVertices includes: 1.125 @ (11 / 2)).
-	self assert: (boxPlot parts at: #medians) first dataVertices equals: {
-		(0.875 @ (11 / 2)).
-		(1.125 @ (11 / 2)) }
 ]
 
 { #category : 'tests' }
@@ -349,34 +419,29 @@ MRBoxPlotTest >> testPositionsOfAnotherSizeRaiseError [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testShowCapsAndShowBoxFalse [
-
-	| parts |
-	parts := (self boxPlot
-		          showCaps: false;
-		          showBox: false;
-		          yourself) parts.
-	self assert: (parts at: #caps) isEmpty.
-	self assert: (parts at: #boxes) isEmpty
-]
-
-{ #category : 'tests' }
-MRBoxPlotTest >> testShowFliersFalseHidesThem [
-
-	self assert: ((self boxPlot
-		  showFliers: false;
-		  yourself) parts at: #fliers) isEmpty
-]
-
-{ #category : 'tests' }
 MRBoxPlotTest >> testShowMeansAddsAGreenTriangle [
 
 	| mean |
 	mean := ((self boxPlot
-		          showMeans: true;
+		          showMeans;
 		          yourself) parts at: #means) first.
 	self assert: mean dataPoint equals: 1 @ (145 / 10).
 	self assert: mean background paint color equals: (MRPalette default colorAt: 3)
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testShowNotchesNarrowsTheBoxAtTheMedian [
+
+	| boxPlot box |
+	boxPlot := self boxPlot
+		           showNotches;
+		           yourself.
+	box := (boxPlot parts at: #boxes) first.
+	self assert: box dataVertices size equals: 10.
+	self assert: (box dataVertices includes: 1.125 @ (11 / 2)).
+	self assert: (boxPlot parts at: #medians) first dataVertices equals: {
+		(0.875 @ (11 / 2)).
+		(1.125 @ (11 / 2)) }
 ]
 
 { #category : 'tests' }
@@ -408,15 +473,45 @@ MRBoxPlotTest >> testValuesOfNumbersGiveOneBox [
 ]
 
 { #category : 'tests' }
-MRBoxPlotTest >> testWhiskerAndCapPropertiesStyleThem [
+MRBoxPlotTest >> testWhiskerLineWidthStylesTheWhiskersAndCaps [
 
 	| parts |
 	parts := (self boxPlot
-		          whiskerProperties: { (#color -> (MRPalette default colorAt: 1)) } asDictionary;
-		          capProperties: { (#lineWidth -> 2) } asDictionary;
+		          edgeColor: (MRPalette default colorAt: 1);
+		          whiskerLineWidth: 2;
 		          yourself) parts.
 	self assert: (parts at: #whiskers) first border paint color equals: (MRPalette default colorAt: 1).
-	self assert: ((parts at: #caps) first border width closeTo: 2 * self ppp)
+	self assert: ((parts at: #caps) first border width closeTo: 2 * self ppp).
+	self assert: ((parts at: #boxes) first border width closeTo: 1 * self ppp)
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testWhiskersAtExtremaLeaveNoFlier [
+
+	self assertEmpty: ((self boxPlot
+		  whiskersAtExtrema;
+		  yourself) parts at: #fliers)
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testWhiskersAtInterquartileRanges [
+
+	| boxPlot |
+	boxPlot := self boxPlot
+		           whiskersAtInterquartileRanges: 0;
+		           yourself.
+	self assert: boxPlot statistics first whiskerHigh equals: 31 / 4
+]
+
+{ #category : 'tests' }
+MRBoxPlotTest >> testWhiskersAtPercentilesEndOnThem [
+
+	| boxPlot |
+	boxPlot := self boxPlot
+		           whiskersAtPercentiles: 0 to: 100;
+		           yourself.
+	self assert: boxPlot statistics first whiskerHigh equals: 100.
+	self assert: boxPlot whiskers class equals: MRPercentileWhiskers
 ]
 
 { #category : 'tests' }
@@ -430,12 +525,4 @@ MRBoxPlotTest >> testWhiskersGoFromTheBoxToTheExtremeData [
 	self assert: whiskers second dataVertices equals: {
 		(1 @ (31 / 4)).
 		(1 @ 9) }
-]
-
-{ #category : 'tests' }
-MRBoxPlotTest >> testWhiskersSetting [
-
-	self assert: ((self boxPlot
-		  whiskers: #( 0 100 );
-		  yourself) parts at: #fliers) isEmpty
 ]

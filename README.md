@@ -76,6 +76,10 @@ Four charts per plotter; each name links to the page of the plotter, with its AP
 
 ![MRViolinPlot](doc/images/overview-MRViolinPlot.png)
 
+### [MRBoxPlot](doc/MRBoxPlot.md)
+
+![MRBoxPlot](doc/images/overview-MRBoxPlot.png)
+
 ## Loading
 
 ```smalltalk
