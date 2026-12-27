@@ -1,5 +1,5 @@
 "
-I am a hexbin of a `MRChart`: I cover the points with a grid of hexagons (`MRHexagonGrid`) and color each `MRHexagonPatch` by the number of points it holds. It shows the density of points too many to be seen apart in a scatter plot. Given a third number per point (`c:`), a hexagon shows these numbers reduced to one, their average by default.
+I am a hexbin of a `MRChart`: I cover the points with a grid of hexagons (`MRHexagonGrid`) and color each `MRHexagonPatch` by the number of points it holds. It shows the density of points too many to be seen apart in a scatter plot. Given a third number per point (`cValues:`), a hexagon shows these numbers reduced to one, their average by default.
 
 ## Examples
 
@@ -7,14 +7,16 @@ I am a hexbin of a `MRChart`: I cover the points with a grid of hexagons (`MRHex
 MRHexbinPlot examplePlotType.
 MRHexbinPlot exampleHexbinDemo.
 MRHexbinPlot exampleOptions.
-MRHexbinPlot exampleInteraction
+MRHexbinPlot exampleInteraction.
+MRHexbinPlotSeabornExamples examplePenguinBills
 ```
 
 ## Design Rationale
 
-- `gridSize:`, `region:`, `minCount:`, `reduction:`, `xScale:` and `yScale:` change the hexagons; `bins:`, `colorMap:`, `vMin:`, `vMax:`, `edgeColors:`, `lineWidths:` and `alpha:` only their colors and edges, and do not count the points again.
-- The hexagons without points are shown, with the first color of the color map. `minCount: 1` hides them. They are always hidden with `c:`, having no number to show, and transparent with `bins: #log`, 0 having no logarithm.
-- `bins:` with an integer or a collection of edges colors by steps: the amounts between the same two edges have the same color.
+- `gridSize:`, `gridColumns:rows:`, `region:`, `minCount:`, `reduction:`, `logXScale` / `linearXScale` and `logYScale` / `linearYScale` change the hexagons; `linearScale` / `logScale`, `binCount:`, `binEdges:`, `continuousColors`, `colorMap:`, `vMin:`, `vMax:`, `edgeColor:`, `lineWidth:` and `alpha:` only their colors and edges, and do not count the points again.
+- My settings are Booleans, numbers and collections, never Symbols: the scales of x and y are `isXLogarithmic` and `isYLogarithmic`, the color scale is a Boolean of my `MRColorScale`, and the steps are `binCount` or `binEdges`.
+- The hexagons without points are shown, with the first color of the color map. `minCount: 1` hides them. They are always hidden with `cValues:`, having no number to show, and transparent with `logScale`, 0 having no logarithm.
+- `binCount:` or `binEdges:` colors by steps: the amounts between the same two edges have the same color.
 - The limits of the chart follow my region, without margins; the hexagons on its sides are cut by the plot area.
 - On a log scale the hexagons are regular in the logarithms of the data.
 
@@ -27,11 +29,11 @@ MRHexbinPlot exampleInteraction
 ## Implementation Notes
 
 - My amounts are set to nil when they must be computed again (`rebin`).
-- Not supported yet: the marginal densities along the axes, and color scales other than linear and logarithmic.
+- Not supported yet: the marginal densities along the axes (seaborn's joint plots), and color scales other than linear and logarithmic.
 
 ## Invariants and Assumptions
 
-- x, y and c have the same size, and a log scale needs positive numbers: an error is raised otherwise.
+- x, y and cValues have the same size, and a log scale needs positive numbers: an error is raised otherwise.
 - The points out of `region:` are ignored.
 "
 Class {
@@ -40,25 +42,51 @@ Class {
 	#instVars : [
 		'x',
 		'y',
-		'c',
-		'gridSize',
-		'bins',
 		'region',
-		'xScale',
-		'yScale',
 		'minCount',
 		'reduction',
 		'colorScale',
-		'edgeColors',
-		'lineWidths',
 		'grid',
 		'counts',
-		'amounts'
+		'amounts',
+		'isXLogarithmic',
+		'isYLogarithmic',
+		'binCount',
+		'binEdges',
+		'cValues',
+		'edgeColor',
+		'lineWidth',
+		'gridColumns',
+		'gridRows'
 	],
 	#category : 'Miroplo-Hexbin',
 	#package : 'Miroplo',
 	#tag : 'Hexbin'
 }
+
+{ #category : 'examples' }
+MRHexbinPlot class >> baseAverageOfSine [
+	"Hexagons colored by the average of sin(x) over their points."
+
+	<baseExample>
+	^ self instanceAverageOfSine
+]
+
+{ #category : 'examples' }
+MRHexbinPlot class >> baseCorrelatedPoints [
+	"Five hundred points around a line, 15 hexagons across."
+
+	<baseExample>
+	^ self instanceCorrelatedPoints
+]
+
+{ #category : 'examples' }
+MRHexbinPlot class >> baseFiveThousandPoints [
+	"Five thousand points around a line, 20 hexagons across."
+
+	<baseExample>
+	^ self instanceFiveThousandPoints
+]
 
 { #category : 'private - demo' }
 MRHexbinPlot class >> correlatedPoints: anInteger slope: aSlope deviation: aNumber [
@@ -178,14 +206,14 @@ MRHexbinPlot class >> infernoOf: aCollectionOfPoints [
 
 { #category : 'instances' }
 MRHexbinPlot class >> instanceAverageOfSine [
-	"Answer a hexbin colored by the average of sin(x) over the points of each hexagon (see `MRHexbinPlot>>c:`)."
+	"Answer a hexbin colored by the average of sin(x) over the points of each hexagon (see `MRHexbinPlot>>cValues:`)."
 
 	<sampleInstance>
 	| points |
 	points := self optionPoints.
 	^ (self points: points)
 		  gridSize: 25;
-		  c: (points collect: [ :each | each x sin ]);
+		  cValues: (points collect: [ :each | each x sin ]);
 		  yourself
 ]
 
@@ -222,13 +250,13 @@ MRHexbinPlot class >> instanceFiveThousandPoints [
 
 { #category : 'instances' }
 MRHexbinPlot class >> instanceFourBins [
-	"Answer a hexbin whose colors go in four steps, with dark outlines (see `MRHexbinPlot>>bins:`)."
+	"Answer a hexbin whose colors go in four steps, with dark outlines (see `MRHexbinPlot>>binCount:`)."
 
 	<sampleInstance>
 	^ (self points: self optionPoints)
 		  gridSize: 25;
-		  bins: 4;
-		  edgeColors: ((MRSequentialPalette greys: 9) colorAt: 1);
+		  binCount: 4;
+		  edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1);
 		  yourself
 ]
 
@@ -242,22 +270,22 @@ MRHexbinPlot class >> instanceLinearColors [
 
 { #category : 'instances' }
 MRHexbinPlot class >> instanceLogColors [
-	"Gallery: Hexagonal binned plot (hexbin_demo), second chart: the same points colored on a logarithmic scale (bins: #log, see `MRHexbinPlot>>bins:`)."
+	"Gallery: Hexagonal binned plot (hexbin_demo), second chart: the same points colored on a logarithmic scale (logScale, see `MRHexbinPlot>>binCount:`)."
 
 	<sampleInstance>
 	^ (self infernoOf: self demoPoints)
-		  bins: #log;
+		  logScale;
 		  yourself
 ]
 
 { #category : 'instances' }
 MRHexbinPlot class >> instanceLogXAxis [
-	"Answer a hexbin whose hexagons are regular on a log x axis."
+	"Answer a hexbin whose hexagons are regular on a log x axis (see `MRHexbinPlot>>logXScale`)."
 
 	<sampleInstance>
 	^ (self points: (self optionPoints collect: [ :each | (10 raisedTo: each x) @ each y ]))
 		  gridSize: 25;
-		  xScale: #log;
+		  logXScale;
 		  yourself
 ]
 
@@ -272,22 +300,54 @@ MRHexbinPlot class >> instanceMinCount [
 		  yourself
 ]
 
-{ #category : 'deprecated' }
-MRHexbinPlot class >> ofPoints: aCollectionOfPoints [
-
-	self
-		deprecated: 'Use #points:, as MRScatterPlot and MRLinePlot do.'
-		on: '2026-12-26'
-		in: #Pharo15
-		transformWith: '`@receiver ofPoints: `@argument' -> '`@receiver points: `@argument'.
-	^ self points: aCollectionOfPoints
-]
-
 { #category : 'private - demo' }
 MRHexbinPlot class >> optionPoints [
 	"Answer the 5000 points of the hexbin option demos, around a line of slope 1.2."
 
 	^ self correlatedPoints: 5000 slope: 1.2 deviation: 1 / 3
+]
+
+{ #category : 'description' }
+MRHexbinPlot class >> parametersOn: aBuilder [
+	"Declare the settings the Studio offers for hexbins."
+
+	(aBuilder number: #gridSize:)
+		default: 100;
+		minimum: 2;
+		maximum: 100;
+		step: 1;
+		showing: #( 8 30 );
+		help: 'Set the number of hexagons in a row.'.
+	(aBuilder number: #minCount:)
+		default: 0;
+		minimum: 0;
+		maximum: 20;
+		step: 1;
+		showing: #( 1 5 );
+		help: 'Show only the hexagons of at least this many points.'.
+	(aBuilder choice: #scale)
+		option: #linear send: #linearScale;
+		option: #log send: #logScale;
+		default: #linear;
+		help: 'Map the amounts to colors along a linear scale, or by their orders of magnitude.'.
+	(aBuilder number: #binCount:)
+		default: 4;
+		minimum: 2;
+		maximum: 12;
+		step: 1;
+		showing: #( 4 );
+		help: 'Color the amounts in this many steps of equal width.'.
+	(aBuilder color: #edgeColor:)
+		showing: { Color white };
+		help: 'Draw the edges of the hexagons in this color (by default the color of each hexagon, so that no seam shows).'.
+	(aBuilder number: #lineWidth:)
+		default: 1;
+		minimum: 0;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 3 );
+		help: 'Set the width of the edges of the hexagons, in points.'.
+	super parametersOn: aBuilder
 ]
 
 { #category : 'instance creation' }
@@ -325,9 +385,39 @@ MRHexbinPlot >> bin [
 	counts := Array new: grid size withAll: 0.
 	indexes := x with: y collect: [ :eachX :eachY | grid indexOf: (self scaled: eachX @ eachY) ].
 	indexes do: [ :each | each isZero ifFalse: [ counts at: each put: (counts at: each) + 1 ] ].
-	amounts := c
+	amounts := cValues
 		           ifNil: [ counts collect: [ :each | each >= (minCount ifNil: [ 0 ]) ifTrue: [ each ] ] ]
 		           ifNotNil: [ self reducedValuesAt: indexes ]
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> binCount [
+
+	^ binCount
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> binCount: anInteger [
+	"Color the amounts in anInteger steps of equal width between the smallest and the largest one: the amounts of a step have the same color."
+
+	binCount := anInteger.
+	binEdges := nil.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> binEdges [
+
+	^ binEdges
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> binEdges: aCollectionOfNumbers [
+	"Color the amounts in the steps between aCollectionOfNumbers: the amounts between the same two edges have the same color."
+
+	binEdges := aCollectionOfNumbers asArray.
+	binCount := nil.
+	self refresh
 ]
 
 { #category : 'private - computing' }
@@ -335,40 +425,33 @@ MRHexbinPlot >> binEdgesOf: aCollectionOfNumbers [
 	"Answer the numbers where the color changes, nil when it changes with each number."
 
 	| low high |
-	(bins isNil or: [ bins = #log ]) ifTrue: [ ^ nil ].
-	(bins isCollection or: [ aCollectionOfNumbers isEmpty ]) ifTrue: [ ^ bins ].
+	binEdges ifNotNil: [ ^ binEdges ].
+	(binCount isNil or: [ aCollectionOfNumbers isEmpty ]) ifTrue: [ ^ nil ].
 	low := aCollectionOfNumbers min.
 	high := aCollectionOfNumbers max.
-	^ (0 to: bins - 2) collect: [ :each | low + (high - low * (each / (bins - 1))) ]
+	^ (0 to: binCount - 2) collect: [ :each | low + (high - low * (each / (binCount - 1))) ]
 ]
 
-{ #category : 'accessing - options' }
-MRHexbinPlot >> bins: anObject [
-	"Set how the amounts are turned into colors: nil along the color map, #log by their order of magnitude, an integer in so many steps of equal width, a collection in the steps between its numbers."
+{ #category : 'accessing' }
+MRHexbinPlot >> cValues [
 
-	bins := anObject.
-	bins = #log
-		ifTrue: [ colorScale beLogarithmic ]
-		ifFalse: [ colorScale beLinear ].
-	self refresh
+	^ cValues
 ]
 
-{ #category : 'accessing - options' }
-MRHexbinPlot >> c: aCollectionOfNumbersOrNil [
-	"Set a number per point: each hexagon shows its numbers reduced to one (see reduction:) instead of its number of points."
+{ #category : 'accessing' }
+MRHexbinPlot >> cValues: aCollectionOfNumbersOrNil [
+	"Set a number per point: each hexagon shows its numbers reduced to one (see reduction:) instead of its number of points. nil counts the points again."
 
 	(aCollectionOfNumbersOrNil isNil or: [ aCollectionOfNumbersOrNil size = x size ]) ifFalse: [
-		^ self error: 'c must be the same size as x and y' ].
-	c := aCollectionOfNumbersOrNil.
+		^ self error: 'cValues must be the same size as x and y' ].
+	cValues := aCollectionOfNumbersOrNil.
 	self rebin
 ]
 
 { #category : 'private - computing' }
-MRHexbinPlot >> check: aCollectionOfNumbers scale: aSymbol [
+MRHexbinPlot >> checkPositive: aCollectionOfNumbers [
 
-	(#( #linear #log ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown scale: ' , aSymbol printString ].
-	(aSymbol = #log and: [ aCollectionOfNumbers anySatisfy: [ :each | each <= 0 ] ]) ifTrue: [
-		self error: 'A log scale needs positive numbers' ]
+	(aCollectionOfNumbers anySatisfy: [ :each | each <= 0 ]) ifTrue: [ self error: 'A log scale needs positive numbers' ]
 ]
 
 { #category : 'axes' }
@@ -401,6 +484,15 @@ MRHexbinPlot >> compute [
 	colorScale fitTo: (self levelsOf: (amounts select: [ :each | each isNotNil ]))
 ]
 
+{ #category : 'options' }
+MRHexbinPlot >> continuousColors [
+	"Color each amount along the color map, without steps, the default."
+
+	binCount := nil.
+	binEdges := nil.
+	self refresh
+]
+
 { #category : 'accessing - results' }
 MRHexbinPlot >> counts [
 	"Answer the number of points in each hexagon of my grid."
@@ -412,7 +504,7 @@ MRHexbinPlot >> counts [
 MRHexbinPlot >> dataPointFor: aPoint [
 	"Answer the data coordinates of aPoint of my grid."
 
-	^ (self unscale: aPoint x by: xScale) @ (self unscale: aPoint y by: yScale)
+	^ (self unscale: aPoint x logarithmic: isXLogarithmic) @ (self unscale: aPoint y logarithmic: isYLogarithmic)
 ]
 
 { #category : 'private - computing' }
@@ -421,16 +513,22 @@ MRHexbinPlot >> dataRegion [
 
 	| xEnds yEnds |
 	x ifEmpty: [ ^ 0 @ 0 corner: 1 @ 1 ].
-	xEnds := self widened: (self scale: x min by: xScale) to: (self scale: x max by: xScale).
-	yEnds := self widened: (self scale: y min by: yScale) to: (self scale: y max by: yScale).
+	xEnds := self widened: (self scale: x min logarithmic: isXLogarithmic) to: (self scale: x max logarithmic: isXLogarithmic).
+	yEnds := self widened: (self scale: y min logarithmic: isYLogarithmic) to: (self scale: y max logarithmic: isYLogarithmic).
 	^ xEnds first @ yEnds first corner: xEnds last @ yEnds last
 ]
 
-{ #category : 'accessing - options' }
-MRHexbinPlot >> edgeColors: aColorOrNil [
+{ #category : 'accessing' }
+MRHexbinPlot >> edgeColor [
+
+	^ edgeColor
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> edgeColor: aColorOrNil [
 	"Set the edge color of the hexagons. Without it (nil) the edge has the color of the hexagon; `Color transparent` draws no edge."
 
-	edgeColors := aColorOrNil.
+	edgeColor := aColorOrNil.
 	self refresh
 ]
 
@@ -441,11 +539,34 @@ MRHexbinPlot >> grid [
 	^ grid
 ]
 
-{ #category : 'accessing - options' }
-MRHexbinPlot >> gridSize: anIntegerOrPoint [
-	"Set the number of hexagons in a row, their height making them regular in a square region, or the number of them in a row and in a column."
+{ #category : 'accessing' }
+MRHexbinPlot >> gridColumns [
 
-	gridSize := anIntegerOrPoint.
+	^ gridColumns
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> gridColumns: aColumnCount rows: aRowCount [
+	"Set the number of hexagons in a row and in a column."
+
+	gridColumns := aColumnCount.
+	gridRows := aRowCount.
+	self rebin
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> gridRows [
+	"Answer the number of rows of hexagons, nil when they follow from the columns."
+
+	^ gridRows
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> gridSize: anInteger [
+	"Set the number of hexagons in a row, their rows making them regular in a square region (100 by default)."
+
+	gridColumns := anInteger.
+	gridRows := nil.
 	self rebin
 ]
 
@@ -455,12 +576,31 @@ MRHexbinPlot >> initialize [
 	super initialize.
 	x := #(  ).
 	y := #(  ).
-	gridSize := 100.
-	xScale := #linear.
-	yScale := #linear.
+	gridColumns := 100.
+	isXLogarithmic := false.
+	isYLogarithmic := false.
 	reduction := [ :values | values average ].
 	colorScale := MRColorScale new.
-	lineWidths := 1
+	lineWidth := 1
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> isLogarithmic [
+	"Answer whether my amounts are mapped to colors by their orders of magnitude."
+
+	^ colorScale isLogarithmic
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> isXLogarithmic [
+
+	^ isXLogarithmic
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> isYLogarithmic [
+
+	^ isYLogarithmic
 ]
 
 { #category : 'private - computing' }
@@ -479,22 +619,85 @@ MRHexbinPlot >> levelsOf: aCollectionOfNumbers [
 		  ifNotNil: [ :edges | aCollectionOfNumbers collect: [ :each | self levelOf: each among: edges ] ]
 ]
 
-{ #category : 'accessing - options' }
-MRHexbinPlot >> lineWidths: aNumber [
+{ #category : 'accessing' }
+MRHexbinPlot >> lineWidth [
+
+	^ lineWidth
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> lineWidth: aNumber [
 	"Set the width of the edges in points (1 by default)."
 
-	lineWidths := aNumber.
+	lineWidth := aNumber.
 	self refresh
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> linearScale [
+	"Map the amounts to colors along a linear scale, the default."
+
+	colorScale beLinear.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> linearXScale [
+	"Lay my hexagons on a linear scale of x, the default."
+
+	isXLogarithmic := false.
+	self rebin
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> linearYScale [
+	"Lay my hexagons on a linear scale of y, the default."
+
+	isYLogarithmic := false.
+	self rebin
 ]
 
 { #category : 'axes' }
 MRHexbinPlot >> logAxes [
+	"Answer the axes my chart shows on a log scale: those of my logarithmic coordinates."
 
-	^ (xScale = #log
+	^ (isXLogarithmic
 		   ifTrue: [ #( #x ) ]
-		   ifFalse: [ #(  ) ]) , (yScale = #log
+		   ifFalse: [ #(  ) ]) , (isYLogarithmic
 		   ifTrue: [ #( #y ) ]
 		   ifFalse: [ #(  ) ])
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> logScale [
+	"Map the amounts to colors by their orders of magnitude; the hexagons of amounts that are not positive, such as the empty ones, are transparent."
+
+	colorScale beLogarithmic.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> logXScale [
+	"Lay my hexagons, and my chart, on a log scale of x: they are regular in the logarithms of x. x must be positive."
+
+	self checkPositive: x.
+	isXLogarithmic := true.
+	self rebin
+]
+
+{ #category : 'options' }
+MRHexbinPlot >> logYScale [
+	"Lay my hexagons, and my chart, on a log scale of y: they are regular in the logarithms of y. y must be positive."
+
+	self checkPositive: y.
+	isYLogarithmic := true.
+	self rebin
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> minCount [
+
+	^ minCount
 ]
 
 { #category : 'accessing - options' }
@@ -508,17 +711,10 @@ MRHexbinPlot >> minCount: anIntegerOrNil [
 { #category : 'private - computing' }
 MRHexbinPlot >> newGrid [
 
-	| columns rows |
-	columns := gridSize isPoint
-		           ifTrue: [ gridSize x ]
-		           ifFalse: [ gridSize ].
-	rows := gridSize isPoint
-		        ifTrue: [ gridSize y ]
-		        ifFalse: [ (gridSize / 3 sqrt) truncated max: 1 ].
 	^ MRHexagonGrid
 		  region: (region ifNil: [ self dataRegion ] ifNotNil: [ (self scaled: region origin) corner: (self scaled: region corner) ])
-		  columns: columns
-		  rows: rows
+		  columns: gridColumns
+		  rows: (gridRows ifNil: [ (gridColumns / 3 sqrt) truncated max: 1 ])
 ]
 
 { #category : 'private - computing' }
@@ -547,14 +743,12 @@ MRHexbinPlot >> newPatches [
 	^ shown with: levels collect: [ :index :level | self newHexagonAt: index level: level ]
 ]
 
-{ #category : 'private - style' }
+{ #category : 'private - computing' }
 MRHexbinPlot >> paint: aPatch with: aColor [
 
-	| edge |
-	edge := edgeColors ifNil: [ aColor ].
 	aPatch
 		background: (self colorOf: aColor);
-		border: (BlBorder paint: (self colorOf: edge) width: lineWidths * self class pixelsPerPoint)
+		border: (BlBorder paint: (self colorOf: (edgeColor ifNil: [ aColor ])) width: lineWidth * self class pixelsPerPoint)
 ]
 
 { #category : 'private - computing' }
@@ -566,13 +760,19 @@ MRHexbinPlot >> rebin [
 
 { #category : 'private - computing' }
 MRHexbinPlot >> reducedValuesAt: aCollectionOfIndexes [
-	"Answer the numbers of c: of each hexagon reduced to one, nil for the hexagons with too few points. aCollectionOfIndexes holds the hexagon of each point."
+	"Answer the numbers of cValues: of each hexagon reduced to one, nil for the hexagons with too few points. aCollectionOfIndexes holds the hexagon of each point."
 
 	| groups least |
 	groups := (1 to: grid size) collect: [ :each | OrderedCollection new ].
-	aCollectionOfIndexes with: c do: [ :index :value | index isZero ifFalse: [ (groups at: index) add: value ] ].
+	aCollectionOfIndexes with: cValues do: [ :index :value | index isZero ifFalse: [ (groups at: index) add: value ] ].
 	least := (minCount ifNil: [ 1 ]) max: 1.
 	^ groups collect: [ :each | each size >= least ifTrue: [ reduction value: each ] ]
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> reduction [
+
+	^ reduction
 ]
 
 { #category : 'accessing - options' }
@@ -581,6 +781,12 @@ MRHexbinPlot >> reduction: aBlock [
 
 	reduction := aBlock.
 	self rebin
+]
+
+{ #category : 'accessing' }
+MRHexbinPlot >> region [
+
+	^ region
 ]
 
 { #category : 'accessing - options' }
@@ -610,9 +816,9 @@ MRHexbinPlot >> requiredValuesOn: anAxis [
 ]
 
 { #category : 'private - computing' }
-MRHexbinPlot >> scale: aNumber by: aSymbol [
+MRHexbinPlot >> scale: aNumber logarithmic: aBoolean [
 
-	^ aSymbol = #log
+	^ aBoolean
 		  ifTrue: [ aNumber log: 10 ]
 		  ifFalse: [ aNumber ]
 ]
@@ -620,7 +826,7 @@ MRHexbinPlot >> scale: aNumber by: aSymbol [
 { #category : 'private - computing' }
 MRHexbinPlot >> scaled: aPoint [
 
-	^ (self scale: aPoint x by: xScale) @ (self scale: aPoint y by: yScale)
+	^ (self scale: aPoint x logarithmic: isXLogarithmic) @ (self scale: aPoint y logarithmic: isYLogarithmic)
 ]
 
 { #category : 'initialization' }
@@ -633,20 +839,22 @@ MRHexbinPlot >> setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNum
 
 { #category : 'axes' }
 MRHexbinPlot >> showsNumbersByColors [
+	"Answer true: my colors tell numbers, which a color bar can show."
 
 	^ true
 ]
 
 { #category : 'axes' }
 MRHexbinPlot >> stickyValuesOn: anAxis [
+	"Answer the ends of my region: autoscaling adds no margin beyond them."
 
 	^ self requiredValuesOn: anAxis
 ]
 
 { #category : 'private - computing' }
-MRHexbinPlot >> unscale: aNumber by: aSymbol [
+MRHexbinPlot >> unscale: aNumber logarithmic: aBoolean [
 
-	^ aSymbol = #log
+	^ aBoolean
 		  ifTrue: [ 10 raisedTo: aNumber ]
 		  ifFalse: [ aNumber ]
 ]
@@ -681,20 +889,14 @@ MRHexbinPlot >> widened: aLow to: aHigh [
 		  (aHigh + (aHigh abs * 0.1)) }
 ]
 
-{ #category : 'accessing - options' }
-MRHexbinPlot >> xScale: aSymbol [
-	"Set the scale of x, #linear or #log, for my hexagons and my chart."
+{ #category : 'accessing' }
+MRHexbinPlot >> xValues [
 
-	self check: x scale: aSymbol.
-	xScale := aSymbol.
-	self rebin
+	^ x
 ]
 
-{ #category : 'accessing - options' }
-MRHexbinPlot >> yScale: aSymbol [
-	"Set the scale of y, #linear or #log, for my hexagons and my chart."
+{ #category : 'accessing' }
+MRHexbinPlot >> yValues [
 
-	self check: y scale: aSymbol.
-	yScale := aSymbol.
-	self rebin
+	^ y
 ]

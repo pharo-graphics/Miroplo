@@ -84,7 +84,7 @@ MRFigure class >> addColorBarsFirstRowTo: aFigure [
 	| hexbin scatter |
 	hexbin := aFigure charts first addPlotter: ((MRHexbinPlot points: MRHexbinPlot optionPoints)
 		           gridSize: 20;
-		           bins: #log;
+		           logScale;
 		           yourself).
 	(aFigure charts first addColorBarFor: hexbin) label: 'points'.
 	aFigure charts first title: 'log scale, label:'.
@@ -104,12 +104,12 @@ MRFigure class >> addColorBarsSecondRowTo: aFigure [
 	| hexbin heatmap scatter |
 	hexbin := aFigure charts third addPlotter: ((MRHexbinPlot points: MRHexbinPlot optionPoints)
 		           gridSize: 20;
-		           bins: 4;
+		           binCount: 4;
 		           yourself).
 	(aFigure charts third addColorBarFor: hexbin)
 		tickCount: 3;
 		tickFormatter: [ :step | 'step ' , step printString ].
-	aFigure charts third title: 'bins: 4, tickFormatter:'.
+	aFigure charts third title: 'binCount: 4, tickFormatter:'.
 	heatmap := aFigure charts fourth addPlotter: ((MRHeatmapPlot matrix: #( #( 1 2 3 ) #( 4 5 6 ) #( 7 8 9 ) ))
 		            colorMap: (MRInterpolatedPalette name: 'Greys' anchors: (MRSequentialPalette greys: 9) colors);
 		            yourself).

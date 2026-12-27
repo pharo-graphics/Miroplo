@@ -88,6 +88,10 @@ Four charts per plotter; each name links to the page of the plotter, with its AP
 
 ![MRHeatmapPlot](doc/images/overview-MRHeatmapPlot.png)
 
+### [MRHexbinPlot](doc/MRHexbinPlot.md)
+
+![MRHexbinPlot](doc/images/overview-MRHexbinPlot.png)
+
 ## Loading
 
 ```smalltalk

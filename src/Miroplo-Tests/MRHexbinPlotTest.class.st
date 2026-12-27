@@ -23,7 +23,7 @@ MRHexbinPlotTest >> hexbinOf: aCollectionOfPoints [
 		   addPlotter:
 			   (MRHexbinPlot xValues: (aCollectionOfPoints collect: [ :each | each x ]) yValues: (aCollectionOfPoints collect: [ :each | each y ])))
 		  region: (0 @ 0 corner: 4 @ 2);
-		  gridSize: 4 @ 2;
+		  gridColumns: 4 rows: 2;
 		  yourself
 ]
 
@@ -60,50 +60,50 @@ MRHexbinPlotTest >> testAlphaMakesTheHexagonsTransparent [
 ]
 
 { #category : 'tests' }
-MRHexbinPlotTest >> testBinsCanBeTheEdges [
-
-	| hexbin |
-	hexbin := self hexbinOf: self threePoints.
-	hexbin
-		colorMap: [ :fraction | Color gray: fraction ];
-		bins: #( 1.5 ).
-	self assert: (self patchOf: hexbin at: 0 @ 0) background paint color equals: Color black.
-	self assert: (self patchOf: hexbin at: 5 / 2 @ (3 / 2)) background paint color equals: Color black.
-	self assert: (self patchOf: hexbin at: 1 @ 1) background paint color equals: Color white
-]
-
-{ #category : 'tests' }
-MRHexbinPlotTest >> testBinsIsTheNumberOfColors [
+MRHexbinPlotTest >> testBinCountIsTheNumberOfColors [
 	"The edges of the bins of the counts 0, 1 and 2 are 0 and 1."
 
 	| hexbin |
 	hexbin := self hexbinOf: self threePoints.
 	hexbin
 		colorMap: [ :fraction | Color gray: fraction ];
-		bins: 3.
+		binCount: 3.
 	self assert: (self greysOf: hexbin) asSet size equals: 3.
-	hexbin bins: 2.
+	hexbin binCount: 2.
 	self assert: (self greysOf: hexbin) asSet size equals: 2
 ]
 
+{ #category : 'tests' }
+MRHexbinPlotTest >> testBinEdgesColorInSteps [
+
+	| hexbin |
+	hexbin := self hexbinOf: self threePoints.
+	hexbin
+		colorMap: [ :fraction | Color gray: fraction ];
+		binEdges: #( 1.5 ).
+	self assert: (self patchOf: hexbin at: 0 @ 0) background paint color equals: Color black.
+	self assert: (self patchOf: hexbin at: 5 / 2 @ (3 / 2)) background paint color equals: Color black.
+	self assert: (self patchOf: hexbin at: 1 @ 1) background paint color equals: Color white
+]
+
 { #category : 'tests - errors' }
-MRHexbinPlotTest >> testCOfAnotherSizeRaisesError [
+MRHexbinPlotTest >> testCValuesOfAnotherSizeRaisesError [
 
 	| hexbin |
 	hexbin := self hexbinOf: self threePoints.
 	self
-		should: [ hexbin c: #( 1 ) ]
+		should: [ hexbin cValues: #( 1 ) ]
 		raise: Error
 		whoseDescriptionIncludes: 'same size'
 		description: 'the sizes differ'
 ]
 
 { #category : 'tests' }
-MRHexbinPlotTest >> testCReducesTheValuesOfEachHexagonToTheirMean [
+MRHexbinPlotTest >> testCValuesReduceTheValuesOfEachHexagonToTheirMean [
 
 	| hexbin |
 	hexbin := self hexbinOf: self threePoints.
-	hexbin c: #( 10 20 7 ).
+	hexbin cValues: #( 10 20 7 ).
 	self assert: (self patchOf: hexbin at: 1 @ 1) amount equals: 15.
 	self assert: (self patchOf: hexbin at: 1 @ 1) count equals: 2.
 	self assert: hexbin patches size equals: 2
@@ -149,6 +149,18 @@ MRHexbinPlotTest >> testColorsGoThroughTheColorMap [
 ]
 
 { #category : 'tests' }
+MRHexbinPlotTest >> testContinuousColorsAfterBinCountGiveOneColorPerAmount [
+
+	| hexbin |
+	hexbin := self hexbinOf: self threePoints.
+	hexbin
+		colorMap: [ :fraction | Color gray: fraction ];
+		binCount: 2;
+		continuousColors.
+	self assert: (self greysOf: hexbin) asSet size equals: 3
+]
+
+{ #category : 'tests' }
 MRHexbinPlotTest >> testCountsThePointsOfEachHexagon [
 
 	| hexbin |
@@ -169,14 +181,14 @@ MRHexbinPlotTest >> testDifferentSizesRaiseError [
 ]
 
 { #category : 'tests' }
-MRHexbinPlotTest >> testEdgeColorsIsGivenToAllHexagons [
+MRHexbinPlotTest >> testEdgeColorIsGivenToAllHexagons [
 
 	| hexbin color |
 	color := MRQualitativePalette set1 colorAt: 1.
 	hexbin := self hexbinOf: self threePoints.
 	hexbin
-		edgeColors: color;
-		lineWidths: 2.
+		edgeColor: color;
+		lineWidth: 2.
 	self assert: (hexbin patches allSatisfy: [ :each | each border paint color = color ]).
 	self assert: hexbin patches first border width equals: 2 * MRPlotter pixelsPerPoint
 ]
@@ -282,13 +294,26 @@ MRHexbinPlotTest >> testLimitsOfRandomDataAreTheRegion [
 ]
 
 { #category : 'tests' }
+MRHexbinPlotTest >> testLinearXScaleAfterLogXScale [
+
+	| chart hexbin |
+	chart := MRChart new.
+	hexbin := chart addPlotter: (MRHexbinPlot xValues: #( 1 10 100 ) yValues: #( 1 2 3 )).
+	hexbin
+		logXScale;
+		linearXScale.
+	self deny: hexbin isXLogarithmic.
+	self assertEmpty: hexbin logAxes
+]
+
+{ #category : 'tests' }
 MRHexbinPlotTest >> testLogBinsColorTheOrdersOfMagnitude [
 
 	| hexbin |
 	hexbin := self hexbinOf: ((1 to: 100) collect: [ :each | 1 @ 1 ]) , ((1 to: 10) collect: [ :each | 2 @ 1 ]) , { (3 @ 1) }.
 	hexbin
 		colorMap: [ :fraction | Color gray: fraction ];
-		bins: #log.
+		logScale.
 	self assert: (self patchOf: hexbin at: 2 @ 1) background paint color equals: (Color gray: 0.5)
 ]
 
@@ -297,7 +322,7 @@ MRHexbinPlotTest >> testLogBinsHideTheEmptyHexagons [
 
 	| hexbin |
 	hexbin := self hexbinOf: self threePoints.
-	hexbin bins: #log.
+	hexbin logScale.
 	self assert: (self patchOf: hexbin at: 0 @ 0) background paint color isTransparent.
 	self assert: (self patchOf: hexbin at: 0 @ 0) border paint color isTransparent
 ]
@@ -308,8 +333,8 @@ MRHexbinPlotTest >> testLogScaleBinsTheLogarithms [
 	| hexbin |
 	hexbin := MRHexbinPlot xValues: #( 1 10 100 ) yValues: #( 0 1 2 ).
 	hexbin
-		gridSize: 2 @ 2;
-		xScale: #log.
+		gridColumns: 2 rows: 2;
+		logXScale.
 	self
 		assert: ((hexbin patches select: [ :each | each count = 1 ]) collect: [ :each | each center x rounded ] as: Array)
 		equals: #( 1 10 100 )
@@ -321,7 +346,7 @@ MRHexbinPlotTest >> testLogScaleOfNegativeValuesRaisesError [
 	| hexbin |
 	hexbin := MRHexbinPlot xValues: #( 0 1 ) yValues: #( 1 2 ).
 	self
-		should: [ hexbin xScale: #log ]
+		should: [ hexbin logXScale ]
 		raise: Error
 		whoseDescriptionIncludes: 'positive'
 		description: 'zero has no logarithm'
@@ -333,7 +358,7 @@ MRHexbinPlotTest >> testLogScalePutsTheChartOnALogScale [
 	| chart hexbin |
 	chart := MRChart new.
 	hexbin := chart addPlotter: (MRHexbinPlot xValues: #( 1 10 100 ) yValues: #( 1 2 3 )).
-	hexbin xScale: #log.
+	hexbin logXScale.
 	self assert: chart xScale equals: #log.
 	self assert: chart yScale equals: #linear
 ]
@@ -345,9 +370,20 @@ MRHexbinPlotTest >> testLogScaleRegionIsInDataCoordinates [
 	hexbin := MRHexbinPlot xValues: #( 1 10 100 ) yValues: #( 0 1 2 ).
 	hexbin
 		region: (10 @ 0 corner: 1000 @ 2);
-		gridSize: 2 @ 2;
-		xScale: #log.
+		gridColumns: 2 rows: 2;
+		logXScale.
 	self assert: (hexbin patches inject: 0 into: [ :sum :each | sum + each count ]) equals: 2
+]
+
+{ #category : 'tests' }
+MRHexbinPlotTest >> testLogYScalePutsTheChartYOnALogScale [
+
+	| chart hexbin |
+	chart := MRChart new.
+	hexbin := chart addPlotter: (MRHexbinPlot xValues: #( 1 2 3 ) yValues: #( 1 10 100 )).
+	hexbin logYScale.
+	self assert: chart yScale equals: #log.
+	self assert: chart xScale equals: #linear
 ]
 
 { #category : 'tests' }
@@ -356,7 +392,7 @@ MRHexbinPlotTest >> testMinCountAppliesToC [
 	| hexbin |
 	hexbin := self hexbinOf: self threePoints.
 	hexbin
-		c: #( 10 20 7 );
+		cValues: #( 10 20 7 );
 		minCount: 2.
 	self assert: (hexbin patches collect: [ :each | each center ] as: Array) equals: { (1 @ 1) }
 ]
@@ -383,7 +419,7 @@ MRHexbinPlotTest >> testNoSeamBetweenHexagonsOfTheSameColor [
 		         yourself.
 	hexbin := chart addPlotter: (MRHexbinPlot xValues: #( 0 4 ) yValues: #( 0 2 )).
 	hexbin
-		gridSize: 7 @ 3;
+		gridColumns: 7 rows: 3;
 		colorMap: [ :fraction | color ].
 	form := chart asForm.
 	area := (chart plotBounds insetBy: 3) rounded.
@@ -416,7 +452,7 @@ MRHexbinPlotTest >> testReductionReplacesTheMean [
 	| hexbin |
 	hexbin := self hexbinOf: self threePoints.
 	hexbin
-		c: #( 10 20 7 );
+		cValues: #( 10 20 7 );
 		reduction: [ :values | values max ].
 	self assert: (self patchOf: hexbin at: 1 @ 1) amount equals: 20
 ]
@@ -435,18 +471,6 @@ MRHexbinPlotTest >> testRegionOfEqualValuesIsWidened [
 	| hexbin |
 	hexbin := MRHexbinPlot xValues: #( 10 10 ) yValues: #( 0 0 ).
 	self assert: hexbin grid region equals: (9 @ -0.1 corner: 11 @ 0.1)
-]
-
-{ #category : 'tests - errors' }
-MRHexbinPlotTest >> testUnknownScaleRaisesError [
-
-	| hexbin |
-	hexbin := MRHexbinPlot xValues: #( 0 1 ) yValues: #( 1 2 ).
-	self
-		should: [ hexbin yScale: #cubic ]
-		raise: Error
-		whoseDescriptionIncludes: 'Unknown scale'
-		description: 'the scale is unknown'
 ]
 
 { #category : 'tests' }
