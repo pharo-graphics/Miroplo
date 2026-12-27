@@ -23,10 +23,10 @@ MRStackPlotTest >> stack [
 ]
 
 { #category : 'tests' }
-MRStackPlotTest >> stackWithBaseline: aSymbol [
+MRStackPlotTest >> stackWithBaseline: aSelector [
 
 	^ self stack
-		  baseline: aSymbol;
+		  perform: aSelector;
 		  yourself
 ]
 
@@ -57,10 +57,24 @@ MRStackPlotTest >> testBaselineInstancesShareTheirLayers [
 { #category : 'tests' }
 MRStackPlotTest >> testBaselineShiftsTheStacks [
 
-	self assert: (self stackWithBaseline: #wiggle) stacks first equals: {
+	self assert: (self stackWithBaseline: #wiggled) stacks first equals: {
 		(-1 / 4).
 		0.
 		(1 / 4) }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testBeHorizontalPutsTheXValuesOnY [
+
+	| stack |
+	stack := (MRStackPlot xValues: #( 1 2 ) layers: #( #( 3 4 ) ))
+		         beHorizontal;
+		         yourself.
+	self assert: (stack patches first dataVertices first: 4) equals: {
+		(0 @ 1).
+		(3 @ 1).
+		(4 @ 2).
+		(0 @ 2) }
 ]
 
 { #category : 'tests' }
@@ -85,6 +99,36 @@ MRStackPlotTest >> testColorsGiveOneColorPerLayer [
 		equals: {
 			Color red.
 			Color black }
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testDisplayedAsOutlinesOutlinesEachLayerInItsColor [
+
+	| chart stack polygon |
+	chart := MRChart new.
+	stack := chart addPlotter: ((MRStackPlot xValues: #( 1 2 ) layers: #( #( 1 2 ) #( 2 1 ) ))
+		          displayedAsOutlines;
+		          lineStyleDashed;
+		          yourself).
+	polygon := stack patches second.
+	self assert: polygon background paint color isTransparent.
+	self assert: polygon border paint color equals: (MRPalette default colorAt: 2).
+	self deny: polygon border style dashArray isEmpty
+]
+
+{ #category : 'tests' }
+MRStackPlotTest >> testEachBaselineMessageChoosesItsBaseline [
+
+	{
+		(#stackedOnZero -> MRZeroBaseline).
+		(#centered -> MRCenteredBaseline).
+		(#wiggled -> MRWiggleBaseline).
+		(#weightedWiggled -> MRWeightedWiggleBaseline) } do: [ :each |
+			| stack |
+			stack := self stack
+				         perform: each key;
+				         yourself.
+			self assert: (stack instVarNamed: #baseline) class equals: each value ]
 ]
 
 { #category : 'tests' }
@@ -143,7 +187,7 @@ MRStackPlotTest >> testHandlersAreKeptWhenTheStackIsRebuilt [
 	stack := self stack.
 	clicked := nil.
 	stack whenPatch: BlClickEvent do: [ :event :polygon | clicked := polygon ].
-	stack baseline: #sym.
+	stack centered.
 	BlEvent fireEvent: BlClickEvent new target: stack patches second.
 	self assert: clicked identicalTo: stack patches second
 ]
@@ -183,6 +227,19 @@ MRStackPlotTest >> testNoLabelGivesNoLegendEntry [
 ]
 
 { #category : 'tests' }
+MRStackPlotTest >> testNormalizedAsPercentsStacksEachXUpTo100 [
+
+	| stack |
+	stack := (MRStackPlot xValues: #( 1 2 3 ) layers: #( #( 1 2 0 ) #( 3 2 0 ) ))
+		         normalizedAsPercents;
+		         yourself.
+	stack patches.
+	self assert: stack isNormalized.
+	self assert: stack stacks first equals: #( 25 50 0 ).
+	self assert: stack stacks last equals: #( 100 100 0 )
+]
+
+{ #category : 'tests' }
 MRStackPlotTest >> testOneCollectionOfNumbersIsOneLayer [
 
 	self
@@ -212,7 +269,7 @@ MRStackPlotTest >> testStacksAreRunningSums [
 MRStackPlotTest >> testSymBaselineCentersTheStackOnZero [
 
 	| stack |
-	stack := self stackWithBaseline: #sym.
+	stack := self stackWithBaseline: #centered.
 	self assert: stack baselineValues equals: {
 		(-3 / 2).
 		-2.
@@ -223,16 +280,10 @@ MRStackPlotTest >> testSymBaselineCentersTheStackOnZero [
 		(5 / 2) }
 ]
 
-{ #category : 'tests - errors' }
-MRStackPlotTest >> testUnknownBaselineRaisesError [
-
-	self should: [ self stack baseline: #middle ] raise: Error
-]
-
 { #category : 'tests' }
 MRStackPlotTest >> testWeightedWiggleBaselineFollowsTheGrowthOfTheLayers [
 
-	self assert: (self stackWithBaseline: #weightedWiggle) baselineValues equals: {
+	self assert: (self stackWithBaseline: #weightedWiggled) baselineValues equals: {
 		(-3 / 2).
 		(-7 / 4).
 		(-41 / 20) }
@@ -241,7 +292,7 @@ MRStackPlotTest >> testWeightedWiggleBaselineFollowsTheGrowthOfTheLayers [
 { #category : 'tests' }
 MRStackPlotTest >> testWiggleBaselineWeighsTheLowerLayersMore [
 
-	self assert: (self stackWithBaseline: #wiggle) baselineValues equals: {
+	self assert: (self stackWithBaseline: #wiggled) baselineValues equals: {
 		(-5 / 4).
 		-2.
 		(-11 / 4) }
