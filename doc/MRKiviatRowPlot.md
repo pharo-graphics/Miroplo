@@ -36,6 +36,23 @@ chart := kiviat.
 chart
 ```
 
+### baseChemistry
+
+Five factors and their shares in nine chemicals: spiky rows, most values near 0, on a shaded circular frame as in Roassal.
+
+![baseChemistry](images/MRKiviatRowPlot-baseChemistry.png)
+
+```smalltalk
+| kiviat chart |
+kiviat := MRKiviat new.
+MRKiviat showShadedFactors: MRKiviat factorProfiles first value in: kiviat.
+chart := kiviat
+	  title: 'Basecase';
+	  legend;
+	  yourself.
+chart
+```
+
 ### baseRestaurants
 
 Three restaurants rated from 1 to 5, as outlines with dots, in a circular kiviat.

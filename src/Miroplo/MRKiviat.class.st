@@ -92,6 +92,14 @@ MRKiviat class >> exampleRestaurants [
 	^ figure show: 'Circular kiviat'
 ]
 
+{ #category : 'examples' }
+MRKiviat class >> exampleShadedChemistry [
+	"Show the four chemistry scenarios as circular kiviats on a shaded frame, as Roassal does (compare with exampleRadarChart)."
+
+	<example>
+	^ self instanceShadedChemistry show: 'Chemistry'
+]
+
 { #category : 'private - demo' }
 MRKiviat class >> factorProfiles [
 	"Answer the shares of the factors (the rows) in nine chemicals, for four scenarios."
@@ -148,6 +156,21 @@ MRKiviat class >> instanceRestaurants [
 		          yourself.
 	self showRestaurantsIn: kiviat.
 	^ kiviat
+]
+
+{ #category : 'instances' }
+MRKiviat class >> instanceShadedChemistry [
+	"Answer a figure of the shares of five factors in nine chemicals for four scenarios, in the style of Roassal's chemistry kiviats."
+
+	<sampleInstance>
+	| figure |
+	figure := MRFigure rows: 2 columns: 2 chartClass: self.
+	figure extent: 1100 @ 900.
+	figure charts with: self factorProfiles do: [ :chart :profile |
+		self showShadedFactors: profile value in: chart.
+		chart title: profile key ].
+	figure charts first legend.
+	^ figure
 ]
 
 { #category : 'description' }
@@ -243,6 +266,18 @@ MRKiviat class >> showRestaurantsIn: aKiviat [
 				displayedAsOutlines;
 				showMarkers ].
 	aKiviat legend
+]
+
+{ #category : 'private - demo' }
+MRKiviat class >> showShadedFactors: aCollectionOfRows in: aKiviat [
+	"Show the shares of the factors in nine chemicals in aKiviat, drawn as Roassal draws its kiviats: circular, on a pale background with white rings and no edge."
+
+	self showFactors: aCollectionOfRows in: aKiviat.
+	aKiviat
+		beCircular;
+		backgroundColor: (Color r: 0.89 g: 0.91 b: 0.96);
+		gridColor: Color white;
+		hideFrame
 ]
 
 { #category : 'plotting' }

@@ -52,6 +52,20 @@ MRKiviatRowPlot class >> baseCars [
 ]
 
 { #category : 'examples' }
+MRKiviatRowPlot class >> baseChemistry [
+	"Five factors and their shares in nine chemicals: spiky rows, most values near 0, on a shaded circular frame as in Roassal."
+
+	<baseExample>
+	| kiviat |
+	kiviat := MRKiviat new.
+	MRKiviat showShadedFactors: MRKiviat factorProfiles first value in: kiviat.
+	^ kiviat
+		  title: 'Basecase';
+		  legend;
+		  yourself
+]
+
+{ #category : 'examples' }
 MRKiviatRowPlot class >> baseRestaurants [
 	"Three restaurants rated from 1 to 5, as outlines with dots, in a circular kiviat."
 
