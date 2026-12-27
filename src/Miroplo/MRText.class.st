@@ -14,7 +14,7 @@ MRText instanceTwoLines
 
 ## Usage
 
-1. `MRChart>>initialize` creates me as its title element; `MRChart>>title:` sets my text. `MRPieText`, my subclass, places pie labels.
+1. `MRChart>>initialize` creates me as its title element; `MRChart>>title:` sets my text. `MRPointLabel` and `MRPieLabel`, my subclasses, label points and the wedges of pies.
 2. `text:` replaces my lines: I am mutable, and my size follows my text.
 "
 Class {
@@ -78,6 +78,13 @@ MRText >> linesOf: aBlText [
 			start := index + 1 ] ].
 	lines add: (self lineElementFor: aBlText from: start to: string size).
 	^ lines
+]
+
+{ #category : 'layout' }
+MRText >> maxRadiusIn: anExtent with: aPolarTransform [
+	"Answer the largest radius of the disk of a polar chart for which I stay inside it, when I am an annotation of one of its plotters: any by default; the labels of a pie answer a limit (`MRPieLabel`)."
+
+	^ Float infinity
 ]
 
 { #category : 'accessing' }

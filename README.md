@@ -96,6 +96,10 @@ Four charts per plotter; each name links to the page of the plotter, with its AP
 
 ![MRKiviatPlot](doc/images/overview-MRKiviatPlot.png)
 
+### [MRPiePlot](doc/MRPiePlot.md)
+
+![MRPiePlot](doc/images/overview-MRPiePlot.png)
+
 ## Loading
 
 ```smalltalk

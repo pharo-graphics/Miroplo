@@ -15,7 +15,7 @@ MRFigure instanceTwoByTwo inspect
 
 ## Usage
 
-1. The root classes of the visual hierarchies use me: `MRFigure`, `MRChart`, `MRPlotArea`, `MRPatch`, `MRGridLine`, `MRLegend`, `MRText`, `MRPie`, `MRPieWedge`, `MRPieWedgeShadow`, `MRPlotter` and `MRMarker`.
+1. The root classes of the visual hierarchies use me: `MRFigure`, `MRChart`, `MRPlotArea`, `MRPatch`, `MRGridLine`, `MRLegend`, `MRText`, `MRPlotter` and `MRMarker`.
 2. The inspector sends `inspectionLive:` (`<inspectorPresentationOrder: 0 title: 'Live'>`), which builds a `SpBlSpaceInMorphPresenter` holding the element.
 
 ## Implementation Notes

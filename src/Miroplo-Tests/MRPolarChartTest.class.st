@@ -128,11 +128,11 @@ MRPolarChartTest >> testClickInTheSectorReachesTheBar [
 ]
 
 { #category : 'tests' }
-MRPolarChartTest >> testCounterClockFalseTurnsClockwise [
+MRPolarChartTest >> testClockwiseTurnsClockwise [
 
 	| chart |
 	chart := self newChart.
-	chart counterClock: false.
+	chart clockwise.
 	self deny: chart dataTransform counterClock
 ]
 

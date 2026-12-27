@@ -1,5 +1,5 @@
 "
-I format numbers the way pies expect: C printf strings for `MRPie>>autoPct:` (`printf:with:`, e.g. `'%1.1f%%'`) and Python replacement fields for `MRPie>>addLabels:` (`format:absVal:frac:`, e.g. `'{absval:d}\n{frac:.1%}'`, where the two characters `\n` stand for a line break).
+I format numbers the way pies expect: C printf strings for `MRPiePlot>>percentFormat:` (`printf:with:`, e.g. `'%1.1f%%'`) and Python replacement fields for `MRPiePlot>>addLabels:` (`format:absVal:frac:`, e.g. `'{absval:d}\n{frac:.1%}'`, where the two characters `\n` stand for a line break).
 
 ## Examples
 
@@ -25,7 +25,7 @@ Class {
 
 { #category : 'examples' }
 MRTextFormatter class >> exampleFormats [
-	"Show the two format families: printf strings (`MRPie>>autoPct:`) applied to a percentage, and Python replacement fields (`MRPie>>addLabels:`) applied to a value and its fraction. Answers the formatted strings."
+	"Show the two format families: printf strings (`MRPiePlot>>percentFormat:`) applied to a percentage, and Python replacement fields (`MRPiePlot>>addLabels:`) applied to a value and its fraction. Answers the formatted strings."
 
 	<example>
 	^ {
@@ -38,7 +38,7 @@ MRTextFormatter class >> exampleFormats [
 
 { #category : 'formatting' }
 MRTextFormatter class >> format: aPattern absVal: anAbsoluteValue frac: aFraction [
-	"Answer aPattern where each Python replacement field {absval} or {frac}, with an optional format spec (d, .Nf, .N%), is replaced by the corresponding value. The two characters \n stand for a line break. This is the format of the labels of `MRPie>>addLabels:`."
+	"Answer aPattern where each Python replacement field {absval} or {frac}, with an optional format spec (d, .Nf, .N%), is replaced by the corresponding value. The two characters \n stand for a line break. This is the format of the labels of `MRPiePlot>>addLabels:`."
 
 	| in values |
 	values := Dictionary new
@@ -102,7 +102,7 @@ MRTextFormatter class >> printField: aField from: aDictionary on: anOutStream [
 
 { #category : 'formatting' }
 MRTextFormatter class >> printf: aPattern with: aNumber [
-	"Answer aPattern where each C printf conversion (%f with an optional width and precision, %d, and %% for a percent sign) is replaced by aNumber. This is the format of `MRPie>>autoPct:`."
+	"Answer aPattern where each C printf conversion (%f with an optional width and precision, %d, and %% for a percent sign) is replaced by aNumber. This is the format of `MRPiePlot>>percentFormat:`."
 
 	| in |
 	in := aPattern readStream.

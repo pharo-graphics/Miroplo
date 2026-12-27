@@ -14,7 +14,7 @@ MRKiviat exampleCars
 
 - I am a chart, not a plotter, because my axes are a coordinate system: one radial axis per variable, each with its own limits, scale and tick format, mapped to fractions of the radius. My rows are the data drawn in it, held by my only plotter, a `MRKiviatPlot`, with each row (`MRKiviatRow`) as one of its parts. This is the split of `MRChart` between the chart and its plotters: the Studio shows my settings (frame shape, rings, background) at the chart level, the plot below, and each row as one of its parts.
 
-- I am a `MRPolarChart` whose radii are fractions, from 0 at the center to 1 at the edge: each axis turns its values into fractions with its own limits and scale, so the axes can show different units.
+- I am a polar chart (`MRAbstractPolarChart`) whose radii are fractions, from 0 at the center to 1 at the edge: each axis turns its values into fractions with its own limits and scale, so the axes can show different units.
 - The limits of an axis are its own (`MRKiviatAxis>>limits:`), else mine (`limits:`), else computed from the values: the ones of all the axes without limits of their own (`shareScale:` true, the default), or the ones of that axis only. Sharing is the default because rows are compared most often on one scale. Computed limits start at 0, or below the lowest value when it is negative, and put nice values on the rings.
 - The values are labeled on the first axis only when all the axes show the same ones, else on each axis.
 - The first axis is at the top and the next ones turn counterclockwise; `startAngle:` and `counterClock:` change it.
@@ -39,7 +39,7 @@ MRKiviat exampleCars
 "
 Class {
 	#name : 'MRKiviat',
-	#superclass : 'MRPolarChart',
+	#superclass : 'MRAbstractPolarChart',
 	#instVars : [
 		'axes',
 		'limits',
@@ -416,6 +416,7 @@ MRKiviat >> initialize [
 MRKiviat >> initializeSettings [
 
 	super initializeSettings.
+	showGrid := true.
 	axes := #(  ).
 	shareScale := true.
 	ringCount := 5.

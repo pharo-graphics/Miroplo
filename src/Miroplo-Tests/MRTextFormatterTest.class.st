@@ -1,5 +1,5 @@
 "
-I test `MRTextFormatter`: the printf strings of `MRPie>>autoPct:` and the Python replacement fields of `MRPie>>addLabels:`.
+I test `MRTextFormatter`: the printf strings of `MRPiePlot>>percentFormat:` and the Python replacement fields of `MRPiePlot>>addLabels:`.
 "
 Class {
 	#name : 'MRTextFormatterTest',

@@ -1,5 +1,5 @@
 "
-I am a set of texts of a `MRPie`, one per wedge, at the same distance from the center and with the same style. I am what `MRPie>>addLabels:` adds, and also how the pie shows its `labels` and `autoPct` percentages.
+I am a set of texts of a `MRPiePlot`, one per wedge, at the same distance from the center and with the same style. I am what `MRPiePlot>>addLabels:` adds, and also how the pie shows its `labels` and `percentFormat` percentages.
 
 ## Examples
 
@@ -9,8 +9,8 @@ MRPieLabelSet instancePercents
 
 ## Usage
 
-1. `MRPie>>addLabels:distance:rotate:textStyle:` creates me with `labels:distance:` and keeps me; `MRPie>>allLabelSets` creates the sets of its labels (`labels:distance:`) and percentages (`percent:distance:`) at each rebuild.
-2. At each rebuild the pie asks me `textsFor:` its wedges, and I answer a new `MRPieText` for each.
+1. `MRPiePlot>>addLabels:distance:rotate:textStyle:` creates me with `labels:distance:` and keeps me; `MRPiePlot>>allLabelSets` creates the sets of its labels (`labels:distance:`) and percentages (`percent:distance:`) at each refresh.
+2. At each refresh the pie asks me `stringFor:` each of its wedges, and writes it in a `MRPieLabel`.
 
 - `labels:distance:` takes a collection of strings, a format string using `{absval}` and `{frac}`, or a block receiving the wedge; `percent:distance:` takes a printf string or a block receiving the percentage. `MRTextFormatter` formats both.
 "
@@ -100,23 +100,17 @@ MRPieLabelSet >> rotate: aBoolean [
 ]
 
 { #category : 'accessing' }
+MRPieLabelSet >> stringFor: aWedge [
+	"Answer my text for aWedge, as a BlText that the text style may change."
+
+	^ (textBlock value: aWedge) asString asRopedText fontSize: 10
+]
+
+{ #category : 'accessing' }
 MRPieLabelSet >> textBlock: aBlock [
 	"aBlock answers the string shown for the wedge it receives."
 
 	textBlock := aBlock
-]
-
-{ #category : 'building' }
-MRPieLabelSet >> textFor: aWedge [
-	"Answer a new text element showing my string for aWedge."
-
-	| text |
-	text := (textBlock value: aWedge) asString asRopedText.
-	textStyle ifNotNil: [ textStyle value: text ].
-	^ MRPieText new
-		  text: text;
-		  wedge: aWedge distance: distance rotate: rotate;
-		  yourself
 ]
 
 { #category : 'accessing' }
@@ -130,10 +124,4 @@ MRPieLabelSet >> textStyle: aBlockOrNil [
 	"aBlockOrNil receives the BlText of each of my texts, to set its font, size or color."
 
 	textStyle := aBlockOrNil
-]
-
-{ #category : 'building' }
-MRPieLabelSet >> textsFor: aCollectionOfWedges [
-
-	^ aCollectionOfWedges collect: [ :each | self textFor: each ]
 ]
