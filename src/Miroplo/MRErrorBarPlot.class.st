@@ -1,5 +1,5 @@
 "
-I am a line plot with error bars, in a `MRChart`: around each point, a bar on y (`yErr:`), on x (`xErr:`) or both shows the uncertainty of the measure. As a `MRLinePlot`, I draw the points with my line and markers (`color:`, `marker:`, `lineStyleDashed`, ...; `hideLine` and `hideMarkers` draw only the bars). The bars can end with caps (`capSize:`), and a value can be marked as a limit, which draws its bar on one side only with an arrow (`lowerLimits:`, `upperLimits:`, `xLowerLimits:`, `xUpperLimits:`).
+I am a line plot with error bars, in a `MRChart`: around each point, a bar on y (`yErrors:`), on x (`xErrors:`) or both shows the uncertainty of the measure. As a `MRLinePlot`, I draw the points with my line and markers (`color:`, `marker:`, `lineStyleDashed`, ...; `hideLine` and `hideMarkers` draw only the bars). The bars can end with caps (`capSize:`), and a value can be marked as a limit, which draws its bar on one side only with an arrow (`lowerLimits:`, `upperLimits:`, `xLowerLimits:`, `xUpperLimits:`).
 
 ## Examples
 
@@ -9,20 +9,21 @@ MRErrorBarPlot exampleErrorBarFunction.
 MRErrorBarPlot exampleErrorBarFeatures.
 MRErrorBarPlot exampleLimits.
 MRErrorBarPlot exampleSubsample.
-MRErrorBarPlot exampleInteraction
+MRErrorBarPlot exampleInteraction.
+MRErrorBarPlotSeabornExamples examplePenguinsDodged
 ```
 
 ## Design Rationale
 
 - I am a `MRLinePlot` rather than a plotter holding one: the points keep all the settings, the line style, the markers and the legend of a line plot, and I only add the bars.
-- An error is a number for every point, one number per point, or two collections, the lower errors then the upper ones; they are lengths, never negative.
+- An error is a number for every point or one number per point; `yLowerErrors:upperErrors:` and `xLowerErrors:upperErrors:` give different errors below and above the points. I keep them as a pair, the lower then the upper errors, so symmetric errors are a pair of the same value. They are lengths, never negative. `noYErrors` removes the bars on y.
 - A lower limit means the true value is above the point: its bar goes only up and ends with an arrow pointing up (`caret:`); an upper limit is the opposite. Limits are booleans for all points or one per point.
-- The bars, caps and arrows take the color and width of my line unless `errorColor:` and `errorLineWidth:` are given, and are drawn below my line and markers unless `barsAbove: true`. Caps and arrows are 1 point thick (`capThick:`).
+- The bars, caps and arrows take the color and width of my line unless `errorColor:` and `errorLineWidth:` are given, and are drawn below my line and markers unless `barsAboveLine` (`barsBelowLine` is the default). Caps and arrows are 1 point thick (`capLineWidth:`).
 - With many points, `errorEvery:` draws one bar in n, and `errorEvery:startingAt:` shifts them so that two series sharing x values do not hide each other's bars.
 
 ## Usage
 
-1. `MRLinePlot class>>xValues:yValues:` creates me with my points, `yErr:` and `xErr:` give my errors, and `MRChart>>addPlotter:` adds me to a chart, as `MRErrorBarPlot class>>exampleLimits` does with four series; see `MRPlotter` for the rest of the life cycle.
+1. `MRLinePlot class>>xValues:yValues:` creates me with my points, `yErrors:` and `xErrors:` give my errors, and `MRChart>>addPlotter:` adds me to a chart, as `MRErrorBarPlot class>>exampleLimits` does with four series; see `MRPlotter` for the rest of the life cycle.
 2. Each setter rebuilds my patches: `barPatches` (`MRPolygonPatch`es whose `dataset` is the index of their point) and `capPatches` (`MRMarkerPatch`es for caps and arrows), then those of my line.
 3. My legend entry is the swatch of my line crossed by an error bar.
 
@@ -40,26 +41,50 @@ Class {
 	#name : 'MRErrorBarPlot',
 	#superclass : 'MRLinePlot',
 	#instVars : [
-		'xErr',
-		'yErr',
 		'errorColor',
 		'errorLineWidth',
 		'capSize',
-		'capThick',
 		'errorStep',
 		'errorStart',
-		'barsAbove',
 		'lowerLimits',
 		'upperLimits',
 		'xLowerLimits',
 		'xUpperLimits',
 		'barPatches',
-		'capPatches'
+		'capPatches',
+		'xErrors',
+		'yErrors',
+		'capLineWidth',
+		'areBarsAbove'
 	],
 	#category : 'Miroplo-ErrorBar',
 	#package : 'Miroplo',
 	#tag : 'ErrorBar'
 }
+
+{ #category : 'examples' }
+MRErrorBarPlot class >> baseAsymmetricErrors [
+	"A decaying curve of circles whose errors on x are smaller on the left."
+
+	<baseExample>
+	^ self instanceAsymmetricErrors
+]
+
+{ #category : 'examples' }
+MRErrorBarPlot class >> baseDecay [
+	"A decaying curve with the same errors on every point, on x and on y."
+
+	<baseExample>
+	^ self instanceSameErrors
+]
+
+{ #category : 'examples' }
+MRErrorBarPlot class >> baseMeasures [
+	"Five measures drawn as circles with error bars and caps."
+
+	<baseExample>
+	^ self instanceMeasures
+]
 
 { #category : 'markers' }
 MRErrorBarPlot class >> caret: aSymbol [
@@ -247,7 +272,7 @@ MRErrorBarPlot class >> fastDecaySeries [
 	| x |
 	x := self subsampleX.
 	^ (self xValues: x yValues: (x collect: [ :each | each negated exp ]))
-		  yErr: (x collect: [ :each | 0.1 * each sqrt + 0.1 ]);
+		  yErrors: (x collect: [ :each | 0.1 * each sqrt + 0.1 ]);
 		  yourself
 ]
 
@@ -265,13 +290,11 @@ MRErrorBarPlot class >> instanceAlternateLimits [
 
 { #category : 'instances' }
 MRErrorBarPlot class >> instanceAsymmetricErrors [
-	"Gallery: Different ways of specifying error bars (errorbar_features), second chart: errors on x, smaller on the left (the lower errors, then the upper ones)."
+	"Gallery: Different ways of specifying error bars (errorbar_features), second chart: errors on x, smaller on the left (see `MRErrorBarPlot>>xLowerErrors:upperErrors:`)."
 
 	<sampleInstance>
 	^ self decayCurve
-		  xErr: {
-			  (self decayErrors collect: [ :each | each * 0.4 ]).
-			  self decayErrors };
+		  xLowerErrors: (self decayErrors collect: [ :each | each * 0.4 ]) upperErrors: self decayErrors;
 		  marker: MRMarker circle;
 		  hideLine;
 		  yourself
@@ -311,7 +334,7 @@ MRErrorBarPlot class >> instanceMeasures [
 
 	<sampleInstance>
 	^ (self xValues: (1 to: 5) yValues: self demoMeasures)
-		  yErr: self demoMeasureErrors;
+		  yErrors: self demoMeasureErrors;
 		  marker: MRMarker circle;
 		  hideLine;
 		  capSize: 4;
@@ -324,8 +347,8 @@ MRErrorBarPlot class >> instanceSameErrors [
 
 	<sampleInstance>
 	^ self decayCurve
-		  xErr: 0.2;
-		  yErr: 0.4;
+		  xErrors: 0.2;
+		  yErrors: 0.4;
 		  yourself
 ]
 
@@ -363,7 +386,7 @@ MRErrorBarPlot class >> instanceSymmetricErrors [
 
 	<sampleInstance>
 	^ self decayCurve
-		  yErr: self decayErrors;
+		  yErrors: self decayErrors;
 		  marker: MRMarker circle;
 		  yourself
 ]
@@ -374,7 +397,7 @@ MRErrorBarPlot class >> instanceThreeCircles [
 
 	<sampleInstance>
 	^ (self xValues: #( 2 4 6 ) yValues: #( 3.6 5 4.2 ))
-		  yErr: #( 0.9 1.2 0.5 );
+		  yErrors: #( 0.9 1.2 0.5 );
 		  marker: MRMarker circle;
 		  hideLine;
 		  lineWidth: 2;
@@ -412,8 +435,51 @@ MRErrorBarPlot class >> limitSeriesShiftedBy: aNumber [
 	| x |
 	x := 0 to: 9.
 	^ (self xValues: x yValues: (x collect: [ :each | (each / 20 * Float pi) sin * 2.5 + aNumber ]))
-		  yErr: (self linspaceFrom: 0.05 to: 0.2 count: 10);
+		  yErrors: (self linspaceFrom: 0.05 to: 0.2 count: 10);
 		  yourself
+]
+
+{ #category : 'description' }
+MRErrorBarPlot class >> parametersOn: aBuilder [
+	"Declare the settings the Studio offers for error bars, then those of line plots."
+
+	(aBuilder choice: #bars)
+		option: #below send: #barsBelowLine;
+		option: #above send: #barsAboveLine;
+		default: #below;
+		help: 'Draw the error bars below the line and markers, or above them.'.
+	(aBuilder number: #capSize:)
+		default: 0;
+		minimum: 0;
+		maximum: 20;
+		step: 1;
+		showing: #( 0 6 );
+		help: 'Set the length of the caps at the ends of the error bars in points, on each side of the bar; 0 draws no cap.'.
+	(aBuilder number: #capLineWidth:)
+		default: 1;
+		minimum: 0;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 1 3 );
+		help: 'Set the width of the lines of the caps and limit arrows, in points.'.
+	(aBuilder number: #errorLineWidth:)
+		default: 1.5;
+		minimum: 0;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 0.5 3 );
+		help: 'Set the width of the error bars, in points (the width of the line by default).'.
+	(aBuilder color: #errorColor:)
+		showing: { Color red };
+		help: 'Draw the error bars and the caps in this color (the color of the line by default).'.
+	(aBuilder number: #errorEvery:)
+		default: 1;
+		minimum: 1;
+		maximum: 10;
+		step: 1;
+		showing: #( 2 );
+		help: 'Draw the error bars of one point in this many only.'.
+	super parametersOn: aBuilder
 ]
 
 { #category : 'private - demo' }
@@ -423,7 +489,7 @@ MRErrorBarPlot class >> slowDecaySeries [
 	| x |
 	x := self subsampleX.
 	^ (self xValues: x yValues: (x collect: [ :each | (each / -2) exp ]))
-		  yErr: (x collect: [ :each | 0.1 * (each / 2) sqrt + 0.1 ]);
+		  yErrors: (x collect: [ :each | 0.1 * (each / 2) sqrt + 0.1 ]);
 		  yourself
 ]
 
@@ -460,7 +526,7 @@ MRErrorBarPlot >> addErrorsOn: anAxis [
 	"Add the error bars on anAxis (#x or #y) of the points to draw, then their caps. The bar of a lower limit goes only up from its point, the bar of an upper limit only down."
 
 	| errors lowers uppers ends |
-	errors := self errorsOf: (self errorOn: anAxis) named: anAxis , 'Err'.
+	errors := self errorsOf: (self errorOn: anAxis) named: anAxis , 'Errors'.
 	errors ifNil: [ ^ self ].
 	lowers := self limitIndicesOf: (self lowerLimitsOn: anAxis).
 	uppers := self limitIndicesOf: (self upperLimitsOn: anAxis).
@@ -492,6 +558,12 @@ MRErrorBarPlot >> addLimitsOf: someEnds at: anEndIndex arrow: aDirection cap: aM
 		capPatches addAll: (someEnds collect: [ :each | self newCap: aMarker at: (points at: each key) index: each key ]) ]
 ]
 
+{ #category : 'accessing' }
+MRErrorBarPlot >> areBarsAbove [
+
+	^ areBarsAbove
+]
+
 { #category : 'private - computing' }
 MRErrorBarPlot >> arrowsOn: anAxis [
 	"Answer the directions of the arrows of the lower and of the upper limits on anAxis."
@@ -507,11 +579,34 @@ MRErrorBarPlot >> barPatches [
 	^ barPatches
 ]
 
-{ #category : 'accessing' }
-MRErrorBarPlot >> barsAbove: aBoolean [
-	"Draw the error bars above my line and markers (false by default: below them)."
+{ #category : 'options' }
+MRErrorBarPlot >> barsAboveLine [
+	"Draw the error bars above my line and markers."
 
-	barsAbove := aBoolean.
+	areBarsAbove := true.
+	self refresh
+]
+
+{ #category : 'options' }
+MRErrorBarPlot >> barsBelowLine [
+	"Draw the error bars below my line and markers, the default."
+
+	areBarsAbove := false.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> capLineWidth [
+	"Answer the width of the lines of the caps and limit arrows, in points: 1 unless set."
+
+	^ capLineWidth ifNil: [ 1 ]
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> capLineWidth: aNumberOfPoints [
+	"Set the width of the lines of the caps and limit arrows in points (1 by default)."
+
+	capLineWidth := aNumberOfPoints.
 	self refresh
 ]
 
@@ -531,18 +626,16 @@ MRErrorBarPlot >> capPatches [
 ]
 
 { #category : 'accessing' }
+MRErrorBarPlot >> capSize [
+
+	^ capSize
+]
+
+{ #category : 'accessing' }
 MRErrorBarPlot >> capSize: aNumberOfPoints [
 	"Set the length of the caps at the ends of the error bars in points, on each side of the bar (0, no caps, by default)."
 
 	capSize := aNumberOfPoints.
-	self refresh
-]
-
-{ #category : 'accessing' }
-MRErrorBarPlot >> capThick: aNumberOfPoints [
-	"Set the thickness of the caps and limit arrows in points (1 by default)."
-
-	capThick := aNumberOfPoints.
 	self refresh
 ]
 
@@ -551,8 +644,8 @@ MRErrorBarPlot >> compute [
 	"Compute my points, and check my errors."
 
 	super compute.
-	self errorsOf: xErr named: 'xErr'.
-	self errorsOf: yErr named: 'yErr'
+	self errorsOf: xErrors named: 'xErrors'.
+	self errorsOf: yErrors named: 'yErrors'
 ]
 
 { #category : 'private - computing' }
@@ -567,6 +660,12 @@ MRErrorBarPlot >> endsOf: anIndex on: anAxis errors: aPair [
 	^ {
 		  (self point: anIndex on: anAxis at: value - aPair first).
 		  (self point: anIndex on: anAxis at: value + aPair last) }
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> errorColor [
+
+	^ errorColor
 ]
 
 { #category : 'accessing' }
@@ -608,6 +707,13 @@ MRErrorBarPlot >> errorIndices [
 ]
 
 { #category : 'accessing' }
+MRErrorBarPlot >> errorLineWidth [
+	"Answer the width of the error bars, in points: the width of my line unless set."
+
+	^ errorLineWidth ifNil: [ lineWidth ]
+]
+
+{ #category : 'accessing' }
 MRErrorBarPlot >> errorLineWidth: aNumberOfPoints [
 	"Set the width of the error bars in points (the width of my line by default)."
 
@@ -619,8 +725,20 @@ MRErrorBarPlot >> errorLineWidth: aNumberOfPoints [
 MRErrorBarPlot >> errorOn: anAxis [
 
 	^ anAxis = #y
-		  ifTrue: [ yErr ]
-		  ifFalse: [ xErr ]
+		  ifTrue: [ yErrors ]
+		  ifFalse: [ xErrors ]
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> errorStart [
+
+	^ errorStart
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> errorStep [
+
+	^ errorStep
 ]
 
 { #category : 'private - computing' }
@@ -649,7 +767,7 @@ MRErrorBarPlot >> initialize [
 	capSize := 0.
 	errorStep := 1.
 	errorStart := 1.
-	barsAbove := false.
+	areBarsAbove := false.
 	barPatches := #(  ).
 	capPatches := #(  )
 ]
@@ -669,6 +787,12 @@ MRErrorBarPlot >> limitIndicesOf: aBooleanOrCollection [
 ]
 
 { #category : 'accessing' }
+MRErrorBarPlot >> lowerLimits [
+
+	^ lowerLimits
+]
+
+{ #category : 'accessing' }
 MRErrorBarPlot >> lowerLimits: aBooleanOrCollection [
 	"Mark y values as lower limits, all of them or one boolean per point: their error bar goes only up, and ends with an arrow pointing up."
 
@@ -685,23 +809,13 @@ MRErrorBarPlot >> lowerLimitsOn: anAxis [
 ]
 
 { #category : 'private - computing' }
-MRErrorBarPlot >> lowersAndUppersOf: anError named: aString [
-	"Answer the lower errors and the upper errors of anError: a number for every point, one number per point, or the lower then the upper errors."
+MRErrorBarPlot >> lowersAndUppersOf: aPair named: aString [
+	"Answer the lower errors and the upper errors of aPair, each a number for every point or one number per point, as collections of one error per point."
 
-	| all |
-	(self isMany: anError) ifFalse: [
-		all := Array new: points size withAll: anError.
-		^ {
-			  all.
-			  all } ].
-	(anError isEmpty or: [ anError first isNumber ]) ifTrue: [
-		^ {
-			  anError asArray.
-			  anError asArray } ].
-	anError size = 2 ifFalse: [ ^ self error: aString , ' needs the lower then the upper errors' ].
-	^ {
-		  anError first asArray.
-		  anError second asArray }
+	^ aPair collect: [ :each |
+		  (self isMany: each)
+			  ifTrue: [ each asArray ]
+			  ifFalse: [ Array new: points size withAll: each ] ]
 ]
 
 { #category : 'private - patches' }
@@ -717,7 +831,7 @@ MRErrorBarPlot >> newBarFrom: aPoint to: anotherPoint index: anIndex [
 			       aPoint.
 			       anotherPoint };
 		       yourself.
-	bar border: (self strokeColor: self errorColorValue width: (errorLineWidth ifNil: [ lineWidth ]) style: #solid).
+	bar border: (self strokeColor: self errorColorValue width: self errorLineWidth style: #solid).
 	patchHandlers do: [ :each | self addHandler: each to: bar ].
 	^ bar
 ]
@@ -740,7 +854,7 @@ MRErrorBarPlot >> newCap: aMarker at: aPoint index: anIndex [
 	cap updateShape.
 	cap
 		background: Color transparent;
-		border: (BlBorder paint: self errorColorValue width: (capThick ifNil: [ 1 ]) * self class pixelsPerPoint).
+		border: (BlBorder paint: self errorColorValue width: (capLineWidth ifNil: [ 1 ]) * self class pixelsPerPoint).
 	patchHandlers do: [ :each | self addHandler: each to: cap ].
 	^ cap
 ]
@@ -757,7 +871,7 @@ MRErrorBarPlot >> newPatches [
 	self addErrorsOn: #y.
 	barPatches := barPatches asArray.
 	capPatches := capPatches asArray.
-	^ barsAbove
+	^ areBarsAbove
 		  ifTrue: [ line , barPatches , capPatches ]
 		  ifFalse: [ barPatches , capPatches , line ]
 ]
@@ -768,11 +882,11 @@ MRErrorBarPlot >> newSwatch [
 
 	| swatch extent |
 	swatch := super newSwatch.
-	(xErr isNil and: [ yErr isNil ]) ifTrue: [ ^ swatch ].
+	(xErrors isNil and: [ yErrors isNil ]) ifTrue: [ ^ swatch ].
 	extent := self class swatchExtent.
 	swatch
 		addChild: (BlElement new
-			 geometry: (yErr
+			 geometry: (yErrors
 				  ifNil: [ BlLineGeometry from: 0 @ (extent y / 2) to: extent x @ (extent y / 2) ]
 				  ifNotNil: [ BlLineGeometry from: extent x / 2 @ 0 to: extent x / 2 @ extent y ]);
 			 border: (self strokeColor: self errorColorValue width: (errorLineWidth ifNil: [ lineWidth ]) style: #solid);
@@ -780,6 +894,14 @@ MRErrorBarPlot >> newSwatch [
 			 yourself)
 		at: 1.
 	^ swatch
+]
+
+{ #category : 'options' }
+MRErrorBarPlot >> noYErrors [
+	"Draw no error bar on y."
+
+	yErrors := nil.
+	self refresh
 ]
 
 { #category : 'private - computing' }
@@ -791,6 +913,12 @@ MRErrorBarPlot >> point: anIndex on: anAxis at: aValue [
 	^ anAxis = #y
 		  ifTrue: [ point x @ aValue ]
 		  ifFalse: [ aValue @ point y ]
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> upperLimits [
+
+	^ upperLimits
 ]
 
 { #category : 'accessing' }
@@ -810,11 +938,33 @@ MRErrorBarPlot >> upperLimitsOn: anAxis [
 ]
 
 { #category : 'accessing' }
-MRErrorBarPlot >> xErr: anErrorOrNil [
-	"Set the errors on x, given as the errors on y (see `yErr:`)."
+MRErrorBarPlot >> xErrors [
+	"Answer the lower and the upper errors on x, each a number or one number per point, or nil."
 
-	xErr := anErrorOrNil.
+	^ xErrors
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> xErrors: aNumberOrCollection [
+	"Set the errors on x, the same left and right of each point: a number for every point, or one number per point."
+
+	self xLowerErrors: aNumberOrCollection upperErrors: aNumberOrCollection
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> xLowerErrors: someLowerErrors upperErrors: someUpperErrors [
+	"Set the errors on x left and right of each point: each a number for every point, or one number per point."
+
+	xErrors := {
+		           someLowerErrors.
+		           someUpperErrors }.
 	self refresh
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> xLowerLimits [
+
+	^ xLowerLimits
 ]
 
 { #category : 'accessing' }
@@ -826,6 +976,12 @@ MRErrorBarPlot >> xLowerLimits: aBooleanOrCollection [
 ]
 
 { #category : 'accessing' }
+MRErrorBarPlot >> xUpperLimits [
+
+	^ xUpperLimits
+]
+
+{ #category : 'accessing' }
 MRErrorBarPlot >> xUpperLimits: aBooleanOrCollection [
 	"Mark x values as upper limits, all of them or one boolean per point: their error bar goes only left, and ends with an arrow pointing left."
 
@@ -834,9 +990,25 @@ MRErrorBarPlot >> xUpperLimits: aBooleanOrCollection [
 ]
 
 { #category : 'accessing' }
-MRErrorBarPlot >> yErr: anErrorOrNil [
-	"Set the errors on y: a number for every point, one number per point, or two collections, the lower then the upper errors (nil for no y error bars)."
+MRErrorBarPlot >> yErrors [
+	"Answer the lower and the upper errors on y, each a number or one number per point, or nil."
 
-	yErr := anErrorOrNil.
+	^ yErrors
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> yErrors: aNumberOrCollection [
+	"Set the errors on y, the same below and above each point: a number for every point, or one number per point."
+
+	self yLowerErrors: aNumberOrCollection upperErrors: aNumberOrCollection
+]
+
+{ #category : 'accessing' }
+MRErrorBarPlot >> yLowerErrors: someLowerErrors upperErrors: someUpperErrors [
+	"Set the errors on y below and above each point: each a number for every point, or one number per point."
+
+	yErrors := {
+		           someLowerErrors.
+		           someUpperErrors }.
 	self refresh
 ]

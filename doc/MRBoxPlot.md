@@ -407,10 +407,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `groups: someGroups labels: someStrings`: Answer one filled box plot per group of someGroups, dodged side by side at the positions 1, 2, 3, ... labeled someStrings: each group holds one collection of numbers per position. Add them all to a chart, which gives each the next color of its palette. As seaborn's hue.
 - `values: aCollection`: Answer boxes of the data aCollection (a collection of numbers for one box, or one collection per box) at the positions 1, 2, 3, ...
 
-### studio (class side)
-
-- `parametersOn: aBuilder`: Declare the settings the Studio offers for box plots.
-
 ### accessing
 
 - `capWidths`

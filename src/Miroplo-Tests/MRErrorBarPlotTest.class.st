@@ -29,7 +29,7 @@ MRErrorBarPlotTest >> errorBar [
 	"Three points (1, 10), (2, 20) and (3, 30) with the y errors 1, 2 and 3."
 
 	^ (MRErrorBarPlot xValues: #( 1 2 3 ) yValues: #( 10 20 30 ))
-		  yErr: #( 1 2 3 );
+		  yErrors: #( 1 2 3 );
 		  yourself
 ]
 
@@ -48,7 +48,7 @@ MRErrorBarPlotTest >> testAddPlotterGivesTheNextColorToAnErrorBar [
 	chart := MRChart new.
 	chart addPlotter: (MRLinePlot xValues: #( 0 1 ) yValues: #( 0 1 )).
 	errorBar := chart addPlotter: ((MRErrorBarPlot xValues: #( 1 2 ) yValues: #( 3 4 ))
-		             yErr: 0.5;
+		             yErrors: 0.5;
 		             yourself).
 	self assert: chart plotters last identicalTo: errorBar.
 	self assert: errorBar barPatches first border paint color equals: (MRPalette default colorAt: 2)
@@ -57,7 +57,7 @@ MRErrorBarPlotTest >> testAddPlotterGivesTheNextColorToAnErrorBar [
 { #category : 'tests' }
 MRErrorBarPlotTest >> testAsymmetricErrorsGiveTheLowerThenTheUpperErrors [
 
-	self assert: (self barsOf: (self errorBarWith: [ :bars | bars yErr: #( #( 1 1 1 ) #( 4 5 6 ) ) ])) first equals: {
+	self assert: (self barsOf: (self errorBarWith: [ :bars | bars yLowerErrors: 1 upperErrors: #( 4 5 6 ) ])) first equals: {
 		(1 @ 9).
 		(1 @ 14) }
 ]
@@ -65,14 +65,14 @@ MRErrorBarPlotTest >> testAsymmetricErrorsGiveTheLowerThenTheUpperErrors [
 { #category : 'tests - errors' }
 MRErrorBarPlotTest >> testAsymmetricErrorsOfAnotherSizeRaiseError [
 
-	self should: [ self errorBar yErr: #( #( 1 1 1 ) #( 1 1 ) ) ] raise: Error
+	self should: [ self errorBar yLowerErrors: #( 1 1 1 ) upperErrors: #( 1 1 ) ] raise: Error
 ]
 
 { #category : 'tests' }
 MRErrorBarPlotTest >> testBarsAboveDrawsThemAfterTheLine [
 
 	| errorBar |
-	errorBar := self errorBarWith: [ :bars | bars barsAbove: true ].
+	errorBar := self errorBarWith: [ :bars | bars barsAboveLine ].
 	self assert: errorBar patches first identicalTo: errorBar linePatch.
 	self assert: errorBar patches last identicalTo: errorBar barPatches last
 ]
@@ -87,9 +87,33 @@ MRErrorBarPlotTest >> testBarsAreBelowTheLineByDefault [
 ]
 
 { #category : 'tests' }
+MRErrorBarPlotTest >> testBarsBelowLineAfterAboveDrawsThemFirst [
+
+	| errorBar |
+	errorBar := self errorBarWith: [ :bars |
+		            bars
+			            barsAboveLine;
+			            barsBelowLine ].
+	self assert: errorBar patches first identicalTo: errorBar barPatches first
+]
+
+{ #category : 'tests' }
 MRErrorBarPlotTest >> testBothErrorsGiveTwoBarsPerPoint [
 
-	self assert: (self errorBarWith: [ :bars | bars xErr: 0.1 ]) barPatches size equals: 6
+	self assert: (self errorBarWith: [ :bars | bars xErrors: 0.1 ]) barPatches size equals: 6
+]
+
+{ #category : 'tests' }
+MRErrorBarPlotTest >> testCapLineWidthSetsTheWidthOfTheCaps [
+
+	| caps |
+	caps := (self errorBarWith: [ :bars | bars capSize: 3 ]) capPatches.
+	self assert: (caps first border width closeTo: MRPlotter pixelsPerPoint).
+	caps := (self errorBarWith: [ :bars |
+		         bars
+			         capSize: 3;
+			         capLineWidth: 2 ]) capPatches.
+	self assert: (caps first border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -106,19 +130,6 @@ MRErrorBarPlotTest >> testCapSizeDrawsACapAtBothEndsOfEachBar [
 		(3 @ 33) }.
 	self assert: errorBar capPatches first area equals: 36.
 	self assert: errorBar capPatches first marker vertices equals: MRMarker horizontalLine vertices
-]
-
-{ #category : 'tests' }
-MRErrorBarPlotTest >> testCapThickSetsTheWidthOfTheCaps [
-
-	| caps |
-	caps := (self errorBarWith: [ :bars | bars capSize: 3 ]) capPatches.
-	self assert: (caps first border width closeTo: MRPlotter pixelsPerPoint).
-	caps := (self errorBarWith: [ :bars |
-		         bars
-			         capSize: 3;
-			         capThick: 2 ]) capPatches.
-	self assert: (caps first border width closeTo: 2 * MRPlotter pixelsPerPoint)
 ]
 
 { #category : 'tests' }
@@ -168,7 +179,7 @@ MRErrorBarPlotTest >> testErrorEveryDrawsEveryNthBar [
 
 	| errorBar |
 	errorBar := (MRErrorBarPlot xValues: (1 to: 5) yValues: (1 to: 5))
-		            yErr: 1;
+		            yErrors: 1;
 		            errorEvery: 2;
 		            yourself.
 	self assert: ((self barsOf: errorBar) collect: [ :each | each first x ]) equals: #( 1 3 5 )
@@ -179,7 +190,7 @@ MRErrorBarPlotTest >> testErrorEveryStartingAtShiftsTheFirstBar [
 
 	| errorBar |
 	errorBar := (MRErrorBarPlot xValues: (1 to: 7) yValues: (1 to: 7))
-		            yErr: 1;
+		            yErrors: 1;
 		            errorEvery: 3 startingAt: 2;
 		            yourself.
 	self assert: ((self barsOf: errorBar) collect: [ :each | each first x ]) equals: #( 2 5 )
@@ -198,7 +209,7 @@ MRErrorBarPlotTest >> testErrorLineWidthIsTheLineWidthByDefault [
 { #category : 'tests - errors' }
 MRErrorBarPlotTest >> testErrorsOfAnotherSizeRaiseError [
 
-	self should: [ self errorBar yErr: #( 1 2 ) ] raise: Error
+	self should: [ self errorBar yErrors: #( 1 2 ) ] raise: Error
 ]
 
 { #category : 'tests - instances' }
@@ -329,7 +340,7 @@ MRErrorBarPlotTest >> testLowerLimitsDrawTheBarAboveWithAnUpArrow [
 { #category : 'tests - errors' }
 MRErrorBarPlotTest >> testNegativeErrorsRaiseError [
 
-	self should: [ self errorBar xErr: #( 1 -1 1 ) ] raise: Error
+	self should: [ self errorBar xErrors: #( 1 -1 1 ) ] raise: Error
 ]
 
 { #category : 'tests' }
@@ -339,10 +350,16 @@ MRErrorBarPlotTest >> testNoCapsByDefault [
 ]
 
 { #category : 'tests' }
+MRErrorBarPlotTest >> testNoYErrorsDrawsNoYBar [
+
+	self assertEmpty: (self errorBarWith: [ :bars | bars noYErrors ]) barPatches
+]
+
+{ #category : 'tests' }
 MRErrorBarPlotTest >> testNumberErrorAppliesToEveryPoint [
 
 	self
-		assert: ((self barsOf: (self errorBarWith: [ :bars | bars yErr: 5 ])) collect: [ :each | each first y ])
+		assert: ((self barsOf: (self errorBarWith: [ :bars | bars yErrors: 5 ])) collect: [ :each | each first y ])
 		equals: #( 5 15 25 )
 ]
 
@@ -388,18 +405,18 @@ MRErrorBarPlotTest >> testXCapsAreVertical [
 	self
 		assert: (self errorBarWith: [ :bars |
 			 bars
-				 yErr: nil;
-				 xErr: 1;
+				 noYErrors;
+				 xErrors: 1;
 				 capSize: 3 ]) capPatches first marker vertices
 		equals: MRMarker verticalLine vertices
 ]
 
 { #category : 'tests' }
-MRErrorBarPlotTest >> testXErrAloneGivesOneBarPerPoint [
+MRErrorBarPlotTest >> testXErrorsAloneGivesOneBarPerPoint [
 
 	| errorBar |
 	errorBar := MRChart new addPlotter: ((MRErrorBarPlot xValues: #( 1 2 ) yValues: #( 3 4 ))
-		             xErr: 0.1;
+		             xErrors: 0.1;
 		             yourself).
 	self assert: errorBar barPatches size equals: 2.
 	self assert: (self barsOf: errorBar) first first y equals: 3
@@ -411,8 +428,8 @@ MRErrorBarPlotTest >> testXErrorsGiveHorizontalBars [
 	self
 		assert: (self barsOf: (self errorBarWith: [ :bars |
 			  bars
-				  yErr: nil;
-				  xErr: 1 / 2 ])) first
+				  noYErrors;
+				  xErrors: 1 / 2 ])) first
 		equals: {
 			(1 / 2 @ 10).
 			(3 / 2 @ 10) }
@@ -424,8 +441,8 @@ MRErrorBarPlotTest >> testXLimitsDrawSidewaysArrows [
 	| errorBar |
 	errorBar := self errorBarWith: [ :bars |
 		            bars
-			            yErr: nil;
-			            xErr: 1;
+			            noYErrors;
+			            xErrors: 1;
 			            xLowerLimits: true ].
 	self assert: (self barsOf: errorBar) first equals: {
 		(1 @ 10).

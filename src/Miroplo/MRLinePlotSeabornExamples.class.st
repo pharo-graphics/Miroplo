@@ -191,7 +191,7 @@ MRLinePlotSeabornExamples class >> baseSeabornFmriErrorBars [
 		| stats |
 		stats := MRLinePlotSeabornExamples fmriByEvent at: index.
 		chart addPlotter: ((MRErrorBarPlot xValues: timepoints yValues: stats first)
-				 yErr: (stats fourth collect: [ :each | 2 * each ]);
+				 yErrors: (stats fourth collect: [ :each | 2 * each ]);
 				 color: (MRLinePlotSeabornExamples deepColors at: index);
 				 label: event;
 				 yourself) ].

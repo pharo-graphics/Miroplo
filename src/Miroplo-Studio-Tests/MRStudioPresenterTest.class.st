@@ -306,8 +306,15 @@ MRStudioPresenterTest >> testMyDataCannotBeChosenForPlottersWithoutTables [
 { #category : 'tests' }
 MRStudioPresenterTest >> testParametersOfASubclassWithoutBaseExampleAreShownOnTheSuperclassOne [
 
-	self assert: MRErrorBarPlot defaultBaseExample equals: MRLinePlot defaultBaseExample.
-	self deny: MRErrorBarPlot parameters isEmpty
+	| env subclass |
+	env := SystemEnvironment new.
+	env codeChangeAnnouncer: Announcer new.
+	env at: #FixedLayout put: FixedLayout.
+	subclass := (MRLinePlot << #MRFixtureLinePlot)
+		            environment: env;
+		            build.
+	self assert: subclass defaultBaseExample equals: MRLinePlot defaultBaseExample.
+	self deny: subclass parameters isEmpty
 ]
 
 { #category : 'tests' }

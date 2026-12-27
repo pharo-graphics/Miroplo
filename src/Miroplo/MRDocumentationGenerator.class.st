@@ -170,6 +170,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRDensityPlot.
 		                    MRViolinPlot.
 		                    MRBoxPlot.
+		                    MRErrorBarPlot.
 		                    MRChart }
 ]
 

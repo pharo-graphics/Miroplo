@@ -80,6 +80,10 @@ Four charts per plotter; each name links to the page of the plotter, with its AP
 
 ![MRBoxPlot](doc/images/overview-MRBoxPlot.png)
 
+### [MRErrorBarPlot](doc/MRErrorBarPlot.md)
+
+![MRErrorBarPlot](doc/images/overview-MRErrorBarPlot.png)
+
 ## Loading
 
 ```smalltalk
