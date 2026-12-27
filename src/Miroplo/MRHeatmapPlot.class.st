@@ -1,12 +1,13 @@
 "
-I am a heatmap of a `MRChart`: I show the numbers of a matrix by the colors of cells (`MRHeatmapCell`). `rowNames:` and `columnNames:` name the rows and columns, and `showAmounts:` writes the numbers in the cells.
+I am a heatmap of a `MRChart`: I show the numbers of a matrix by the colors of cells (`MRHeatmapCell`). `rowNames:` and `columnNames:` name the rows and columns, and `showAmounts` / `hideAmounts` write the numbers in the cells or not. `linearScale` / `logScale` choose how numbers become colors, `center:` puts a number in the middle of a diverging color map, and `squareCells` makes the cells square.
 
 ## Examples
 
 ```
 MRHeatmapPlot exampleAnnotated.
 MRHeatmapPlot exampleOptions.
-MRHeatmapPlot exampleInteraction
+MRHeatmapPlot exampleInteraction.
+MRHeatmapPlotSeabornExamples exampleFlightsSquare
 ```
 
 ## Design Rationale
@@ -15,7 +16,9 @@ MRHeatmapPlot exampleInteraction
 - My first row is at the top, as a matrix is written: I ask my chart to turn its y axis around (`MRPlotter>>invertedAxes`).
 - Without names, only some rows and columns are numbered, about ten, so that the numbers of a large matrix do not overlap.
 - A nil in the matrix is a missing number: it has no cell.
-- The edge of a cell has its color, unless `edgeColors:` is given, so that no seam shows between two cells. With an `alpha:`, the edges of neighbors overlap and show.
+- My settings are Booleans and numbers, never Symbols: the scale is a Boolean of my `MRColorScale`, set by `linearScale` and `logScale`.
+- Square cells are an `aspectRatio` (columns / rows) that my chart gives its plot area (`MRChart>>computePlotBoundsIn:`); its color bars then follow the plot area.
+- The edge of a cell has its color, unless `edgeColor:` is given, so that no seam shows between two cells. With an `alpha:`, the edges of neighbors overlap and show.
 
 ## Usage
 
@@ -25,7 +28,7 @@ MRHeatmapPlot exampleInteraction
 
 ## Implementation Notes
 
-- Not supported yet: rotated names (long column names overlap) and square cells.
+- Not supported yet: rotated names (long column names overlap).
 
 ## Invariants and Assumptions
 
@@ -38,16 +41,33 @@ Class {
 		'rows',
 		'rowNames',
 		'columnNames',
-		'showAmounts',
 		'amountFormatter',
 		'colorScale',
-		'edgeColors',
-		'lineWidths'
+		'hasSquareCells',
+		'edgeColor',
+		'lineWidth',
+		'showsAmounts'
 	],
 	#category : 'Miroplo-Heatmap',
 	#package : 'Miroplo',
 	#tag : 'Heatmap'
 }
+
+{ #category : 'examples' }
+MRHeatmapPlot class >> baseCorrelations [
+	"A correlation matrix colored from red to blue between -1 and 1, with its numbers."
+
+	<baseExample>
+	^ self instanceCorrelations
+]
+
+{ #category : 'examples' }
+MRHeatmapPlot class >> baseHarvest [
+	"The harvest of seven vegetables by seven farmers, in tons."
+
+	<baseExample>
+	^ self instanceHarvest
+]
 
 { #category : 'private - demo' }
 MRHeatmapPlot class >> divergingMap [
@@ -137,11 +157,11 @@ MRHeatmapPlot class >> harvest [
 
 { #category : 'instances' }
 MRHeatmapPlot class >> instanceAnnotatedHarvest [
-	"Gallery: Creating annotated heatmaps (image_annotated_heatmap): the harvest with its numbers written in the cells (see `MRHeatmapPlot>>showAmounts:`)."
+	"Gallery: Creating annotated heatmaps (image_annotated_heatmap): the harvest with its numbers written in the cells (see `MRHeatmapPlot>>showAmounts`)."
 
 	<sampleInstance>
 	^ self harvest
-		  showAmounts: true;
+		  showAmounts;
 		  yourself
 ]
 
@@ -151,7 +171,7 @@ MRHeatmapPlot class >> instanceCorrelations [
 
 	<sampleInstance>
 	^ (self matrix: #( #( 1 0.8 -0.3 -0.7 ) #( 0.8 1 -0.1 -0.5 ) #( -0.3 -0.1 1 0.4 ) #( -0.7 -0.5 0.4 1 ) ))
-		  showAmounts: true;
+		  showAmounts;
 		  colorMap: self divergingMap;
 		  vMin: -1;
 		  vMax: 1;
@@ -164,10 +184,10 @@ MRHeatmapPlot class >> instanceEdges [
 
 	<sampleInstance>
 	^ (self matrix: #( #( 12 4 9 ) #( 7 16 1 ) #( 3 8 14 ) ))
-		  showAmounts: true;
+		  showAmounts;
 		  colorMap: (MRInterpolatedPalette name: 'Blues' anchors: (MRSequentialPalette blues: 9) colors);
-		  edgeColors: ((MRSequentialPalette greys: 9) colorAt: 1);
-		  lineWidths: 3;
+		  edgeColor: ((MRSequentialPalette greys: 9) colorAt: 1);
+		  lineWidth: 3;
 		  yourself
 ]
 
@@ -181,12 +201,12 @@ MRHeatmapPlot class >> instanceHarvest [
 
 { #category : 'instances' }
 MRHeatmapPlot class >> instanceLogWaves [
-	"Answer a heatmap of 40 by 60 cells colored on a log scale, its numbers going through three orders of magnitude (see `MRHeatmapPlot>>scale:`)."
+	"Answer a heatmap of 40 by 60 cells colored on a log scale, its numbers going through three orders of magnitude (see `MRHeatmapPlot>>logScale`)."
 
 	<sampleInstance>
 	^ self waves
 		  colorMap: MRInterpolatedPalette inferno;
-		  scale: #log;
+		  logScale;
 		  yourself
 ]
 
@@ -196,7 +216,7 @@ MRHeatmapPlot class >> instanceMissingNumbers [
 
 	<sampleInstance>
 	^ (self matrix: #( #( 5 nil 2 ) #( nil 8 6 ) #( 1 3 nil ) ))
-		  showAmounts: true;
+		  showAmounts;
 		  amountFormatter: [ :amount | amount printString , ' kg' ];
 		  yourself
 ]
@@ -208,6 +228,45 @@ MRHeatmapPlot class >> matrix: aCollectionOfRows [
 	^ self new
 		  setMatrix: aCollectionOfRows;
 		  yourself
+]
+
+{ #category : 'description' }
+MRHeatmapPlot class >> parametersOn: aBuilder [
+	"Declare the settings the Studio offers for heatmaps."
+
+	(aBuilder choice: #amounts)
+		option: #hidden send: #hideAmounts;
+		option: #shown send: #showAmounts;
+		default: #hidden;
+		help: 'Write the number of each cell in it, or not.'.
+	(aBuilder choice: #scale)
+		option: #linear send: #linearScale;
+		option: #log send: #logScale;
+		default: #linear;
+		help: 'Map the numbers to colors along a linear scale, or by their orders of magnitude.'.
+	(aBuilder choice: #cells)
+		option: #free send: #freeCells;
+		option: #square send: #squareCells;
+		default: #free;
+		help: 'Let the cells take the shape of the plot area, or make them square.'.
+	(aBuilder number: #center:)
+		default: 0;
+		minimum: -100;
+		maximum: 100;
+		step: 0.5;
+		showing: #( 0 );
+		help: 'Map this number to the middle of the color map, the ends as far from it on both sides.'.
+	(aBuilder color: #edgeColor:)
+		showing: { Color white };
+		help: 'Draw the edges of the cells in this color (by default the color of each cell, so that no seam shows).'.
+	(aBuilder number: #lineWidth:)
+		default: 1;
+		minimum: 0;
+		maximum: 10;
+		step: 0.5;
+		showing: #( 3 );
+		help: 'Set the width of the edges of the cells, in points.'.
+	super parametersOn: aBuilder
 ]
 
 { #category : 'private - demo' }
@@ -225,6 +284,12 @@ MRHeatmapPlot >> amountAtRow: aRow column: aColumn [
 	^ (rows at: aRow) at: aColumn
 ]
 
+{ #category : 'accessing' }
+MRHeatmapPlot >> amountFormatter [
+
+	^ amountFormatter
+]
+
 { #category : 'accessing - options' }
 MRHeatmapPlot >> amountFormatter: aBlockOrNil [
 	"Set a block answering the string written in a cell from its number; nil prints the numbers with the decimals they all need, two at most."
@@ -240,6 +305,14 @@ MRHeatmapPlot >> amounts [
 	^ rows flatCollect: [ :row | row select: [ :each | each isNotNil ] ]
 ]
 
+{ #category : 'axes' }
+MRHeatmapPlot >> aspectRatio [
+	"Answer the ratio of my columns to my rows when my cells are square."
+
+	(hasSquareCells and: [ self rowCount > 0 ]) ifFalse: [ ^ nil ].
+	^ self columnCount / self rowCount
+]
+
 { #category : 'private - computing' }
 MRHeatmapPlot >> cellFormatter [
 	"Answer the block answering the string written in a cell from its number."
@@ -251,6 +324,14 @@ MRHeatmapPlot >> cellFormatter [
 		  decimals isZero
 			  ifTrue: [ amount rounded printString ]
 			  ifFalse: [ amount printShowingDecimalPlaces: decimals ] ]
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> center: aNumberOrNil [
+	"Map aNumberOrNil to the middle of the color map, the ends being as far from it on both sides, for diverging color maps; nil does not center."
+
+	colorScale center: aNumberOrNil.
+	self refresh
 ]
 
 { #category : 'axes' }
@@ -277,6 +358,7 @@ MRHeatmapPlot >> colorScale [
 
 { #category : 'accessing' }
 MRHeatmapPlot >> columnCount [
+	"Answer the number of columns of my matrix."
 
 	^ rows ifEmpty: [ 0 ] ifNotEmpty: [ rows first size ]
 ]
@@ -286,6 +368,12 @@ MRHeatmapPlot >> columnNameAt: anInteger [
 	"Answer the name of a column, or its number without names."
 
 	^ columnNames ifNil: [ anInteger printString ] ifNotNil: [ columnNames at: anInteger ]
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> columnNames [
+
+	^ columnNames
 ]
 
 { #category : 'accessing - options' }
@@ -306,17 +394,46 @@ MRHeatmapPlot >> compute [
 
 { #category : 'axes' }
 MRHeatmapPlot >> countOn: anAxis [
+	"Answer the number of my columns along #x, of my rows along #y."
 
 	^ anAxis = #x
 		  ifTrue: [ self columnCount ]
 		  ifFalse: [ self rowCount ]
 ]
 
-{ #category : 'accessing - options' }
-MRHeatmapPlot >> edgeColors: aColorOrNil [
+{ #category : 'accessing' }
+MRHeatmapPlot >> edgeColor [
+
+	^ edgeColor
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> edgeColor: aColorOrNil [
 	"Set the edge color of the cells. Without it (nil) the edge has the color of the cell; `Color transparent` draws no edge."
 
-	edgeColors := aColorOrNil.
+	edgeColor := aColorOrNil.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> freeCells [
+	"Let my cells take the shape of the plot area, the default."
+
+	hasSquareCells := false.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> hasSquareCells [
+
+	^ hasSquareCells
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> hideAmounts [
+	"Write no number in the cells, the default."
+
+	showsAmounts := false.
 	self refresh
 ]
 
@@ -325,9 +442,10 @@ MRHeatmapPlot >> initialize [
 
 	super initialize.
 	rows := #(  ).
-	showAmounts := false.
+	showsAmounts := false.
+	hasSquareCells := false.
 	colorScale := MRColorScale new.
-	lineWidths := 1
+	lineWidth := 1
 ]
 
 { #category : 'axes' }
@@ -337,11 +455,40 @@ MRHeatmapPlot >> invertedAxes [
 	^ #( #y )
 ]
 
-{ #category : 'accessing - options' }
-MRHeatmapPlot >> lineWidths: aNumber [
+{ #category : 'accessing' }
+MRHeatmapPlot >> isLogarithmic [
+	"Answer whether my numbers are mapped to colors by their orders of magnitude."
+
+	^ colorScale isLogarithmic
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> lineWidth [
+
+	^ lineWidth
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> lineWidth: aNumber [
 	"Set the width of the edges in points (1 by default)."
 
-	lineWidths := aNumber.
+	lineWidth := aNumber.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> linearScale [
+	"Map the numbers to colors along a linear scale, the default."
+
+	colorScale beLinear.
+	self refresh
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> logScale [
+	"Map the numbers to colors by their orders of magnitude; the cells of numbers that are not positive have no color."
+
+	colorScale beLogarithmic.
 	self refresh
 ]
 
@@ -355,8 +502,16 @@ MRHeatmapPlot >> managedTicksOn: anAxis [
 		  ifNotNil: [ :names | names asArray withIndexCollect: [ :each :index | index -> each asString ] ]
 ]
 
+{ #category : 'accessing' }
+MRHeatmapPlot >> matrix [
+	"Answer my rows of numbers."
+
+	^ rows
+]
+
 { #category : 'axes' }
 MRHeatmapPlot >> namesOn: anAxis [
+	"Answer the names of my columns along #x, of my rows along #y, or nil."
 
 	^ anAxis = #x
 		  ifTrue: [ columnNames ]
@@ -377,7 +532,7 @@ MRHeatmapPlot >> newCellAtRow: aRow column: aColumn formatter: aBlock [
 		        dataBounds: (aColumn @ aRow - (1 / 2) extent: 1 @ 1);
 		        yourself.
 	self paint: cell with: (colorScale colorFor: amount).
-	showAmounts ifTrue: [ cell showCenteredLabel: (aBlock value: amount) ].
+	showsAmounts ifTrue: [ cell showCenteredLabel: (aBlock value: amount) ].
 	patchHandlers do: [ :each | self addHandler: each to: cell ].
 	^ cell
 ]
@@ -397,15 +552,16 @@ MRHeatmapPlot >> newPatches [
 
 { #category : 'private - computing' }
 MRHeatmapPlot >> paint: aCell with: aColor [
-	"Fill aCell with aColor, and draw its edge in the color of the edges, or in aColor so that no seam shows between two cells."
+	"Fill aCell with aColor, and draw its edge in my edge color, or in aColor so that no seam shows between two cells."
 
 	aCell
 		background: (self colorOf: aColor);
-		border: (BlBorder paint: (self colorOf: (edgeColors ifNil: [ aColor ])) width: lineWidths * self class pixelsPerPoint)
+		border: (BlBorder paint: (self colorOf: (edgeColor ifNil: [ aColor ])) width: lineWidth * self class pixelsPerPoint)
 ]
 
 { #category : 'accessing' }
 MRHeatmapPlot >> rowCount [
+	"Answer the number of rows of my matrix."
 
 	^ rows size
 ]
@@ -417,6 +573,12 @@ MRHeatmapPlot >> rowNameAt: anInteger [
 	^ rowNames ifNil: [ anInteger printString ] ifNotNil: [ rowNames at: anInteger ]
 ]
 
+{ #category : 'accessing' }
+MRHeatmapPlot >> rowNames [
+
+	^ rowNames
+]
+
 { #category : 'accessing - options' }
 MRHeatmapPlot >> rowNames: aCollectionOfStringsOrNil [
 	"Set the names of the rows, shown along the y axis; nil shows their numbers."
@@ -424,14 +586,6 @@ MRHeatmapPlot >> rowNames: aCollectionOfStringsOrNil [
 	(aCollectionOfStringsOrNil isNil or: [ aCollectionOfStringsOrNil size = self rowCount ]) ifFalse: [
 		^ self error: 'One name per row is needed' ].
 	rowNames := aCollectionOfStringsOrNil.
-	self refresh
-]
-
-{ #category : 'accessing - options' }
-MRHeatmapPlot >> scale: aSymbol [
-	"Set the scale along which the numbers are mapped to colors: #linear (the default) or #log."
-
-	colorScale scale: aSymbol.
 	self refresh
 ]
 
@@ -445,18 +599,33 @@ MRHeatmapPlot >> setMatrix: aCollectionOfRows [
 	self refresh
 ]
 
-{ #category : 'accessing - options' }
-MRHeatmapPlot >> showAmounts: aBoolean [
-	"Write or not the number of each cell in it (false by default). A cell too small for its number does not show it."
+{ #category : 'options' }
+MRHeatmapPlot >> showAmounts [
+	"Write the number of each cell in it. A cell too small for its number does not show it."
 
-	showAmounts := aBoolean.
+	showsAmounts := true.
 	self refresh
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> showsAmounts [
+
+	^ showsAmounts
 ]
 
 { #category : 'axes' }
 MRHeatmapPlot >> showsNumbersByColors [
+	"Answer true: my colors tell numbers, which a color bar can show."
 
 	^ true
+]
+
+{ #category : 'options' }
+MRHeatmapPlot >> squareCells [
+	"Make my cells square: my chart narrows its plot area to my columns and rows."
+
+	hasSquareCells := true.
+	self refresh
 ]
 
 { #category : 'axes' }

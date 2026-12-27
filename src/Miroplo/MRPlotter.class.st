@@ -178,6 +178,13 @@ MRPlotter >> annotations [
 	^ #(  )
 ]
 
+{ #category : 'axes' }
+MRPlotter >> aspectRatio [
+	"Answer the ratio of the width to the height that my chart must give its plot area, or nil to let it fill the room."
+
+	^ nil
+]
+
 { #category : 'accessing' }
 MRPlotter >> chart [
 

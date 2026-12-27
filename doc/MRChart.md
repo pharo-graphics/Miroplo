@@ -246,9 +246,9 @@ Draw a line at the value 0 of the y axis, above the plots: the base of bars goin
 
 - `axisLabelMargin`: Answer the space between an axis title and the edge of my bounds.
 - `colorBarsWidth`: Answer the width my color bars take on my right side, with the space before each one. They must be measured.
-- `computePlotBoundsIn: anExtent`: Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured.
+- `computePlotBoundsIn: anExtent`: Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it.
 - `layoutAxisLabelsContext: aBlElementBoundsUpdater`: Place my x title centered below my plot area at my bottom edge, and my turned y title centered beside it at my left edge.
-- `layoutColorBarsContext: aBlElementBoundsUpdater`: Place my color bars along my right side.
+- `layoutColorBarsContext: aBlElementBoundsUpdater`: Place my color bars along my right side, or just right of my plot area when a plotter narrows it to an aspect ratio.
 - `layoutLegendContext: aBlElementBoundsUpdater`: Place my legend. Nothing to do: my plot area places it.
 - `measureColorBars`: Give my color bars the height of my plot area.
 - `roomForAxisLabel: aText`: Answer the room an axis title takes beside my tick labels: its height (the y title is turned) and a margin, or nothing when it is empty.

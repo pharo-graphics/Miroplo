@@ -25,9 +25,10 @@ Class {
 		'colorMap',
 		'vMin',
 		'vMax',
-		'scale',
 		'low',
-		'high'
+		'high',
+		'isLogarithmic',
+		'center'
 	],
 	#category : 'Miroplo-Core-ColorBar',
 	#package : 'Miroplo',
@@ -40,9 +41,36 @@ MRColorScale class >> instanceOrdersOfMagnitude [
 
 	<sampleInstance>
 	^ self new
-		  scale: #log;
+		  beLogarithmic;
 		  fitTo: #( 1 1000 );
 		  yourself
+]
+
+{ #category : 'options' }
+MRColorScale >> beLinear [
+	"Map the numbers to colors along a linear scale, the default."
+
+	isLogarithmic := false
+]
+
+{ #category : 'options' }
+MRColorScale >> beLogarithmic [
+	"Map the numbers to colors by their orders of magnitude; numbers that are not positive have no color."
+
+	isLogarithmic := true
+]
+
+{ #category : 'accessing' }
+MRColorScale >> center [
+
+	^ center
+]
+
+{ #category : 'accessing' }
+MRColorScale >> center: aNumberOrNil [
+	"Map aNumberOrNil to the middle of the color map, the ends being as far from it on both sides, so that a diverging color map shows the numbers above and below it alike; nil does not center."
+
+	center := aNumberOrNil
 ]
 
 { #category : 'mapping' }
@@ -71,12 +99,16 @@ MRColorScale >> colorMap: aPaletteOrBlock [
 
 { #category : 'mapping' }
 MRColorScale >> fitTo: aCollectionOfNumbers [
-	"Take the ends that were not given from aCollectionOfNumbers."
+	"Take the ends that were not given from aCollectionOfNumbers, then move them as far from my center on both sides, when I have one."
 
-	| numbers |
+	| numbers distance |
 	numbers := aCollectionOfNumbers select: [ :each | self hasPlaceFor: each ].
 	low := vMin ifNil: [ numbers ifEmpty: [ 1 ] ifNotEmpty: [ numbers min ] ].
-	high := vMax ifNil: [ numbers ifEmpty: [ 1 ] ifNotEmpty: [ numbers max ] ]
+	high := vMax ifNil: [ numbers ifEmpty: [ 1 ] ifNotEmpty: [ numbers max ] ].
+	center ifNil: [ ^ self ].
+	distance := (high - center) abs max: (center - low) abs.
+	low := center - distance.
+	high := center + distance
 ]
 
 { #category : 'mapping' }
@@ -92,7 +124,7 @@ MRColorScale >> fractionOf: aNumber [
 { #category : 'mapping' }
 MRColorScale >> hasPlaceFor: aNumber [
 
-	^ scale = #linear or: [ aNumber > 0 ]
+	^ isLogarithmic not or: [ aNumber > 0 ]
 ]
 
 { #category : 'initialization' }
@@ -100,16 +132,22 @@ MRColorScale >> initialize [
 
 	super initialize.
 	colorMap := MRInterpolatedPalette viridis.
-	scale := #linear.
+	isLogarithmic := false.
 	low := 0.
 	high := 1
+]
+
+{ #category : 'accessing' }
+MRColorScale >> isLogarithmic [
+
+	^ isLogarithmic
 ]
 
 { #category : 'mapping' }
 MRColorScale >> labelsFor: aCollectionOfNumbers [
 	"Answer the labels of ticks at aCollectionOfNumbers."
 
-	^ scale = #log
+	^ isLogarithmic
 		  ifTrue: [ MRTickLocator logLabelsFor: aCollectionOfNumbers ]
 		  ifFalse: [ MRTickLocator labelsFor: aCollectionOfNumbers ]
 ]
@@ -123,24 +161,10 @@ MRColorScale >> limits [
 		  high }
 ]
 
-{ #category : 'accessing' }
-MRColorScale >> scale [
-
-	^ scale
-]
-
-{ #category : 'accessing' }
-MRColorScale >> scale: aSymbol [
-	"Set #linear or #log."
-
-	(#( #linear #log ) includes: aSymbol) ifFalse: [ ^ self error: 'Unknown scale: ' , aSymbol printString ].
-	scale := aSymbol
-]
-
 { #category : 'private' }
 MRColorScale >> scaled: aNumber [
 
-	^ scale = #log
+	^ isLogarithmic
 		  ifTrue: [ aNumber log: 10 ]
 		  ifFalse: [ aNumber ]
 ]
@@ -149,7 +173,7 @@ MRColorScale >> scaled: aNumber [
 MRColorScale >> ticksCount: anInteger [
 	"Answer ticks between my ends: at most anInteger + 1 nice numbers, or the powers of ten on a logarithmic scale."
 
-	^ scale = #log
+	^ isLogarithmic
 		  ifTrue: [ MRTickLocator logTicksFrom: (low min: high) to: (low max: high) ]
 		  ifFalse: [ MRTickLocator linearTicksFrom: (low min: high) to: (low max: high) count: anInteger ]
 ]

@@ -862,6 +862,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### axes
 
 - `allPatches`: Answer all my patches, as a flat collection.
+- `aspectRatio`: Answer the ratio of the width to the height that my chart must give its plot area, or nil to let it fill the room.
 - `colorCount`: Answer how many colors of the palette of my chart I take.
 - `defaultColors: aCollectionOfColors`: Set the colors my chart gives me from its palette, one per color I need (colorCount).
 - `invertedAxes`: Answer the axes (#x, #y) I turn around: their values go down to the left or to the top, unless the limits of my chart are given.

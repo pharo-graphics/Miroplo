@@ -84,6 +84,10 @@ Four charts per plotter; each name links to the page of the plotter, with its AP
 
 ![MRErrorBarPlot](doc/images/overview-MRErrorBarPlot.png)
 
+### [MRHeatmapPlot](doc/MRHeatmapPlot.md)
+
+![MRHeatmapPlot](doc/images/overview-MRHeatmapPlot.png)
+
 ## Loading
 
 ```smalltalk

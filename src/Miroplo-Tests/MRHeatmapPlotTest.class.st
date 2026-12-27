@@ -58,7 +58,7 @@ MRHeatmapPlotTest >> testAmountFormatterGivesTheLabels [
 	| heatmap |
 	heatmap := self newHeatmap.
 	heatmap
-		showAmounts: true;
+		showAmounts;
 		amountFormatter: [ :amount | '#' , amount printString ].
 	self assert: (self cellOf: heatmap row: 1 column: 1) label text asString equals: '#1'
 ]
@@ -68,10 +68,10 @@ MRHeatmapPlotTest >> testAmountsHaveTheDecimalsTheyNeedUpToTwo [
 
 	| heatmap |
 	heatmap := self newChart addPlotter: (MRHeatmapPlot matrix: #( #( 0.5 2 ) )).
-	heatmap showAmounts: true.
+	heatmap showAmounts.
 	self assert: (heatmap patches collect: [ :each | each label text asString ] as: Array) equals: #( '0.5' '2.0' ).
 	heatmap := self newChart addPlotter: (MRHeatmapPlot matrix: #( #( 0.12345 2 ) )).
-	heatmap showAmounts: true.
+	heatmap showAmounts.
 	self assert: (heatmap patches collect: [ :each | each label text asString ] as: Array) equals: #( '0.12' '2.00' )
 ]
 
@@ -97,6 +97,17 @@ MRHeatmapPlotTest >> testCellIsPaintedAtItsColumnAndRow [
 	self assert: (self is: (at value: 3 @ 2) within: 3 of: (colors colorAt: 1)).
 	self assert: (self is: (at value: 3 @ 1) within: 3 of: (colors colorAt: 2)).
 	self assert: (self is: (at value: 1 @ 2) within: 3 of: (colors colorAt: 2))
+]
+
+{ #category : 'tests' }
+MRHeatmapPlotTest >> testCenterPutsItInTheMiddleOfTheColorMap [
+
+	| heatmap |
+	heatmap := self newChart addPlotter: (MRHeatmapPlot matrix: #( #( -1 0 4 ) )).
+	heatmap
+		colorMap: [ :fraction | Color gray: fraction ];
+		center: 0.
+	self assert: (self cellOf: heatmap row: 1 column: 2) background paint color equals: (Color gray: 0.5)
 ]
 
 { #category : 'tests' }
@@ -140,13 +151,13 @@ MRHeatmapPlotTest >> testColumnNameAt [
 ]
 
 { #category : 'tests' }
-MRHeatmapPlotTest >> testEdgeColorsAndLineWidths [
+MRHeatmapPlotTest >> testEdgeColorAndLineWidth [
 
 	| heatmap border |
 	heatmap := self newHeatmap.
 	heatmap
-		edgeColors: Color red;
-		lineWidths: 3.
+		edgeColor: Color red;
+		lineWidth: 3.
 	border := heatmap patches first border.
 	self assert: border paint color equals: Color red.
 	self assert: border width equals: 3 * MRPlotter pixelsPerPoint
@@ -189,6 +200,17 @@ MRHeatmapPlotTest >> testFirstRowIsAtTheTop [
 	self assert: (chart dataTransform pointFor: 1 @ 1) y < (chart dataTransform pointFor: 1 @ 2) y
 ]
 
+{ #category : 'tests' }
+MRHeatmapPlotTest >> testHideAmountsAfterShowAmountsWritesNoNumber [
+
+	| heatmap |
+	heatmap := self newHeatmap.
+	heatmap
+		showAmounts;
+		hideAmounts.
+	heatmap patches do: [ :each | self assert: each label isNil ]
+]
+
 { #category : 'tests - instances' }
 MRHeatmapPlotTest >> testInstanceAnnotatedHarvestWritesItsNumbers [
 
@@ -215,7 +237,7 @@ MRHeatmapPlotTest >> testLabelContrastsWithItsCell [
 	heatmap := self newHeatmap.
 	heatmap
 		colorMap: [ :fraction | Color gray: fraction ];
-		showAmounts: true.
+		showAmounts.
 	self assert: (colorOf value: (self cellOf: heatmap row: 1 column: 1)) paint equals: Color white.
 	self assert: (colorOf value: (self cellOf: heatmap row: 2 column: 3)) paint equals: Color black
 ]
@@ -228,7 +250,7 @@ MRHeatmapPlotTest >> testLabelHasTheHighestContrastWithItsCell [
 	heatmap := self newHeatmap.
 	heatmap
 		colorMap: [ :fraction | (MRSequentialPalette blues: 9) colorAt: 5 ];
-		showAmounts: true.
+		showAmounts.
 	attribute := (heatmap patches first label text attributesAt: 1) detect: [ :each | each isKindOf: BlTextForegroundAttribute ].
 	self assert: attribute paint equals: Color black
 ]
@@ -238,7 +260,7 @@ MRHeatmapPlotTest >> testLabelIsCenteredInItsCell [
 
 	| heatmap cell |
 	heatmap := self newHeatmap.
-	heatmap showAmounts: true.
+	heatmap showAmounts.
 	heatmap chart asForm.
 	cell := heatmap patches first.
 	self assert: (cell label bounds inParent center closeTo: cell measuredExtent / 2 precision: 1)
@@ -249,7 +271,7 @@ MRHeatmapPlotTest >> testLabelLargerThanItsCellIsHidden [
 
 	| heatmap |
 	heatmap := self newChart addPlotter: (MRHeatmapPlot matrix: { (1 to: 100) }).
-	heatmap showAmounts: true.
+	heatmap showAmounts.
 	heatmap chart asForm.
 	self deny: heatmap patches first label isVisible
 ]
@@ -259,7 +281,7 @@ MRHeatmapPlotTest >> testLabelSmallerThanItsCellIsShown [
 
 	| heatmap |
 	heatmap := self newHeatmap.
-	heatmap showAmounts: true.
+	heatmap showAmounts.
 	heatmap chart asForm.
 	self assert: heatmap patches first label isVisible
 ]
@@ -273,13 +295,26 @@ MRHeatmapPlotTest >> testLimitsAreTheSidesOfTheCells [
 ]
 
 { #category : 'tests' }
+MRHeatmapPlotTest >> testLinearScaleAfterLogScaleMapsLinearly [
+
+	| heatmap |
+	heatmap := self newChart addPlotter: (MRHeatmapPlot matrix: #( #( 0 5 10 ) )).
+	heatmap
+		colorMap: [ :fraction | Color gray: fraction ];
+		logScale;
+		linearScale.
+	self deny: heatmap isLogarithmic.
+	self assert: (self cellOf: heatmap row: 1 column: 2) background paint color equals: (Color gray: 0.5)
+]
+
+{ #category : 'tests' }
 MRHeatmapPlotTest >> testLogScaleColorsTheOrdersOfMagnitude [
 
 	| heatmap |
 	heatmap := self newChart addPlotter: (MRHeatmapPlot matrix: #( #( 1 10 100 ) )).
 	heatmap
 		colorMap: [ :fraction | Color gray: fraction ];
-		scale: #log.
+		logScale.
 	self assert: (self cellOf: heatmap row: 1 column: 2) background paint color equals: (Color gray: 0.5)
 ]
 
@@ -351,8 +386,20 @@ MRHeatmapPlotTest >> testShowAmountsLabelsTheCells [
 
 	| heatmap |
 	heatmap := self newHeatmap.
-	heatmap showAmounts: true.
+	heatmap showAmounts.
 	self assert: (heatmap patches collect: [ :each | each label text asString ] as: Array) equals: #( '1' '2' '3' '4' '5' '6' )
+]
+
+{ #category : 'tests' }
+MRHeatmapPlotTest >> testSquareCellsGiveTheChartTheRatioOfTheMatrix [
+
+	| heatmap |
+	heatmap := self newChart addPlotter: (MRHeatmapPlot matrix: #( #( 1 2 3 ) #( 4 5 6 ) )).
+	self assert: heatmap aspectRatio isNil.
+	heatmap squareCells.
+	self assert: heatmap aspectRatio equals: 3 / 2.
+	heatmap chart asForm.
+	self assert: (heatmap chart plotBounds width / heatmap chart plotBounds height closeTo: 3 / 2 precision: 0.01)
 ]
 
 { #category : 'tests' }
@@ -370,18 +417,6 @@ MRHeatmapPlotTest >> testTicksAreTheIndexesWithoutNames [
 	heatmap := self newHeatmap.
 	self assert: (self labelsOn: #x of: heatmap) equals: #( '1' '2' '3' ).
 	self assert: (self labelsOn: #y of: heatmap) equals: #( '1' '2' )
-]
-
-{ #category : 'tests - errors' }
-MRHeatmapPlotTest >> testUnknownScaleRaisesError [
-
-	| heatmap |
-	heatmap := MRHeatmapPlot matrix: #( #( 1 2 ) ).
-	self
-		should: [ heatmap scale: #cubic ]
-		raise: Error
-		whoseDescriptionIncludes: 'Unknown scale'
-		description: 'the scale is unknown'
 ]
 
 { #category : 'tests' }
@@ -403,7 +438,7 @@ MRHeatmapPlotTest >> testWhenPatchDoReceivesTheClickedCell [
 	clicked := nil.
 	heatmap := self newHeatmap.
 	heatmap
-		showAmounts: true;
+		showAmounts;
 		whenPatch: BlClickEvent do: [ :event :cell | clicked := cell ].
 	chart := heatmap chart.
 	chart inNewHeadlessSpaceDo: [ :space |

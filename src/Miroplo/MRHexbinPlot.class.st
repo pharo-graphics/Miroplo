@@ -347,9 +347,9 @@ MRHexbinPlot >> bins: anObject [
 	"Set how the amounts are turned into colors: nil along the color map, #log by their order of magnitude, an integer in so many steps of equal width, a collection in the steps between its numbers."
 
 	bins := anObject.
-	colorScale scale: (bins = #log
-		 ifTrue: [ #log ]
-		 ifFalse: [ #linear ]).
+	bins = #log
+		ifTrue: [ colorScale beLogarithmic ]
+		ifFalse: [ colorScale beLinear ].
 	self refresh
 ]
 

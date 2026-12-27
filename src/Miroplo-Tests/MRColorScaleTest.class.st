@@ -17,6 +17,31 @@ MRColorScaleTest >> newScale [
 ]
 
 { #category : 'tests' }
+MRColorScaleTest >> testBeLinearAfterBeLogarithmicMapsLinearly [
+
+	| scale |
+	scale := self newScale.
+	scale
+		beLogarithmic;
+		beLinear;
+		fitTo: #( 0 10 ).
+	self deny: scale isLogarithmic.
+	self assert: (scale fractionOf: 5) equals: 1 / 2
+]
+
+{ #category : 'tests' }
+MRColorScaleTest >> testCenterMakesTheEndsSymmetric [
+
+	| scale |
+	scale := self newScale.
+	scale
+		center: 0;
+		fitTo: #( -1 4 ).
+	self assert: scale limits equals: #( -4 4 ).
+	self assert: (scale fractionOf: 0) equals: 1 / 2
+]
+
+{ #category : 'tests' }
 MRColorScaleTest >> testColorForMapsTheFractionThroughTheColorMap [
 
 	| scale |
@@ -89,7 +114,7 @@ MRColorScaleTest >> testLogarithmicScaleFollowsTheOrdersOfMagnitude [
 	| scale |
 	scale := self newScale.
 	scale
-		scale: #log;
+		beLogarithmic;
 		fitTo: #( 1 10 100 ).
 	self assert: (scale fractionOf: 10) closeTo: 0.5
 ]
@@ -100,19 +125,9 @@ MRColorScaleTest >> testLogarithmicScaleIgnoresZeroAndNegativeNumbers [
 	| scale |
 	scale := self newScale.
 	scale
-		scale: #log;
+		beLogarithmic;
 		fitTo: #( -1 0 1 10 100 ).
 	self assert: (scale fractionOf: 1) equals: 0.
 	self assert: (scale colorFor: 0) isTransparent.
 	self assert: (scale colorFor: -1) isTransparent
-]
-
-{ #category : 'tests - errors' }
-MRColorScaleTest >> testUnknownScaleRaisesError [
-
-	self
-		should: [ MRColorScale new scale: #cubic ]
-		raise: Error
-		whoseDescriptionIncludes: 'Unknown scale'
-		description: 'the scale is unknown'
 ]

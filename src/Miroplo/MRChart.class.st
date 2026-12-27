@@ -375,7 +375,7 @@ MRChart >> colorBarsWidth [
 
 { #category : 'layout' }
 MRChart >> computePlotBoundsIn: anExtent [
-	"Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured."
+	"Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it."
 
 	| leftTicks bottomTicks left bottom top right |
 	leftTicks := ticks select: [ :each | each axis = #y ].
@@ -388,7 +388,20 @@ MRChart >> computePlotBoundsIn: anExtent [
 		       ifFalse: [ titleElement measuredExtent y + 10 ].
 	right := bottomTicks ifEmpty: [ 12 ] ifNotEmpty: [ bottomTicks last labelExtent x / 2 + 4 max: 12 ].
 	right := right max: self colorBarsWidth.
-	self plotBounds: (left @ top corner: (anExtent x - right max: left + 1) @ (anExtent y - bottom max: top + 1))
+	self plotBounds: (self
+		 constrained: (left @ top corner: (anExtent x - right max: left + 1) @ (anExtent y - bottom max: top + 1))
+		 toAspectRatio: (plotters detect: [ :each | each aspectRatio isNotNil ] ifFound: [ :each | each aspectRatio ] ifNone: [ nil ]))
+]
+
+{ #category : 'private - layout' }
+MRChart >> constrained: aRectangle toAspectRatio: aRatioOrNil [
+	"Answer aRectangle narrowed in width or in height to aRatioOrNil (width / height), keeping its top left corner; aRectangle when there is no ratio."
+
+	| width height |
+	aRatioOrNil ifNil: [ ^ aRectangle ].
+	width := aRectangle width min: aRectangle height * aRatioOrNil.
+	height := width / aRatioOrNil.
+	^ aRectangle origin extent: width @ height
 ]
 
 { #category : 'accessing' }
@@ -565,10 +578,12 @@ MRChart >> layoutAxisLabelsContext: aBlElementBoundsUpdater [
 
 { #category : 'layout' }
 MRChart >> layoutColorBarsContext: aBlElementBoundsUpdater [
-	"Place my color bars along my right side."
+	"Place my color bars along my right side, or just right of my plot area when a plotter narrows it to an aspect ratio."
 
 	| left |
-	left := self measuredExtent x - self colorBarsWidth.
+	left := (plotters anySatisfy: [ :each | each aspectRatio isNotNil ])
+		        ifTrue: [ plotBounds right ]
+		        ifFalse: [ self measuredExtent x - self colorBarsWidth ].
 	colorBars do: [ :each |
 		left := left + 12.
 		each applyLayoutIn: (left @ plotBounds top extent: each measuredExtent) context: aBlElementBoundsUpdater.

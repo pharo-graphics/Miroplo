@@ -171,7 +171,7 @@ MRColorBarTest >> testLogScaleHasPowersOfTen [
 	heatmap := self newHeatmap.
 	heatmap vMin: 1.
 	heatmap vMax: 100.
-	heatmap scale: #log.
+	heatmap logScale.
 	self assert: ((heatmap chart addColorBarFor: heatmap) ticks collect: [ :each | each location ] as: Array) equals: #( 1 10 100 )
 ]
 

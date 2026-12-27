@@ -43,7 +43,7 @@ MRHeatmapCell class >> instanceOfHarvest [
 
 	<sampleInstance>
 	^ (MRHeatmapPlot instanceHarvest
-		   showAmounts: true;
+		   showAmounts;
 		   yourself) patches first
 ]
 
