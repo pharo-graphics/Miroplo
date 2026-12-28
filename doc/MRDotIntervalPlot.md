@@ -11,6 +11,7 @@ MRDotIntervalPlot exampleVertical
 
 ## Design Rationale
 
+- Seaborn's pointplot is not a class of its own: `MRDotIntervalPlot class>>pointsOf:by:` and `pointsOf:by:hue:` group observations by category, each series (`addSeries:samples:`) keeping its observations and taking their means as values and an `MRErrorInterval` around them as intervals (`errorInterval:`, `showConfidenceIntervals`, `showStandardDeviations`, `showStandardErrors`); `joinDots` joins the dots of each series with a line.
 - I follow `MRBarPlot`: my class creates me with my categories (`MRDotIntervalPlot class>>categories:`), `addSeries:values:lows:highs:` adds each series and answers it, and what describes a measure (label, color, alpha) belongs to the series, what describes the layout (`width:`, `markerSize:`, `lineWidth:`, `beHorizontal` / `beVertical`) to me.
 - Horizontal is my default, unlike `MRBarPlot`: the categories are often long names (benchmarks, studies), easier to read on the y axis.
 - The series spread evenly over `width:` of their category, the first one lowest (leftmost when vertical), as the series of a grouped bar plot.
@@ -194,6 +195,39 @@ chart := MRChart new
 chart
 ```
 
+### baseSeabornTitanicAges
+
+The mean age of the Titanic passengers per class, of those who died and those who survived, with 95% confidence intervals: seaborn's pointplot(titanic, x='class', y='age', hue='alive').
+
+![baseSeabornTitanicAges](images/MRDotIntervalPlot-baseSeabornTitanicAges.png)
+
+```smalltalk
+| rows plot chart |
+rows := MRViolinPlotSeabornExamples titanicRows.
+plot := MRDotIntervalPlot pointsOf: rows first by: rows second hue: rows third.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseSeabornTitanicAgesDeviations
+
+The point plot of `baseSeabornTitanicAges` with one standard deviation around each mean, horizontal and without lines: seaborn's pointplot(..., errorbar='sd', linestyle='none', orient='h').
+
+![baseSeabornTitanicAgesDeviations](images/MRDotIntervalPlot-baseSeabornTitanicAgesDeviations.png)
+
+```smalltalk
+| plot chart |
+plot := MRDotIntervalPlot baseSeabornTitanicAges
+	  showStandardDeviations;
+	  separateDots;
+	  beHorizontal;
+	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
 ### baseShadedBenchmarks
 
 The benchmarks of `baseBenchmarks`, every other one shaded.
@@ -220,6 +254,8 @@ chart
 | Width | `width:` | `0.6` | Set the part of its category over which the series are spread. |
 | Marker size | `markerSize:` | `8` | Set the diameter of the dots, in points. |
 | Line width | `lineWidth:` | `2` | Set the thickness of the intervals, in points. |
+| Join dots | `joinDots, separateDots` | `false` | Join the dots of each series with a line, as a point plot. |
+| Error interval | `showConfidenceIntervals, showStandardDeviations, showStandardErrors` | `#confidence` | For series of observations: draw around each mean its 95% confidence interval, one standard deviation or one standard error. |
 | Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
@@ -271,6 +307,22 @@ Set the thickness of the intervals, in points. Shown on `baseBenchmarks`.
 | --- | --- | --- |
 | ![1](images/MRDotIntervalPlot-lineWidth-1.png) | ![2](images/MRDotIntervalPlot-lineWidth-2.png) | ![4](images/MRDotIntervalPlot-lineWidth-4.png) |
 
+### Join dots
+
+Join the dots of each series with a line, as a point plot. Shown on `baseSeabornTitanicAges`.
+
+| `separateDots` | `joinDots` |
+| --- | --- |
+| ![false](images/MRDotIntervalPlot-joinsDots-false.png) | ![true](images/MRDotIntervalPlot-joinsDots-true.png) |
+
+### Error interval
+
+For series of observations: draw around each mean its 95% confidence interval, one standard deviation or one standard error. Shown on `baseSeabornTitanicAges`.
+
+| `showConfidenceIntervals` | `showStandardDeviations` | `showStandardErrors` |
+| --- | --- | --- |
+| ![confidence](images/MRDotIntervalPlot-errorInterval-confidence.png) | ![deviation](images/MRDotIntervalPlot-errorInterval-deviation.png) | ![error](images/MRDotIntervalPlot-errorInterval-error.png) |
+
 ### Text position
 
 Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `baseLabeledBenchmarks`.
@@ -315,10 +367,14 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 ### instance creation (class side)
 
 - `categories: aCollection`: Answer a dot and interval plot of one row per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:values:lows:highs:.
+- `pointsOf: someValues by: someLabels`: Answer a point plot: one category per distinct label of someLabels, in the order of their first occurrence, with the mean of the values of its rows and a 95% confidence interval around it, as seaborn's pointplot. someValues and someLabels have one element per row.
+- `pointsOf: someValues by: someLabels hue: otherLabels`: Answer a point plot of someValues by someLabels, with one series per distinct label of otherLabels, each joining the means of its rows in every category (seaborn's pointplot with hue).
 
 ### accessing
 
+- `addSeries: aString samples: someSamples`: Add a series named aString summarizing the observations of each category (one collection of numbers per category, empty when it has none): its value is their mean, its interval the one of my error interval (a 95% confidence interval by default), and answer it.
 - `annotations`: Answer the label of each dot whose series was given texts.
+- `errorInterval`
 
 ### accessing - data
 
@@ -353,12 +409,25 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 - `positionAxis`: Answer the axis (#x or #y) along which my categories are placed.
 - `requiredValuesOn: anAxis`: Answer room for half a category around the first and last ones on my position axis.
 
+### configuring
+
+- `errorInterval: anErrorInterval`: Set the interval drawn around the mean of the series summarizing observations: an MRConfidenceInterval (the default, at 95%), an MRStandardDeviationInterval or an MRStandardErrorInterval.
+- `joinDots`: Join the dots of each series, from category to category, with a line in its color (seaborn's pointplot).
+- `separateDots`: Leave the dots of each series apart, the default.
+- `showConfidenceIntervals`: Draw around each mean its 95% confidence interval, the default (see errorInterval:).
+- `showStandardDeviations`: Draw around each mean one standard deviation of the observations on each side (see errorInterval:).
+- `showStandardErrors`: Draw around each mean one standard error on each side (see errorInterval:).
+
 ### options
 
 - `beHorizontal`: Place my categories along the y axis and my values along the x axis, the default.
 - `beVertical`: Place my categories along the x axis and my values along the y axis.
 - `hideBands`: Draw no shaded bands behind my categories, the default.
 - `showBands`: Shade every other category, from the first one, across the whole value axis, to guide the eye along the rows.
+
+### testing
+
+- `joinsDots`
 
 ## API inherited from MRPlotter
 

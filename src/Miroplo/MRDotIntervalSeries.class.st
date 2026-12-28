@@ -30,7 +30,8 @@ Class {
 		'marker',
 		'markerEdgeColor',
 		'markerEdgeWidth',
-		'texts'
+		'texts',
+		'samples'
 	],
 	#category : 'Miroplo-DotInterval',
 	#package : 'Miroplo',
@@ -122,6 +123,13 @@ MRDotIntervalSeries >> hasIntervals [
 	"Answer whether I have an interval around each value, or only dots."
 
 	^ lows isNotEmpty
+]
+
+{ #category : 'testing' }
+MRDotIntervalSeries >> hasSamples [
+	"Answer whether I summarize observations (see MRDotIntervalPlot>>addSeries:samples:), my values and intervals then being computed."
+
+	^ samples isNotEmpty
 ]
 
 { #category : 'accessing' }
@@ -222,13 +230,40 @@ MRDotIntervalSeries >> plot: aDotIntervalPlot label: aString values: valueNumber
 	marker := MRMarker circle.
 	markerEdgeColor := Color white.
 	markerEdgeWidth := 1.
-	texts := #(  )
+	texts := #(  ).
+	samples := #(  )
+]
+
+{ #category : 'accessing' }
+MRDotIntervalSeries >> samples [
+	"Answer the observations of each category I summarize, none when I was given my values."
+
+	^ samples
+]
+
+{ #category : 'computing' }
+MRDotIntervalSeries >> samples: someSamples summarizedBy: anErrorInterval [
+	"Keep the observations of each category, and take as value of each its mean and as interval the one of anErrorInterval around it; a category without observations has no value."
+
+	samples := someSamples asArray collect: [ :each | each asArray ].
+	self summarizeBy: anErrorInterval
 ]
 
 { #category : 'accessing' }
 MRDotIntervalSeries >> size [
 
 	^ values size
+]
+
+{ #category : 'computing' }
+MRDotIntervalSeries >> summarizeBy: anErrorInterval [
+	"Compute again my values and intervals from my samples, with anErrorInterval."
+
+	| ends |
+	ends := samples collect: [ :each | each ifEmpty: [ #( nil nil ) ] ifNotEmpty: [ anErrorInterval lowAndHighOf: each ] ].
+	values := samples collect: [ :each | each ifEmpty: [ nil ] ifNotEmpty: [ anErrorInterval meanOf: each ] ].
+	lows := ends collect: [ :each | each first ].
+	highs := ends collect: [ :each | each last ]
 ]
 
 { #category : 'accessing' }

@@ -16,6 +16,7 @@ MRBarPlot exampleInteraction
 
 ## Design Rationale
 
+- Seaborn's countplot is not a class of its own: `MRBarPlot class>>countsOf:` and `countsOf:hue:` count the rows of each label (and hue label) and answer an ordinary bar plot, keeping one bar vocabulary.
 - I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
 - `MRBarPlot class>>table:` builds me from rows of data, as a user gives them: a header row, then a category and one value per series in each row. `table` answers my data in that form, so the studio can show the data of an example for the user to edit.
@@ -123,6 +124,24 @@ MRBarPlot class >> basePenguinMasses [
 	^ bars
 ]
 
+{ #category : 'base examples' }
+MRBarPlot class >> baseSeabornTitanicClasses [
+	"The Titanic passengers whose age is known, counted per class: seaborn's countplot(titanic, x='class')."
+
+	<baseExample>
+	^ self countsOf: MRViolinPlotSeabornExamples titanicRows second
+]
+
+{ #category : 'base examples' }
+MRBarPlot class >> baseSeabornTitanicCounts [
+	"The Titanic passengers whose age is known, counted per class, of those who died and those who survived: seaborn's countplot(titanic, x='class', hue='alive')."
+
+	<baseExample>
+	| rows |
+	rows := MRViolinPlotSeabornExamples titanicRows.
+	^ self countsOf: rows second hue: rows third
+]
+
 { #category : 'instance creation' }
 MRBarPlot class >> categories: aCollection [
 	"Answer a bar plot of one group per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:heightValues:."
@@ -154,6 +173,28 @@ MRBarPlot class >> checkTable: aCollectionOfRows [
 					self error: ('Row {1}, column {2} is not a number' format: {
 						 rowIndex.
 						 column }) ] ] ] ]
+]
+
+{ #category : 'instance creation' }
+MRBarPlot class >> countsOf: someLabels [
+	"Answer a bar plot counting someLabels: one bar per distinct label, in the order of their first occurrence, as high as the number of times it occurs (seaborn's countplot)."
+
+	^ self countsOf: someLabels hue: (Array new: someLabels size withAll: '')
+]
+
+{ #category : 'instance creation' }
+MRBarPlot class >> countsOf: someLabels hue: otherLabels [
+	"Answer a bar plot counting the pairs of someLabels and otherLabels, one per row: one group per distinct label of someLabels, one series per distinct label of otherLabels, each in the order of their first occurrence (seaborn's countplot with hue)."
+
+	| categories hues bars |
+	someLabels size = otherLabels size ifFalse: [ self error: 'The labels and the hue labels must be as many' ].
+	categories := someLabels asOrderedCollection removeDuplicates asArray.
+	hues := otherLabels asOrderedCollection removeDuplicates asArray.
+	bars := self categories: categories.
+	hues do: [ :hue |
+		bars addSeries: hue heightValues: (categories collect: [ :category |
+			 (1 to: someLabels size) count: [ :index | (someLabels at: index) = category and: [ (otherLabels at: index) = hue ] ] ]) ].
+	^ bars
 ]
 
 { #category : 'examples' }

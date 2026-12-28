@@ -17,6 +17,7 @@ MRBarPlot exampleInteraction
 
 ## Design Rationale
 
+- Seaborn's countplot is not a class of its own: `MRBarPlot class>>countsOf:` and `countsOf:hue:` count the rows of each label (and hue label) and answer an ordinary bar plot, keeping one bar vocabulary.
 - I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
 - `MRBarPlot class>>table:` builds me from rows of data, as a user gives them: a header row, then a category and one value per series in each row. `table` answers my data in that form, so the studio can show the data of an example for the user to edit.
@@ -426,6 +427,35 @@ chart addPlotter: plot.
 chart
 ```
 
+### baseSeabornTitanicClasses
+
+The Titanic passengers whose age is known, counted per class: seaborn's countplot(titanic, x='class').
+
+![baseSeabornTitanicClasses](images/MRBarPlot-baseSeabornTitanicClasses.png)
+
+```smalltalk
+| plot chart |
+plot := MRBarPlot countsOf: MRViolinPlotSeabornExamples titanicRows second.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseSeabornTitanicCounts
+
+The Titanic passengers whose age is known, counted per class, of those who died and those who survived: seaborn's countplot(titanic, x='class', hue='alive').
+
+![baseSeabornTitanicCounts](images/MRBarPlot-baseSeabornTitanicCounts.png)
+
+```smalltalk
+| rows plot chart |
+rows := MRViolinPlotSeabornExamples titanicRows.
+plot := MRBarPlot countsOf: rows second hue: rows third.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
 ## Parameters of MRBarPlot
 
 | Parameter | Message | Default | Help |
@@ -551,6 +581,8 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 - `barXValues: aCollectionOrValue heightValues: aCollectionOrNumber`: Answer vertical bars of a single series, as matplotlib bar(x, height): see `MRBarPlot>>xValues:heightValues:`.
 - `barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber`: Answer horizontal bars of a single series, as matplotlib barh(y, width): the bars are at the positions aCollectionOrValue on the y axis and aCollectionOrNumber long.
 - `categories: aCollection`: Answer a bar plot of one group per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:heightValues:.
+- `countsOf: someLabels`: Answer a bar plot counting someLabels: one bar per distinct label, in the order of their first occurrence, as high as the number of times it occurs (seaborn's countplot).
+- `countsOf: someLabels hue: otherLabels`: Answer a bar plot counting the pairs of someLabels and otherLabels, one per row: one group per distinct label of someLabels, one series per distinct label of otherLabels, each in the order of their first occurrence (seaborn's countplot with hue).
 - `positions: aCollectionOfNumbers`: Answer a bar plot of one group at each number of aCollectionOfNumbers on the position axis. Add its series with addSeries:heightValues:.
 - `table: aCollectionOfRows`: Answer a bar plot of a table: a header row naming the columns, then one row per category, holding the category then one value per column. Each column after the first is a series named by its header.
 

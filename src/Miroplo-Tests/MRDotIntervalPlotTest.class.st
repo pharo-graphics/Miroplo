@@ -136,6 +136,15 @@ MRDotIntervalPlotTest >> testColorCountIsTheNumberOfSeries [
 	self assert: self threeSeries colorCount equals: 3
 ]
 
+{ #category : 'tests - points' }
+MRDotIntervalPlotTest >> testConfidenceIntervalByDefault [
+
+	| series |
+	series := (MRDotIntervalPlot pointsOf: #( 1 2 3 4 ) by: #( #a #a #a #a )) series first.
+	self assert: series lows first closeTo: 2.5 - (1.96 * (5 / 3) sqrt / 2) precision: 0.01.
+	self assert: series highs first closeTo: 2.5 + (1.96 * (5 / 3) sqrt / 2) precision: 0.01
+]
+
 { #category : 'tests - bands' }
 MRDotIntervalPlotTest >> testDefaultBandColorIsVisibleOnWhite [
 	"Regression: at 5% black the bands could not be seen on many screens."
@@ -209,6 +218,16 @@ MRDotIntervalPlotTest >> testIntervalGoesFromLowToHigh [
 		(3 @ 0) }
 ]
 
+{ #category : 'tests - points' }
+MRDotIntervalPlotTest >> testJoinDotsDrawsOneLinePerSeries [
+
+	| plot |
+	plot := MRDotIntervalPlot pointsOf: #( 1 3 10 20 ) by: #( #a #a #b #b ).
+	self assert: plot newJoins size equals: 1.
+	plot separateDots.
+	self assertEmpty: plot newJoins
+]
+
 { #category : 'tests - texts' }
 MRDotIntervalPlotTest >> testLabeledBenchmarksWriteTheValuesOfOneSeries [
 
@@ -255,6 +274,25 @@ MRDotIntervalPlotTest >> testNilValueDrawsNothingForItsCategory [
 MRDotIntervalPlotTest >> testNoTextsByDefault [
 
 	self assertEmpty: self dotsOnly annotations
+]
+
+{ #category : 'tests - points' }
+MRDotIntervalPlotTest >> testPointsOfHueLeavesEmptyCategoriesWithoutValue [
+
+	| plot |
+	plot := MRDotIntervalPlot pointsOf: #( 1 3 10 ) by: #( #a #a #b ) hue: #( #x #y #x ).
+	self assert: plot series size equals: 2.
+	self assert: plot series last values equals: #( 3 nil )
+]
+
+{ #category : 'tests - points' }
+MRDotIntervalPlotTest >> testPointsOfMeanPerCategory [
+
+	| plot |
+	plot := MRDotIntervalPlot pointsOf: #( 1 3 10 20 ) by: #( #a #a #b #b ).
+	self assert: plot categories equals: #( #a #b ).
+	self assert: plot series first values equals: #( 2 15 ).
+	self assert: plot joinsDots
 ]
 
 { #category : 'tests' }
@@ -367,6 +405,15 @@ MRDotIntervalPlotTest >> testShowBandsShadesEveryOtherCategoryFromTheFirst [
 	self assert: ((self bandsOf: plot) collect: [ :each | each from -> each to ] as: Array) equals: {
 		(-0.5 -> 0.5).
 		(1.5 -> 2.5) }
+]
+
+{ #category : 'tests - points' }
+MRDotIntervalPlotTest >> testShowStandardDeviationsRecomputesTheIntervals [
+
+	| plot |
+	plot := MRDotIntervalPlot pointsOf: #( 1 2 3 4 ) by: #( #a #a #a #a ).
+	plot showStandardDeviations.
+	self assert: plot series first highs first closeTo: 2.5 + (5 / 3) sqrt
 ]
 
 { #category : 'tests - texts' }

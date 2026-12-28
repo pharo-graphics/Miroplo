@@ -180,3 +180,23 @@ MRViolinPlotSeabornExamples class >> titanicAgesOfAlive: anIndex [
 
 	^ self titanicAges collect: [ :each | each at: anIndex ]
 ]
+
+{ #category : 'data' }
+MRViolinPlotSeabornExamples class >> titanicRows [
+	"Answer the passengers whose age is known, as three columns of the same size: their ages, their classes ('First', 'Second', 'Third') and whether they survived ('no', 'yes')."
+
+	| ages classes alive |
+	ages := OrderedCollection new.
+	classes := OrderedCollection new.
+	alive := OrderedCollection new.
+	#( 'no' 'yes' ) doWithIndex: [ :answer :aliveIndex |
+		(self titanicAgesOfAlive: aliveIndex) doWithIndex: [ :someAges :classIndex |
+			someAges do: [ :each |
+				ages add: each.
+				classes add: (#( 'First' 'Second' 'Third' ) at: classIndex).
+				alive add: answer ] ] ].
+	^ {
+		  ages asArray.
+		  classes asArray.
+		  alive asArray }
+]

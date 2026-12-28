@@ -336,6 +336,34 @@ MRBarPlotTest >> testColorsGiveOneColorPerBar [
 				Color red }
 ]
 
+{ #category : 'tests - errors' }
+MRBarPlotTest >> testCountsOfHueOfAnotherSizeRaisesError [
+
+	self
+		should: [ MRBarPlot countsOf: #( #a #b ) hue: #( #x ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'The labels and the hue labels must be as many' ]
+]
+
+{ #category : 'tests - counts' }
+MRBarPlotTest >> testCountsOfHueOneSeriesPerHueLabel [
+
+	| bars |
+	bars := MRBarPlot countsOf: #( #a #b #a #c #a ) hue: #( #x #y #y #x #x ).
+	self assert: (bars series collect: [ :each | each label ] as: Array) equals: #( #x #y ).
+	self assert: bars series first heights equals: #( 2 0 1 ).
+	self assert: bars series last heights equals: #( 1 1 0 )
+]
+
+{ #category : 'tests - counts' }
+MRBarPlotTest >> testCountsOfOneBarPerLabelInOrder [
+
+	| bars |
+	bars := MRBarPlot countsOf: #( #b #a #b #c #b ).
+	self assert: bars categories equals: #( #b #a #c ).
+	self assert: bars series first heights equals: #( 3 1 1 )
+]
+
 { #category : 'tests - values' }
 MRBarPlotTest >> testEachLabelIsOnItsBar [
 

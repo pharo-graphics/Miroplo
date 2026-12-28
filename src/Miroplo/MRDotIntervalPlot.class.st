@@ -10,6 +10,7 @@ MRDotIntervalPlot exampleVertical
 
 ## Design Rationale
 
+- Seaborn's pointplot is not a class of its own: `MRDotIntervalPlot class>>pointsOf:by:` and `pointsOf:by:hue:` group observations by category, each series (`addSeries:samples:`) keeping its observations and taking their means as values and an `MRErrorInterval` around them as intervals (`errorInterval:`, `showConfidenceIntervals`, `showStandardDeviations`, `showStandardErrors`); `joinDots` joins the dots of each series with a line.
 - I follow `MRBarPlot`: my class creates me with my categories (`MRDotIntervalPlot class>>categories:`), `addSeries:values:lows:highs:` adds each series and answers it, and what describes a measure (label, color, alpha) belongs to the series, what describes the layout (`width:`, `markerSize:`, `lineWidth:`, `beHorizontal` / `beVertical`) to me.
 - Horizontal is my default, unlike `MRBarPlot`: the categories are often long names (benchmarks, studies), easier to read on the y axis.
 - The series spread evenly over `width:` of their category, the first one lowest (leftmost when vertical), as the series of a grouped bar plot.
@@ -46,7 +47,9 @@ Class {
 		'bandsShown',
 		'bandColor',
 		'textPosition',
-		'isHorizontal'
+		'isHorizontal',
+		'errorInterval',
+		'joinsDots'
 	],
 	#category : 'Miroplo-DotInterval',
 	#package : 'Miroplo',
@@ -115,6 +118,28 @@ MRDotIntervalPlot class >> baseLabeledBenchmarks [
 		 lows: #( -4.6 -0.8 -5.5 6.3 )
 		 highs: #( 0 1.1 6.3 7.5 )) texts: #( '-2.3' '-0.8' '+3.0' '+7.0' ).
 	^ plot
+]
+
+{ #category : 'base examples' }
+MRDotIntervalPlot class >> baseSeabornTitanicAges [
+	"The mean age of the Titanic passengers per class, of those who died and those who survived, with 95% confidence intervals: seaborn's pointplot(titanic, x='class', y='age', hue='alive')."
+
+	<baseExample>
+	| rows |
+	rows := MRViolinPlotSeabornExamples titanicRows.
+	^ self pointsOf: rows first by: rows second hue: rows third
+]
+
+{ #category : 'base examples' }
+MRDotIntervalPlot class >> baseSeabornTitanicAgesDeviations [
+	"The point plot of `baseSeabornTitanicAges` with one standard deviation around each mean, horizontal and without lines: seaborn's pointplot(..., errorbar='sd', linestyle='none', orient='h')."
+
+	<baseExample>
+	^ self baseSeabornTitanicAges
+		  showStandardDeviations;
+		  separateDots;
+		  beHorizontal;
+		  yourself
 ]
 
 { #category : 'base examples' }
@@ -246,6 +271,21 @@ MRDotIntervalPlot class >> ownParametersOn: aBuilder [
 		default: 2;
 		minimum: 0;
 		showing: #( 1 2 4 ).
+	(aBuilder boolean: #joinsDots)
+		label: 'Join dots';
+		option: true send: #joinDots;
+		option: false send: #separateDots;
+		default: false;
+		baseExample: self class >> #baseSeabornTitanicAges;
+		help: 'Join the dots of each series with a line, as a point plot.'.
+	(aBuilder choice: #errorInterval)
+		option: #confidence send: #showConfidenceIntervals;
+		option: #deviation send: #showStandardDeviations;
+		option: #error send: #showStandardErrors;
+		default: #confidence;
+		baseExample: self class >> #baseSeabornTitanicAges;
+		help:
+			'For series of observations: draw around each mean its 95% confidence interval, one standard deviation or one standard error.'.
 	self textPositionParameterOn: aBuilder baseExample: self class >> #baseLabeledBenchmarks
 ]
 
@@ -261,6 +301,55 @@ MRDotIntervalPlot class >> partsSelector [
 	"Answer the message answering my described parts, each with its own parameters."
 
 	^ #series
+]
+
+{ #category : 'instance creation' }
+MRDotIntervalPlot class >> pointsOf: someValues by: someLabels [
+	"Answer a point plot: one category per distinct label of someLabels, in the order of their first occurrence, with the mean of the values of its rows and a 95% confidence interval around it, as seaborn's pointplot. someValues and someLabels have one element per row."
+
+	^ self pointsOf: someValues by: someLabels hue: (Array new: someLabels size withAll: '')
+]
+
+{ #category : 'instance creation' }
+MRDotIntervalPlot class >> pointsOf: someValues by: someLabels hue: otherLabels [
+	"Answer a point plot of someValues by someLabels, with one series per distinct label of otherLabels, each joining the means of its rows in every category (seaborn's pointplot with hue)."
+
+	| categories hues plot |
+	(someValues size = someLabels size and: [ someLabels size = otherLabels size ]) ifFalse: [
+		self error: 'The values, the labels and the hue labels must be as many' ].
+	categories := someLabels asOrderedCollection removeDuplicates asArray.
+	hues := otherLabels asOrderedCollection removeDuplicates asArray.
+	plot := (self categories: categories)
+		        beVertical;
+		        joinDots;
+		        width: (hues size > 1
+			         ifTrue: [ 0.2 ]
+			         ifFalse: [ 0 ]);
+		        yourself.
+	hues do: [ :hue |
+		plot addSeries: hue samples: (categories collect: [ :category |
+			 (1 to: someValues size)
+				 select: [ :index | (someLabels at: index) = category and: [ (otherLabels at: index) = hue ] ]
+				 thenCollect: [ :index | someValues at: index ] ]) ].
+	^ plot
+]
+
+{ #category : 'accessing' }
+MRDotIntervalPlot >> addSeries: aString samples: someSamples [
+	"Add a series named aString summarizing the observations of each category (one collection of numbers per category, empty when it has none): its value is their mean, its interval the one of my error interval (a 95% confidence interval by default), and answer it."
+
+	| newSeries |
+	self checkSize: someSamples of: 'samples'.
+	newSeries := MRDotIntervalSeries
+		             plot: self
+		             label: aString
+		             values: #(  )
+		             lows: #(  )
+		             highs: #(  ).
+	newSeries samples: someSamples summarizedBy: errorInterval.
+	series add: newSeries.
+	self refresh.
+	^ newSeries
 ]
 
 { #category : 'accessing - data' }
@@ -397,6 +486,21 @@ MRDotIntervalPlot >> describedParts [
 	^ series
 ]
 
+{ #category : 'accessing' }
+MRDotIntervalPlot >> errorInterval [
+
+	^ errorInterval
+]
+
+{ #category : 'configuring' }
+MRDotIntervalPlot >> errorInterval: anErrorInterval [
+	"Set the interval drawn around the mean of the series summarizing observations: an MRConfidenceInterval (the default, at 95%), an MRStandardDeviationInterval or an MRStandardErrorInterval."
+
+	errorInterval := anErrorInterval.
+	series do: [ :each | each hasSamples ifTrue: [ each summarizeBy: errorInterval ] ].
+	self refresh
+]
+
 { #category : 'options' }
 MRDotIntervalPlot >> hideBands [
 	"Draw no shaded bands behind my categories, the default."
@@ -424,7 +528,9 @@ MRDotIntervalPlot >> initialize [
 	lineWidth := 2.
 	bandsShown := false.
 	bandColor := Color black alpha: 0.12.
-	textPosition := #topCenter
+	textPosition := #topCenter.
+	errorInterval := MRConfidenceInterval new.
+	joinsDots := false
 ]
 
 { #category : 'initialization' }
@@ -444,6 +550,20 @@ MRDotIntervalPlot >> isHorizontal [
 MRDotIntervalPlot >> isShownLabel: aString [
 
 	^ aString isNotNil and: [ aString isNotEmpty and: [ aString first ~= $_ ] ]
+]
+
+{ #category : 'configuring' }
+MRDotIntervalPlot >> joinDots [
+	"Join the dots of each series, from category to category, with a line in its color (seaborn's pointplot)."
+
+	joinsDots := true.
+	self refresh
+]
+
+{ #category : 'testing' }
+MRDotIntervalPlot >> joinsDots [
+
+	^ joinsDots
 ]
 
 { #category : 'axes' }
@@ -532,11 +652,32 @@ MRDotIntervalPlot >> newIntervalOf: aSeries number: aSeriesIndex at: anIndex [
 	^ interval
 ]
 
-{ #category : 'private - computing' }
-MRDotIntervalPlot >> newPatches [
-	"Answer my bands, behind everything, then my segments, then, for each series in turn, the interval, when it has intervals, then the dot of each category with a value."
+{ #category : 'private - drawing' }
+MRDotIntervalPlot >> newJoins [
+	"Answer, when I join my dots, the line through the dots of each series with at least two values."
 
-	^ self newBands , self newSegments , ((series withIndexCollect: [ :each :seriesIndex |
+	joinsDots ifFalse: [ ^ #(  ) ].
+	^ (series withIndexCollect: [ :each :seriesIndex | each -> seriesIndex ])
+		  select: [ :pair | (self indexesWithValueOf: pair key) size >= 2 ]
+		  thenCollect: [ :pair |
+			  | join |
+			  join := MRPolygonPatch new
+				          plotter: self;
+				          dataset: pair value;
+				          closed: false;
+				          dataVertices: ((self indexesWithValueOf: pair key) collect: [ :index | self dataPointOf: pair value at: index ]);
+				          yourself.
+			  join
+				  background: Color transparent;
+				  border: (self strokeColor: (self colorOfSeries: pair value) width: lineWidth style: #solid).
+			  join ]
+]
+
+{ #category : 'private - drawing' }
+MRDotIntervalPlot >> newPatches [
+	"Answer my bands, behind everything, then my segments and the lines joining my dots, then, for each series in turn, the interval, when it has intervals, then the dot of each category with a value."
+
+	^ self newBands , self newSegments , self newJoins , ((series withIndexCollect: [ :each :seriesIndex |
 		    (self indexesWithValueOf: each) flatCollect: [ :index |
 			    | dot |
 			    dot := self newDotOf: each number: seriesIndex at: index.
@@ -633,6 +774,14 @@ MRDotIntervalPlot >> requiredValuesOn: anAxis [
 		  (categories size - 0.5) }
 ]
 
+{ #category : 'configuring' }
+MRDotIntervalPlot >> separateDots [
+	"Leave the dots of each series apart, the default."
+
+	joinsDots := false.
+	self refresh
+]
+
 { #category : 'accessing - data' }
 MRDotIntervalPlot >> series [
 
@@ -645,6 +794,27 @@ MRDotIntervalPlot >> showBands [
 
 	bandsShown := true.
 	self refresh
+]
+
+{ #category : 'configuring' }
+MRDotIntervalPlot >> showConfidenceIntervals [
+	"Draw around each mean its 95% confidence interval, the default (see errorInterval:)."
+
+	self errorInterval: MRConfidenceInterval new
+]
+
+{ #category : 'configuring' }
+MRDotIntervalPlot >> showStandardDeviations [
+	"Draw around each mean one standard deviation of the observations on each side (see errorInterval:)."
+
+	self errorInterval: MRStandardDeviationInterval new
+]
+
+{ #category : 'configuring' }
+MRDotIntervalPlot >> showStandardErrors [
+	"Draw around each mean one standard error on each side (see errorInterval:)."
+
+	self errorInterval: MRStandardErrorInterval new
 ]
 
 { #category : 'accessing - texts' }

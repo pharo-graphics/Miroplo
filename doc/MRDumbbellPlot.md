@@ -195,10 +195,14 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 ### instance creation (class side)
 
 - `categories: aCollection`: Answer a dot and interval plot of one row per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:values:lows:highs:.
+- `pointsOf: someValues by: someLabels`: Answer a point plot: one category per distinct label of someLabels, in the order of their first occurrence, with the mean of the values of its rows and a 95% confidence interval around it, as seaborn's pointplot. someValues and someLabels have one element per row.
+- `pointsOf: someValues by: someLabels hue: otherLabels`: Answer a point plot of someValues by someLabels, with one series per distinct label of otherLabels, each joining the means of its rows in every category (seaborn's pointplot with hue).
 
 ### accessing
 
+- `addSeries: aString samples: someSamples`: Add a series named aString summarizing the observations of each category (one collection of numbers per category, empty when it has none): its value is their mean, its interval the one of my error interval (a 95% confidence interval by default), and answer it.
 - `annotations`: Answer the label of each dot whose series was given texts.
+- `errorInterval`
 
 ### accessing - data
 
@@ -233,12 +237,25 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 - `positionAxis`: Answer the axis (#x or #y) along which my categories are placed.
 - `requiredValuesOn: anAxis`: Answer room for half a category around the first and last ones on my position axis.
 
+### configuring
+
+- `errorInterval: anErrorInterval`: Set the interval drawn around the mean of the series summarizing observations: an MRConfidenceInterval (the default, at 95%), an MRStandardDeviationInterval or an MRStandardErrorInterval.
+- `joinDots`: Join the dots of each series, from category to category, with a line in its color (seaborn's pointplot).
+- `separateDots`: Leave the dots of each series apart, the default.
+- `showConfidenceIntervals`: Draw around each mean its 95% confidence interval, the default (see errorInterval:).
+- `showStandardDeviations`: Draw around each mean one standard deviation of the observations on each side (see errorInterval:).
+- `showStandardErrors`: Draw around each mean one standard error on each side (see errorInterval:).
+
 ### options
 
 - `beHorizontal`: Place my categories along the y axis and my values along the x axis, the default.
 - `beVertical`: Place my categories along the x axis and my values along the y axis.
 - `hideBands`: Draw no shaded bands behind my categories, the default.
 - `showBands`: Shade every other category, from the first one, across the whole value axis, to guide the eye along the rows.
+
+### testing
+
+- `joinsDots`
 
 ## API inherited from MRPlotter
 
