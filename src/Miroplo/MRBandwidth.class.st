@@ -23,3 +23,10 @@ MRBandwidth >> factorForCount: anInteger [
 
 	^ self subclassResponsibility
 ]
+
+{ #category : 'computing' }
+MRBandwidth >> factorForCount: anInteger dimension: aDimension [
+	"Answer the factor of the covariance giving the kernel width for anInteger points of aDimension coordinates: factorForCount: is the one of one coordinate."
+
+	^ self subclassResponsibility
+]

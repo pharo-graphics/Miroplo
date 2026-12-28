@@ -170,6 +170,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRStackPlot.
 		                    MRDensityPlot.
 		                    MREcdfPlot.
+		                    MRBivariateDensityPlot.
 		                    MRRugPlot.
 		                    MRViolinPlot.
 		                    MRBoxPlot.
@@ -177,6 +178,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRErrorBarPlot.
 		                    MRHeatmapPlot.
 		                    MRHexbinPlot.
+		                    MRContourPlot.
 		                    MRKiviatPlot.
 		                    MRPiePlot.
 		                    MRTreeMapPlot.

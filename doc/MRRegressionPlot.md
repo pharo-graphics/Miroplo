@@ -219,7 +219,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### computing
 
 - `bandFrom: aLow to: aHigh`: Answer the vertices of the confidence band between aLow and aHigh: its upper side, then its lower side back.
-- `compute`: Fit the polynomial of my order to my points, when there are more of them than its coefficients.
 - `criticalValue`: Answer the quantile of the t distribution of the residual degrees of freedom for my confidence, by its Cornish-Fisher expansion from the normal quantile: the half width of the band in standard errors.
 - `curveFrom: aLow to: aHigh`: Answer the vertices of the fitted curve between aLow and aHigh.
 - `curveXsFrom: aLow to: aHigh`: Answer the x values at which the fitted curve is sampled between aLow and aHigh.

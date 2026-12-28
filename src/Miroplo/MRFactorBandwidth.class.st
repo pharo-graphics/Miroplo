@@ -30,3 +30,10 @@ MRFactorBandwidth >> factorForCount: anInteger [
 
 	^ factor
 ]
+
+{ #category : 'computing' }
+MRFactorBandwidth >> factorForCount: anInteger dimension: aDimension [
+	"Answer my factor, whatever the count and the dimension."
+
+	^ factor
+]

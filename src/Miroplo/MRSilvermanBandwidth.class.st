@@ -13,5 +13,12 @@ Class {
 MRSilvermanBandwidth >> factorForCount: anInteger [
 	"Answer Silverman's rule, (3n/4)^(-1/5)."
 
-	^ anInteger * 3 / 4 ** -0.2
+	^ self factorForCount: anInteger dimension: 1
+]
+
+{ #category : 'computing' }
+MRSilvermanBandwidth >> factorForCount: anInteger dimension: aDimension [
+	"Answer Silverman's rule, (n(d+2)/4)^(-1/(d+4)); in two dimensions it is Scott's rule."
+
+	^ (anInteger * (aDimension + 2) / 4) ** (-1 / (aDimension + 4))
 ]
