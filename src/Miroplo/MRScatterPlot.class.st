@@ -126,6 +126,13 @@ MRScatterPlot class >> baseThreeGroups [
 		  yourself
 ]
 
+{ #category : 'composites' }
+MRScatterPlot class >> canBeDisplayedIn: aCompositeClass [
+	"Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y)."
+
+	^ aCompositeClass showsPairsOfValues
+]
+
 { #category : 'accessing' }
 MRScatterPlot class >> defaultMarkerSize [
 	"Answer the size of a marker in points when none is given."
@@ -432,6 +439,14 @@ MRScatterPlot >> colorMap: aPaletteOrBlock [
 	self refresh
 ]
 
+{ #category : 'composites' }
+MRScatterPlot >> colorOfPoints [
+	"Answer the color of my markers when they have one, else the first color my chart gave me."
+
+	(color isNil or: [ (color isKindOf: Color) not ]) ifTrue: [ ^ super colorOfPoints ].
+	^ color
+]
+
 { #category : 'axes' }
 MRScatterPlot >> colorScale [
 	"Answer what maps my color values to colors."
@@ -641,6 +656,13 @@ MRScatterPlot >> offsets [
 	"Answer the points shown, in data coordinates."
 
 	^ offsets
+]
+
+{ #category : 'composites' }
+MRScatterPlot >> pairsOfValues [
+	"Answer my x values and my y values, for the marginal plots of a composite chart."
+
+	^ { x. y }
 ]
 
 { #category : 'initialization' }

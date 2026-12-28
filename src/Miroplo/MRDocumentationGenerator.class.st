@@ -84,10 +84,10 @@ MRDocumentationGenerator >> describedClasses: aCollection [
 
 { #category : 'private' }
 MRDocumentationGenerator >> describedLevelsOf: aClass [
-	"Answer the target -> described class of each level documented on the page of aClass: the plot and the class of its parts, or the chart."
+	"Answer the target -> described class of each level documented on the page of aClass: the plot and the class of its parts, or the chart, a composite chart standing as one."
 
 	| parts |
-	(aClass includesBehavior: MRChart) ifTrue: [ ^ { (#chart -> aClass) } ].
+	((aClass includesBehavior: MRChart) or: [ aClass includesBehavior: MRCompositeChart ]) ifTrue: [ ^ { (#chart -> aClass) } ].
 	parts := (MRChartConfiguration on: aClass defaultBaseExample) newPlot describedParts.
 	^ parts ifEmpty: [ { (#plot -> aClass) } ] ifNotEmpty: [
 		  {
@@ -182,6 +182,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRKiviatPlot.
 		                    MRPiePlot.
 		                    MRTreeMapPlot.
+		                    MRJointPlot.
 		                    MRChart }
 ]
 

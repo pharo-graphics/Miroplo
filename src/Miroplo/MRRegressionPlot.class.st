@@ -53,6 +53,13 @@ MRRegressionPlot class >> baseAnscombeFirst [
 	^ self instanceAnscombeFirst
 ]
 
+{ #category : 'composites' }
+MRRegressionPlot class >> canBeDisplayedIn: aCompositeClass [
+	"Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y)."
+
+	^ aCompositeClass showsPairsOfValues
+]
+
 { #category : 'instances' }
 MRRegressionPlot class >> instanceAnscombeFirst [
 	"Answer the regression of the first dataset of Anscombe's quartet."
@@ -186,6 +193,13 @@ MRRegressionPlot >> color: aColor [
 
 	color := aColor.
 	self refresh
+]
+
+{ #category : 'composites' }
+MRRegressionPlot >> colorOfPoints [
+	"Answer my color."
+
+	^ self color
 ]
 
 { #category : 'private - computing' }
@@ -430,6 +444,13 @@ MRRegressionPlot >> order: anInteger [
 
 	order := anInteger.
 	self refresh
+]
+
+{ #category : 'composites' }
+MRRegressionPlot >> pairsOfValues [
+	"Answer my x values and my y values, for the marginal plots of a composite chart."
+
+	^ { xValues. yValues }
 ]
 
 { #category : 'options' }

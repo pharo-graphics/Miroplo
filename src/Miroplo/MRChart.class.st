@@ -27,8 +27,8 @@ Chart (me, `MRChart`): one coordinate system.
 - My children are plotters, which all share my axes.
 - In matplotlib I am an Axes.
 
-Composite chart: between a chart and a figure. It is planned for joint and pair plots, and not done yet.
-- It holds several charts whose axes are linked: shared limits and plot areas lined up (see `margins:`).
+Composite chart (`MRCompositeChart`): between a chart and a figure, such as `MRJointPlot`.
+- It holds several charts whose axes are linked: shared limits (`shareXOf:`, `shareYOf:`) and plot areas lined up (`margins:`).
 - It behaves as one unit: one title, one legend, one cell of a figure.
 - In matplotlib it is axes made with sharex or sharey; in seaborn, a JointGrid or a PairGrid.
 - It is not a subclass of me: I have exactly one transform and one pair of axes, and a composite has several.
@@ -118,7 +118,8 @@ Class {
 		'gridColor',
 		'showsFrame',
 		'fixedMargins',
-		'hasFixedMargins'
+		'hasFixedMargins',
+		'sharingCharts'
 	],
 	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
@@ -347,6 +348,12 @@ MRChart >> addPlotter: aPlotter [
 	^ aPlotter
 ]
 
+{ #category : 'private' }
+MRChart >> addSharingChart: aChart [
+
+	(sharingCharts includes: aChart) ifFalse: [ sharingCharts add: aChart ]
+]
+
 { #category : 'private - building' }
 MRChart >> autoScale: anAxis [
 	"Answer the limits of anAxis (#x or #y) covering all patches, with a margin on each side."
@@ -465,6 +472,15 @@ MRChart >> computePlotBoundsIn: anExtent [
 	self plotBounds: (self
 		 constrained: (left @ top corner: (anExtent x - right max: left + 1) @ (anExtent y - bottom max: top + 1))
 		 toAspectRatio: (plotters detect: [ :each | each aspectRatio isNotNil ] ifFound: [ :each | each aspectRatio ] ifNone: [ nil ]))
+]
+
+{ #category : 'accessing' }
+MRChart >> computedLimitsOn: anAxis [
+	"Answer the limits of anAxis (#x or #y) as I compute them when I rebuild: given, automatic, or shared with another chart."
+
+	^ anAxis = #x
+		ifTrue: [ xLimits limitsOn: #x of: self ]
+		ifFalse: [ yLimits limitsOn: #y of: self ]
 ]
 
 { #category : 'private - layout' }
@@ -668,7 +684,8 @@ MRChart >> initializeSettings [
 	colorIndex := 0.
 	plotBounds := 0 @ 0 corner: 1 @ 1.
 	fixedMargins := BlInsets empty.
-	hasFixedMargins := false
+	hasFixedMargins := false.
+	sharingCharts := OrderedCollection new
 ]
 
 { #category : 'testing' }
@@ -960,7 +977,7 @@ MRChart >> plotters [
 
 { #category : 'building' }
 MRChart >> rebuild [
-	"Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars."
+	"Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars; then rebuild the charts sharing my limits."
 
 	| patches |
 	self updateScales.
@@ -978,7 +995,8 @@ MRChart >> rebuild [
 	plotArea gridLines: self newStyledGridLines.
 	plotArea zeroLines: self newZeroLines.
 	plotArea annotations: (plotters flatCollect: [ :each | each annotations ]).
-	colorBars do: [ :each | each refresh ]
+	colorBars do: [ :each | each refresh ].
+	sharingCharts do: [ :each | each rebuild ]
 ]
 
 { #category : 'private - building' }
@@ -988,6 +1006,15 @@ MRChart >> rebuildTicks [
 	ticks do: [ :each | self removeChildren: each elements ].
 	ticks := (self newTicksOn: #x) , (self newTicksOn: #y).
 	ticks do: [ :each | self addChildren: each elements ]
+]
+
+{ #category : 'accessing' }
+MRChart >> removeAllPlotters [
+	"Remove all my plotters, and give the next ones the first colors of my palette again."
+
+	plotters removeAll.
+	colorIndex := 0.
+	self rebuild
 ]
 
 { #category : 'layout' }
@@ -1005,6 +1032,45 @@ MRChart >> scaleOf: anAxis [
 	^ anAxis = #x
 		  ifTrue: [ xScale ]
 		  ifFalse: [ yScale ]
+]
+
+{ #category : 'configuring' }
+MRChart >> shareX: anAxis of: aChart [
+	"Take my x limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does."
+
+	xLimits := MRSharedLimits of: aChart axis: anAxis.
+	aChart addSharingChart: self.
+	self rebuild
+]
+
+{ #category : 'configuring' }
+MRChart >> shareXOf: aChart [
+	"Take my x limits from the x axis of aChart, and rebuild when it does: the two charts show the same x values at the same places when their plot areas are as wide."
+
+	self shareX: #x of: aChart
+]
+
+{ #category : 'configuring' }
+MRChart >> shareY: anAxis of: aChart [
+	"Take my y limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does."
+
+	yLimits := MRSharedLimits of: aChart axis: anAxis.
+	aChart addSharingChart: self.
+	self rebuild
+]
+
+{ #category : 'configuring' }
+MRChart >> shareYOf: aChart [
+	"Take my y limits from the y axis of aChart, and rebuild when it does."
+
+	self shareY: #y of: aChart
+]
+
+{ #category : 'accessing' }
+MRChart >> sharingCharts [
+	"Answer the charts taking limits from mine, rebuilt after me."
+
+	^ sharingCharts
 ]
 
 { #category : 'showing' }

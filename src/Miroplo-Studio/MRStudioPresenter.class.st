@@ -237,11 +237,12 @@ MRStudioPresenter >> describedLevels [
 				    index }) -> (index -> each class) ])
 ]
 
-{ #category : 'private' }
+{ #category : 'accessing' }
 MRStudioPresenter >> describedPlotters [
-	"Answer the plotter classes with base examples, by name."
+	"Answer the plotter classes and the composite chart classes with base examples, by name. The composites list the plotters they can show by asking them (see `MRCompositeChart class>>hostedPlotterClasses`)."
 
-	^ (MRPlotter allSubclasses select: [ :each | each baseExamples isNotEmpty ]) asSortedCollection: [ :a :b | a name <= b name ]
+	^ (MRPlotter allSubclasses , MRCompositeChart allSubclasses select: [ :each | each baseExamples isNotEmpty ])
+		  asSortedCollection: [ :a :b | a name <= b name ]
 ]
 
 { #category : 'accessing' }

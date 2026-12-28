@@ -88,6 +88,13 @@ MRHexbinPlot class >> baseFiveThousandPoints [
 	^ self instanceFiveThousandPoints
 ]
 
+{ #category : 'composites' }
+MRHexbinPlot class >> canBeDisplayedIn: aCompositeClass [
+	"Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y)."
+
+	^ aCompositeClass showsPairsOfValues
+]
+
 { #category : 'private - demo' }
 MRHexbinPlot class >> correlatedPoints: anInteger slope: aSlope deviation: aNumber [
 	"Answer anInteger random points around a line through the origin: x is normal, and y is off the line by a normal amount."
@@ -772,6 +779,13 @@ MRHexbinPlot >> paint: aPatch with: aColor [
 	aPatch
 		background: (self colorOf: aColor);
 		border: (BlBorder paint: (self colorOf: (edgeColor ifNil: [ aColor ])) width: lineWidth * self class pixelsPerPoint)
+]
+
+{ #category : 'composites' }
+MRHexbinPlot >> pairsOfValues [
+	"Answer my x values and my y values, for the marginal plots of a composite chart."
+
+	^ { x. y }
 ]
 
 { #category : 'private - computing' }

@@ -48,6 +48,13 @@ MRBivariateDensityPlot class >> basePenguinBills [
 		  yourself
 ]
 
+{ #category : 'composites' }
+MRBivariateDensityPlot class >> canBeDisplayedIn: aCompositeClass [
+	"Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y)."
+
+	^ aCompositeClass showsPairsOfValues
+]
+
 { #category : 'instances' }
 MRBivariateDensityPlot class >> instancePenguinBills [
 	"Answer the density of the bill lengths and depths of the penguins."
@@ -155,6 +162,13 @@ MRBivariateDensityPlot >> bandwidthFactor: aNumber [
 	self refresh
 ]
 
+{ #category : 'composites' }
+MRBivariateDensityPlot >> colorOfPoints [
+	"Answer my color."
+
+	^ self color
+]
+
 { #category : 'private - computing' }
 MRBivariateDensityPlot >> compute [
 	"Estimate the density of my points on a grid, then choose my levels."
@@ -222,6 +236,13 @@ MRBivariateDensityPlot >> levels: anInteger [
 	"Draw anInteger contours enclosing evenly spaced proportions of the density mass, from 1 - threshold (9 by default, seaborn's levels=10 without its top level, a point)."
 
 	super levels: anInteger
+]
+
+{ #category : 'composites' }
+MRBivariateDensityPlot >> pairsOfValues [
+	"Answer the x values and the y values of my points, for the marginal plots of a composite chart."
+
+	^ { pointXs. pointYs }
 ]
 
 { #category : 'accessing - data' }

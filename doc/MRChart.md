@@ -28,8 +28,8 @@ Chart (me, `MRChart`): one coordinate system.
 - My children are plotters, which all share my axes.
 - In matplotlib I am an Axes.
 
-Composite chart: between a chart and a figure. It is planned for joint and pair plots, and not done yet.
-- It holds several charts whose axes are linked: shared limits and plot areas lined up (see `margins:`).
+Composite chart (`MRCompositeChart`): between a chart and a figure, such as `MRJointPlot`.
+- It holds several charts whose axes are linked: shared limits (`shareXOf:`, `shareYOf:`) and plot areas lined up (`margins:`).
 - It behaves as one unit: one title, one legend, one cell of a figure.
 - In matplotlib it is axes made with sharex or sharey; in seaborn, a JointGrid or a PairGrid.
 - It is not a subclass of me: I have exactly one transform and one pair of axes, and a composite has several.
@@ -257,6 +257,7 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 
 - `backgroundColor`
 - `colorBars`
+- `computedLimitsOn: anAxis`: Answer the limits of anAxis (#x or #y) as I compute them when I rebuild: given, automatic, or shared with another chart.
 - `dataTransform`: Answer the transform from data coordinates to the pixels of my plot area.
 - `gridColor`: Answer the color of my grid lines, or nil while they keep their own grey.
 - `legendElement`: Answer the element showing my legend.
@@ -268,6 +269,8 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `plotBounds`: Answer the bounds of my plot area, as computed by my layout.
 - `plotBounds: aRectangle`: Set the data rectangle that my plot area shows, and size my transform to it.
 - `plotters`
+- `removeAllPlotters`: Remove all my plotters, and give the next ones the first colors of my palette again.
+- `sharingCharts`: Answer the charts taking limits from mine, rebuilt after me.
 - `showsFrame`
 - `tickLabelColor`
 - `tickLabelFontSize`
@@ -307,12 +310,16 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 
 ### building
 
-- `rebuild`: Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars.
+- `rebuild`: Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars; then rebuild the charts sharing my limits.
 
 ### configuring
 
 - `automaticMargins`: Leave around my plot area the room my tick labels, titles and color bars take, the default.
 - `margins: anInsets`: Keep my plot area anInsets (in pixels) away from my sides, whatever room my tick labels and titles take: charts placed side by side then line their plot areas up, as the marginal charts of `MRJointPlot`.
+- `shareX: anAxis of: aChart`: Take my x limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does.
+- `shareXOf: aChart`: Take my x limits from the x axis of aChart, and rebuild when it does: the two charts show the same x values at the same places when their plot areas are as wide.
+- `shareY: anAxis of: aChart`: Take my y limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does.
+- `shareYOf: aChart`: Take my y limits from the y axis of aChart, and rebuild when it does.
 
 ### layout
 

@@ -680,6 +680,49 @@ MRChartTest >> testScatterTakesTheNextCycleColor [
 	self assert: scatter patches first background paint color equals: (MRPalette default colorAt: 2)
 ]
 
+{ #category : 'tests - layout' }
+MRChartTest >> testShareXOfTakesTheLimitsOfTheOtherChart [
+
+	| main other |
+	main := MRChart new
+		        addPlotter: (MRLinePlot xValues: #( 0 10 ) yValues: #( 0 1 ));
+		        xLimits: #( -5 20 );
+		        yourself.
+	other := MRChart new
+		         addPlotter: (MRLinePlot xValues: #( 3 4 ) yValues: #( 0 100 ));
+		         yourself.
+	other shareXOf: main.
+	self assert: other xLimits equals: #( -5 20 ).
+	self deny: other yLimits = #( -5 20 )
+]
+
+{ #category : 'tests - layout' }
+MRChartTest >> testShareYOfAnXAxis [
+	"The marginal chart on the right of a joint plot takes on its y axis the y limits of the main chart; a chart can also take on one axis the limits of the other axis of another chart."
+
+	| main other |
+	main := MRChart new
+		        xLimits: #( 1 2 );
+		        yLimits: #( 7 9 );
+		        yourself.
+	other := MRChart new.
+	other shareY: #x of: main.
+	self assert: other yLimits equals: #( 1 2 )
+]
+
+{ #category : 'tests - layout' }
+MRChartTest >> testSharedLimitsFollowTheOtherChart [
+
+	| main other |
+	main := MRChart new
+		        addPlotter: (MRLinePlot xValues: #( 0 10 ) yValues: #( 0 1 ));
+		        yourself.
+	other := MRChart new.
+	other shareXOf: main.
+	main xLimits: #( 2 3 ).
+	self assert: other xLimits equals: #( 2 3 )
+]
+
 { #category : 'tests - plot area' }
 MRChartTest >> testShowFrameDrawsTheEdgeOfThePlotArea [
 

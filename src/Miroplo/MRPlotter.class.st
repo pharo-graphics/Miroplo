@@ -49,6 +49,13 @@ MRPlotter class >> arangeFrom: aNumber to: anotherNumber by: aStep [
 	^ (0 to: (anotherNumber - aNumber / aStep) ceiling - 1) collect: [ :index | aNumber + (index * aStep) ]
 ]
 
+{ #category : 'composites' }
+MRPlotter class >> canBeDisplayedIn: aCompositeClass [
+	"Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs."
+
+	^ false
+]
+
 { #category : 'private - constants' }
 MRPlotter class >> dashPatterns [
 	"Answer the dash pattern of each line style in points for a line one point wide."
@@ -66,6 +73,13 @@ MRPlotter class >> demoRandom [
 	"Answer the generator of the random demos, seeded as in the gallery of the reference figures."
 
 	^ Random seed: 19680801
+]
+
+{ #category : 'studio' }
+MRPlotter class >> firstParagraph [
+	"Answer the first paragraph of my comment, which says what I am."
+
+	^ (self comment ifNil: [ '' ]) lines ifEmpty: [ '' ] ifNotEmpty: [ :lines | lines first ]
 ]
 
 { #category : 'private - constants' }
@@ -126,6 +140,22 @@ MRPlotter class >> readsTables [
 	"Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane."
 
 	^ false
+]
+
+{ #category : 'studio' }
+MRPlotter class >> summary [
+	"Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`)."
+
+	| composites |
+	composites := MRCompositeChart allSubclasses select: [ :each | self canBeDisplayedIn: each ].
+	composites isEmpty ifTrue: [ ^ self firstParagraph ].
+	^ String streamContents: [ :stream |
+		  stream
+			  nextPutAll: self firstParagraph;
+			  cr;
+			  cr;
+			  nextPutAll: 'Also shown in: ';
+			  nextPutAll: (', ' join: (composites collect: [ :each | each name ])) ]
 ]
 
 { #category : 'description' }
@@ -218,6 +248,15 @@ MRPlotter >> colorOf: aColor [
 	^ (alpha isNil or: [ aColor isTransparent ])
 		  ifTrue: [ aColor ]
 		  ifFalse: [ aColor alpha: alpha ]
+]
+
+{ #category : 'composites' }
+MRPlotter >> colorOfPoints [
+	"Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette."
+
+	^ (defaultColors isNil or: [ defaultColors isEmpty ])
+		  ifTrue: [ self paletteColorAt: 1 ]
+		  ifFalse: [ defaultColors first ]
 ]
 
 { #category : 'private - computing' }

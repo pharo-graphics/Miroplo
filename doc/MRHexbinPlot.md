@@ -215,6 +215,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API
 
+### composites (class side)
+
+- `canBeDisplayedIn: aCompositeClass`: Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y).
+
 ### instance creation (class side)
 
 - `points: aCollectionOfPoints`: Answer a hexagonal binning of aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }.
@@ -267,6 +271,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `showsNumbersByColors`: Answer true: my colors tell numbers, which a color bar can show.
 - `stickyValuesOn: anAxis`: Answer the ends of my region: autoscaling adds no margin beyond them.
 
+### composites
+
+- `pairsOfValues`: Answer my x values and my y values, for the marginal plots of a composite chart.
+
 ### options
 
 - `binCount: anInteger`: Color the amounts in anInteger steps of equal width between the smallest and the largest one: the amounts of a step have the same color.
@@ -283,6 +291,15 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `noMinCount`: Show every hexagon of the grid, the empty ones too unless cValues: was given, the default.
 
 ## API inherited from MRPlotter
+
+### composites (class side)
+
+- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
+
+### studio (class side)
+
+- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
+- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
 
 ### testing (class side)
 
@@ -315,6 +332,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
+
+### composites
+
+- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

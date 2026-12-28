@@ -37,7 +37,7 @@ Miroplo depends on [Bloc](https://github.com/pharo-graphics/Bloc) and [Rainbows]
   <tr><td align="center"><a href="#mrecdfplot"><img src="doc/images/overview-MREcdfPlot.png" width="180" alt="MREcdfPlot" /><br/>MREcdfPlot</a></td><td align="center"><a href="#mrbivariatedensityplot"><img src="doc/images/overview-MRBivariateDensityPlot.png" width="180" alt="MRBivariateDensityPlot" /><br/>MRBivariateDensityPlot</a></td><td align="center"><a href="#mrrugplot"><img src="doc/images/overview-MRRugPlot.png" width="180" alt="MRRugPlot" /><br/>MRRugPlot</a></td><td align="center"><a href="#mrviolinplot"><img src="doc/images/overview-MRViolinPlot.png" width="180" alt="MRViolinPlot" /><br/>MRViolinPlot</a></td></tr>
   <tr><td align="center"><a href="#mrboxplot"><img src="doc/images/overview-MRBoxPlot.png" width="180" alt="MRBoxPlot" /><br/>MRBoxPlot</a></td><td align="center"><a href="#mrstripplot"><img src="doc/images/overview-MRStripPlot.png" width="180" alt="MRStripPlot" /><br/>MRStripPlot</a></td><td align="center"><a href="#mrerrorbarplot"><img src="doc/images/overview-MRErrorBarPlot.png" width="180" alt="MRErrorBarPlot" /><br/>MRErrorBarPlot</a></td><td align="center"><a href="#mrheatmapplot"><img src="doc/images/overview-MRHeatmapPlot.png" width="180" alt="MRHeatmapPlot" /><br/>MRHeatmapPlot</a></td></tr>
   <tr><td align="center"><a href="#mrhexbinplot"><img src="doc/images/overview-MRHexbinPlot.png" width="180" alt="MRHexbinPlot" /><br/>MRHexbinPlot</a></td><td align="center"><a href="#mrcontourplot"><img src="doc/images/overview-MRContourPlot.png" width="180" alt="MRContourPlot" /><br/>MRContourPlot</a></td><td align="center"><a href="#mrkiviatplot"><img src="doc/images/overview-MRKiviatPlot.png" width="180" alt="MRKiviatPlot" /><br/>MRKiviatPlot</a></td><td align="center"><a href="#mrpieplot"><img src="doc/images/overview-MRPiePlot.png" width="180" alt="MRPiePlot" /><br/>MRPiePlot</a></td></tr>
-  <tr><td align="center"><a href="#mrpolarchart"><img src="doc/images/overview-MRPolarChart.png" width="180" alt="MRPolarChart" /><br/>MRPolarChart</a></td><td align="center"><a href="#mrtreemapplot"><img src="doc/images/overview-MRTreeMapPlot.png" width="180" alt="MRTreeMapPlot" /><br/>MRTreeMapPlot</a></td></tr>
+  <tr><td align="center"><a href="#mrpolarchart"><img src="doc/images/overview-MRPolarChart.png" width="180" alt="MRPolarChart" /><br/>MRPolarChart</a></td><td align="center"><a href="#mrtreemapplot"><img src="doc/images/overview-MRTreeMapPlot.png" width="180" alt="MRTreeMapPlot" /><br/>MRTreeMapPlot</a></td><td align="center"><a href="#mrjointplot"><img src="doc/images/overview-MRJointPlot.png" width="180" alt="MRJointPlot" /><br/>MRJointPlot</a></td></tr>
 </table>
 
 Four charts per plotter; each name links to the page of the plotter, with its API, parameters and examples.
@@ -147,6 +147,10 @@ Line, scatter, histogram and filled-area plotters drawn in polar coordinates (`M
 ### [MRTreeMapPlot](doc/MRTreeMapPlot.md)
 
 ![MRTreeMapPlot](doc/images/overview-MRTreeMapPlot.png)
+
+### [MRJointPlot](doc/MRJointPlot.md)
+
+![MRJointPlot](doc/images/overview-MRJointPlot.png)
 
 ## Loading
 
