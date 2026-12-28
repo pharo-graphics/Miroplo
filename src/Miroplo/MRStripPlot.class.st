@@ -5,7 +5,8 @@ I am a strip plot of a `MRChart`: for each category or position, one marker per 
 
 ```
 MRStripPlot exampleThreeStrips.
-MRStripPlotSeabornExamples exampleTitanic
+MRStripPlotSeabornExamples exampleTitanic.
+MRStripPlotSeabornExamples exampleTitanicSwarms
 ```
 
 ## Design Rationale
@@ -14,7 +15,7 @@ MRStripPlotSeabornExamples exampleTitanic
 - The jitter is random but reproducible: it is drawn from a generator seeded with `seed:` (42 by default), so a refresh, a test or the Studio redraws the same points. `jitter:` sets how far a point may move on each side of its strip, in data units (0.1 by default, as seaborn), and `noJitter` puts the points on a line. A dodged strip is narrower, and so is its jitter.
 - A plot has one color, as the other plotters: the color of a group (seaborn's hue) is the color of its plot, which the chart takes from its palette or `color:` gives.
 - Each point is a `MRMarkerPatch` whose `dataset` is the index of its strip and whose `amount` is its number, for interaction handlers.
-- Seaborn's swarm plot, which places the points side by side without overlap, is not done: it needs the size of the markers in pixels.
+- `swarmed` makes me a swarm plot, as seaborn's swarmplot: the points of a strip are moved across it just enough that no two markers overlap, from the smallest value up, each at the shift closest to the strip that touches no marker already placed. The room a marker takes is in pixels, so the swarm is laid out when the plot area is (`placeSwarmIn:`, once per extent and limits), by `MRSwarmMarkerPatch`es asking me for their place; `jittered` comes back to the random spread.
 
 ## Usage
 
@@ -39,7 +40,9 @@ Class {
 		'lineWidth',
 		'dodgeIndex',
 		'dodgeCount',
-		'dodgeWidth'
+		'dodgeWidth',
+		'isSwarmed',
+		'swarmKey'
 	],
 	#category : 'Miroplo-Strip',
 	#package : 'Miroplo',
@@ -97,6 +100,11 @@ MRStripPlot class >> normalFrom: aRandom [
 MRStripPlot class >> parametersOn: aBuilder [
 	"Declare the settings the Studio offers for strip plots."
 
+	(aBuilder choice: #spread)
+		option: #jittered send: #jittered;
+		option: #swarmed send: #swarmed;
+		default: #jittered;
+		help: 'Spread the points of a strip at random (strip plot), or side by side without overlapping (swarm plot).'.
 	(aBuilder choice: #orientation)
 		option: #vertical send: #beVertical;
 		option: #horizontal send: #beHorizontal;
@@ -182,12 +190,16 @@ MRStripPlot >> color: aColor [
 
 { #category : 'private - computing' }
 MRStripPlot >> compute [
-	"Draw the offset of each point across its strip, between -jitter and jitter, from a generator seeded with my seed."
+	"Draw the offset of each point across its strip, between -jitter and jitter, from a generator seeded with my seed; none when swarmed, the swarm being placed in pixels (placeSwarmIn:)."
 
-	| random |
+	| random spread |
 	random := Random seed: seed.
+	spread := isSwarmed
+		ifTrue: [ 0 ]
+		ifFalse: [ jitter / dodgeCount ].
 	offsets := datasets collect: [ :numbers |
-		numbers collect: [ :each | ((random next * 2) - 1) * (jitter / dodgeCount) ] ]
+		numbers collect: [ :each | ((random next * 2) - 1) * spread ] ].
+	swarmKey := nil
 ]
 
 { #category : 'accessing - options' }
@@ -227,6 +239,7 @@ MRStripPlot >> initialize [
 	datasets := #(  ).
 	offsets := #(  ).
 	isHorizontal := false.
+	isSwarmed := false.
 	jitter := 0.1.
 	seed := 42.
 	marker := MRMarker circle.
@@ -244,6 +257,12 @@ MRStripPlot >> isHorizontal [
 	^ isHorizontal
 ]
 
+{ #category : 'testing' }
+MRStripPlot >> isSwarmed [
+
+	^ isSwarmed
+]
+
 { #category : 'accessing - options' }
 MRStripPlot >> jitter [
 
@@ -255,6 +274,14 @@ MRStripPlot >> jitter: aNumber [
 	"Spread the points of a strip at random up to aNumber on each side of its position, in data units (0.1 by default), so that equal values do not hide each other. As seaborn's jitter."
 
 	jitter := aNumber.
+	self refresh
+]
+
+{ #category : 'options' }
+MRStripPlot >> jittered [
+	"Spread the points of a strip at random across it (see jitter:), as seaborn's stripplot, the default."
+
+	isSwarmed := false.
 	self refresh
 ]
 
@@ -313,6 +340,15 @@ MRStripPlot >> marker: aMarker [
 	self refresh
 ]
 
+{ #category : 'private' }
+MRStripPlot >> markerClass [
+	"Answer the class of my markers: swarm markers, placed in pixels, when I am swarmed."
+
+	^ isSwarmed
+		ifTrue: [ MRSwarmMarkerPatch ]
+		ifFalse: [ MRMarkerPatch ]
+]
+
 { #category : 'accessing - style' }
 MRStripPlot >> markerSize [
 
@@ -332,15 +368,15 @@ MRStripPlot >> newMarkerAt: aPoint amount: aNumber dataset: anIndex [
 	"Answer a marker at aPoint, given as (position @ value)."
 
 	| patch |
-	patch := MRMarkerPatch new
-		         plotter: self;
-		         dataset: anIndex;
-		         index: anIndex;
-		         dataPoint: (self oriented: aPoint);
-		         area: markerSize squared;
-		         amount: aNumber;
-		         marker: marker;
-		         yourself.
+	patch := self markerClass new
+		plotter: self;
+		dataset: anIndex;
+		index: anIndex;
+		dataPoint: (self oriented: aPoint);
+		area: markerSize squared;
+		amount: aNumber;
+		marker: marker;
+		yourself.
 	patch updateShape.
 	self paint: patch.
 	patchHandlers do: [ :each | self addHandler: each to: patch ].
@@ -389,6 +425,49 @@ MRStripPlot >> paint: aPatch [
 		border: (aPatch marker isFilled
 			 ifTrue: [ BlBorder paint: (self paintOf: edgeColor) width: lineWidth * self class pixelsPerPoint ]
 			 ifFalse: [ BlBorder paint: (self paintOf: self color) width: (lineWidth max: 1) * self class pixelsPerPoint ])
+]
+
+{ #category : 'layout' }
+MRStripPlot >> pixelAlongOf: aMarker in: aTransform [
+	"Answer the pixel coordinate of aMarker along the value axis."
+
+	| point |
+	point := aTransform pointFor: aMarker dataPoint.
+	^ isHorizontal
+		  ifTrue: [ point x ]
+		  ifFalse: [ point y ]
+]
+
+{ #category : 'layout' }
+MRStripPlot >> placeSwarm: someMarkers in: aTransform [
+	"Give each of someMarkers, one strip, the smallest shift across the strip at which it overlaps none of the markers placed before it."
+
+	| placed |
+	placed := OrderedCollection new.
+	(someMarkers asSortedCollection: [ :a :b | a amount <= b amount ]) do: [ :each |
+		| along diameter shift |
+		along := self pixelAlongOf: each in: aTransform.
+		diameter := each side.
+		shift := self shiftAt: along diameter: diameter among: placed.
+		placed add: along -> shift.
+		each pixelShift: (isHorizontal
+			 ifTrue: [ 0 @ shift ]
+			 ifFalse: [ shift @ 0 ]) ]
+]
+
+{ #category : 'layout' }
+MRStripPlot >> placeSwarmIn: aTransform [
+	"Move each marker across its strip, in pixels, so that it overlaps no marker of its strip already placed, the markers being placed from the smallest value: once per extent and limits of the plot area."
+
+	| key |
+	key := {
+		aTransform extent.
+		aTransform xLimits.
+		aTransform yLimits }.
+	swarmKey = key ifTrue: [ ^ self ].
+	swarmKey := key.
+	1 to: datasets size do: [ :strip |
+		self placeSwarm: (patches select: [ :each | each dataset = strip ]) in: aTransform ]
 ]
 
 { #category : 'accessing' }
@@ -454,11 +533,36 @@ MRStripPlot >> seed: anInteger [
 	self refresh
 ]
 
+{ #category : 'layout' }
+MRStripPlot >> shiftAt: aNumber diameter: aDiameter among: somePlaced [
+	"Answer the shift, closest to 0, of a marker at aNumber along the value axis that keeps it aDiameter away from each placed marker (along -> shift): 0, or a shift touching one of the placed markers near it."
+
+	| near candidates |
+	near := somePlaced select: [ :each | (each key - aNumber) abs < aDiameter ].
+	candidates := OrderedCollection with: 0.
+	near do: [ :each |
+		| across |
+		across := (aDiameter squared - (each key - aNumber) squared) sqrt.
+		candidates
+			add: each value + across;
+			add: each value - across ].
+	^ (candidates asSortedCollection: [ :a :b | a abs <= b abs ]) detect: [ :shift |
+		  near allSatisfy: [ :each | (shift - each value) squared + (each key - aNumber) squared >= (aDiameter squared - 0.01) ] ]
+]
+
 { #category : 'axes' }
 MRStripPlot >> stickyValuesOn: anAxis [
 	"Answer my required values on my position axis: autoscaling adds no margin beyond them."
 
 	^ self requiredValuesOn: anAxis
+]
+
+{ #category : 'options' }
+MRStripPlot >> swarmed [
+	"Move the points of a strip across it just enough that no two markers overlap, as seaborn's swarmplot: the shape of the swarm shows the distribution. The jitter is not used."
+
+	isSwarmed := true.
+	self refresh
 ]
 
 { #category : 'accessing - data' }

@@ -8,6 +8,21 @@ Class {
 	#package : 'Miroplo-Tests'
 }
 
+{ #category : 'tests - swarm' }
+MRStripPlotTest >> drawnSwarmOf: someNumbers [
+
+	| plot chart |
+	plot := (MRStripPlot values: someNumbers)
+		        markerSize: 6;
+		        swarmed;
+		        yourself.
+	chart := MRChart new.
+	chart extent: 400 @ 300.
+	chart addPlotter: plot.
+	chart asForm.
+	^ plot
+]
+
 { #category : 'helpers' }
 MRStripPlotTest >> pointsOf: aStripPlot [
 
@@ -100,6 +115,18 @@ MRStripPlotTest >> testJitterStaysWithinItsWidth [
 	plot patches do: [ :each | self assert: (each dataPoint x - each dataset) abs <= 0.2 ]
 ]
 
+{ #category : 'tests - swarm' }
+MRStripPlotTest >> testJitteredComesBackFromSwarmed [
+
+	| plot |
+	plot := (MRStripPlot values: #( 1 2 ))
+		        swarmed;
+		        jittered;
+		        yourself.
+	self deny: plot isSwarmed.
+	plot patches do: [ :each | self deny: (each isKindOf: MRSwarmMarkerPatch) ]
+]
+
 { #category : 'tests - colors' }
 MRStripPlotTest >> testLegendEntryOfALabeledPlot [
 
@@ -186,6 +213,46 @@ MRStripPlotTest >> testSameSeedGivesTheSamePoints [
 		           seed: 7;
 		           yourself).
 	self assert: first equals: second
+]
+
+{ #category : 'tests - swarm' }
+MRStripPlotTest >> testSwarmKeepsTheValuesOnTheValueAxis [
+
+	| plot |
+	plot := self drawnSwarmOf: #( 1 2 3 ).
+	self assert: (plot patches collect: [ :each | each dataPoint ] as: Array) equals: {
+		(1 @ 1).
+		(1 @ 2).
+		(1 @ 3) }
+]
+
+{ #category : 'tests - swarm' }
+MRStripPlotTest >> testSwarmPutsALonePointOnItsStrip [
+
+	| plot |
+	plot := self drawnSwarmOf: #( 1 5 9 ).
+	plot patches do: [ :each | self assert: each pixelShift equals: 0 @ 0 ]
+]
+
+{ #category : 'tests - swarm' }
+MRStripPlotTest >> testSwarmSpreadsEqualValuesOnBothSides [
+
+	| shifts |
+	shifts := (self drawnSwarmOf: #( 5 5 5 )) patches collect: [ :each | each pixelShift x ] as: Array.
+	self assert: (shifts anySatisfy: [ :each | each > 0 ]).
+	self assert: (shifts anySatisfy: [ :each | each < 0 ]).
+	self assert: (shifts includes: 0)
+]
+
+{ #category : 'tests - swarm' }
+MRStripPlotTest >> testSwarmedMarkersDoNotOverlap [
+
+	| plot centers diameter |
+	plot := self drawnSwarmOf: #( 5 5 5 5 5 5 5.1 5.2 4.9 ).
+	diameter := plot patches first side.
+	centers := plot patches collect: [ :each | each pixelBounds center ].
+	centers doWithIndex: [ :each :i |
+		centers doWithIndex: [ :other :j | i < j ifTrue: [ self assert: (each distanceTo: other) >= (diameter - 1) ] ] ]
 ]
 
 { #category : 'tests - places' }

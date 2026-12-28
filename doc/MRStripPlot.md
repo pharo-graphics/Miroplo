@@ -6,7 +6,8 @@ I am a strip plot of a `MRChart`: for each category or position, one marker per 
 
 ```
 MRStripPlot exampleThreeStrips.
-MRStripPlotSeabornExamples exampleTitanic
+MRStripPlotSeabornExamples exampleTitanic.
+MRStripPlotSeabornExamples exampleTitanicSwarms
 ```
 
 ## Design Rationale
@@ -15,7 +16,7 @@ MRStripPlotSeabornExamples exampleTitanic
 - The jitter is random but reproducible: it is drawn from a generator seeded with `seed:` (42 by default), so a refresh, a test or the Studio redraws the same points. `jitter:` sets how far a point may move on each side of its strip, in data units (0.1 by default, as seaborn), and `noJitter` puts the points on a line. A dodged strip is narrower, and so is its jitter.
 - A plot has one color, as the other plotters: the color of a group (seaborn's hue) is the color of its plot, which the chart takes from its palette or `color:` gives.
 - Each point is a `MRMarkerPatch` whose `dataset` is the index of its strip and whose `amount` is its number, for interaction handlers.
-- Seaborn's swarm plot, which places the points side by side without overlap, is not done: it needs the size of the markers in pixels.
+- `swarmed` makes me a swarm plot, as seaborn's swarmplot: the points of a strip are moved across it just enough that no two markers overlap, from the smallest value up, each at the shift closest to the strip that touches no marker already placed. The room a marker takes is in pixels, so the swarm is laid out when the plot area is (`placeSwarmIn:`, once per extent and limits), by `MRSwarmMarkerPatch`es asking me for their place; `jittered` comes back to the random spread.
 
 ## Usage
 
@@ -116,6 +117,76 @@ chart := chart
 chart
 ```
 
+### baseSeabornTitanicSwarm
+
+The ages in each class as a swarm, the points side by side without overlapping: seaborn's swarmplot(data=titanic, x='class', y='age', size=3).
+
+![baseSeabornTitanicSwarm](images/MRStripPlotSeabornExamples-baseSeabornTitanicSwarm.png)
+
+```smalltalk
+| chart |
+chart := MRStripPlotSeabornExamples chartOf: { ((MRStripPlot values: MRViolinPlotSeabornExamples titanicAgesByClass)
+	   positionLabels: MRStripPlotSeabornExamples classLabels;
+	   color: MRViolinPlotSeabornExamples deepColors first;
+	   markerSize: 3;
+	   swarmed;
+	   yourself) }.
+chart
+```
+
+### baseSeabornTitanicSwarmDodged
+
+The passengers who died and who survived in two swarms side by side in each class: seaborn's swarmplot with hue='alive', dodge=True.
+
+![baseSeabornTitanicSwarmDodged](images/MRStripPlotSeabornExamples-baseSeabornTitanicSwarmDodged.png)
+
+```smalltalk
+| groups chart |
+groups := MRStripPlotSeabornExamples hueGroups.
+groups withIndexDo: [ :each :index |
+	each
+		dodgedAt: index among: groups size;
+		markerSize: 3;
+		swarmed ].
+chart := (MRStripPlotSeabornExamples chartOf: groups)
+	  legend;
+	  yourself.
+chart
+```
+
+### baseSeabornTitanicSwarmOverViolins
+
+A swarm of small white points over violins: seaborn's catplot(kind='violin') with a swarmplot on top, the violins summarizing and the points showing every passenger. The swarm is the first plotter, the one the Studio sets.
+
+![baseSeabornTitanicSwarmOverViolins](images/MRStripPlotSeabornExamples-baseSeabornTitanicSwarmOverViolins.png)
+
+```smalltalk
+| chart |
+chart := MRChart new.
+chart
+	addPlotter: ((MRStripPlot values: MRViolinPlotSeabornExamples titanicAgesByClass)
+		 color: Color white;
+		 edgeColor: (Color gray: 0.3);
+		 lineWidth: 0.5;
+		 markerSize: 3;
+		 swarmed;
+		 positionLabels: MRStripPlotSeabornExamples classLabels;
+		 yourself);
+	addPlotter: ((MRViolinPlot values: MRViolinPlotSeabornExamples titanicAgesByClass)
+		 widths: 0.8;
+		 cut: 0;
+		 hideExtrema;
+		 hideInnerBox;
+		 color: MRViolinPlotSeabornExamples deepColors first;
+		 positionLabels: MRStripPlotSeabornExamples classLabels;
+		 yourself).
+chart := chart
+	  xLabel: 'class';
+	  yLabel: 'age';
+	  yourself.
+chart
+```
+
 ### baseThreeStrips
 
 Three strips of forty normally distributed numbers each.
@@ -134,6 +205,7 @@ chart
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
+| Spread | `jittered, swarmed` | `#jittered` | Spread the points of a strip at random (strip plot), or side by side without overlapping (swarm plot). |
 | Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the strips up, or lay them along the x axis. |
 | Jitter | `jitter:` | `0.1` | Spread the points of a strip at random up to this distance on each side of its position, in data units. |
 | Seed | `seed:` | `42` | Draw the jitter from a random generator with this seed. |
@@ -142,6 +214,14 @@ chart
 | Edge color | `edgeColor:` | `Color white` | Outline the markers in this color. |
 | Line width | `lineWidth:` | `0` | Set the width of the outline of the markers, in points. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Spread
+
+Spread the points of a strip at random (strip plot), or side by side without overlapping (swarm plot). Shown on `baseThreeStrips`.
+
+| `jittered` | `swarmed` |
+| --- | --- |
+| ![jittered](images/MRStripPlot-spread-jittered.png) | ![swarmed](images/MRStripPlot-spread-swarmed.png) |
 
 ### Orientation
 
@@ -259,15 +339,25 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `drawnPositionAt: anIndex`: Answer where the strip anIndex is drawn: its position, shifted when I am dodged among other strip plots.
 
+### layout
+
+- `pixelAlongOf: aMarker in: aTransform`: Answer the pixel coordinate of aMarker along the value axis.
+- `placeSwarm: someMarkers in: aTransform`: Give each of someMarkers, one strip, the smallest shift across the strip at which it overlaps none of the markers placed before it.
+- `placeSwarmIn: aTransform`: Move each marker across its strip, in pixels, so that it overlaps no marker of its strip already placed, the markers being placed from the smallest value: once per extent and limits of the plot area.
+- `shiftAt: aNumber diameter: aDiameter among: somePlaced`: Answer the shift, closest to 0, of a marker at aNumber along the value axis that keeps it aDiameter away from each placed marker (along -> shift): 0, or a shift touching one of the placed markers near it.
+
 ### options
 
 - `beHorizontal`: Lay the strips along the x axis, their positions on the y axis.
 - `beVertical`: Stand the strips up, their positions on the x axis, the default.
+- `jittered`: Spread the points of a strip at random across it (see jitter:), as seaborn's stripplot, the default.
 - `noJitter`: Put the points of a strip on its position, on a line.
+- `swarmed`: Move the points of a strip across it just enough that no two markers overlap, as seaborn's swarmplot: the shape of the swarm shows the distribution. The jitter is not used.
 
 ### testing
 
 - `isHorizontal`
+- `isSwarmed`
 
 ## API inherited from MRPlotter
 
