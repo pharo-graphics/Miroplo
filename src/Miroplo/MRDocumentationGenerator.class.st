@@ -168,6 +168,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRFillBetweenPlot.
 		                    MRStackPlot.
 		                    MRDensityPlot.
+		                    MREcdfPlot.
 		                    MRViolinPlot.
 		                    MRBoxPlot.
 		                    MRStripPlot.
