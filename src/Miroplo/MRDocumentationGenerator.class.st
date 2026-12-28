@@ -161,6 +161,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRHistogramPlot.
 		                    MRLinePlot.
 		                    MRScatterPlot.
+		                    MRRegressionPlot.
 		                    MRDotIntervalPlot.
 		                    MRDumbbellPlot.
 		                    MRStairsPlot.
