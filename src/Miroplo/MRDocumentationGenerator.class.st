@@ -169,6 +169,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRStackPlot.
 		                    MRDensityPlot.
 		                    MREcdfPlot.
+		                    MRRugPlot.
 		                    MRViolinPlot.
 		                    MRBoxPlot.
 		                    MRStripPlot.
