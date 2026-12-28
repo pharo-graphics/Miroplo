@@ -30,7 +30,8 @@ Class {
 	#instVars : [
 		'baseExample',
 		'changes',
-		'table'
+		'table',
+		'pristineBase'
 	],
 	#category : 'Miroplo-Description',
 	#package : 'Miroplo',
@@ -103,14 +104,22 @@ MRChartConfiguration >> baseExample: aCompiledMethod [
 	"Build my charts from the base example aCompiledMethod again, instead of a table, keeping my changes."
 
 	baseExample := aCompiledMethod.
-	table := #(  )
+	table := #(  ).
+	pristineBase := nil
+]
+
+{ #category : 'accessing' }
+MRChartConfiguration >> baseTargetAt: aTarget [
+	"Answer aTarget in my pristine base, to be read and never changed: its chart (#chart), its plot (#plot) or the part of its plot at the index aTarget."
+
+	^ self target: aTarget in: self pristineBase
 ]
 
 { #category : 'accessing' }
 MRChartConfiguration >> baseValueAt: aTarget of: aParameter [
-	"Answer the value aParameter takes on aTarget in my base, before my changes: the one its getter answers on a fresh base (bandsShown...), else its default."
+	"Answer the value aParameter takes on aTarget in my base, before my changes: the one its getter answers on my pristine base (bandsShown...), else its default."
 
-	^ aParameter valueOn: (self newBaseTargetAt: aTarget)
+	^ aParameter valueOn: (self baseTargetAt: aTarget)
 ]
 
 { #category : 'accessing' }
@@ -139,7 +148,7 @@ MRChartConfiguration >> code [
 	| ast isChart temporaries |
 	self isTableBased ifTrue: [ ^ self codeOfTable ].
 	ast := baseExample ast.
-	isChart := self newBase isChart.
+	isChart := self pristineBase isChart.
 	temporaries := ast temporaryNames asOrderedCollection.
 	temporaries addAll: (((isChart and: [ self changesThePlot not ])
 		  ifTrue: [ #( 'chart' ) ]
@@ -227,24 +236,11 @@ MRChartConfiguration >> newBase [
 		  ifFalse: [ baseExample methodClass instanceSide perform: baseExample selector ]
 ]
 
-{ #category : 'building' }
+{ #category : 'accessing' }
 MRChartConfiguration >> newBaseTargetAt: aTarget [
 	"Answer aTarget in a new base, without my changes: its chart (#chart), its plot (#plot) or the part of its plot at the index aTarget."
 
-	| base plot |
-	base := self newBase.
-	plot := base isChart
-		        ifTrue: [ base plotters first ]
-		        ifFalse: [ base ].
-	aTarget = #chart ifTrue: [
-		^ base isChart
-			  ifTrue: [ base ]
-			  ifFalse: [
-				  MRChart new
-					  addPlotter: plot;
-					  yourself ] ].
-	aTarget = #plot ifTrue: [ ^ plot ].
-	^ (plot perform: plot class partsSelector) at: aTarget
+	^ self target: aTarget in: self newBase
 ]
 
 { #category : 'building' }
@@ -284,11 +280,18 @@ MRChartConfiguration >> partIndexes [
 	^ (changes collect: [ :each | each target ] thenSelect: [ :each | each isInteger ]) asSet asSortedCollection asArray
 ]
 
-{ #category : 'private' }
+{ #category : 'accessing' }
 MRChartConfiguration >> partsSelector [
 	"Answer the message answering the parts of the plot of my base example."
 
-	^ self newPlot class partsSelector
+	^ (self baseTargetAt: #plot) class partsSelector
+]
+
+{ #category : 'private' }
+MRChartConfiguration >> pristineBase [
+	"Answer a base built once and never changed, which the getters of the parameters read: building the base for each parameter made the Studio slow on examples of many patches."
+
+	^ pristineBase ifNil: [ pristineBase := self newBase ]
 ]
 
 { #category : 'changing' }
@@ -324,7 +327,28 @@ MRChartConfiguration >> table: aCollectionOfRows [
 	"Build my charts from a bar plot of aCollectionOfRows (see MRBarPlot class>>table:) instead of my base example, keeping my changes. Raise an error if MRBarPlot does not accept the table."
 
 	MRBarPlot table: aCollectionOfRows.
-	table := aCollectionOfRows
+	table := aCollectionOfRows.
+	pristineBase := nil
+]
+
+{ #category : 'private' }
+MRChartConfiguration >> target: aTarget in: aBase [
+	"Answer aTarget in aBase: its chart (#chart), its plot (#plot) or the part of its plot at the index aTarget."
+
+	| plot |
+	plot := aBase isChart
+		        ifTrue: [ aBase plotters first ]
+		        ifFalse: [ aBase ].
+	aTarget = #chart ifTrue: [
+		^ aBase isChart
+			  ifTrue: [ aBase ]
+			  ifFalse: [
+				  plot chart ifNil: [
+					  MRChart new
+						  addPlotter: plot;
+						  yourself ] ] ].
+	aTarget = #plot ifTrue: [ ^ plot ].
+	^ (plot perform: plot class partsSelector) at: aTarget
 ]
 
 { #category : 'accessing' }

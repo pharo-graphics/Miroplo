@@ -110,6 +110,25 @@ MRChartConfigurationTest >> testBackToTheValueOfTheBaseExampleDropsTheChange [
 	self assertEmpty: configuration changes
 ]
 
+{ #category : 'tests - base' }
+MRChartConfigurationTest >> testBaseIsBuiltOnceForTheParameters [
+
+	| configuration |
+	configuration := self configuration.
+	self assert: (configuration baseTargetAt: #plot) identicalTo: (configuration baseTargetAt: #plot)
+]
+
+{ #category : 'tests - base' }
+MRChartConfigurationTest >> testBaseValuesIgnoreTheChanges [
+
+	| configuration parameter |
+	configuration := self configuration.
+	parameter := self parameterNamed: #arrangement of: MRBarPlot.
+	configuration at: #plot set: parameter to: #stacked.
+	configuration newChart.
+	self deny: (configuration baseTargetAt: #plot) isStacked
+]
+
 { #category : 'tests - table' }
 MRChartConfigurationTest >> testChangingTheTableKeepsTheChanges [
 
@@ -275,6 +294,16 @@ MRChartConfigurationTest >> testSeriesChangeIsSentToItsSeries [
 	plot := configuration newChart plotters first.
 	self assert: (plot patches detect: [ :each | each dataset = 2 ]) background paint color equals: Color orange.
 	self deny: (plot patches detect: [ :each | each dataset = 1 ]) background paint color equals: Color orange
+]
+
+{ #category : 'tests - base' }
+MRChartConfigurationTest >> testTableReplacesTheBaseOfTheParameters [
+
+	| configuration |
+	configuration := self configuration.
+	configuration baseTargetAt: #plot.
+	configuration table: self fruitTable.
+	self assert: (configuration baseTargetAt: #plot) categories equals: configuration newBase categories
 ]
 
 { #category : 'tests - base values' }

@@ -212,9 +212,9 @@ MRStudioPresenter >> describedLevels [
 	"Answer a title -> target -> described class per level of the chart: the chart (an `MRChart`, or a subclass such as `MRKiviat` when the example answers one), the plot and each of its parts."
 
 	| plot |
-	plot := configuration newPlot.
+	plot := configuration baseTargetAt: #plot.
 	^ {
-		  ('Chart' -> (#chart -> (configuration newBaseTargetAt: #chart) class)).
+		  ('Chart' -> (#chart -> (configuration baseTargetAt: #chart) class)).
 		  ('Plot' -> (#plot -> plot class)) } , (plot describedParts withIndexCollect: [ :each :index |
 			   ('{1} {2}' format: {
 				    each class name.
