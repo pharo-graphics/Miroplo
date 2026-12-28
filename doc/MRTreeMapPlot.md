@@ -119,13 +119,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### instance creation (class side)
 
+- `ownPackage`: Answer a tree map of my package: its tags, then their classes by number of lines of code.
 - `roots: aCollection children: aBlock values: anotherBlock`: Answer a tree map of the objects aCollection and those in them: aBlock answers the objects in an object, and anotherBlock the value of an object without any, its area. Symbols can be given as blocks.
 - `values: aCollectionOfNumbers`: Answer a tree map with one box per number.
 - `values: aCollectionOfNumbers labels: aCollectionOfStrings`: Answer a tree map with one box per number, labeled by the string at the same index.
-
-### parameters (class side)
-
-- `parametersOn: aBuilder`: Declare the settings the Studio offers for tree maps.
 
 ### accessing
 
@@ -136,16 +133,12 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `colors`
 - `labelsBy: aBlock`: Set the block answering the label of an object (its asString by default). A symbol can be given as block.
 - `leaves`: Answer my patches that hold no other patch.
-- `legendEntries`: Answer an entry per branch when the leaves take its color: its label and a swatch of its color.
-- `liveElement`: Answer the figure showing me. When I have no chart yet, I am added to a tree map chart of a new figure.
-- `requiredValuesOn: anAxis`: Answer 0 and 1: my patches fill the plot area, whose data coordinates go from 0 to 1 on both axes.
 - `rootPatches`: Answer the patches of my roots.
 - `roots`: Answer the objects at the top of my tree.
 
 ### accessing - colors
 
 - `colorAt: anIndex`: Answer the color of the branch at anIndex: one of mine in turn, else the one my chart gave me, else the one of its palette.
-- `colorCount`: Answer one color of the palette per branch.
 - `colorMap: aPaletteOrBlock`: Set what maps the numbers of colorValuesBy: to colors: a `MRInterpolatedPalette` (viridis by default), or a block from a fraction between 0 and 1 to a color.
 - `colorOfLeaf: aPatch`: Answer the color of aPatch, which holds no other patch: the one of colorsBy:, else the one of the number of colorValuesBy:, else the one of its branch.
 - `colorOfPatch: aPatch`: Answer the color of aPatch: for a leaf, the one of colorsBy:, of colorValuesBy: or of its branch; for the box of other boxes, a lighter one, or a grey when the colors are not the ones of the branches.
@@ -164,10 +157,12 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `padding`
 - `padding: aNumber`: Set the space in pixels between a box and the boxes in it (3 by default), as Plotly's tiling pad.
 
-### computing
+### axes
 
-- `compute`: Build a patch per object of my tree that has an amount, number the branches, and fit my color scale to the numbers of colorValuesBy:.
-- `newPatches`: Answer all my patches, each one followed by the patches in it, styled and labeled.
+- `colorCount`: Answer one color of the palette per branch.
+- `legendEntries`: Answer an entry per branch when the leaves take its color: its label and a swatch of its color.
+- `requiredValuesOn: anAxis`: Answer 0 and 1: my patches fill the plot area, whose data coordinates go from 0 to 1 on both axes.
+- `showsNumbersByColors`: Answer whether colorValuesBy: gives my colors: I can then have a color bar.
 
 ### layout
 
@@ -186,7 +181,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `hasBranchColors`: Answer whether my leaves take the colors of their branches.
 - `showsLabels`
-- `showsNumbersByColors`: Answer whether colorValuesBy: gives my colors: I can then have a color bar.
 
 ## API inherited from MRPlotter
 
