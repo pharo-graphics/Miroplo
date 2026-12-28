@@ -27,7 +27,7 @@ Chart (me, `MRChart`): one coordinate system.
 - My children are plotters, which all share my axes.
 - In matplotlib I am an Axes.
 
-Composite chart (`MRCompositeChart`): between a chart and a figure, such as `MRJointPlot`.
+Composite chart (`MRCompositeChart`): between a chart and a figure, such as `MRJointPlot` and `MRPairPlot`.
 - It holds several charts whose axes are linked: shared limits (`shareXOf:`, `shareYOf:`) and plot areas lined up (`margins:`).
 - It behaves as one unit: one title, one legend, one cell of a figure.
 - In matplotlib it is axes made with sharex or sharey; in seaborn, a JointGrid or a PairGrid.
@@ -135,6 +135,13 @@ MRChart class >> basePenguinMasses [
 	chart := MRChart new.
 	chart addPlotter: MRBarPlot basePenguinMasses.
 	^ chart
+]
+
+{ #category : 'studio' }
+MRChart class >> editsMainPlot [
+	"Answer true: the Studio edits my first plotter beside my own settings."
+
+	^ true
 ]
 
 { #category : 'examples' }
@@ -1143,6 +1150,20 @@ MRChart >> showYZeroLine [
 MRChart >> showsFrame [
 
 	^ showsFrame
+]
+
+{ #category : 'testing' }
+MRChart >> showsXTicks [
+	"Answer whether I show the ticks of my x axis (see showXTicks and hideXTicks)."
+
+	^ xTicksVisible
+]
+
+{ #category : 'testing' }
+MRChart >> showsYTicks [
+	"Answer whether I show the ticks of my y axis (see showYTicks and hideYTicks)."
+
+	^ yTicksVisible
 ]
 
 { #category : 'private - building' }

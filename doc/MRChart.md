@@ -28,7 +28,7 @@ Chart (me, `MRChart`): one coordinate system.
 - My children are plotters, which all share my axes.
 - In matplotlib I am an Axes.
 
-Composite chart (`MRCompositeChart`): between a chart and a figure, such as `MRJointPlot`.
+Composite chart (`MRCompositeChart`): between a chart and a figure, such as `MRJointPlot` and `MRPairPlot`.
 - It holds several charts whose axes are linked: shared limits (`shareXOf:`, `shareYOf:`) and plot areas lined up (`margins:`).
 - It behaves as one unit: one title, one legend, one cell of a figure.
 - In matplotlib it is axes made with sharex or sharey; in seaborn, a JointGrid or a PairGrid.
@@ -253,6 +253,10 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 
 ## API
 
+### studio (class side)
+
+- `editsMainPlot`: Answer true: the Studio edits my first plotter beside my own settings.
+
 ### accessing
 
 - `backgroundColor`
@@ -375,3 +379,5 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 ### testing
 
 - `isChart`: Answer true: I am a chart, unlike the plotters I hold.
+- `showsXTicks`: Answer whether I show the ticks of my x axis (see showXTicks and hideXTicks).
+- `showsYTicks`: Answer whether I show the ticks of my y axis (see showYTicks and hideYTicks).

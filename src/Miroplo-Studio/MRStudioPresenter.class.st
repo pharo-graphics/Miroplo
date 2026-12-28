@@ -225,12 +225,14 @@ MRStudioPresenter >> defaultLayout [
 
 { #category : 'private' }
 MRStudioPresenter >> describedLevels [
-	"Answer a title -> target -> described class per level of the chart: the chart (an `MRChart`, or a subclass such as `MRKiviat` when the example answers one), the plot and each of its parts."
+	"Answer a title -> target -> described class per level of the chart: the chart (an `MRChart`, a subclass such as `MRKiviat`, or a composite chart when the example answers one), the plot and each of its parts. A composite whose cells are all alike, such as a pair plot, has its own level only."
 
-	| plot |
+	| chartClass plot |
+	chartClass := (configuration baseTargetAt: #chart) class.
+	chartClass editsMainPlot ifFalse: [ ^ { ('Chart' -> (#chart -> chartClass)) } ].
 	plot := configuration baseTargetAt: #plot.
 	^ {
-		  ('Chart' -> (#chart -> (configuration baseTargetAt: #chart) class)).
+		  ('Chart' -> (#chart -> chartClass)).
 		  ('Plot' -> (#plot -> plot class)) } , (plot describedParts withIndexCollect: [ :each :index |
 			   ('{1} {2}' format: {
 				    each class name.

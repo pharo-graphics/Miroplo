@@ -176,21 +176,25 @@ Set the title shown above all the charts. Shown on `basePenguinBills`.
 ### studio (class side)
 
 - `baseExamples`: Answer my class-side methods marked <baseExample>, sorted by selector: the Studio and the documentation start from them.
+- `editsMainPlot`: Answer whether the Studio edits the plot of my main chart beside my own settings: true when my main chart stands for me, as in a joint plot.
 - `readsTables`: Answer false: I am built around a chart, not from a table.
 - `summary`: Answer the first paragraph of my comment, then the plotters that can stand in my main chart, asking each of them (see `hostedPlotterClasses`).
 
 ### accessing
 
 - `charts`: Answer my charts.
-- `legend`: Show the legend of my main chart.
 - `mainChart`: Answer the chart standing for me: the one whose plotters the Studio edits.
 - `palette`: Answer the palette of my main chart.
 - `palette: anEnumeratedPalette`: Give anEnumeratedPalette to all my charts.
 - `plotters`: Answer the plotters of my main chart: a figure and the Studio take me for a chart.
-- `title`
+- `title`: Answer the title shown above all my charts.
 - `title: aString`: Set the title shown above all my charts.
 - `xLabel: aString`: Set the title of the x axis of my main chart.
 - `yLabel: aString`: Set the title of the y axis of my main chart.
+
+### configuring
+
+- `legend`: Show the legend of my main chart.
 
 ### displaying
 

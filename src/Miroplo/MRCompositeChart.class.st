@@ -41,6 +41,13 @@ MRCompositeChart class >> baseExamples [
 		  a selector <= b selector ]
 ]
 
+{ #category : 'studio' }
+MRCompositeChart class >> editsMainPlot [
+	"Answer whether the Studio edits the plot of my main chart beside my own settings: true when my main chart stands for me, as in a joint plot."
+
+	^ true
+]
+
 { #category : 'composites' }
 MRCompositeChart class >> hostedPlotterClasses [
 	"Answer the plotter classes that can stand in my main chart, asking each of them."

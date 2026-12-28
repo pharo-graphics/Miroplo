@@ -183,6 +183,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRPiePlot.
 		                    MRTreeMapPlot.
 		                    MRJointPlot.
+		                    MRPairPlot.
 		                    MRChart }
 ]
 
