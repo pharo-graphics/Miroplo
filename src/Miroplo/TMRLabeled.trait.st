@@ -8,7 +8,7 @@ I give an element a label it shows only when there is room for it, in black or w
 
 ## Usage
 
-1. `MRHeatmapPlot` and `MRTreeMap` give a label to the elements that use me (`MRHeatmapCell` and `MRTreeMapBox`), once painted, with `showCenteredLabel:` or `showLabel:placedBy:`.
+1. `MRHeatmapPlot` gives a label to the elements that use me (`MRHeatmapCell`), once painted, with `showCenteredLabel:` or `showLabel:placedBy:`.
 2. During its measure pass, the element compares `labelExtent` with its room and sends itself `labelVisible:`. Hiding an element does not request a layout, so it is safe then.
 "
 Trait {

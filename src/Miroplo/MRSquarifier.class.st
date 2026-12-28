@@ -10,15 +10,15 @@ MRSquarifier instanceSevenAmounts
 ## Design Rationale
 
 - I implement the squarified layout of Bruls, Huizing and van Wijk (Squarified Treemaps, 2000). From the largest number to the smallest one, an area joins the current line as long as this does not elongate its most elongated area.
-- I know nothing of trees and elements: `MRTreeMap` uses me once per level.
+- I know nothing of trees and elements: `MRTreeMapPlot` uses me once per level.
 
 ## Usage
 
-`MRTreeMap>>place:in:` sends `rectanglesFor:in:` to my class. The instance it creates is used once.
+`MRTreeMapPlot>>place:in:of:` sends `rectanglesFor:in:` to my class. The instance it creates is used once.
 
 ## Invariants and Assumptions
 
-- The numbers are positive, and the rectangle is not empty: `MRTreeMap` leaves the other ones out.
+- The numbers are positive, and the rectangle is not empty: `MRTreeMapPlot` leaves the other ones out.
 "
 Class {
 	#name : 'MRSquarifier',

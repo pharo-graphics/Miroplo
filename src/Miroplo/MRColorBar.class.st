@@ -1,11 +1,11 @@
 "
-I am a color bar: a strip of the colors of a `MRColorScale` with ticks telling their numbers. I tell the numbers that my `source`, a `MRHeatmapPlot`, a `MRHexbinPlot`, a `MRScatterPlot` or a `MRTreeMap`, shows by colors.
+I am a color bar: a strip of the colors of a `MRColorScale` with ticks telling their numbers. I tell the numbers that my `source`, a `MRHeatmapPlot`, a `MRHexbinPlot`, a `MRScatterPlot` or a `MRTreeMapPlot`, shows by colors.
 
 ## Examples
 
 ```
 MRColorBar exampleColorBars.
-MRTreeMap exampleColorBar
+MRTreeMapChart exampleColorBar
 ```
 
 ## Design Rationale

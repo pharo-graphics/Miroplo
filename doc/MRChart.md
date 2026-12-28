@@ -17,7 +17,7 @@ MRChart instanceLinePlotType
 ## Design Rationale
 
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
-- So a new kind of coordinates is a subclass of me, not of `MRPlotter`: the polar charts (`MRAbstractPolarChart`: `MRPolarChart`, `MRKiviat`, `MRPieChart`) replace my transform, ticks and grid lines, and every plotter draws in them unchanged. A new way of drawing data is a plotter, and it works in all the charts.
+- So a new kind of coordinates is a subclass of me, not of `MRPlotter`: the polar charts (`MRAbstractPolarChart`: `MRPolarChart`, `MRKiviat`, `MRPieChart`) replace my transform, ticks and grid lines, and every plotter draws in them unchanged. `MRTreeMapChart` is one too: it shows no axes and gives its whole plot area to the boxes of a tree map. A new way of drawing data is a plotter, and it works in all the charts.
 - The plotters with several datasets keep each one as a part (`MRPlotter>>describedParts`): the series of a `MRBarPlot`, the rows of a `MRKiviatPlot`. The Studio and the documentation show three levels: me, the plot, and each of its parts.
 
 - Autoscaling adds a margin of 5% on each side, stopped by the sticky values of the plotters: the bars of a histogram start exactly at 0. Plotters can also require values to be covered (`MRPlotter>>requiredValuesOn:`): a box plot keeps half a unit around its positions.
@@ -326,6 +326,10 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `legend`: Show a legend with the label of each dataset that has one.
 - `nextColors: anInteger`: Answer the next anInteger colors of my palette.
 - `plotterChanged: aPlotter`: Redraw myself: aPlotter, one of mine, has changed its data or options.
+
+### showing
+
+- `show: aString`: Show me alone in a figure, in a window titled aString. Answer the space.
 
 ### testing
 

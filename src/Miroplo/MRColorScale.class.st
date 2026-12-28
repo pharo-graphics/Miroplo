@@ -14,7 +14,7 @@ MRColorScale instanceOrdersOfMagnitude
 
 ## Usage
 
-1. `MRScatterPlot`, `MRHexbinPlot`, `MRHeatmapPlot` and `MRTreeMap` create me in `initialize` and keep me; their setters configure me.
+1. `MRScatterPlot`, `MRHexbinPlot`, `MRHeatmapPlot` and `MRTreeMapPlot` create me in `initialize` and keep me; their setters configure me.
 2. They send me `fitTo:` with their numbers at each computation, then `colorFor:` for each one.
 3. `MRColorBar` shows me: it asks my colors (`colorAt:`), and my ticks, their labels and their places (`ticksCount:`, `labelsFor:`, `fractionOf:`).
 "

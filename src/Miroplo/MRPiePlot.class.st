@@ -10,7 +10,7 @@ MRPieChart examplePieLabels
 
 ## Design Rationale
 
-- A pie is data in polar coordinates: each wedge is a range of angles at a fixed radius. So I am a plotter drawing in a polar chart (`MRAbstractPolarChart`), as a pie is a stacked bar chart in polar coordinates in the grammar of graphics. I build my wedges in data coordinates (an angle in radians @ a radius); the chart turns them with its start angle and direction (`startAngle:`, `counterClock:`) and scales them with its radius limits. I draw best in a `MRPieChart`, which shows no ticks and no grid, and also in a `MRPolarChart`, with its rings.
+- A pie is data in polar coordinates: each wedge is a range of angles at a fixed radius. So I am a plotter drawing in a polar chart (`MRAbstractPolarChart`), as a pie is a stacked bar chart in polar coordinates in the grammar of graphics. I build my wedges in data coordinates (an angle in radians @ a radius); the chart turns them with its start angle and direction (`startAngle:`, `clockwise`) and scales them with its radius limits. I draw best in a `MRPieChart`, which shows no ticks and no grid, and also in a `MRPolarChart`, with its rings.
 - My wedges are polygons with a point every degree of their arc, so that exploded wedges, moved along their bisector, are drawn by the same transform: their points are computed in x and y, then turned into angles and radii.
 - My texts are annotations (`MRPieLabel`) on the bisectors of the wedges; a `MRPieChart` shrinks the pie so that they stay inside it.
 - Angles are in degrees, counterclockwise from the angle 0 of my chart, as matplotlib gives them.

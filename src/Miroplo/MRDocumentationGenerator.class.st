@@ -175,6 +175,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRHexbinPlot.
 		                    MRKiviatPlot.
 		                    MRPiePlot.
+		                    MRTreeMapPlot.
 		                    MRChart }
 ]
 

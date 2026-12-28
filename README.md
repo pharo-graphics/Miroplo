@@ -35,7 +35,7 @@ Miroplo depends on [Bloc](https://github.com/pharo-graphics/Bloc) and [Rainbows]
   <tr><td align="center"><a href="#mrdotintervalplot"><img src="doc/images/overview-MRDotIntervalPlot.png" width="180" alt="MRDotIntervalPlot" /><br/>MRDotIntervalPlot</a></td><td align="center"><a href="#mrdumbbellplot"><img src="doc/images/overview-MRDumbbellPlot.png" width="180" alt="MRDumbbellPlot" /><br/>MRDumbbellPlot</a></td><td align="center"><a href="#mrstairsplot"><img src="doc/images/overview-MRStairsPlot.png" width="180" alt="MRStairsPlot" /><br/>MRStairsPlot</a></td><td align="center"><a href="#mrstemplot"><img src="doc/images/overview-MRStemPlot.png" width="180" alt="MRStemPlot" /><br/>MRStemPlot</a></td></tr>
   <tr><td align="center"><a href="#mrfillbetweenplot"><img src="doc/images/overview-MRFillBetweenPlot.png" width="180" alt="MRFillBetweenPlot" /><br/>MRFillBetweenPlot</a></td><td align="center"><a href="#mrstackplot"><img src="doc/images/overview-MRStackPlot.png" width="180" alt="MRStackPlot" /><br/>MRStackPlot</a></td><td align="center"><a href="#mrdensityplot"><img src="doc/images/overview-MRDensityPlot.png" width="180" alt="MRDensityPlot" /><br/>MRDensityPlot</a></td><td align="center"><a href="#mrviolinplot"><img src="doc/images/overview-MRViolinPlot.png" width="180" alt="MRViolinPlot" /><br/>MRViolinPlot</a></td></tr>
   <tr><td align="center"><a href="#mrboxplot"><img src="doc/images/overview-MRBoxPlot.png" width="180" alt="MRBoxPlot" /><br/>MRBoxPlot</a></td><td align="center"><a href="#mrerrorbarplot"><img src="doc/images/overview-MRErrorBarPlot.png" width="180" alt="MRErrorBarPlot" /><br/>MRErrorBarPlot</a></td><td align="center"><a href="#mrheatmapplot"><img src="doc/images/overview-MRHeatmapPlot.png" width="180" alt="MRHeatmapPlot" /><br/>MRHeatmapPlot</a></td><td align="center"><a href="#mrhexbinplot"><img src="doc/images/overview-MRHexbinPlot.png" width="180" alt="MRHexbinPlot" /><br/>MRHexbinPlot</a></td></tr>
-  <tr><td align="center"><a href="#mrkiviatplot"><img src="doc/images/overview-MRKiviatPlot.png" width="180" alt="MRKiviatPlot" /><br/>MRKiviatPlot</a></td><td align="center"><a href="#mrpieplot"><img src="doc/images/overview-MRPiePlot.png" width="180" alt="MRPiePlot" /><br/>MRPiePlot</a></td><td align="center"><a href="#mrpolarchart"><img src="doc/images/overview-MRPolarChart.png" width="180" alt="MRPolarChart" /><br/>MRPolarChart</a></td><td align="center"><a href="#mrtreemap"><img src="doc/images/overview-MRTreeMap.png" width="180" alt="MRTreeMap" /><br/>MRTreeMap</a></td></tr>
+  <tr><td align="center"><a href="#mrkiviatplot"><img src="doc/images/overview-MRKiviatPlot.png" width="180" alt="MRKiviatPlot" /><br/>MRKiviatPlot</a></td><td align="center"><a href="#mrpieplot"><img src="doc/images/overview-MRPiePlot.png" width="180" alt="MRPiePlot" /><br/>MRPiePlot</a></td><td align="center"><a href="#mrpolarchart"><img src="doc/images/overview-MRPolarChart.png" width="180" alt="MRPolarChart" /><br/>MRPolarChart</a></td><td align="center"><a href="#mrtreemapplot"><img src="doc/images/overview-MRTreeMapPlot.png" width="180" alt="MRTreeMapPlot" /><br/>MRTreeMapPlot</a></td></tr>
 </table>
 
 Four charts per plotter; each name links to the page of the plotter, with its API, parameters and examples.
@@ -118,11 +118,9 @@ Line, scatter, histogram and filled-area plotters drawn in polar coordinates (`M
 
 ![MRPolarChart](doc/images/overview-MRPolarChart.png)
 
-### MRTreeMap
+### [MRTreeMapPlot](doc/MRTreeMapPlot.md)
 
-Nested rectangles sized by amount, colored by palette or by a number through a color map (`MRTreeMap instanceAmounts`, `instanceMethodsByColor`, `instanceClassesOfPackage`).
-
-![MRTreeMap](doc/images/overview-MRTreeMap.png)
+![MRTreeMapPlot](doc/images/overview-MRTreeMapPlot.png)
 
 ## Loading
 

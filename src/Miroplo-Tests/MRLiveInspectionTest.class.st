@@ -122,7 +122,9 @@ MRLiveInspectionTest >> testLiveIsTheFirstPaneOfEveryVisualClass [
 		MRFigure.
 		MRChart.
 		MRPieChart.
+		MRTreeMapChart.
 		MRPieWedgePatch.
+		MRTreeMapPatch.
 		MRPlotArea.
 		MRMarkerPatch.
 		MRPolygonPatch.
@@ -131,7 +133,9 @@ MRLiveInspectionTest >> testLiveIsTheFirstPaneOfEveryVisualClass [
 		MRLegend.
 		MRText.
 		MRPieLabel.
+		MRTreeMapLabel.
 		MRPiePlot.
+		MRTreeMapPlot.
 		MRHistogramPlot.
 		MRScatterPlot.
 		MRLinePlot.
