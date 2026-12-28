@@ -41,7 +41,9 @@ Class {
 		'dataPane',
 		'dataCode',
 		'applyButton',
-		'dataErrorLabel'
+		'dataErrorLabel',
+		'chartLabel',
+		'chosenPlotter'
 	],
 	#category : 'Miroplo-Studio',
 	#package : 'Miroplo-Studio'
@@ -111,6 +113,12 @@ MRStudioPresenter >> chart [
 ]
 
 { #category : 'accessing' }
+MRStudioPresenter >> chartLabel [
+
+	^ chartLabel
+]
+
+{ #category : 'accessing' }
 MRStudioPresenter >> chartPresenter [
 
 	^ chartPresenter
@@ -131,6 +139,7 @@ MRStudioPresenter >> configuration [
 { #category : 'initialization' }
 MRStudioPresenter >> connectPresenters [
 
+	plotterList whenFilterChangedDo: [ :text | self reselectChosenPlotter ].
 	plotterList whenSelectionChangedDo: [ :selection | selection selectedItem ifNotNil: [ :each | self plotterChosen: each ] ].
 	exampleList whenSelectionChangedDo: [ :selection | selection selectedItem ifNotNil: [ :each | self exampleChosen: each ] ].
 	myDataButton whenActivatedDo: [ self showMyData ].
@@ -170,38 +179,45 @@ MRStudioPresenter >> dataPane [
 
 { #category : 'layout' }
 MRStudioPresenter >> defaultLayout [
-	"The plotters, the data switch and the examples or the user's data on the left, the form in the middle, the chart above its code on the right. A splitter between the chart and the code lets the user enlarge the code pane."
+	"On the left, the plotters under their filter, the data switch and the examples or the user's data, then the form, with the comment of the plotter below both, as wide as them. On the right, the chart under its label above its code. Splitters let the user enlarge the comment and the code panes."
 
 	^ SpPanedLayout newLeftToRight
-		  positionOfSlider: 300;
-		  add: (SpBoxLayout newTopToBottom
-			   spacing: 6;
-			   add: plotterList;
-			   add: (SpBoxLayout newLeftToRight
-				    spacing: 6;
-				    add: exampleDataButton expand: false;
-				    add: myDataButton expand: false;
-				    yourself)
-			   expand: false;
-			   add: dataLayout height: 220;
-			   add: summaryText height: 120;
-			   yourself);
-		  add: (SpPanedLayout newLeftToRight
-			   positionOfSlider: 330;
-			   add: formPresenter;
-			   add: (SpPanedLayout newTopToBottom
-				    positionOfSlider: 0.65;
-				    add: chartPresenter;
+		  positionOfSlider: 630;
+		  add: (SpPanedLayout newTopToBottom
+			   positionOfSlider: 0.85;
+			   add: (SpPanedLayout newLeftToRight
+				    positionOfSlider: 300;
 				    add: (SpBoxLayout newTopToBottom
 					     spacing: 6;
-					     add: codePresenter;
+					     add: plotterList;
 					     add: (SpBoxLayout newLeftToRight
 						      spacing: 6;
-						      add: resetButton expand: false;
-						      add: copyButton expand: false;
+						      add: exampleDataButton expand: false;
+						      add: myDataButton expand: false;
 						      yourself)
 					     expand: false;
+					     add: dataLayout height: 220;
 					     yourself);
+				    add: formPresenter;
+				    yourself);
+			   add: summaryText;
+			   yourself);
+		  add: (SpPanedLayout newTopToBottom
+			   positionOfSlider: 0.65;
+			   add: (SpBoxLayout newTopToBottom
+				    spacing: 4;
+				    add: chartLabel expand: false;
+				    add: chartPresenter;
+				    yourself);
+			   add: (SpBoxLayout newTopToBottom
+				    spacing: 6;
+				    add: codePresenter;
+				    add: (SpBoxLayout newLeftToRight
+					     spacing: 6;
+					     add: resetButton expand: false;
+					     add: copyButton expand: false;
+					     yourself)
+				    expand: false;
 				    yourself);
 			   yourself);
 		  yourself
@@ -304,10 +320,12 @@ MRStudioPresenter >> initializeDataPresenters [
 { #category : 'initialization' }
 MRStudioPresenter >> initializePresenters [
 
-	plotterList := self newEasyListView
+	plotterList := self newFilteringList
 		               items: self describedPlotters;
 		               display: [ :each | each name ];
 		               yourself.
+	plotterList layout: SpFilteringListPresenter topLayout.
+	plotterList filterInputPresenter placeholder: 'Filter the charts'.
 	exampleList := self newEasyListView
 		               display: [ :each | each selector ];
 		               actions: self exampleActions;
@@ -317,6 +335,10 @@ MRStudioPresenter >> initializePresenters [
 		               yourself.
 	formPresenter := self newPresenter.
 	editors := #(  ).
+	chartLabel := self newLabel
+		              label: 'Chart';
+		              displayBold: [ :each | true ];
+		              yourself.
 	chartPresenter := self instantiate: SpBlocPresenter.
 	codePresenter := self newCode
 		                 beNotEditable;
@@ -364,6 +386,7 @@ MRStudioPresenter >> newEditorOf: aParameter at: aTarget [
 MRStudioPresenter >> plotterChosen: aClass [
 	"Show the examples of aClass; the user's data can be drawn only by plotters that read tables."
 
+	chosenPlotter := aClass.
 	exampleDataButton state: true.
 	myDataButton enabled: aClass readsTables.
 	summaryText text: aClass summary.
@@ -390,6 +413,13 @@ MRStudioPresenter >> refresh [
 	figure chartAtRow: 1 column: 1 put: chart.
 	chartPresenter blocElement: figure.
 	codePresenter text: configuration code
+]
+
+{ #category : 'actions' }
+MRStudioPresenter >> reselectChosenPlotter [
+	"Select the chosen plotter again after the filter changed the list, which drops its selection, when the plotter is still listed."
+
+	(plotterList listPresenter items includes: chosenPlotter) ifTrue: [ plotterList selectItem: chosenPlotter ]
 ]
 
 { #category : 'actions' }

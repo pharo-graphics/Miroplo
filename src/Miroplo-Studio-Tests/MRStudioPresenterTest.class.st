@@ -158,6 +158,12 @@ MRStudioPresenterTest >> testChangingAnEditorChangesTheChartAndTheCode [
 	self assert: studio chart plotters first isStacked
 ]
 
+{ #category : 'tests - plotters' }
+MRStudioPresenterTest >> testChartPaneHasALabel [
+
+	self assert: studio chartLabel label equals: 'Chart'
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testChoosingAPlotterListsItsBaseExamplesAndShowsTheFirst [
 
@@ -212,6 +218,14 @@ MRStudioPresenterTest >> testCopyCodePutsTheCodeInTheClipboard [
 		self assert: Clipboard clipboardText asString equals: studio configuration code ] ensure: [ Clipboard clipboardText: saved ]
 ]
 
+{ #category : 'tests - plotters' }
+MRStudioPresenterTest >> testEmptyFilterShowsAllThePlotters [
+
+	studio plotterList applyFilter: 'strip'.
+	studio plotterList applyFilter: ''.
+	self assert: studio plotterList listPresenter items asArray equals: studio describedPlotters asArray
+]
+
 { #category : 'tests' }
 MRStudioPresenterTest >> testEveryBaseExampleOpensWithItsCode [
 	"Choosing a base example builds the form of the class of its plot, which may be a subclass of the listed plotter (an error bar plot among the line examples)."
@@ -238,6 +252,21 @@ MRStudioPresenterTest >> testExampleDataIsChosenAtFirst [
 MRStudioPresenterTest >> testExampleListHasABrowseItem [
 
 	self assert: (studio exampleList actions allCommands collect: [ :each | each name ] as: Array) equals: #( 'Browse' )
+]
+
+{ #category : 'tests - plotters' }
+MRStudioPresenterTest >> testFilterKeepsTheChosenPlotterWhenStillShown [
+
+	studio plotterList selectItem: MRBoxPlot.
+	studio plotterList applyFilter: 'box'.
+	self assert: studio plotterList selectedItem equals: MRBoxPlot
+]
+
+{ #category : 'tests - plotters' }
+MRStudioPresenterTest >> testFilterShowsThePlottersWhoseNameIncludesTheText [
+
+	studio plotterList applyFilter: 'strip'.
+	self assert: studio plotterList listPresenter items asArray equals: { MRStripPlot }
 ]
 
 { #category : 'tests' }
