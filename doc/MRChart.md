@@ -14,6 +14,31 @@ MRChart instanceLineFormats.
 MRChart instanceLinePlotType
 ```
 
+## Figure, chart, composite chart and plotter
+
+Four roles share the drawing, from the window down to the data, as matplotlib's Figure, Axes and artists.
+
+Figure (`MRFigure`): a layout of charts.
+- It owns the grid of cells, a shared palette, export (PNG, PDF, SVG) and the window.
+- Its children are charts, independent of each other.
+- In matplotlib it is a Figure.
+
+Chart (me, `MRChart`): one coordinate system.
+- I own the transform, the x and y axes, ticks, limits, title, legend and color bars.
+- My children are plotters, which all share my axes.
+- In matplotlib I am an Axes.
+
+Composite chart: between a chart and a figure. It is planned for joint and pair plots, and not done yet.
+- It holds several charts whose axes are linked: shared limits and plot areas lined up (see `margins:`).
+- It behaves as one unit: one title, one legend, one cell of a figure.
+- In matplotlib it is axes made with sharex or sharey; in seaborn, a JointGrid or a PairGrid.
+- It is not a subclass of me: I have exactly one transform and one pair of axes, and a composite has several.
+
+Plotter (`MRPlotter`): one way of drawing data.
+- It computes what the data show and builds patches in the data coordinates of its chart.
+- It knows nothing of how the chart places them: the same plotter draws in any chart.
+- In matplotlib it is an artist made by plot, scatter or hist; in seaborn, an axes-level function.
+
 ## Design Rationale
 
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
@@ -276,15 +301,24 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `yTicks: aCollectionOfNumbers`: Put the ticks of the y axis at aCollectionOfNumbers instead of choosing them.
 - `yTicks: aCollectionOfNumbers labels: aCollectionOfStrings`: Put the ticks of the y axis at aCollectionOfNumbers, each labeled by the string at the same index.
 
+### accessing - layout
+
+- `hasFixedMargins`: Answer whether my margins are given (see margins:) rather than computed.
+
 ### building
 
 - `rebuild`: Recompute my scales and limits from my plotters, then show their patches and annotations, my legend, my ticks, my grid, my zero lines and my color bars.
+
+### configuring
+
+- `automaticMargins`: Leave around my plot area the room my tick labels, titles and color bars take, the default.
+- `margins: anInsets`: Keep my plot area anInsets (in pixels) away from my sides, whatever room my tick labels and titles take: charts placed side by side then line their plot areas up, as the marginal charts of `MRJointPlot`.
 
 ### layout
 
 - `axisLabelMargin`: Answer the space between an axis title and the edge of my bounds.
 - `colorBarsWidth`: Answer the width my color bars take on my right side, with the space before each one. They must be measured.
-- `computePlotBoundsIn: anExtent`: Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it.
+- `computePlotBoundsIn: anExtent`: Compute the bounds of my plot area in anExtent: my fixed margins, or room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it.
 - `layoutAxisLabelsContext: aBlElementBoundsUpdater`: Place my x title centered below my plot area at my bottom edge, and my turned y title centered beside it at my left edge.
 - `layoutColorBarsContext: aBlElementBoundsUpdater`: Place my color bars along my right side, or just right of my plot area when a plotter narrows it to an aspect ratio.
 - `layoutLegendContext: aBlElementBoundsUpdater`: Place my legend. Nothing to do: my plot area places it.

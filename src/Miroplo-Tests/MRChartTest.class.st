@@ -75,6 +75,17 @@ MRChartTest >> newChart [
 		  yourself
 ]
 
+{ #category : 'tests - layout' }
+MRChartTest >> testAutomaticMarginsComeBack [
+
+	| chart |
+	chart := MRChart new.
+	chart margins: (BlInsets all: 3).
+	self assert: chart hasFixedMargins.
+	chart automaticMargins.
+	self deny: chart hasFixedMargins
+]
+
 { #category : 'tests - axis labels' }
 MRChartTest >> testAxisLabelsAreEmptyByDefault [
 
@@ -187,6 +198,23 @@ MRChartTest >> testExplicitLimitsReplaceAutoScaling [
 	chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 )).
 	chart xLimits: #( 0 100 ).
 	self assert: chart xLimits equals: #( 0 100 )
+]
+
+{ #category : 'tests - layout' }
+MRChartTest >> testFixedMarginsPlaceThePlotArea [
+
+	| chart |
+	chart := MRChart new.
+	chart extent: 400 @ 300.
+	chart addPlotter: (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 1000000 )).
+	chart margins: (BlInsets
+		 top: 5
+		 left: 70
+		 bottom: 40
+		 right: 8).
+	chart asForm.
+	self assert: chart plotArea position equals: 70 @ 5.
+	self assert: chart plotArea extent equals: 400 - 78 @ (300 - 45)
 ]
 
 { #category : 'tests - box plot' }

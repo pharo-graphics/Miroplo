@@ -13,6 +13,31 @@ MRChart instanceLineFormats.
 MRChart instanceLinePlotType
 ```
 
+## Figure, chart, composite chart and plotter
+
+Four roles share the drawing, from the window down to the data, as matplotlib's Figure, Axes and artists.
+
+Figure (`MRFigure`): a layout of charts.
+- It owns the grid of cells, a shared palette, export (PNG, PDF, SVG) and the window.
+- Its children are charts, independent of each other.
+- In matplotlib it is a Figure.
+
+Chart (me, `MRChart`): one coordinate system.
+- I own the transform, the x and y axes, ticks, limits, title, legend and color bars.
+- My children are plotters, which all share my axes.
+- In matplotlib I am an Axes.
+
+Composite chart: between a chart and a figure. It is planned for joint and pair plots, and not done yet.
+- It holds several charts whose axes are linked: shared limits and plot areas lined up (see `margins:`).
+- It behaves as one unit: one title, one legend, one cell of a figure.
+- In matplotlib it is axes made with sharex or sharey; in seaborn, a JointGrid or a PairGrid.
+- It is not a subclass of me: I have exactly one transform and one pair of axes, and a composite has several.
+
+Plotter (`MRPlotter`): one way of drawing data.
+- It computes what the data show and builds patches in the data coordinates of its chart.
+- It knows nothing of how the chart places them: the same plotter draws in any chart.
+- In matplotlib it is an artist made by plot, scatter or hist; in seaborn, an axes-level function.
+
 ## Design Rationale
 
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
@@ -91,7 +116,9 @@ Class {
 		'tickLabelColor',
 		'backgroundColor',
 		'gridColor',
-		'showsFrame'
+		'showsFrame',
+		'fixedMargins',
+		'hasFixedMargins'
 	],
 	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
@@ -346,6 +373,14 @@ MRChart >> automaticLimitsOn: anAxis [
 		  ifFalse: [ limits ]
 ]
 
+{ #category : 'configuring' }
+MRChart >> automaticMargins [
+	"Leave around my plot area the room my tick labels, titles and color bars take, the default."
+
+	hasFixedMargins := false.
+	self requestLayout
+]
+
 { #category : 'private - ticks' }
 MRChart >> automaticTickLocationsOn: anAxis [
 	"Answer tick locations chosen for my current limits and scale on anAxis."
@@ -408,19 +443,25 @@ MRChart >> colorBarsWidth [
 
 { #category : 'layout' }
 MRChart >> computePlotBoundsIn: anExtent [
-	"Compute the bounds of my plot area in anExtent, leaving room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it."
+	"Compute the bounds of my plot area in anExtent: my fixed margins, or room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it."
 
 	| leftTicks bottomTicks left bottom top right |
-	leftTicks := ticks select: [ :each | each axis = #y ].
-	bottomTicks := ticks select: [ :each | each axis = #x ].
-	left := (leftTicks inject: 0 into: [ :max :each | max max: each labelExtent x ]) + 10 + (self roomForAxisLabel: yLabelElement).
-	bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each labelExtent y ]) + 10
-	          + (self roomForAxisLabel: xLabelElement).
-	top := self title isEmpty
-		       ifTrue: [ 10 ]
-		       ifFalse: [ titleElement measuredExtent y + 10 ].
-	right := bottomTicks ifEmpty: [ 12 ] ifNotEmpty: [ bottomTicks last labelExtent x / 2 + 4 max: 12 ].
-	right := right max: self colorBarsWidth.
+	hasFixedMargins
+		ifTrue: [
+			left := fixedMargins left.
+			bottom := fixedMargins bottom.
+			top := fixedMargins top.
+			right := fixedMargins right ]
+		ifFalse: [
+			leftTicks := ticks select: [ :each | each axis = #y ].
+			bottomTicks := ticks select: [ :each | each axis = #x ].
+			left := (leftTicks inject: 0 into: [ :max :each | max max: each labelExtent x ]) + 10 + (self roomForAxisLabel: yLabelElement).
+			bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each labelExtent y ]) + 10 + (self roomForAxisLabel: xLabelElement).
+			top := self title isEmpty
+				ifTrue: [ 10 ]
+				ifFalse: [ titleElement measuredExtent y + 10 ].
+			right := bottomTicks ifEmpty: [ 12 ] ifNotEmpty: [ (bottomTicks last labelExtent x / 2) + 4 max: 12 ].
+			right := right max: self colorBarsWidth ].
 	self plotBounds: (self
 		 constrained: (left @ top corner: (anExtent x - right max: left + 1) @ (anExtent y - bottom max: top + 1))
 		 toAspectRatio: (plotters detect: [ :each | each aspectRatio isNotNil ] ifFound: [ :each | each aspectRatio ] ifNone: [ nil ]))
@@ -502,6 +543,13 @@ MRChart >> gridColor: aColor [
 
 	gridColor := aColor.
 	self rebuild
+]
+
+{ #category : 'accessing - layout' }
+MRChart >> hasFixedMargins [
+	"Answer whether my margins are given (see margins:) rather than computed."
+
+	^ hasFixedMargins
 ]
 
 { #category : 'options' }
@@ -618,7 +666,9 @@ MRChart >> initializeSettings [
 	self initializeAxisSettings.
 	palette := MRPalette default.
 	colorIndex := 0.
-	plotBounds := 0 @ 0 corner: 1 @ 1
+	plotBounds := 0 @ 0 corner: 1 @ 1.
+	fixedMargins := BlInsets empty.
+	hasFixedMargins := false
 ]
 
 { #category : 'testing' }
@@ -746,6 +796,15 @@ MRChart >> managedTicksOn: anAxis ifNone: aBlock [
 
 	plotters do: [ :each | (each managedTicksOn: anAxis) ifNotNil: [ :managed | ^ managed asArray ] ].
 	^ aBlock value
+]
+
+{ #category : 'configuring' }
+MRChart >> margins: anInsets [
+	"Keep my plot area anInsets (in pixels) away from my sides, whatever room my tick labels and titles take: charts placed side by side then line their plot areas up, as the marginal charts of `MRJointPlot`."
+
+	fixedMargins := anInsets.
+	hasFixedMargins := true.
+	self requestLayout
 ]
 
 { #category : 'layout' }
