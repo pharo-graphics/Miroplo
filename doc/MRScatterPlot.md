@@ -14,6 +14,7 @@ MRScatterPlot exampleColoredPoints
 
 ## Design Rationale
 
+- A bubble plot is not a class of its own: `sizeValues:` shows a third variable by the area of the markers, from `smallestArea` to `largestArea` (40 and 400 points squared, as seaborn), the size limits being mine or shared (`sizeLimits:`, `automaticSizeLimits`) so that several plots of a chart compare; the largest bubbles are drawn first, and `showSizeLegend` adds round size values to the legend. See `MRScatterPlotSeabornExamples`.
 - I speak the marker vocabulary of `MRLinePlot`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
 - Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
 - My results are `offsets` and `patches`.
@@ -98,6 +99,57 @@ chart := MRChart new
 chart
 ```
 
+### baseSeabornMpgBubbles
+
+Horsepower against miles per gallon, the weight of each car as the size of its point and its origin as color, all origins sharing the size limits: seaborn's scatterplot(mpg, x='horsepower', y='mpg', size='weight', hue='origin', sizes=(40, 400), alpha=.5).
+
+![baseSeabornMpgBubbles](images/MRScatterPlotSeabornExamples-baseSeabornMpgBubbles.png)
+
+```smalltalk
+| chart weights limits |
+weights := MRScatterPlotSeabornExamples mpgByOrigin flatCollect: [ :each | each value third ].
+limits := {
+	          weights min.
+	          weights max }.
+chart := MRChart new.
+MRScatterPlotSeabornExamples mpgByOrigin doWithIndex: [ :each :index |
+	chart addPlotter: ((MRScatterPlot xValues: each value first yValues: each value second)
+		 sizeValues: each value third;
+		 sizeLimits: limits;
+		 color: ((MRLinePlotSeabornExamples deepColors at: index) alpha: 0.5);
+		 markerEdgeColor: Color white;
+		 label: each key;
+		 yourself) ].
+chart plotters last showSizeLegend.
+chart := chart
+	  xLabel: 'horsepower';
+	  yLabel: 'mpg';
+	  legend;
+	  yourself.
+chart
+```
+
+### baseSeabornMpgWeights
+
+The cars of one origin, the size of each point showing its weight, with larger areas than by default: seaborn's scatterplot(..., size='weight', sizes=(20, 800)).
+
+![baseSeabornMpgWeights](images/MRScatterPlotSeabornExamples-baseSeabornMpgWeights.png)
+
+```smalltalk
+| usa plot chart |
+usa := MRScatterPlotSeabornExamples mpgByOrigin first value.
+plot := (MRScatterPlot xValues: usa first yValues: usa second)
+	  sizeValues: usa third;
+	  smallestArea: 20 largestArea: 800;
+	  alpha: 0.5;
+	  label: 'usa';
+	  showSizeLegend;
+	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
 ### baseThreeGroups
 
 The petal length and width (cm) of five irises of three species, a scatter per species, with a legend.
@@ -133,6 +185,7 @@ chart
 | Color | `color:` | `-` | Draw every point in this color. Without it, the points take the next color of the palette of their chart. |
 | Marker edge color | `markerEdgeColor:` | `-` | Draw the edges of the markers in another color than their faces. |
 | Marker edge width | `markerEdgeWidth:` | `1.5` | Set the width of the edges of the markers, in points; 0 draws none. |
+| Size legend | `hideSizeLegend, showSizeLegend` | `false` | For a bubble plot (sizeValues:), add round size values with a marker of their size to the legend. |
 | Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
@@ -175,6 +228,14 @@ Set the width of the edges of the markers, in points; 0 draws none. Shown on `ba
 | `markerEdgeWidth: 0` | `markerEdgeWidth: 3` |
 | --- | --- |
 | ![0](images/MRScatterPlot-markerEdgeWidth-0.png) | ![3](images/MRScatterPlot-markerEdgeWidth-3.png) |
+
+### Size legend
+
+For a bubble plot (sizeValues:), add round size values with a marker of their size to the legend. Shown on `baseSeabornMpgWeights`.
+
+| `hideSizeLegend` | `showSizeLegend` |
+| --- | --- |
+| ![false](images/MRScatterPlot-showsSizeLegend-false.png) | ![true](images/MRScatterPlot-showsSizeLegend-true.png) |
 
 ### Text position
 
@@ -230,6 +291,16 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `offsets`: Answer the points shown, in data coordinates.
 
+### accessing - sizes
+
+- `largestArea`
+- `sizeLimits`: Answer the size values given my smallest and largest areas.
+- `sizeLimits: aPairOfNumbers`: Set the size values given the smallest and the largest areas, instead of the lowest and highest of mine: give the same limits to the bubble plots of one chart so that their sizes compare.
+- `sizeValues`
+- `sizeValues: aCollectionOfNumbers`: Show a third variable by the size of the points, one value per point, making me a bubble plot: the area of each marker grows linearly with its value, from my smallest area for the lowest value to my largest one for the highest (see smallestArea:largestArea: and sizeLimits:). markerSize: and markerSizes: are then ignored.
+- `smallestArea`
+- `smallestArea: aSmallArea largestArea: aLargeArea`: Set the areas, in points squared, of the markers of the lowest and the highest size values (40 and 400 by default, as seaborn's sizes=(40, 400)).
+
 ### accessing - texts
 
 - `textPosition: aSymbol`: Write my texts at this position around their point: #topLeft, #topCenter (by default), #topRight, #middleLeft, #middleCenter, #middleRight, #bottomLeft, #bottomCenter or #bottomRight (Plotly's textposition).
@@ -238,7 +309,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 ### axes
 
 - `colorScale`: Answer what maps my color values to colors.
-- `legendEntries`: Answer my label with a marker of my first point.
+- `legendEntries`: Answer my label with a marker of my first point, then, when I show my size legend, each value of sizeLegendValues with a grey marker of its size.
 - `showsNumbersByColors`: Answer whether my points are colored by numbers (see colorValues:).
 
 ### composites
@@ -246,9 +317,20 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `colorOfPoints`: Answer the color of my markers when they have one, else the first color my chart gave me.
 - `pairsOfValues`: Answer my x values and my y values, for the marginal plots of a composite chart.
 
+### configuring
+
+- `automaticSizeLimits`: Give the smallest and largest areas to my lowest and highest size values, the default.
+- `hideSizeLegend`: Leave the size values out of my legend entries, the default.
+- `showSizeLegend`: Add to my legend entries a few round size values with a marker of their size, in grey, below my own entry.
+
 ### options
 
 - `hideMarkerEdges`: Draw the markers without edges.
+
+### testing
+
+- `hasSizeValues`: Answer whether the sizes of my points show values (see sizeValues:).
+- `showsSizeLegend`
 
 ## API inherited from MRPlotter
 

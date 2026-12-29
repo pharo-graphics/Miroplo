@@ -246,6 +246,17 @@ MRScatterPlotTest >> testLabeledInstancesHaveTheirColorNameAsLabel [
 		equals: #( 'blue' 'orange' 'green' )
 ]
 
+{ #category : 'tests - sizes' }
+MRScatterPlotTest >> testLargestBubblesAreDrawnFirst [
+
+	| plot |
+	plot := (MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 1 2 3 ))
+		        sizeValues: #( 10 30 20 );
+		        yourself.
+	plot compute.
+	self assert: (plot newPatches collect: [ :each | each index ]) equals: #( 2 3 1 )
+]
+
 { #category : 'tests' }
 MRScatterPlotTest >> testMarkerEdgeColorGivesTheEdgeColor [
 
@@ -372,6 +383,18 @@ MRScatterPlotTest >> testNoLegendEntryWithoutLabel [
 	self assert: self scatter legendEntries isEmpty
 ]
 
+{ #category : 'tests - sizes' }
+MRScatterPlotTest >> testNoSizeLegendByDefault [
+
+	| plot |
+	plot := (MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 ))
+		        sizeValues: #( 1 5 );
+		        label: 'a';
+		        yourself.
+	plot compute.
+	self assert: plot legendEntries size equals: 1
+]
+
 { #category : 'tests - texts' }
 MRScatterPlotTest >> testNoTextsByDefault [
 
@@ -451,7 +474,7 @@ MRScatterPlotTest >> testScatterDescribesItsMarkersAndColors [
 
 	self
 		assert: (MRScatterPlot parameters collect: [ :each | each name ] as: Array)
-		equals: #( #marker #markerSize: #color: #markerEdgeColor: #markerEdgeWidth: #textPosition #alpha: )
+		equals: #( #marker #markerSize: #color: #markerEdgeColor: #markerEdgeWidth: #showsSizeLegend #textPosition #alpha: )
 ]
 
 { #category : 'tests - description' }
@@ -460,6 +483,47 @@ MRScatterPlotTest >> testScatterHasBaseExamples [
 	self
 		assertCollection: (MRScatterPlot baseExamples collect: [ :each | each selector ])
 		includesAll: #( #baseBodySizes #baseColorValues #basePlanets #baseThreeGroups )
+]
+
+{ #category : 'tests - sizes' }
+MRScatterPlotTest >> testSizeLegendAddsRoundValues [
+
+	| plot |
+	plot := (MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 ))
+		        sizeValues: #( 1613 5140 );
+		        label: 'cars';
+		        showSizeLegend;
+		        yourself.
+	plot compute.
+	self assert: plot sizeLegendValues equals: #( 2000 3000 4000 5000 ).
+	self assert: (plot legendEntries collect: [ :each | each key ]) equals: #( 'cars' '2000' '3000' '4000' '5000' )
+]
+
+{ #category : 'tests - sizes' }
+MRScatterPlotTest >> testSizeLimitsAreSharedValues [
+
+	| plot |
+	plot := (MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 ))
+		        sizeValues: #( 10 20 );
+		        sizeLimits: #( 0 40 );
+		        smallestArea: 0 largestArea: 400;
+		        yourself.
+	self assert: (plot areaOf: 20) equals: 200.
+	plot automaticSizeLimits.
+	self assert: plot sizeLimits equals: #( 10 20 )
+]
+
+{ #category : 'tests - sizes' }
+MRScatterPlotTest >> testSizeValuesMapToAreasBetweenTheSmallestAndLargest [
+
+	| plot |
+	plot := (MRScatterPlot xValues: #( 1 2 3 ) yValues: #( 1 2 3 ))
+		        sizeValues: #( 10 20 30 );
+		        yourself.
+	plot compute.
+	self assert: (plot areaOf: 10) equals: 40.
+	self assert: (plot areaOf: 20) equals: 220.
+	self assert: (plot areaOf: 30) equals: 400
 ]
 
 { #category : 'tests - description' }

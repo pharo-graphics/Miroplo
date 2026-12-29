@@ -13,6 +13,7 @@ MRScatterPlot exampleColoredPoints
 
 ## Design Rationale
 
+- A bubble plot is not a class of its own: `sizeValues:` shows a third variable by the area of the markers, from `smallestArea` to `largestArea` (40 and 400 points squared, as seaborn), the size limits being mine or shared (`sizeLimits:`, `automaticSizeLimits`) so that several plots of a chart compare; the largest bubbles are drawn first, and `showSizeLegend` adds round size values to the legend. See `MRScatterPlotSeabornExamples`.
 - I speak the marker vocabulary of `MRLinePlot`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
 - Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
 - My results are `offsets` and `patches`.
@@ -53,7 +54,12 @@ Class {
 		'markerSize',
 		'color',
 		'texts',
-		'textPosition'
+		'textPosition',
+		'sizeValues',
+		'smallestArea',
+		'largestArea',
+		'sizeLimits',
+		'showsSizeLegend'
 	],
 	#category : 'Miroplo-Scatter',
 	#package : 'Miroplo',
@@ -382,6 +388,13 @@ MRScatterPlot class >> parametersOn: aBuilder [
 		step: 0.5;
 		showing: #( 0 3 );
 		help: 'Set the width of the edges of the markers, in points; 0 draws none.'.
+	(aBuilder boolean: #showsSizeLegend)
+		label: 'Size legend';
+		option: true send: #showSizeLegend;
+		option: false send: #hideSizeLegend;
+		default: false;
+		baseExample: MRScatterPlotSeabornExamples class >> #baseSeabornMpgWeights;
+		help: 'For a bubble plot (sizeValues:), add round size values with a marker of their size to the legend.'.
 	self textPositionParameterOn: aBuilder baseExample: self class >> #basePlanets.
 	super parametersOn: aBuilder
 ]
@@ -410,6 +423,26 @@ MRScatterPlot >> annotations [
 	"Answer the label of each of my points when I was given texts."
 
 	^ self labelsAt: (x with: y collect: [ :eachX :eachY | eachX @ eachY ]) texts: texts position: textPosition
+]
+
+{ #category : 'private - computing' }
+MRScatterPlot >> areaOf: aSizeValue [
+	"Answer the area, in points squared, of a marker showing aSizeValue."
+
+	| limits fraction |
+	limits := self sizeLimits.
+	fraction := limits first = limits last
+		            ifTrue: [ 1 ]
+		            ifFalse: [ aSizeValue - limits first / (limits last - limits first) ].
+	^ smallestArea + (fraction * (largestArea - smallestArea))
+]
+
+{ #category : 'configuring' }
+MRScatterPlot >> automaticSizeLimits [
+	"Give the smallest and largest areas to my lowest and highest size values, the default."
+
+	sizeLimits := #(  ).
+	self refresh
 ]
 
 { #category : 'private - checking' }
@@ -487,12 +520,24 @@ MRScatterPlot >> colors: aCollectionOfColors [
 MRScatterPlot >> compute [
 
 	offsets := x with: y collect: [ :eachX :eachY | eachX @ eachY ].
-	sizes := (1 to: offsets size) collect: [ :index | (self setting: markerSize at: index) squared ].
+	sizes := self hasSizeValues
+		         ifTrue: [ sizeValues collect: [ :each | self areaOf: each ] ]
+		         ifFalse: [ (1 to: offsets size) collect: [ :index | (self setting: markerSize at: index) squared ] ].
 	values := self hasValues
 		          ifTrue: [ colorValues ]
 		          ifFalse: [ Array new: offsets size ].
 	self hasValues ifTrue: [ colorScale fitTo: colorValues ].
 	faceColors := (1 to: offsets size) collect: [ :index | self faceColorAt: index ]
+]
+
+{ #category : 'private - drawing' }
+MRScatterPlot >> drawingOrder [
+	"Answer the indexes of my points in the order they are drawn: as given, or the largest first when their sizes show values, so that small bubbles are not hidden."
+
+	| indexes |
+	indexes := (1 to: offsets size) asArray.
+	self hasSizeValues ifFalse: [ ^ indexes ].
+	^ indexes asSortedCollection: [ :a :b | (sizes at: a) >= (sizes at: b) ]
 ]
 
 { #category : 'private - computing' }
@@ -515,6 +560,13 @@ MRScatterPlot >> faceColorAt: anIndex [
 	^ self colorOf: (self setting: color at: anIndex)
 ]
 
+{ #category : 'testing' }
+MRScatterPlot >> hasSizeValues [
+	"Answer whether the sizes of my points show values (see sizeValues:)."
+
+	^ sizeValues isNotEmpty
+]
+
 { #category : 'private - computing' }
 MRScatterPlot >> hasValues [
 	"Answer whether my points are colored by numbers mapped through my color map."
@@ -527,6 +579,14 @@ MRScatterPlot >> hideMarkerEdges [
 	"Draw the markers without edges."
 
 	markerEdgeColor := Color transparent.
+	self refresh
+]
+
+{ #category : 'configuring' }
+MRScatterPlot >> hideSizeLegend [
+	"Leave the size values out of my legend entries, the default."
+
+	showsSizeLegend := false.
 	self refresh
 ]
 
@@ -546,15 +606,37 @@ MRScatterPlot >> initialize [
 	values := #(  ).
 	faceColors := #(  ).
 	texts := #(  ).
-	textPosition := #topCenter
+	textPosition := #topCenter.
+	sizeValues := #(  ).
+	smallestArea := 40.
+	largestArea := 400.
+	sizeLimits := #(  ).
+	showsSizeLegend := false
+]
+
+{ #category : 'accessing - sizes' }
+MRScatterPlot >> largestArea [
+
+	^ largestArea
 ]
 
 { #category : 'axes' }
 MRScatterPlot >> legendEntries [
-	"Answer my label with a marker of my first point."
+	"Answer my label with a marker of my first point, then, when I show my size legend, each value of sizeLegendValues with a grey marker of its size."
 
-	(label isNil or: [ offsets isEmpty ]) ifTrue: [ ^ #(  ) ].
-	^ { (label asString -> self newSwatch) }
+	| entries |
+	offsets isEmpty ifTrue: [ ^ #(  ) ].
+	entries := OrderedCollection new.
+	label ifNotNil: [ entries add: label asString -> self newSwatch ].
+	(showsSizeLegend and: [ self hasSizeValues ]) ifTrue: [
+		self sizeLegendValues do: [ :each |
+			| swatch |
+			swatch := self newSwatchOfArea: (self areaOf: each).
+			swatch
+				background: (Color gray alpha: 0.6);
+				border: (BlBorder paint: Color gray width: 1).
+			entries add: each printString -> swatch ] ].
+	^ entries asArray
 ]
 
 { #category : 'accessing - options' }
@@ -617,31 +699,41 @@ MRScatterPlot >> markerSizes: aCollectionOfNumbers [
 	self refresh
 ]
 
-{ #category : 'private - computing' }
+{ #category : 'private - drawing' }
 MRScatterPlot >> newPatches [
 
-	^ (1 to: offsets size) collect: [ :index |
-		  | patch |
-		  patch := MRMarkerPatch new
-			           plotter: self;
-			           index: index;
-			           dataPoint: (offsets at: index);
-			           area: (sizes at: index);
-			           amount: (values at: index);
-			           marker: marker;
-			           yourself.
-		  patch updateShape.
-		  self style: patch.
-		  patch ]
+	^ self drawingOrder
+		  collect: [ :index |
+			  | patch |
+			  patch := MRMarkerPatch new
+				           plotter: self;
+				           index: index;
+				           dataPoint: (offsets at: index);
+				           area: (sizes at: index);
+				           amount: (values at: index);
+				           marker: marker;
+				           yourself.
+			  patch updateShape.
+			  self style: patch.
+			  patch ]
+		  as: Array
 ]
 
-{ #category : 'private - style' }
+{ #category : 'private - drawing' }
 MRScatterPlot >> newSwatch [
+
+	^ self newSwatchOfArea: (self hasSizeValues
+		   ifTrue: [ self class defaultMarkerSize squared ]
+		   ifFalse: [ self class defaultMarkerSize squared min: sizes first ])
+]
+
+{ #category : 'private - drawing' }
+MRScatterPlot >> newSwatchOfArea: anArea [
 
 	| swatch |
 	swatch := MRMarkerPatch new
 		          index: 1;
-		          area: (self class defaultMarkerSize squared min: sizes first);
+		          area: anArea;
 		          marker: marker;
 		          yourself.
 	swatch
@@ -673,11 +765,87 @@ MRScatterPlot >> setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNu
 	self refresh
 ]
 
+{ #category : 'configuring' }
+MRScatterPlot >> showSizeLegend [
+	"Add to my legend entries a few round size values with a marker of their size, in grey, below my own entry."
+
+	showsSizeLegend := true.
+	self refresh
+]
+
 { #category : 'axes' }
 MRScatterPlot >> showsNumbersByColors [
 	"Answer whether my points are colored by numbers (see colorValues:)."
 
 	^ self hasValues
+]
+
+{ #category : 'testing' }
+MRScatterPlot >> showsSizeLegend [
+
+	^ showsSizeLegend
+]
+
+{ #category : 'private - drawing' }
+MRScatterPlot >> sizeLegendValues [
+	"Answer three to five round values between my size limits, shown in the size legend."
+
+	| limits step magnitude first |
+	limits := self sizeLimits.
+	limits first = limits last ifTrue: [ ^ { limits first } ].
+	magnitude := 10 raisedTo: (limits last - limits first / 4) log floor.
+	step := #( 1 2 5 10 ) * magnitude detect: [ :each | limits last - limits first / each <= 4 ].
+	first := (limits first / step) ceiling * step.
+	^ (first to: limits last by: step) asArray
+]
+
+{ #category : 'accessing - sizes' }
+MRScatterPlot >> sizeLimits [
+	"Answer the size values given my smallest and largest areas."
+
+	sizeLimits isEmpty ifFalse: [ ^ sizeLimits ].
+	sizeValues isEmpty ifTrue: [ ^ #( 0 1 ) ].
+	^ {
+		  sizeValues min.
+		  sizeValues max }
+]
+
+{ #category : 'accessing - sizes' }
+MRScatterPlot >> sizeLimits: aPairOfNumbers [
+	"Set the size values given the smallest and the largest areas, instead of the lowest and highest of mine: give the same limits to the bubble plots of one chart so that their sizes compare."
+
+	sizeLimits := aPairOfNumbers asArray.
+	self refresh
+]
+
+{ #category : 'accessing - sizes' }
+MRScatterPlot >> sizeValues [
+
+	^ sizeValues
+]
+
+{ #category : 'accessing - sizes' }
+MRScatterPlot >> sizeValues: aCollectionOfNumbers [
+	"Show a third variable by the size of the points, one value per point, making me a bubble plot: the area of each marker grows linearly with its value, from my smallest area for the lowest value to my largest one for the highest (see smallestArea:largestArea: and sizeLimits:). markerSize: and markerSizes: are then ignored."
+
+	self checkSize: aCollectionOfNumbers of: 'size values'.
+	sizeValues := aCollectionOfNumbers asArray.
+	self refresh
+]
+
+{ #category : 'accessing - sizes' }
+MRScatterPlot >> smallestArea [
+
+	^ smallestArea
+]
+
+{ #category : 'accessing - sizes' }
+MRScatterPlot >> smallestArea: aSmallArea largestArea: aLargeArea [
+	"Set the areas, in points squared, of the markers of the lowest and the highest size values (40 and 400 by default, as seaborn's sizes=(40, 400))."
+
+	smallestArea := aSmallArea.
+	largestArea := aLargeArea.
+	self refresh
 ]
 
 { #category : 'private - style' }
