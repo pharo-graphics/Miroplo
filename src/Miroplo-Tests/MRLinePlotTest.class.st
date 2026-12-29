@@ -38,6 +38,28 @@ MRLinePlotTest >> testAlphaMakesTheLineTransparent [
 		  yourself) linePatch border paint color alpha closeTo: 0.5 precision: 0.01)
 ]
 
+{ #category : 'tests - means' }
+MRLinePlotTest >> testBandFromToDrawsABandBehindTheLine [
+
+	| line patches |
+	line := (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 2 ))
+		        bandFrom: #( 0 1 ) to: #( 2 3 );
+		        yourself.
+	line compute.
+	patches := line newPatches.
+	self assert: patches size equals: 2.
+	self assert: (patches first dataValuesOn: #y) equals: #( 0 3 )
+]
+
+{ #category : 'tests - errors' }
+MRLinePlotTest >> testBandOfAnotherSizeRaisesError [
+
+	self
+		should: [ (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 2 )) bandFrom: #( 0 ) to: #( 2 ) ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: '1 band lows for 2 points' ]
+]
+
 { #category : 'tests' }
 MRLinePlotTest >> testColorIsTheColorOfTheLine [
 
@@ -115,6 +137,18 @@ MRLinePlotTest >> testFormatInstancesAreLabeledLines [
 			 MRLinePlot instanceQuadraticSquares.
 			 MRLinePlot instanceCubicTriangles } collect: [ :each | each legendEntries first key ])
 		equals: #( 'linear' 'quadratic' 'cubic' )
+]
+
+{ #category : 'tests - means' }
+MRLinePlotTest >> testHideBand [
+
+	| line |
+	line := (MRLinePlot xValues: #( 1 2 ) yValues: #( 1 2 ))
+		        bandFrom: #( 0 1 ) to: #( 2 3 );
+		        hideBand;
+		        yourself.
+	line compute.
+	self assert: line newPatches size equals: 1
 ]
 
 { #category : 'tests' }
@@ -264,6 +298,16 @@ MRLinePlotTest >> testMarkersTakeTheColorOfTheLine [
 	self assert: marker border paint color equals: Color green
 ]
 
+{ #category : 'tests - means' }
+MRLinePlotTest >> testMeansOfAtOnePointPerDistinctX [
+
+	| line |
+	line := MRLinePlot meansOf: #( 1 3 10 20 5 ) at: #( 2 2 1 1 3 ).
+	self assert: line xValues equals: #( 1 2 3 ).
+	self assert: line yValues equals: #( 15 2 5 ).
+	self assert: line hasBand
+]
+
 { #category : 'tests - errors' }
 MRLinePlotTest >> testNilMarkerRaisesError [
 
@@ -323,6 +367,15 @@ MRLinePlotTest >> testPointsGiveTheXAndYValues [
 MRLinePlotTest >> testPointsOfNoPointDrawNothing [
 
 	self assertEmpty: (MRLinePlot points: #(  )) patches
+]
+
+{ #category : 'tests - means' }
+MRLinePlotTest >> testShowStandardDeviationsRecomputesTheBand [
+
+	| line |
+	line := MRLinePlot meansOf: #( 1 2 3 4 ) at: #( 0 0 0 0 ).
+	line showStandardDeviations.
+	self assert: line bandHighs first closeTo: 2.5 + (5 / 3) sqrt
 ]
 
 { #category : 'tests' }

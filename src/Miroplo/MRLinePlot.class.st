@@ -11,6 +11,7 @@ MRLinePlot exampleFormats
 
 ## Design Rationale
 
+- Seaborn's aggregating lineplot is not a class of its own: `MRLinePlot class>>meansOf:at:` draws the mean of the values of each x and, as a band, an `MRErrorInterval` around it (`showConfidenceIntervals`, the default, `showStandardDeviations`, `showStandardErrors`, as `MRDotIntervalPlot`); `bandFrom:to:` draws a band computed elsewhere; `showBand` / `hideBand`, `bandAlpha:`.
 - My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
 - My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
 - Like all patches, mine are drawn above the grid.
@@ -45,7 +46,13 @@ Class {
 		'lineStyle',
 		'markerEdgeWidth',
 		'texts',
-		'textPosition'
+		'textPosition',
+		'samples',
+		'errorInterval',
+		'bandLows',
+		'bandHighs',
+		'showsBand',
+		'bandAlpha'
 	],
 	#category : 'Miroplo-Line',
 	#package : 'Miroplo',
@@ -251,6 +258,19 @@ MRLinePlot class >> instanceSine [
 		  yourself
 ]
 
+{ #category : 'instance creation' }
+MRLinePlot class >> meansOf: someValues at: someXs [
+	"Answer a line through the mean of the values of each distinct x value, in increasing x, with the 95% confidence interval of the mean as band, as seaborn's lineplot aggregates its rows. someValues and someXs have one element per row."
+
+	| xs |
+	someValues size = someXs size ifFalse: [ self error: 'The values and the x values must be as many' ].
+	xs := someXs asSet sorted asArray.
+	^ (self xValues: xs yValues: (Array new: xs size withAll: 0))
+		  samples: (xs collect: [ :each |
+			   (1 to: someXs size) select: [ :index | (someXs at: index) = each ] thenCollect: [ :index | someValues at: index ] ]);
+		  yourself
+]
+
 { #category : 'description' }
 MRLinePlot class >> parametersOn: aBuilder [
 
@@ -301,6 +321,29 @@ MRLinePlot class >> parametersOn: aBuilder [
 		showing: #( 1 3 );
 		baseExample: MRLinePlot class >> #baseSineWithMarkers;
 		help: 'Set the width of the edges of the markers, in points.'.
+	(aBuilder boolean: #showsBand)
+		label: 'Band';
+		option: true send: #showBand;
+		option: false send: #hideBand;
+		default: true;
+		baseExample: MRLinePlotSeabornExamples class >> #baseSeabornFmriFrontalDeviations;
+		help: 'Draw the band around the line, for a line of means (meansOf:at:) or with bandFrom:to:.'.
+	(aBuilder choice: #errorInterval)
+		option: #confidence send: #showConfidenceIntervals;
+		option: #deviation send: #showStandardDeviations;
+		option: #error send: #showStandardErrors;
+		default: #confidence;
+		baseExample: MRLinePlotSeabornExamples class >> #baseSeabornFmriFrontalDeviations;
+		help:
+			'For a line of means: draw as band the 95% confidence interval of each mean, one standard deviation or one standard error.'.
+	(aBuilder number: #bandAlpha:)
+		default: 0.2;
+		minimum: 0;
+		maximum: 1;
+		step: 0.1;
+		showing: #( 0.5 );
+		baseExample: MRLinePlotSeabornExamples class >> #baseSeabornFmriFrontalDeviations;
+		help: 'Set the opacity of the band.'.
 	self textPositionParameterOn: aBuilder baseExample: MRLinePlotPlotlyExamples class >> #basePlotlyConnectedScatter.
 	super parametersOn: aBuilder
 ]
@@ -359,6 +402,47 @@ MRLinePlot >> annotations [
 	^ self labelsAt: (x with: y collect: [ :eachX :eachY | eachX @ eachY ]) texts: texts position: textPosition
 ]
 
+{ #category : 'configuring' }
+MRLinePlot >> bandAlpha: aFraction [
+	"Set the opacity of my band (0.2 by default)."
+
+	bandAlpha := aFraction.
+	self refresh
+]
+
+{ #category : 'accessing - band' }
+MRLinePlot >> bandFrom: someLows to: someHighs [
+	"Draw a band around my line, from someLows to someHighs, one of each per point: an interval computed elsewhere."
+
+	self checkSize: someLows of: 'band lows'.
+	self checkSize: someHighs of: 'band highs'.
+	bandLows := someLows asArray.
+	bandHighs := someHighs asArray.
+	self refresh
+]
+
+{ #category : 'accessing - band' }
+MRLinePlot >> bandHighs [
+
+	^ bandHighs
+]
+
+{ #category : 'accessing - band' }
+MRLinePlot >> bandLows [
+
+	^ bandLows
+]
+
+{ #category : 'private - checking' }
+MRLinePlot >> checkSize: aCollection of: aString [
+
+	aCollection size = x size ifFalse: [
+		self error: ('{1} {2} for {3} points' format: {
+			 aCollection size.
+			 aString.
+			 x size }) ]
+]
+
 { #category : 'accessing - style' }
 MRLinePlot >> color: aColor [
 	"Set the color of my line and, by default, of my markers."
@@ -379,10 +463,39 @@ MRLinePlot >> edgeColor [
 	^ markerEdgeColor ifNil: [ self lineColor ] ifNotNil: [ self colorOf: markerEdgeColor ]
 ]
 
+{ #category : 'accessing - band' }
+MRLinePlot >> errorInterval [
+
+	^ errorInterval
+]
+
+{ #category : 'configuring' }
+MRLinePlot >> errorInterval: anErrorInterval [
+	"Set the band drawn around the means of my observations: an MRConfidenceInterval (the default, at 95%), an MRStandardDeviationInterval or an MRStandardErrorInterval."
+
+	errorInterval := anErrorInterval.
+	samples isEmpty ifFalse: [ self summarize ]
+]
+
 { #category : 'private' }
 MRLinePlot >> faceColor [
 
 	^ markerFaceColor ifNil: [ self lineColor ] ifNotNil: [ self colorOf: markerFaceColor ]
+]
+
+{ #category : 'testing' }
+MRLinePlot >> hasBand [
+	"Answer whether I have a band around my line (see bandFrom:to: and class side meansOf:at:)."
+
+	^ bandLows isNotEmpty
+]
+
+{ #category : 'configuring' }
+MRLinePlot >> hideBand [
+	"Draw my line without its band."
+
+	showsBand := false.
+	self refresh
 ]
 
 { #category : 'options' }
@@ -412,7 +525,13 @@ MRLinePlot >> initialize [
 	markerEdgeWidth := self class defaultMarkerEdgeWidth.
 	markerPatches := #(  ).
 	texts := #(  ).
-	textPosition := #topCenter
+	textPosition := #topCenter.
+	samples := #(  ).
+	errorInterval := MRConfidenceInterval new.
+	bandLows := #(  ).
+	bandHighs := #(  ).
+	showsBand := true.
+	bandAlpha := 0.2
 ]
 
 { #category : 'axes' }
@@ -498,6 +617,23 @@ MRLinePlot >> markerSize: aNumber [
 	self refresh
 ]
 
+{ #category : 'private - drawing' }
+MRLinePlot >> newBandPatch [
+	"Answer the polygon from my band lows, left to right, back along my band highs, in the color of my line, lighter."
+
+	| patch |
+	patch := MRPolygonPatch new
+		         plotter: self;
+		         closed: true;
+		         dataVertices: (x with: bandLows collect: [ :eachX :each | eachX @ each ])
+			         , (x reversed with: bandHighs reversed collect: [ :eachX :each | eachX @ each ]);
+		         yourself.
+	patch
+		background: (self lineColor alpha: bandAlpha);
+		border: BlBorder empty.
+	^ patch
+]
+
 { #category : 'private - computing' }
 MRLinePlot >> newLinePatch [
 
@@ -533,13 +669,17 @@ MRLinePlot >> newMarkerPatchAt: aPoint index: anIndex [
 
 { #category : 'private - computing' }
 MRLinePlot >> newPatches [
-	"Answer my line, unless my line style is #none, then a marker patch per point when I have a marker."
+	"Answer my band, when I have one and show it, then my line, unless my line style is #none, then a marker patch per point when I have a marker."
 
+	| band |
+	band := (showsBand and: [ self hasBand and: [ points isNotEmpty ] ])
+		        ifTrue: [ { self newBandPatch } ]
+		        ifFalse: [ #(  ) ].
 	linePatch := (lineStyle = #none or: [ points isEmpty ]) ifFalse: [ self newLinePatch ].
 	markerPatches := marker
 		                 ifNil: [ #(  ) ]
 		                 ifNotNil: [ points withIndexCollect: [ :each :index | self newMarkerPatchAt: each index: index ] ].
-	^ (linePatch ifNil: [ #(  ) ] ifNotNil: [ { linePatch } ]) , markerPatches
+	^ band , (linePatch ifNil: [ #(  ) ] ifNotNil: [ { linePatch } ]) , markerPatches
 ]
 
 { #category : 'private - computing' }
@@ -580,6 +720,22 @@ MRLinePlot >> points [
 	^ points
 ]
 
+{ #category : 'accessing - band' }
+MRLinePlot >> samples [
+	"Answer the observations of each of my points, when I show their means (see class side meansOf:at:)."
+
+	^ samples
+]
+
+{ #category : 'accessing - band' }
+MRLinePlot >> samples: someSamples [
+	"Show the mean of the observations of each point (one collection per x value, in the order of my x values) and, as a band, my error interval around it."
+
+	self checkSize: someSamples of: 'samples'.
+	samples := someSamples asArray collect: [ :each | each asArray ].
+	self summarize
+]
+
 { #category : 'private - style' }
 MRLinePlot >> setLineStyle: aSymbol [
 
@@ -595,6 +751,41 @@ MRLinePlot >> setXValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbe
 	self refresh
 ]
 
+{ #category : 'configuring' }
+MRLinePlot >> showBand [
+	"Draw my band, when I have one, the default."
+
+	showsBand := true.
+	self refresh
+]
+
+{ #category : 'configuring' }
+MRLinePlot >> showConfidenceIntervals [
+	"Draw as band the 95% confidence interval of each mean, the default (see errorInterval:)."
+
+	self errorInterval: MRConfidenceInterval new
+]
+
+{ #category : 'configuring' }
+MRLinePlot >> showStandardDeviations [
+	"Draw as band one standard deviation of the observations on each side of each mean (see errorInterval:)."
+
+	self errorInterval: MRStandardDeviationInterval new
+]
+
+{ #category : 'configuring' }
+MRLinePlot >> showStandardErrors [
+	"Draw as band one standard error on each side of each mean (see errorInterval:)."
+
+	self errorInterval: MRStandardErrorInterval new
+]
+
+{ #category : 'testing' }
+MRLinePlot >> showsBand [
+
+	^ showsBand
+]
+
 { #category : 'private - computing' }
 MRLinePlot >> styleMarker: aMarkerPatch [
 	"Give aMarkerPatch my marker colors: unfilled markers ('x', '+') are drawn with the edge color only."
@@ -606,6 +797,17 @@ MRLinePlot >> styleMarker: aMarkerPatch [
 	aMarkerPatch border: (marker isText
 		 ifTrue: [ BlBorder empty ]
 		 ifFalse: [ BlBorder paint: self edgeColor width: markerEdgeWidth * self class pixelsPerPoint ])
+]
+
+{ #category : 'private - computing' }
+MRLinePlot >> summarize [
+
+	| ends |
+	ends := samples collect: [ :each | errorInterval lowAndHighOf: each ].
+	y := samples collect: [ :each | errorInterval meanOf: each ].
+	bandLows := ends collect: [ :each | each first ].
+	bandHighs := ends collect: [ :each | each last ].
+	self refresh
 ]
 
 { #category : 'accessing - texts' }
@@ -627,4 +829,17 @@ MRLinePlot >> texts: aCollectionOfStrings [
 				   x size }) ].
 	texts := aCollectionOfStrings asArray.
 	self refresh
+]
+
+{ #category : 'accessing' }
+MRLinePlot >> xValues [
+
+	^ x
+]
+
+{ #category : 'accessing' }
+MRLinePlot >> yValues [
+	"Answer the y value of each of my points; for a line of means (see class side meansOf:at:), the means."
+
+	^ y
 ]

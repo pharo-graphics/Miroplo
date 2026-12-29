@@ -12,6 +12,7 @@ MRLinePlot exampleFormats
 
 ## Design Rationale
 
+- Seaborn's aggregating lineplot is not a class of its own: `MRLinePlot class>>meansOf:at:` draws the mean of the values of each x and, as a band, an `MRErrorInterval` around it (`showConfidenceIntervals`, the default, `showStandardDeviations`, `showStandardErrors`, as `MRDotIntervalPlot`); `bandFrom:to:` draws a band computed elsewhere; `showBand` / `hideBand`, `bandAlpha:`.
 - My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
 - My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
 - Like all patches, mine are drawn above the grid.
@@ -521,6 +522,48 @@ chart := chart
 chart
 ```
 
+### baseSeabornFmriFrontalDeviations
+
+The mean frontal signal of the stim event with one standard deviation of the subjects as band: seaborn's lineplot(..., errorbar='sd').
+
+![baseSeabornFmriFrontalDeviations](images/MRLinePlotSeabornExamples-baseSeabornFmriFrontalDeviations.png)
+
+```smalltalk
+| rows plot chart |
+rows := MRLinePlotSeabornExamples fmriFrontalRowsOf: 1.
+plot := (MRLinePlot meansOf: rows first at: rows second)
+	  showStandardDeviations;
+	  label: 'stim';
+	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseSeabornFmriFrontalMeans
+
+The mean frontal signal of each event over the 14 subjects, computed by the line plots from the rows, with its 95% confidence interval as band: seaborn's lineplot of the frontal rows, x='timepoint', y='signal', hue='event'.
+
+![baseSeabornFmriFrontalMeans](images/MRLinePlotSeabornExamples-baseSeabornFmriFrontalMeans.png)
+
+```smalltalk
+| chart |
+chart := MRChart new.
+#( 'stim' 'cue' ) doWithIndex: [ :event :index |
+	| rows |
+	rows := MRLinePlotSeabornExamples fmriFrontalRowsOf: index.
+	chart addPlotter: ((MRLinePlot meansOf: rows first at: rows second)
+		 color: (MRLinePlotSeabornExamples deepColors at: index);
+		 label: event;
+		 yourself) ].
+chart := chart
+	  xLabel: 'timepoint';
+	  yLabel: 'signal';
+	  legend;
+	  yourself.
+chart
+```
+
 ### baseSeabornFmriMarkers
 
 The mean signal of each event marked at each timepoint, a circle for stim and a cross for cue, without dashes.
@@ -724,6 +767,9 @@ chart
 | Marker size | `markerSize:` | `6` | Set the size of the markers, in points. |
 | Marker face color | `markerFaceColor:` | `-` | Fill the markers with another color than the line. |
 | Marker edge width | `markerEdgeWidth:` | `1` | Set the width of the edges of the markers, in points. |
+| Band | `hideBand, showBand` | `true` | Draw the band around the line, for a line of means (meansOf:at:) or with bandFrom:to:. |
+| Error interval | `showConfidenceIntervals, showStandardDeviations, showStandardErrors` | `#confidence` | For a line of means: draw as band the 95% confidence interval of each mean, one standard deviation or one standard error. |
+| Band alpha | `bandAlpha:` | `0.2` | Set the opacity of the band. |
 | Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
@@ -783,6 +829,30 @@ Set the width of the edges of the markers, in points. Shown on `baseSineWithMark
 | --- | --- |
 | ![1](images/MRLinePlot-markerEdgeWidth-1.png) | ![3](images/MRLinePlot-markerEdgeWidth-3.png) |
 
+### Band
+
+Draw the band around the line, for a line of means (meansOf:at:) or with bandFrom:to:. Shown on `baseSeabornFmriFrontalDeviations`.
+
+| `hideBand` | `showBand` |
+| --- | --- |
+| ![false](images/MRLinePlot-showsBand-false.png) | ![true](images/MRLinePlot-showsBand-true.png) |
+
+### Error interval
+
+For a line of means: draw as band the 95% confidence interval of each mean, one standard deviation or one standard error. Shown on `baseSeabornFmriFrontalDeviations`.
+
+| `showConfidenceIntervals` | `showStandardDeviations` | `showStandardErrors` |
+| --- | --- | --- |
+| ![confidence](images/MRLinePlot-errorInterval-confidence.png) | ![deviation](images/MRLinePlot-errorInterval-deviation.png) | ![error](images/MRLinePlot-errorInterval-error.png) |
+
+### Band alpha
+
+Set the opacity of the band. Shown on `baseSeabornFmriFrontalDeviations`.
+
+| `bandAlpha: 0.5` |
+| --- |
+| ![0.5](images/MRLinePlot-bandAlpha-0.5.png) |
+
 ### Text position
 
 Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `basePlotlyConnectedScatter`.
@@ -803,12 +873,24 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### instance creation (class side)
 
+- `meansOf: someValues at: someXs`: Answer a line through the mean of the values of each distinct x value, in increasing x, with the 95% confidence interval of the mean as band, as seaborn's lineplot aggregates its rows. someValues and someXs have one element per row.
 - `points: aCollectionOfPoints`: Answer a line through aCollectionOfPoints, such as { 1 @ 2. 3 @ 4 }, in their order.
 - `xValues: aCollectionOfNumbers yValues: anotherCollectionOfNumbers`: Answer a line through the points given by their x values, aCollectionOfNumbers, and their y values, anotherCollectionOfNumbers, of the same size.
 
 ### accessing
 
 - `annotations`: Answer the label of each of my points when I was given texts.
+- `xValues`
+- `yValues`: Answer the y value of each of my points; for a line of means (see class side meansOf:at:), the means.
+
+### accessing - band
+
+- `bandFrom: someLows to: someHighs`: Draw a band around my line, from someLows to someHighs, one of each per point: an interval computed elsewhere.
+- `bandHighs`
+- `bandLows`
+- `errorInterval`
+- `samples`: Answer the observations of each of my points, when I show their means (see class side meansOf:at:).
+- `samples: someSamples`: Show the mean of the observations of each point (one collection per x value, in the order of my x values) and, as a band, my error interval around it.
 
 ### accessing - results
 
@@ -835,10 +917,25 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `legendEntries`: Answer my label with a short piece of my line, with one marker in its middle.
 
+### configuring
+
+- `bandAlpha: aFraction`: Set the opacity of my band (0.2 by default).
+- `errorInterval: anErrorInterval`: Set the band drawn around the means of my observations: an MRConfidenceInterval (the default, at 95%), an MRStandardDeviationInterval or an MRStandardErrorInterval.
+- `hideBand`: Draw my line without its band.
+- `showBand`: Draw my band, when I have one, the default.
+- `showConfidenceIntervals`: Draw as band the 95% confidence interval of each mean, the default (see errorInterval:).
+- `showStandardDeviations`: Draw as band one standard deviation of the observations on each side of each mean (see errorInterval:).
+- `showStandardErrors`: Draw as band one standard error on each side of each mean (see errorInterval:).
+
 ### options
 
 - `hideLine`: Draw no line between the points, only the markers: Plotly's mode 'markers'.
 - `hideMarkers`: Draw no marker at my points, the default.
+
+### testing
+
+- `hasBand`: Answer whether I have a band around my line (see bandFrom:to: and class side meansOf:at:).
+- `showsBand`
 
 ## API inherited from MRPlotter
 
