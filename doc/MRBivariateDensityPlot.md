@@ -2,91 +2,27 @@
 
 I am the density of points in the plane, estimated by a kernel and drawn as the contours of `MRContourPlot`: seaborn's bivariate kdeplot. I show where points are dense when a scatter plot has too many of them to tell.
 
-## Examples
+![MRBivariateDensityPlot](images/overview-MRBivariateDensityPlot.png)
 
-```
-MRBivariateDensityPlotSeabornExamples examplePenguins
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
+## Quick start
 
-- I compute the grid of my superclass from my points (`xValues:yValues:`): a `MRBivariateKernelDensity` on `points:` by `points:` values (60 by default), extending `cut:` kernel deviations (3) beyond the extreme points.
-- My levels are seaborn's iso-proportions: each contour encloses a proportion of the density mass, the lowest one 1 - `threshold:` (0.95 by default), the others evenly spaced up from it; `levels:` sets how many (9, seaborn's levels=10 without its top level, which is a point). The proportions of mass are comparable from one dataset to another, where values of the density are not.
-- As seaborn, I draw outlines in one color by default, and leave the region below the lowest level empty when filled: one color per dataset makes several densities on one chart readable (one per group, with `label:`).
-- The kernel width follows the vocabulary of `MRDensityPlot`: `bandwidthByScott` (the default) and `bandwidthFactor:`.
+The density of the bill lengths and depths of the penguins, filled: xValues:yValues: takes the points.
 
-## Usage
-
-1. `MRBivariateDensityPlot class>>xValues:yValues:` creates me; `MRChart>>addPlotter:` shows me.
-2. Each setting estimates the density again; `estimate` answers it.
-
-## Base examples
-
-### basePenguinBills
-
-The density of the bills of the penguins, as contour lines.
-
-![basePenguinBills](images/MRBivariateDensityPlot-basePenguinBills.png)
+![baseQuickStart](images/MRBivariateDensityPlot-baseQuickStart.png)
 
 ```smalltalk
-| chart |
-chart := MRChart new
-	  addPlotter: MRBivariateDensityPlot instancePenguinBills;
-	  xLabel: 'bill_length_mm';
-	  yLabel: 'bill_depth_mm';
+| plot chart |
+plot := (MRBivariateDensityPlot xValues: MRHexbinPlotSeabornExamples penguinBillLengths yValues: MRHexbinPlotSeabornExamples penguinBillDepths)
+	  displayedAsAreas;
 	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
 chart
 ```
 
-### baseSeabornPenguinsBySpecies
-
-One density per species: seaborn's kdeplot(data=penguins, x='bill_length_mm', y='bill_depth_mm', hue='species').
-
-![baseSeabornPenguinsBySpecies](images/MRBivariateDensityPlotSeabornExamples-baseSeabornPenguinsBySpecies.png)
-
-```smalltalk
-| chart |
-chart := (MRBivariateDensityPlotSeabornExamples chartOf: (MRRegressionPlotSeabornExamples penguinSpecies collect: [ :each | MRBivariateDensityPlotSeabornExamples densityOf: each ]))
-	  legend;
-	  yourself.
-chart
-```
-
-### baseSeabornPenguinsFilled
-
-The density of the bills of the penguins, filled: seaborn's kdeplot(data=penguins, x='bill_length_mm', y='bill_depth_mm', fill=True).
-
-![baseSeabornPenguinsFilled](images/MRBivariateDensityPlotSeabornExamples-baseSeabornPenguinsFilled.png)
-
-```smalltalk
-| chart |
-chart := MRBivariateDensityPlotSeabornExamples chartOf: { (MRBivariateDensityPlot instancePenguinBills
-	   displayedAsAreas;
-	   yourself) }.
-chart
-```
-
-### baseSeabornPenguinsOverPoints
-
-Few levels in black over the points, the lowest enclosing 80% of the mass: seaborn's scatterplot then kdeplot(levels=5, thresh=.2, color='k'). The density is the first plotter, the one the Studio sets.
-
-![baseSeabornPenguinsOverPoints](images/MRBivariateDensityPlotSeabornExamples-baseSeabornPenguinsOverPoints.png)
-
-```smalltalk
-| chart |
-chart := MRBivariateDensityPlotSeabornExamples chartOf: {
-	  (MRBivariateDensityPlot instancePenguinBills
-		   levels: 4;
-		   threshold: 0.2;
-		   color: Color black;
-		   yourself).
-	  ((MRScatterPlot xValues: MRHexbinPlotSeabornExamples penguinBillLengths yValues: MRHexbinPlotSeabornExamples penguinBillDepths)
-		   alpha: 0.5;
-		   yourself) }.
-chart
-```
-
-## Parameters of MRBivariateDensityPlot
+## Configuring MRBivariateDensityPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -163,11 +99,93 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRBivariateDensityPlot-alpha-0.4.png) | ![1](images/MRBivariateDensityPlot-alpha-1.png) |
 
+## More examples
+
+### basePenguinBills
+
+The density of the bills of the penguins, as contour lines.
+
+![basePenguinBills](images/MRBivariateDensityPlot-basePenguinBills.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	  addPlotter: MRBivariateDensityPlot instancePenguinBills;
+	  xLabel: 'bill_length_mm';
+	  yLabel: 'bill_depth_mm';
+	  yourself.
+chart
+```
+
+### baseSeabornPenguinsBySpecies
+
+One density per species: seaborn's kdeplot(data=penguins, x='bill_length_mm', y='bill_depth_mm', hue='species').
+
+![baseSeabornPenguinsBySpecies](images/MRBivariateDensityPlotSeabornExamples-baseSeabornPenguinsBySpecies.png)
+
+```smalltalk
+| chart |
+chart := (MRBivariateDensityPlotSeabornExamples chartOf: (MRRegressionPlotSeabornExamples penguinSpecies collect: [ :each | MRBivariateDensityPlotSeabornExamples densityOf: each ]))
+	  legend;
+	  yourself.
+chart
+```
+
+### baseSeabornPenguinsFilled
+
+The density of the bills of the penguins, filled: seaborn's kdeplot(data=penguins, x='bill_length_mm', y='bill_depth_mm', fill=True).
+
+![baseSeabornPenguinsFilled](images/MRBivariateDensityPlotSeabornExamples-baseSeabornPenguinsFilled.png)
+
+```smalltalk
+| chart |
+chart := MRBivariateDensityPlotSeabornExamples chartOf: { (MRBivariateDensityPlot instancePenguinBills
+	   displayedAsAreas;
+	   yourself) }.
+chart
+```
+
+### baseSeabornPenguinsOverPoints
+
+Few levels in black over the points, the lowest enclosing 80% of the mass: seaborn's scatterplot then kdeplot(levels=5, thresh=.2, color='k'). The density is the first plotter, the one the Studio sets.
+
+![baseSeabornPenguinsOverPoints](images/MRBivariateDensityPlotSeabornExamples-baseSeabornPenguinsOverPoints.png)
+
+```smalltalk
+| chart |
+chart := MRBivariateDensityPlotSeabornExamples chartOf: {
+	  (MRBivariateDensityPlot instancePenguinBills
+		   levels: 4;
+		   threshold: 0.2;
+		   color: Color black;
+		   yourself).
+	  ((MRScatterPlot xValues: MRHexbinPlotSeabornExamples penguinBillLengths yValues: MRHexbinPlotSeabornExamples penguinBillDepths)
+		   alpha: 0.5;
+		   yourself) }.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRBivariateDensityPlotSeabornExamples examplePenguins
+```
+
+### Design Rationale
+
+- I compute the grid of my superclass from my points (`xValues:yValues:`): a `MRBivariateKernelDensity` on `points:` by `points:` values (60 by default), extending `cut:` kernel deviations (3) beyond the extreme points.
+- My levels are seaborn's iso-proportions: each contour encloses a proportion of the density mass, the lowest one 1 - `threshold:` (0.95 by default), the others evenly spaced up from it; `levels:` sets how many (9, seaborn's levels=10 without its top level, which is a point). The proportions of mass are comparable from one dataset to another, where values of the density are not.
+- As seaborn, I draw outlines in one color by default, and leave the region below the lowest level empty when filled: one color per dataset makes several densities on one chart readable (one per group, with `label:`).
+- The kernel width follows the vocabulary of `MRDensityPlot`: `bandwidthByScott` (the default) and `bandwidthFactor:`.
+
+### Usage
+
+1. `MRBivariateDensityPlot class>>xValues:yValues:` creates me; `MRChart>>addPlotter:` shows me.
+2. Each setting estimates the density again; `estimate` answers it.
+
 ## API
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y).
 
 ### instance creation (class side)
 
@@ -182,11 +200,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `pointXs`: Answer the x values of the points whose density I estimate.
 - `pointYs`: Answer the y values of the points whose density I estimate.
 - `xValues: someXs yValues: someYs`: Set the points whose density I estimate, one y value per x value.
-
-### composites
-
-- `colorOfPoints`: Answer my color.
-- `pairsOfValues`: Answer the x values and the y values of my points, for the marginal plots of a composite chart.
 
 ### computing
 
@@ -261,15 +274,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -301,10 +305,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

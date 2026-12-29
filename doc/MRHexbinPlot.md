@@ -2,43 +2,110 @@
 
 I am a hexbin of a `MRChart`: I cover the points with a grid of hexagons (`MRHexagonGrid`) and color each `MRHexagonPatch` by the number of points it holds. It shows the density of points too many to be seen apart in a scatter plot. Given a third number per point (`cValues:`), a hexagon shows these numbers reduced to one, their average by default.
 
-## Examples
+![MRHexbinPlot](images/overview-MRHexbinPlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+The gallery hexbin: a thousand points of a gamma against a noisy line, in green hexagons, the empty ones hidden: seaborn's jointplot(x=x, y=y, kind='hex', color='#4CB391').
+
+![baseSeabornGammaHexbin](images/MRHexbinPlotSeabornExamples-baseSeabornGammaHexbin.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	  addPlotter: ((MRHexbinPlot points: MRHexbinPlotSeabornExamples gammaPoints)
+		   gridSize: 25;
+		   minCount: 1;
+		   colorMap: (MRHexbinPlotSeabornExamples lightMapTo: (Color
+			     r: 76
+			     g: 179
+			     b: 145
+			     range: 255));
+		   yourself);
+	  yourself.
+chart
 ```
-MRHexbinPlot examplePlotType.
-MRHexbinPlot exampleHexbinDemo.
-MRHexbinPlot exampleOptions.
-MRHexbinPlot exampleInteraction.
-MRHexbinPlotSeabornExamples examplePenguinBills
-```
 
-## Design Rationale
+## Configuring MRHexbinPlot
 
-- A 2D histogram is not a plot of its own: `squareBins` bins the points in rectangles of an `MRSquareGrid` instead of the hexagons of an `MRHexagonGrid` (`hexagonalBins`, the default); both grids answer the same messages, so counting, `minCount:`, reductions, color scales and color bars are the same. Several plots of one chart, one per group, share their bins with `region:` and are told apart in the legend by the color of their densest bins (see `MRHexbinPlotSeabornExamples class>>baseSeabornPenguinHistogramBySpecies`).
-- `gridSize:`, `gridColumns:rows:`, `region:`, `minCount:`, `reduction:`, `logXScale` / `linearXScale` and `logYScale` / `linearYScale` change the hexagons; `linearScale` / `logScale`, `binCount:`, `binEdges:`, `continuousColors`, `colorMap:`, `vMin:`, `vMax:`, `edgeColor:`, `lineWidth:` and `alpha:` only their colors and edges, and do not count the points again.
-- My settings are Booleans, numbers and collections, never Symbols: the scales of x and y are `isXLogarithmic` and `isYLogarithmic`, the color scale is a Boolean of my `MRColorScale`, and the steps are `binCount` or `binEdges`.
-- The hexagons without points are shown, with the first color of the color map. `minCount: 1` hides them. They are always hidden with `cValues:`, having no number to show, and transparent with `logScale`, 0 having no logarithm.
-- `binCount:` or `binEdges:` colors by steps: the amounts between the same two edges have the same color.
-- The limits of the chart follow my region, without margins; the hexagons on its sides are cut by the plot area.
-- On a log scale the hexagons are regular in the logarithms of the data.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Bins | `hexagonalBins, squareBins` | `#hexagonal` | Count the points in hexagons, or in rectangles as a 2D histogram. |
+| Grid size | `gridSize:` | `100` | Set the number of bins in a row. |
+| Min count | `minCount:` | `0` | Show only the bins of at least this many points. |
+| Scale | `linearScale, logScale` | `#linear` | Map the amounts to colors along a linear scale, or by their orders of magnitude. |
+| Bin count | `binCount:` | `4` | Color the amounts in this many steps of equal width. |
+| Edge color | `edgeColor:` | `-` | Draw the edges of the bins in this color (by default the color of each bin, so that no seam shows). |
+| Line width | `lineWidth:` | `1` | Set the width of the edges of the bins, in points. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
-## Usage
+### Bins
 
-1. `MRHexbinPlot class>>xValues:yValues:` or `MRHexbinPlot class>>points:` creates me with my points, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
-2. `MRChart>>addColorBarFor:` tells my counts with a `MRColorBar`.
-3. My patches answer their `center`, `count` and `amount`, which interaction handlers given to `whenPatch:do:` use. `counts` and `amounts` hold the ones of the whole grid.
+Count the points in hexagons, or in rectangles as a 2D histogram. Shown on `baseAverageOfSine`.
 
-## Implementation Notes
+| `hexagonalBins` | `squareBins` |
+| --- | --- |
+| ![hexagonal](images/MRHexbinPlot-bins-hexagonal.png) | ![square](images/MRHexbinPlot-bins-square.png) |
 
-- My amounts are set to nil when they must be computed again (`rebin`).
-- Not supported yet: the marginal densities along the axes (seaborn's joint plots), and color scales other than linear and logarithmic.
+### Grid size
 
-## Invariants and Assumptions
+Set the number of bins in a row. Shown on `baseAverageOfSine`.
 
-- x, y and cValues have the same size, and a log scale needs positive numbers: an error is raised otherwise.
-- The points out of `region:` are ignored.
+| `gridSize: 8` | `gridSize: 30` |
+| --- | --- |
+| ![8](images/MRHexbinPlot-gridSize-8.png) | ![30](images/MRHexbinPlot-gridSize-30.png) |
 
-## Base examples
+### Min count
+
+Show only the bins of at least this many points. Shown on `baseAverageOfSine`.
+
+| `minCount: 1` | `minCount: 5` |
+| --- | --- |
+| ![1](images/MRHexbinPlot-minCount-1.png) | ![5](images/MRHexbinPlot-minCount-5.png) |
+
+### Scale
+
+Map the amounts to colors along a linear scale, or by their orders of magnitude. Shown on `baseAverageOfSine`.
+
+| `linearScale` | `logScale` |
+| --- | --- |
+| ![linear](images/MRHexbinPlot-scale-linear.png) | ![log](images/MRHexbinPlot-scale-log.png) |
+
+### Bin count
+
+Color the amounts in this many steps of equal width. Shown on `baseAverageOfSine`.
+
+| `binCount: 4` |
+| --- |
+| ![4](images/MRHexbinPlot-binCount-4.png) |
+
+### Edge color
+
+Draw the edges of the bins in this color (by default the color of each bin, so that no seam shows). Shown on `baseAverageOfSine`.
+
+| `edgeColor: Color white` |
+| --- |
+| ![white](images/MRHexbinPlot-edgeColor-white.png) |
+
+### Line width
+
+Set the width of the edges of the bins, in points. Shown on `baseAverageOfSine`.
+
+| `lineWidth: 3` |
+| --- |
+| ![3](images/MRHexbinPlot-lineWidth-3.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseAverageOfSine`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRHexbinPlot-alpha-0.4.png) | ![1](images/MRHexbinPlot-alpha-1.png) |
+
+## More examples
 
 ### baseAverageOfSine
 
@@ -79,28 +146,6 @@ Five thousand points around a line, 20 hexagons across.
 plot := MRHexbinPlot instanceFiveThousandPoints.
 chart := MRChart new.
 chart addPlotter: plot.
-chart
-```
-
-### baseSeabornGammaHexbin
-
-The gallery hexbin: a thousand points of a gamma against a noisy line, in green hexagons, the empty ones hidden: seaborn's jointplot(x=x, y=y, kind='hex', color='#4CB391').
-
-![baseSeabornGammaHexbin](images/MRHexbinPlotSeabornExamples-baseSeabornGammaHexbin.png)
-
-```smalltalk
-| chart |
-chart := MRChart new
-	  addPlotter: ((MRHexbinPlot points: MRHexbinPlotSeabornExamples gammaPoints)
-		   gridSize: 25;
-		   minCount: 1;
-		   colorMap: (MRHexbinPlotSeabornExamples lightMapTo: (Color
-			     r: 76
-			     g: 179
-			     b: 145
-			     range: 255));
-		   yourself);
-	  yourself.
 chart
 ```
 
@@ -200,88 +245,45 @@ chart := chart
 chart
 ```
 
-## Parameters of MRHexbinPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Bins | `hexagonalBins, squareBins` | `#hexagonal` | Count the points in hexagons, or in rectangles as a 2D histogram. |
-| Grid size | `gridSize:` | `100` | Set the number of bins in a row. |
-| Min count | `minCount:` | `0` | Show only the bins of at least this many points. |
-| Scale | `linearScale, logScale` | `#linear` | Map the amounts to colors along a linear scale, or by their orders of magnitude. |
-| Bin count | `binCount:` | `4` | Color the amounts in this many steps of equal width. |
-| Edge color | `edgeColor:` | `-` | Draw the edges of the bins in this color (by default the color of each bin, so that no seam shows). |
-| Line width | `lineWidth:` | `1` | Set the width of the edges of the bins, in points. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Bins
+```
+MRHexbinPlot examplePlotType.
+MRHexbinPlot exampleHexbinDemo.
+MRHexbinPlot exampleOptions.
+MRHexbinPlot exampleInteraction.
+MRHexbinPlotSeabornExamples examplePenguinBills
+```
 
-Count the points in hexagons, or in rectangles as a 2D histogram. Shown on `baseAverageOfSine`.
+### Design Rationale
 
-| `hexagonalBins` | `squareBins` |
-| --- | --- |
-| ![hexagonal](images/MRHexbinPlot-bins-hexagonal.png) | ![square](images/MRHexbinPlot-bins-square.png) |
+- A 2D histogram is not a plot of its own: `squareBins` bins the points in rectangles of an `MRSquareGrid` instead of the hexagons of an `MRHexagonGrid` (`hexagonalBins`, the default); both grids answer the same messages, so counting, `minCount:`, reductions, color scales and color bars are the same. Several plots of one chart, one per group, share their bins with `region:` and are told apart in the legend by the color of their densest bins (see `MRHexbinPlotSeabornExamples class>>baseSeabornPenguinHistogramBySpecies`).
+- `gridSize:`, `gridColumns:rows:`, `region:`, `minCount:`, `reduction:`, `logXScale` / `linearXScale` and `logYScale` / `linearYScale` change the hexagons; `linearScale` / `logScale`, `binCount:`, `binEdges:`, `continuousColors`, `colorMap:`, `vMin:`, `vMax:`, `edgeColor:`, `lineWidth:` and `alpha:` only their colors and edges, and do not count the points again.
+- My settings are Booleans, numbers and collections, never Symbols: the scales of x and y are `isXLogarithmic` and `isYLogarithmic`, the color scale is a Boolean of my `MRColorScale`, and the steps are `binCount` or `binEdges`.
+- The hexagons without points are shown, with the first color of the color map. `minCount: 1` hides them. They are always hidden with `cValues:`, having no number to show, and transparent with `logScale`, 0 having no logarithm.
+- `binCount:` or `binEdges:` colors by steps: the amounts between the same two edges have the same color.
+- The limits of the chart follow my region, without margins; the hexagons on its sides are cut by the plot area.
+- On a log scale the hexagons are regular in the logarithms of the data.
 
-### Grid size
+### Usage
 
-Set the number of bins in a row. Shown on `baseAverageOfSine`.
+1. `MRHexbinPlot class>>xValues:yValues:` or `MRHexbinPlot class>>points:` creates me with my points, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
+2. `MRChart>>addColorBarFor:` tells my counts with a `MRColorBar`.
+3. My patches answer their `center`, `count` and `amount`, which interaction handlers given to `whenPatch:do:` use. `counts` and `amounts` hold the ones of the whole grid.
 
-| `gridSize: 8` | `gridSize: 30` |
-| --- | --- |
-| ![8](images/MRHexbinPlot-gridSize-8.png) | ![30](images/MRHexbinPlot-gridSize-30.png) |
+### Implementation Notes
 
-### Min count
+- My amounts are set to nil when they must be computed again (`rebin`).
+- Not supported yet: the marginal densities along the axes (seaborn's joint plots), and color scales other than linear and logarithmic.
 
-Show only the bins of at least this many points. Shown on `baseAverageOfSine`.
+### Invariants and Assumptions
 
-| `minCount: 1` | `minCount: 5` |
-| --- | --- |
-| ![1](images/MRHexbinPlot-minCount-1.png) | ![5](images/MRHexbinPlot-minCount-5.png) |
-
-### Scale
-
-Map the amounts to colors along a linear scale, or by their orders of magnitude. Shown on `baseAverageOfSine`.
-
-| `linearScale` | `logScale` |
-| --- | --- |
-| ![linear](images/MRHexbinPlot-scale-linear.png) | ![log](images/MRHexbinPlot-scale-log.png) |
-
-### Bin count
-
-Color the amounts in this many steps of equal width. Shown on `baseAverageOfSine`.
-
-| `binCount: 4` |
-| --- |
-| ![4](images/MRHexbinPlot-binCount-4.png) |
-
-### Edge color
-
-Draw the edges of the bins in this color (by default the color of each bin, so that no seam shows). Shown on `baseAverageOfSine`.
-
-| `edgeColor: Color white` |
-| --- |
-| ![white](images/MRHexbinPlot-edgeColor-white.png) |
-
-### Line width
-
-Set the width of the edges of the bins, in points. Shown on `baseAverageOfSine`.
-
-| `lineWidth: 3` |
-| --- |
-| ![3](images/MRHexbinPlot-lineWidth-3.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseAverageOfSine`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRHexbinPlot-alpha-0.4.png) | ![1](images/MRHexbinPlot-alpha-1.png) |
+- x, y and cValues have the same size, and a log scale needs positive numbers: an error is raised otherwise.
+- The points out of `region:` are ignored.
 
 ## API
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y).
 
 ### instance creation (class side)
 
@@ -336,10 +338,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `showsNumbersByColors`: Answer true: my colors tell numbers, which a color bar can show.
 - `stickyValuesOn: anAxis`: Answer the ends of my region: autoscaling adds no margin beyond them.
 
-### composites
-
-- `pairsOfValues`: Answer my x values and my y values, for the marginal plots of a composite chart.
-
 ### configuring
 
 - `hexagonalBins`: Bin the points in hexagons, the default.
@@ -365,15 +363,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `hasSquareBins`: Answer whether my bins are rectangles (a 2D histogram) rather than hexagons.
 
 ## API inherited from MRPlotter
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
 
 ### testing (class side)
 
@@ -406,10 +395,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

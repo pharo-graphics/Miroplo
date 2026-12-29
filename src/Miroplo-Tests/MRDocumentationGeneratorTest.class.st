@@ -49,9 +49,9 @@ MRDocumentationGeneratorTest >> testChartPageShowsItsParametersOnAChart [
 
 	| page |
 	page := self generator pageOf: MRChart.
-	self assert: (page includesSubstring: '## Parameters of MRChart').
+	self assert: (page includesSubstring: '## Configuring MRChart').
 	self assert: (page includesSubstring: '| `yScale: #linear` | `yScale: #log` |').
-	self deny: (page includesSubstring: '## Parameters of MRBarPlot')
+	self deny: (page includesSubstring: '## Configuring MRBarPlot')
 ]
 
 { #category : 'tests' }
@@ -64,6 +64,19 @@ MRDocumentationGeneratorTest >> testEveryImageOfAPageIsWritten [
 	(page lines select: [ :each | each includesSubstring: '](images/' ]) do: [ :line |
 		(line substrings: '()') do: [ :each |
 			(each beginsWith: 'images/') ifTrue: [ self assert: (directory resolve: each) exists description: each ] ] ]
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testEveryPageHasTheSameSections [
+
+	| page headings |
+	page := self generator pageOf: MRFacetGrid.
+	headings := page lines select: [ :each | each beginsWith: '## ' ].
+	self
+		assert: headings
+		equals:
+		#( '## Quick start' '## Configuring MRFacetGrid' '## More examples' '## Design' '## API'
+		   '## API inherited from MRCompositeChart' )
 ]
 
 { #category : 'tests' }
@@ -102,6 +115,15 @@ MRDocumentationGeneratorTest >> testPageLeavesOutThePrivateMethods [
 	page := self generator pageOf: MRHistogramPlot.
 	self deny: (page includesSubstring: 'private - computing').
 	self deny: (page includesSubstring: '`normalize: aRow total: aNumber`')
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testPageLinksTheOverviewAndTheConcerns [
+
+	| page |
+	page := self generator pageOf: MRBoxPlot.
+	self assert: (page includesSubstring: '(MiroploOverview.md)').
+	self assert: (page includesSubstring: '(MiroploImplementationConcerns.md)')
 ]
 
 { #category : 'tests' }
@@ -181,6 +203,17 @@ MRDocumentationGeneratorTest >> testPublicMethodsOfTheDocumentedClassesHaveAComm
 	| generator |
 	generator := MRDocumentationGenerator new.
 	self assert: (generator describedClasses flatCollect: [ :each | generator uncommentedMethodsOf: each ] as: Array) equals: #(  )
+]
+
+{ #category : 'tests' }
+MRDocumentationGeneratorTest >> testQuickStartCreatesThePlotThroughItsApi [
+
+	| generator |
+	generator := self generator.
+	generator describedClasses do: [ :each |
+		self
+			assert: (generator showsApiOf: each in: (generator quickStartOf: each))
+			description: each name , ' has no quick start creating it through its API' ]
 ]
 
 { #category : 'tests' }

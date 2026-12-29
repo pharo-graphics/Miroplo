@@ -2,43 +2,11 @@
 
 I am a stack plot of a `MRChart`: layers drawn on top of each other over the same x values, each one filled from the top of the previous layer to its own top. The running sums of the layers are my `stacks`; the curve the first layer starts from is my `baselineValues`, chosen by `stackedOnZero` (the default), `centered`, `wiggled` or `weightedWiggled` (`MRStackBaseline`). I draw one closed `MRPolygonPatch` per layer, its `dataset` being the index of the layer.
 
-## Examples
+![MRStackPlot](images/overview-MRStackPlot.png)
 
-```
-MRStackPlot examplePlotType.
-MRStackPlot exampleWorldPopulation.
-MRStackPlot exampleStreamGraph.
-MRStackPlot exampleBaselines.
-MRStackPlot exampleInteraction
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- A layer is the area between two curves, so its polygon has the vertices of a `MRFillBetweenPlot` filling everywhere: its start on the bottom curve, along the top curve, its end, and back along the bottom curve.
-- The baselines are objects (`MRStackBaseline`), not Symbols: `stackedOnZero` stacks on 0; `centered` centers the stack on 0; `wiggled` minimizes the sum of the squared slopes of the layers, which gives streamgraphs; `weightedWiggled` does the same, weighting each slope by the size of its layer.
-- `normalizedAsPercents` scales the layers at each x so that they sum to 100, as `MRHistogramPlot>>normalizedAsPercents`.
-- `beHorizontal` lays the stack along the y axis, keeping the vocabulary: x stays the independent variable.
-- Each layer takes the next color of the palette of my chart; `colors:` gives one color per layer, repeated when there are fewer colors than layers. Layers have no outline unless `edgeColor:` is given, and `alpha:` makes them transparent; `displayedAsOutlines` draws only their outlines, in their colors, and the line style messages of `TMRLineStyled` style the outlines.
-- `label:` takes one label per layer (nil for none); a single string labels the first layer only.
-- Like all patches, my polygons are drawn above the grid.
-
-## Usage
-
-1. `MRStackPlot class>>xValues:layers:` creates me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per layer.
-2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (one filled rectangle per labeled layer).
-
-## Implementation Notes
-
-- Not supported yet: hatches, and baselines given as a curve.
-- I take colors of the palette even when `colors:` is given, because my chart gives them to me before I am configured.
-
-## Invariants and Assumptions
-
-- Each layer has one value per x; `xValues:layers:` changes the data at once. A single collection of numbers is one layer.
-
-## Base examples
-
-### baseOutlinedLayers
+## Quick start
 
 The same three layers, outlined in black.
 
@@ -53,6 +21,85 @@ chart := MRChart new.
 chart addPlotter: plot.
 chart
 ```
+
+## Configuring MRStackPlot
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Baseline | `centered, stackedOnZero, weightedWiggled, wiggled` | `#zero` | Stack the layers on 0, center the stack on 0, or start it on the curve that keeps the layers flattest (a streamgraph), weighting each layer by its size or not. |
+| Normalization | `normalizedAsPercents, normalizedAsValues` | `#values` | Stack the values as given, or scale them at each x so that they sum to 100: the share of each layer. |
+| Orientation | `beHorizontal, beVertical` | `#vertical` | Stack the layers up, or lay the stack along the y axis. |
+| Shape | `displayedAsAreas, displayedAsOutlines` | `#areas` | Fill each layer, or draw only its outline in its color. |
+| Edge color | `edgeColor:` | `-` | Outline every layer in this color. Without it, filled layers have no outline. |
+| Line width | `lineWidth:` | `1` | Set the width of the outlines, in points; 0 removes them. |
+| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the outlines solid, with dashes, dots, or both. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Baseline
+
+Stack the layers on 0, center the stack on 0, or start it on the curve that keeps the layers flattest (a streamgraph), weighting each layer by its size or not. Shown on `baseWorldPopulation`.
+
+| `stackedOnZero` | `centered` | `wiggled` | `weightedWiggled` |
+| --- | --- | --- | --- |
+| ![zero](images/MRStackPlot-baseline-zero.png) | ![centered](images/MRStackPlot-baseline-centered.png) | ![wiggle](images/MRStackPlot-baseline-wiggle.png) | ![weightedWiggle](images/MRStackPlot-baseline-weightedWiggle.png) |
+
+### Normalization
+
+Stack the values as given, or scale them at each x so that they sum to 100: the share of each layer. Shown on `baseWorldPopulation`.
+
+| `normalizedAsValues` | `normalizedAsPercents` |
+| --- | --- |
+| ![values](images/MRStackPlot-normalization-values.png) | ![percents](images/MRStackPlot-normalization-percents.png) |
+
+### Orientation
+
+Stack the layers up, or lay the stack along the y axis. Shown on `baseOutlinedLayers`.
+
+| `beVertical` | `beHorizontal` |
+| --- | --- |
+| ![vertical](images/MRStackPlot-orientation-vertical.png) | ![horizontal](images/MRStackPlot-orientation-horizontal.png) |
+
+### Shape
+
+Fill each layer, or draw only its outline in its color. Shown on `baseOutlinedLayers`.
+
+| `displayedAsAreas` | `displayedAsOutlines` |
+| --- | --- |
+| ![areas](images/MRStackPlot-shape-areas.png) | ![outlines](images/MRStackPlot-shape-outlines.png) |
+
+### Edge color
+
+Outline every layer in this color. Without it, filled layers have no outline. Shown on `baseOutlinedLayers`.
+
+| `edgeColor: Color black` |
+| --- |
+| ![black](images/MRStackPlot-edgeColor-black.png) |
+
+### Line width
+
+Set the width of the outlines, in points; 0 removes them. Shown on `baseOutlinedLayers`.
+
+| `lineWidth: 1` | `lineWidth: 3` |
+| --- | --- |
+| ![1](images/MRStackPlot-lineWidth-1.png) | ![3](images/MRStackPlot-lineWidth-3.png) |
+
+### Line style
+
+Draw the outlines solid, with dashes, dots, or both. Shown on `baseOutlinedLayers`.
+
+| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
+| --- | --- | --- | --- |
+| ![solid](images/MRStackPlot-lineStyle-solid.png) | ![dashed](images/MRStackPlot-lineStyle-dashed.png) | ![dotted](images/MRStackPlot-lineStyle-dotted.png) | ![dashdot](images/MRStackPlot-lineStyle-dashdot.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseOutlinedLayers`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRStackPlot-alpha-0.4.png) | ![1](images/MRStackPlot-alpha-1.png) |
+
+## More examples
 
 ### baseSeabornHealthExpShares
 
@@ -136,82 +183,41 @@ chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRStackPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Baseline | `centered, stackedOnZero, weightedWiggled, wiggled` | `#zero` | Stack the layers on 0, center the stack on 0, or start it on the curve that keeps the layers flattest (a streamgraph), weighting each layer by its size or not. |
-| Normalization | `normalizedAsPercents, normalizedAsValues` | `#values` | Stack the values as given, or scale them at each x so that they sum to 100: the share of each layer. |
-| Orientation | `beHorizontal, beVertical` | `#vertical` | Stack the layers up, or lay the stack along the y axis. |
-| Shape | `displayedAsAreas, displayedAsOutlines` | `#areas` | Fill each layer, or draw only its outline in its color. |
-| Edge color | `edgeColor:` | `-` | Outline every layer in this color. Without it, filled layers have no outline. |
-| Line width | `lineWidth:` | `1` | Set the width of the outlines, in points; 0 removes them. |
-| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the outlines solid, with dashes, dots, or both. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Baseline
+```
+MRStackPlot examplePlotType.
+MRStackPlot exampleWorldPopulation.
+MRStackPlot exampleStreamGraph.
+MRStackPlot exampleBaselines.
+MRStackPlot exampleInteraction
+```
 
-Stack the layers on 0, center the stack on 0, or start it on the curve that keeps the layers flattest (a streamgraph), weighting each layer by its size or not. Shown on `baseWorldPopulation`.
+### Design Rationale
 
-| `stackedOnZero` | `centered` | `wiggled` | `weightedWiggled` |
-| --- | --- | --- | --- |
-| ![zero](images/MRStackPlot-baseline-zero.png) | ![centered](images/MRStackPlot-baseline-centered.png) | ![wiggle](images/MRStackPlot-baseline-wiggle.png) | ![weightedWiggle](images/MRStackPlot-baseline-weightedWiggle.png) |
+- A layer is the area between two curves, so its polygon has the vertices of a `MRFillBetweenPlot` filling everywhere: its start on the bottom curve, along the top curve, its end, and back along the bottom curve.
+- The baselines are objects (`MRStackBaseline`), not Symbols: `stackedOnZero` stacks on 0; `centered` centers the stack on 0; `wiggled` minimizes the sum of the squared slopes of the layers, which gives streamgraphs; `weightedWiggled` does the same, weighting each slope by the size of its layer.
+- `normalizedAsPercents` scales the layers at each x so that they sum to 100, as `MRHistogramPlot>>normalizedAsPercents`.
+- `beHorizontal` lays the stack along the y axis, keeping the vocabulary: x stays the independent variable.
+- Each layer takes the next color of the palette of my chart; `colors:` gives one color per layer, repeated when there are fewer colors than layers. Layers have no outline unless `edgeColor:` is given, and `alpha:` makes them transparent; `displayedAsOutlines` draws only their outlines, in their colors, and the line style messages of `TMRLineStyled` style the outlines.
+- `label:` takes one label per layer (nil for none); a single string labels the first layer only.
+- Like all patches, my polygons are drawn above the grid.
 
-### Normalization
+### Usage
 
-Stack the values as given, or scale them at each x so that they sum to 100: the share of each layer. Shown on `baseWorldPopulation`.
+1. `MRStackPlot class>>xValues:layers:` creates me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per layer.
+2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (one filled rectangle per labeled layer).
 
-| `normalizedAsValues` | `normalizedAsPercents` |
-| --- | --- |
-| ![values](images/MRStackPlot-normalization-values.png) | ![percents](images/MRStackPlot-normalization-percents.png) |
+### Implementation Notes
 
-### Orientation
+- Not supported yet: hatches, and baselines given as a curve.
+- I take colors of the palette even when `colors:` is given, because my chart gives them to me before I am configured.
 
-Stack the layers up, or lay the stack along the y axis. Shown on `baseOutlinedLayers`.
+### Invariants and Assumptions
 
-| `beVertical` | `beHorizontal` |
-| --- | --- |
-| ![vertical](images/MRStackPlot-orientation-vertical.png) | ![horizontal](images/MRStackPlot-orientation-horizontal.png) |
-
-### Shape
-
-Fill each layer, or draw only its outline in its color. Shown on `baseOutlinedLayers`.
-
-| `displayedAsAreas` | `displayedAsOutlines` |
-| --- | --- |
-| ![areas](images/MRStackPlot-shape-areas.png) | ![outlines](images/MRStackPlot-shape-outlines.png) |
-
-### Edge color
-
-Outline every layer in this color. Without it, filled layers have no outline. Shown on `baseOutlinedLayers`.
-
-| `edgeColor: Color black` |
-| --- |
-| ![black](images/MRStackPlot-edgeColor-black.png) |
-
-### Line width
-
-Set the width of the outlines, in points; 0 removes them. Shown on `baseOutlinedLayers`.
-
-| `lineWidth: 1` | `lineWidth: 3` |
-| --- | --- |
-| ![1](images/MRStackPlot-lineWidth-1.png) | ![3](images/MRStackPlot-lineWidth-3.png) |
-
-### Line style
-
-Draw the outlines solid, with dashes, dots, or both. Shown on `baseOutlinedLayers`.
-
-| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
-| --- | --- | --- | --- |
-| ![solid](images/MRStackPlot-lineStyle-solid.png) | ![dashed](images/MRStackPlot-lineStyle-dashed.png) | ![dotted](images/MRStackPlot-lineStyle-dotted.png) | ![dashdot](images/MRStackPlot-lineStyle-dashdot.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseOutlinedLayers`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRStackPlot-alpha-0.4.png) | ![1](images/MRStackPlot-alpha-1.png) |
+- Each layer has one value per x; `xValues:layers:` changes the data at once. A single collection of numbers is one layer.
 
 ## API
 
@@ -276,15 +282,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -316,10 +313,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

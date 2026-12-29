@@ -38,6 +38,17 @@ Class {
 }
 
 { #category : 'base examples' }
+MRClusterMap class >> baseQuickStart [
+	"A small matrix of scores, its rows and columns ordered by their clustering: of: takes a heatmap, or a chart holding one."
+
+	<baseExample>
+	^ MRClusterMap of: ((MRHeatmapPlot matrix: #( #( 1 2 9 8 ) #( 2 1 8 9 ) #( 9 8 1 2 ) #( 8 9 2 1 ) #( 1 3 8 7 ) ))
+		   rowNames: #( 'A' 'B' 'C' 'D' 'E' );
+		   columnNames: #( 'w' 'x' 'y' 'z' );
+		   yourself)
+]
+
+{ #category : 'base examples' }
 MRClusterMap class >> baseSeabornFlights [
 	"The months and the years of the flights, each ordered by their clustering: seaborn's clustermap(flights)."
 

@@ -86,6 +86,19 @@ MRErrorBarPlot class >> baseMeasures [
 	^ self instanceMeasures
 ]
 
+{ #category : 'base examples' }
+MRErrorBarPlot class >> baseQuickStart [
+	"Five measures with their errors, as circles with capped bars and no line."
+
+	<baseExample>
+	^ (self xValues: #( 1 2 3 4 5 ) yValues: #( 2.1 3.4 2.9 4.6 5.2 ))
+		  yErrors: #( 0.3 0.5 0.4 0.6 0.3 );
+		  marker: MRMarker circle;
+		  hideLine;
+		  capSize: 4;
+		  yourself
+]
+
 { #category : 'markers' }
 MRErrorBarPlot class >> caret: aSymbol [
 	"Answer the arrow drawn at the end of the error bar of a limit, pointing #up, #down, #left or #right, with its base on the end of the bar."

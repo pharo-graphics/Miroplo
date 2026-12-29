@@ -2,25 +2,67 @@
 
 I am a cluster map: a heatmap whose rows and columns are ordered by their hierarchical clustering, with the dendrogram of the rows on its left and of the columns above it, as seaborn's clustermap. I show which rows and which columns are alike, and how.
 
-## Examples
+![MRClusterMap](images/overview-MRClusterMap.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+A small matrix of scores, its rows and columns ordered by their clustering: of: takes a heatmap, or a chart holding one.
+
+![baseQuickStart](images/MRClusterMap-baseQuickStart.png)
+
+```smalltalk
+| chart |
+chart := MRClusterMap of: ((MRHeatmapPlot matrix: #( #( 1 2 9 8 ) #( 2 1 8 9 ) #( 9 8 1 2 ) #( 8 9 2 1 ) #( 1 3 8 7 ) ))
+	   rowNames: #( 'A' 'B' 'C' 'D' 'E' );
+	   columnNames: #( 'w' 'x' 'y' 'z' );
+	   yourself).
+chart
 ```
-MRClusterMap exampleFlights
-```
 
-## Design Rationale
+## Configuring MRClusterMap
 
-- The clustering itself belongs to the heatmap (`MRHeatmapPlot>>clusterRows`, `clusterColumns`, computed by `MRHierarchicalClustering`): a clustered heatmap alone needs no new plot. I am the `MRCompositeChart` adding the dendrograms, which need charts of their own beside the heatmap.
-- Like `MRJointPlot`, my charts share limits with the heatmap chart (`MRChart>>shareXOf:`, `shareY:of:`) and have fixed margins so that each leaf of a dendrogram is on its row or column; the row names stand between the row dendrogram and the heatmap, where seaborn puts them on the right.
-- The dendrograms are drawn with one `MRLinePlot` per merge (`MRHierarchicalClustering>>linksAt:`), the row one turned so that its root is on the left.
-- In the Studio, the Chart section edits my own settings (clustering of rows and columns, ratio, title) and the Plot section the heatmap.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Rows | `clusterRows, keepRowOrder` | `#clustered` | Order the rows by their clustering and draw their dendrogram, or keep their order. |
+| Columns | `clusterColumns, keepColumnOrder` | `#clustered` | Order the columns by their clustering and draw their dendrogram, or keep their order. |
+| Ratio | `ratio:` | `4` | Make the heatmap this many times as wide and high as the dendrograms. |
+| Title | `title:` | `''` | Set the title shown above all the charts. |
 
-## Usage
+### Rows
 
-1. `MRClusterMap class>>of:` creates me around a heatmap or a chart holding one, clustering both its rows and columns; I am shown as a chart (see `MRCompositeChart`).
-2. `keepRowOrder`, `keepColumnOrder`, `clusterRows` and `clusterColumns` change the heatmap and draw the dendrograms again.
+Order the rows by their clustering and draw their dendrogram, or keep their order. Shown on `baseQuickStart`.
 
-## Base examples
+| `clusterRows` | `keepRowOrder` |
+| --- | --- |
+| ![clustered](images/MRClusterMap-rows-clustered.png) | ![kept](images/MRClusterMap-rows-kept.png) |
+
+### Columns
+
+Order the columns by their clustering and draw their dendrogram, or keep their order. Shown on `baseQuickStart`.
+
+| `clusterColumns` | `keepColumnOrder` |
+| --- | --- |
+| ![clustered](images/MRClusterMap-columns-clustered.png) | ![kept](images/MRClusterMap-columns-kept.png) |
+
+### Ratio
+
+Make the heatmap this many times as wide and high as the dendrograms. Shown on `baseQuickStart`.
+
+| `ratio: 2` |
+| --- |
+| ![2](images/MRClusterMap-ratio-2.png) |
+
+### Title
+
+Set the title shown above all the charts. Shown on `baseQuickStart`.
+
+| `title: 'Penguins'` |
+| --- |
+| ![Penguins](images/MRClusterMap-title-Penguins.png) |
+
+## More examples
 
 ### baseSeabornFlights
 
@@ -48,46 +90,25 @@ chart := MRClusterMap instanceFlights
 chart
 ```
 
-## Parameters of MRClusterMap
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Rows | `clusterRows, keepRowOrder` | `#clustered` | Order the rows by their clustering and draw their dendrogram, or keep their order. |
-| Columns | `clusterColumns, keepColumnOrder` | `#clustered` | Order the columns by their clustering and draw their dendrogram, or keep their order. |
-| Ratio | `ratio:` | `4` | Make the heatmap this many times as wide and high as the dendrograms. |
-| Title | `title:` | `''` | Set the title shown above all the charts. |
+### Examples
 
-### Rows
+```
+MRClusterMap exampleFlights
+```
 
-Order the rows by their clustering and draw their dendrogram, or keep their order. Shown on `baseSeabornFlights`.
+### Design Rationale
 
-| `clusterRows` | `keepRowOrder` |
-| --- | --- |
-| ![clustered](images/MRClusterMap-rows-clustered.png) | ![kept](images/MRClusterMap-rows-kept.png) |
+- The clustering itself belongs to the heatmap (`MRHeatmapPlot>>clusterRows`, `clusterColumns`, computed by `MRHierarchicalClustering`): a clustered heatmap alone needs no new plot. I am the `MRCompositeChart` adding the dendrograms, which need charts of their own beside the heatmap.
+- Like `MRJointPlot`, my charts share limits with the heatmap chart (`MRChart>>shareXOf:`, `shareY:of:`) and have fixed margins so that each leaf of a dendrogram is on its row or column; the row names stand between the row dendrogram and the heatmap, where seaborn puts them on the right.
+- The dendrograms are drawn with one `MRLinePlot` per merge (`MRHierarchicalClustering>>linksAt:`), the row one turned so that its root is on the left.
+- In the Studio, the Chart section edits my own settings (clustering of rows and columns, ratio, title) and the Plot section the heatmap.
 
-### Columns
+### Usage
 
-Order the columns by their clustering and draw their dendrogram, or keep their order. Shown on `baseSeabornFlights`.
-
-| `clusterColumns` | `keepColumnOrder` |
-| --- | --- |
-| ![clustered](images/MRClusterMap-columns-clustered.png) | ![kept](images/MRClusterMap-columns-kept.png) |
-
-### Ratio
-
-Make the heatmap this many times as wide and high as the dendrograms. Shown on `baseSeabornFlights`.
-
-| `ratio: 2` |
-| --- |
-| ![2](images/MRClusterMap-ratio-2.png) |
-
-### Title
-
-Set the title shown above all the charts. Shown on `baseSeabornFlights`.
-
-| `title: 'Penguins'` |
-| --- |
-| ![Penguins](images/MRClusterMap-title-Penguins.png) |
+1. `MRClusterMap class>>of:` creates me around a heatmap or a chart holding one, clustering both its rows and columns; I am shown as a chart (see `MRCompositeChart`).
+2. `keepRowOrder`, `keepColumnOrder`, `clusterRows` and `clusterColumns` change the heatmap and draw the dendrograms again.
 
 ## API
 
@@ -111,18 +132,6 @@ Set the title shown above all the charts. Shown on `baseSeabornFlights`.
 - `ratio: aNumber`: Make the heatmap aNumber times as wide and as high as the dendrograms (4 by default, as seaborn's dendrogram_ratio of 0.2).
 
 ## API inherited from MRCompositeChart
-
-### composites (class side)
-
-- `hostedPlotterClasses`: Answer the plotter classes that can stand in my main chart, asking each of them.
-- `showsPairsOfValues`: Answer whether my main chart shows points (x, y), so that the plotters doing so can stand in it (see `MRPlotter class>>canBeDisplayedIn:`).
-
-### studio (class side)
-
-- `baseExamples`: Answer my class-side methods marked <baseExample>, sorted by selector: the Studio and the documentation start from them.
-- `editsMainPlot`: Answer whether the Studio edits the plot of my main chart beside my own settings: true when my main chart stands for me, as in a joint plot.
-- `readsTables`: Answer false: I am built around a chart, not from a table.
-- `summary`: Answer the first paragraph of my comment, then the plotters that can stand in my main chart, asking each of them (see `hostedPlotterClasses`).
 
 ### accessing
 

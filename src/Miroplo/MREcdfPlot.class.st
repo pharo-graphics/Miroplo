@@ -40,6 +40,16 @@ Class {
 }
 
 { #category : 'base examples' }
+MREcdfPlot class >> baseQuickStart [
+	"The ECDFs of three samples, one curve each, labeled: values: takes one collection per sample."
+
+	<baseExample>
+	^ (self values: MRDensityPlot threeSamples)
+		  label: #( 'a' 'b' 'c' );
+		  yourself
+]
+
+{ #category : 'base examples' }
 MREcdfPlot class >> baseThreeSamples [
 	"Three samples, one step curve each, rising from 0 to 1."
 

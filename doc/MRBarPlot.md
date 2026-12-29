@@ -2,49 +2,161 @@
 
 I am a bar plot: for each category or position, a group of bars, one per series (`MRBarSeries`). Each bar is a rectangle (`MRRectanglePatch`) standing on its base at the position of its group and as long as its height on the value axis. A plot of one series is a group of one bar per position.
 
-## Examples
+![MRBarPlot](images/overview-MRBarPlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+The Titanic passengers whose age is known, counted per class: seaborn's countplot(titanic, x='class').
+
+![baseSeabornTitanicClasses](images/MRBarPlot-baseSeabornTitanicClasses.png)
+
+```smalltalk
+| plot chart |
+plot := MRBarPlot countsOf: MRViolinPlotSeabornExamples titanicRows second.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
 ```
-MRBarPlot examplePlotType.
-MRBarPlot exampleBarColors.
-MRBarPlot exampleGrouped.
-MRBarPlot exampleStacked.
-MRBarPlot exampleHorizontal.
-MRBarPlot exampleInteraction
-```
 
-`MRBarPlotExamples` shows the whole API in complete scripts.
+## Configuring MRBarPlot
 
-## Design Rationale
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Arrangement | `beGrouped, beStacked` | `#grouped` | Put the series side by side in each group, or on top of each other. |
+| Heights | `absolute, normalized` | `#absolute` | Draw the bars as high as their values, or as shares of their group (100% stacked). |
+| Group widths | `equalWidths, proportionalWidths` | `#equal` | Give every group the same width, or a width proportional to its total (Marimekko, mosaic). |
+| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the groups on the y axis. |
+| Width | `width:` | `0.8` | Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. |
+| Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. |
+| Values | `hideValues, showValues` | `false` | Write the value of each bar after its end, or in its middle when stacked. |
+| Align | `align:` | `#center` | Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions). |
+| Log | `log:` | `false` | When true, the value axis of my chart uses a log scale. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
-- Marimekko charts and mosaic plots are not classes of their own: `normalized` draws each bar as its share of its group (`absolute` is the default), `proportionalWidths` makes each group as wide as its share of the total, the groups side by side from 0 to 1 (`equalWidths` is the default); stacked, both make a Marimekko chart (`baseMarimekkoMarkets`), and `MRBarPlot class>>mosaicOf:hue:` a mosaic plot of counts.
-- Seaborn's countplot is not a class of its own: `MRBarPlot class>>countsOf:` and `countsOf:hue:` count the rows of each label (and hue label) and answer an ordinary bar plot, keeping one bar vocabulary.
-- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
-- `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
-- `MRBarPlot class>>table:` builds me from rows of data, as a user gives them: a header row, then a category and one value per series in each row. `table` answers my data in that form, so the studio can show the data of an example for the user to edit.
-- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:` for a group or `barWidth:` for a bar, `barGap:`, `showValues` and `valueFormat:` for the labels of the bars, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
-- My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
-- `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
-- The bottoms of the bars of my first series are sticky on the value axis: autoscaling adds no margin below them.
+### Arrangement
 
-## Usage
+Put the series side by side in each group, or on top of each other. Shown on `basePenguinMasses`.
 
-1. My class creates me with my groups (`categories:` or `positions:`), `addSeries:heightValues:` adds each series and answers it, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per series (`colorCount`).
-2. My chart reads my `stickyValuesOn:` (the bottoms), `managedTicksOn:` (categories or tick labels) and `logAxes` (the value axis when `log:` is true).
+| `beGrouped` | `beStacked` |
+| --- | --- |
+| ![grouped](images/MRBarPlot-arrangement-grouped.png) | ![stacked](images/MRBarPlot-arrangement-stacked.png) |
 
-- Each bar knows its series (`dataset`), its group (`bin`) and its height (`amount`), so that a handler given to `whenPatch:do:` can tell them apart.
-- I am mutable: each setter, mine or of a series, rebuilds my bars.
+### Heights
 
-## Implementation Notes
+Draw the bars as high as their values, or as shares of their group (100% stacked). Shown on `baseNormalizedPenguinMasses`.
 
-- Not supported yet: error bars (xerr, yerr, ecolor, capsize), hatches, bar labels.
+| `absolute` | `normalized` |
+| --- | --- |
+| ![absolute](images/MRBarPlot-heights-absolute.png) | ![normalized](images/MRBarPlot-heights-normalized.png) |
 
-## Invariants and Assumptions
+### Group widths
 
-- Each series has one height per category or position; `addSeries:heightValues:` checks it.
-- `xValues:heightValues:` changes my only series: it raises an error when I have several.
+Give every group the same width, or a width proportional to its total (Marimekko, mosaic). Shown on `baseMarimekkoMarkets`.
 
-## Base examples
+| `equalWidths` | `proportionalWidths` |
+| --- | --- |
+| ![equal](images/MRBarPlot-groupWidths-equal.png) | ![proportional](images/MRBarPlot-groupWidths-proportional.png) |
+
+### Orientation
+
+Stand the bars up, or lay them along the x axis with the groups on the y axis. Shown on `baseFruitSupply`.
+
+| `beVertical` | `beHorizontal` |
+| --- | --- |
+| ![vertical](images/MRBarPlot-orientation-vertical.png) | ![horizontal](images/MRBarPlot-orientation-horizontal.png) |
+
+### Width
+
+Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. Shown on `baseFruitSupply`.
+
+| `width: 0.4` | `width: 0.8` | `width: 1` |
+| --- | --- | --- |
+| ![0.4](images/MRBarPlot-width-0.4.png) | ![0.8](images/MRBarPlot-width-0.8.png) | ![1](images/MRBarPlot-width-1.png) |
+
+### Bar gap
+
+Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. Shown on `basePenguinAttributes`.
+
+| `barGap: 0` | `barGap: 0.1` | `barGap: 0.3` |
+| --- | --- | --- |
+| ![0](images/MRBarPlot-barGap-0.png) | ![0.1](images/MRBarPlot-barGap-0.1.png) | ![0.3](images/MRBarPlot-barGap-0.3.png) |
+
+### Values
+
+Write the value of each bar after its end, or in its middle when stacked. Shown on `baseFruitSupply`.
+
+| `hideValues` | `showValues` |
+| --- | --- |
+| ![false](images/MRBarPlot-valuesShown-false.png) | ![true](images/MRBarPlot-valuesShown-true.png) |
+
+### Align
+
+Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions). Shown on `baseFruitSupply`.
+
+| `align: #center` | `align: #edge` |
+| --- | --- |
+| ![center](images/MRBarPlot-align-center.png) | ![edge](images/MRBarPlot-align-edge.png) |
+
+### Log
+
+When true, the value axis of my chart uses a log scale. Shown on `baseFruitSupply`.
+
+| `log: false` | `log: true` |
+| --- | --- |
+| ![false](images/MRBarPlot-log-false.png) | ![true](images/MRBarPlot-log-true.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseFruitSupply`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRBarPlot-alpha-0.4.png) | ![1](images/MRBarPlot-alpha-1.png) |
+
+## Configuring MRBarSeries (shown on the first one)
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Color | `color:` | `-` | Set the fill color of all my bars. Without it, they take the color my plot gets from the palette of its chart for me. |
+| Edge color | `edgeColor:` | `-` | Outline my bars with aColor. They have no outline by default. |
+| Line width | `lineWidth:` | `1` | Set the width of the outline of my bars in points (1 by default). |
+| Alpha | `alpha:` | `1` | Set the opacity of this series alone; by default it is that of the bar plot. |
+
+### Color
+
+Set the fill color of all my bars. Without it, they take the color my plot gets from the palette of its chart for me. Shown on `baseFruitSupply`.
+
+| `color: Color orange` | `color: Color gray` |
+| --- | --- |
+| ![orange](images/MRBarSeries-color-orange.png) | ![gray](images/MRBarSeries-color-gray.png) |
+
+### Edge color
+
+Outline my bars with aColor. They have no outline by default. Shown on `baseFruitSupply`.
+
+| `edgeColor: Color black` |
+| --- |
+| ![black](images/MRBarSeries-edgeColor-black.png) |
+
+### Line width
+
+Set the width of the outline of my bars in points (1 by default). Shown on `baseFruitSupply`.
+
+| `lineWidth: 1` | `lineWidth: 3` |
+| --- | --- |
+| ![1](images/MRBarSeries-lineWidth-1.png) | ![3](images/MRBarSeries-lineWidth-3.png) |
+
+### Alpha
+
+Set the opacity of this series alone; by default it is that of the bar plot. Shown on `baseFruitSupply`.
+
+| `alpha: 0.5` | `alpha: 1` |
+| --- | --- |
+| ![0.5](images/MRBarSeries-alpha-0.5.png) | ![1](images/MRBarSeries-alpha-1.png) |
+
+## More examples
 
 ### baseFruitSupply
 
@@ -469,20 +581,6 @@ chart addPlotter: plot.
 chart
 ```
 
-### baseSeabornTitanicClasses
-
-The Titanic passengers whose age is known, counted per class: seaborn's countplot(titanic, x='class').
-
-![baseSeabornTitanicClasses](images/MRBarPlot-baseSeabornTitanicClasses.png)
-
-```smalltalk
-| plot chart |
-plot := MRBarPlot countsOf: MRViolinPlotSeabornExamples titanicRows second.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
 ### baseSeabornTitanicCounts
 
 The Titanic passengers whose age is known, counted per class, of those who died and those who survived: seaborn's countplot(titanic, x='class', hue='alive').
@@ -513,141 +611,49 @@ chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRBarPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Arrangement | `beGrouped, beStacked` | `#grouped` | Put the series side by side in each group, or on top of each other. |
-| Heights | `absolute, normalized` | `#absolute` | Draw the bars as high as their values, or as shares of their group (100% stacked). |
-| Group widths | `equalWidths, proportionalWidths` | `#equal` | Give every group the same width, or a width proportional to its total (Marimekko, mosaic). |
-| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the groups on the y axis. |
-| Width | `width:` | `0.8` | Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. |
-| Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. |
-| Values | `hideValues, showValues` | `false` | Write the value of each bar after its end, or in its middle when stacked. |
-| Align | `align:` | `#center` | Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions). |
-| Log | `log:` | `false` | When true, the value axis of my chart uses a log scale. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Arrangement
+```
+MRBarPlot examplePlotType.
+MRBarPlot exampleBarColors.
+MRBarPlot exampleGrouped.
+MRBarPlot exampleStacked.
+MRBarPlot exampleHorizontal.
+MRBarPlot exampleInteraction
+```
 
-Put the series side by side in each group, or on top of each other. Shown on `basePenguinMasses`.
+`MRBarPlotExamples` shows the whole API in complete scripts.
 
-| `beGrouped` | `beStacked` |
-| --- | --- |
-| ![grouped](images/MRBarPlot-arrangement-grouped.png) | ![stacked](images/MRBarPlot-arrangement-stacked.png) |
+### Design Rationale
 
-### Heights
+- Marimekko charts and mosaic plots are not classes of their own: `normalized` draws each bar as its share of its group (`absolute` is the default), `proportionalWidths` makes each group as wide as its share of the total, the groups side by side from 0 to 1 (`equalWidths` is the default); stacked, both make a Marimekko chart (`baseMarimekkoMarkets`), and `MRBarPlot class>>mosaicOf:hue:` a mosaic plot of counts.
+- Seaborn's countplot is not a class of its own: `MRBarPlot class>>countsOf:` and `countsOf:hue:` count the rows of each label (and hue label) and answer an ordinary bar plot, keeping one bar vocabulary.
+- I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
+- `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
+- `MRBarPlot class>>table:` builds me from rows of data, as a user gives them: a header row, then a category and one value per series in each row. `table` answers my data in that form, so the studio can show the data of an example for the user to edit.
+- What describes a measure belongs to its series (heights, label, colors, outline); what describes the layout belongs to me (`width:` for a group or `barWidth:` for a bar, `barGap:`, `showValues` and `valueFormat:` for the labels of the bars, `bottom:`, `align:`, `log:`, `beHorizontal` / `beVertical`). Hence my `label:` is not used: the legend has an entry per series.
+- My vocabulary does not depend on my orientation: the position axis holds the groups, the value axis the heights; `beHorizontal` swaps the two axes once, in `oriented:`.
+- `MRBarPlot class>>barXValues:heightValues:`, `MRBarPlot class>>barhYValues:widthValues:` and `xValues:heightValues:` are shortcuts for one series, as matplotlib `bar(x, height)`: strings are categories, numbers positions, and a single value is given to every bar.
+- The bottoms of the bars of my first series are sticky on the value axis: autoscaling adds no margin below them.
 
-Draw the bars as high as their values, or as shares of their group (100% stacked). Shown on `baseNormalizedPenguinMasses`.
+### Usage
 
-| `absolute` | `normalized` |
-| --- | --- |
-| ![absolute](images/MRBarPlot-heights-absolute.png) | ![normalized](images/MRBarPlot-heights-normalized.png) |
+1. My class creates me with my groups (`categories:` or `positions:`), `addSeries:heightValues:` adds each series and answers it, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette per series (`colorCount`).
+2. My chart reads my `stickyValuesOn:` (the bottoms), `managedTicksOn:` (categories or tick labels) and `logAxes` (the value axis when `log:` is true).
 
-### Group widths
+- Each bar knows its series (`dataset`), its group (`bin`) and its height (`amount`), so that a handler given to `whenPatch:do:` can tell them apart.
+- I am mutable: each setter, mine or of a series, rebuilds my bars.
 
-Give every group the same width, or a width proportional to its total (Marimekko, mosaic). Shown on `baseMarimekkoMarkets`.
+### Implementation Notes
 
-| `equalWidths` | `proportionalWidths` |
-| --- | --- |
-| ![equal](images/MRBarPlot-groupWidths-equal.png) | ![proportional](images/MRBarPlot-groupWidths-proportional.png) |
+- Not supported yet: error bars (xerr, yerr, ecolor, capsize), hatches, bar labels.
 
-### Orientation
+### Invariants and Assumptions
 
-Stand the bars up, or lay them along the x axis with the groups on the y axis. Shown on `baseFruitSupply`.
-
-| `beVertical` | `beHorizontal` |
-| --- | --- |
-| ![vertical](images/MRBarPlot-orientation-vertical.png) | ![horizontal](images/MRBarPlot-orientation-horizontal.png) |
-
-### Width
-
-Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. Shown on `baseFruitSupply`.
-
-| `width: 0.4` | `width: 0.8` | `width: 1` |
-| --- | --- | --- |
-| ![0.4](images/MRBarPlot-width-0.4.png) | ![0.8](images/MRBarPlot-width-0.8.png) | ![1](images/MRBarPlot-width-1.png) |
-
-### Bar gap
-
-Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. Shown on `basePenguinAttributes`.
-
-| `barGap: 0` | `barGap: 0.1` | `barGap: 0.3` |
-| --- | --- | --- |
-| ![0](images/MRBarPlot-barGap-0.png) | ![0.1](images/MRBarPlot-barGap-0.1.png) | ![0.3](images/MRBarPlot-barGap-0.3.png) |
-
-### Values
-
-Write the value of each bar after its end, or in its middle when stacked. Shown on `baseFruitSupply`.
-
-| `hideValues` | `showValues` |
-| --- | --- |
-| ![false](images/MRBarPlot-valuesShown-false.png) | ![true](images/MRBarPlot-valuesShown-true.png) |
-
-### Align
-
-Set how the groups stand on their positions: #center (the default) or #edge (their left edge, or bottom edge when horizontal, at their positions). Shown on `baseFruitSupply`.
-
-| `align: #center` | `align: #edge` |
-| --- | --- |
-| ![center](images/MRBarPlot-align-center.png) | ![edge](images/MRBarPlot-align-edge.png) |
-
-### Log
-
-When true, the value axis of my chart uses a log scale. Shown on `baseFruitSupply`.
-
-| `log: false` | `log: true` |
-| --- | --- |
-| ![false](images/MRBarPlot-log-false.png) | ![true](images/MRBarPlot-log-true.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseFruitSupply`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRBarPlot-alpha-0.4.png) | ![1](images/MRBarPlot-alpha-1.png) |
-
-## Parameters of MRBarSeries (shown on the first one)
-
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Color | `color:` | `-` | Set the fill color of all my bars. Without it, they take the color my plot gets from the palette of its chart for me. |
-| Edge color | `edgeColor:` | `-` | Outline my bars with aColor. They have no outline by default. |
-| Line width | `lineWidth:` | `1` | Set the width of the outline of my bars in points (1 by default). |
-| Alpha | `alpha:` | `1` | Set the opacity of this series alone; by default it is that of the bar plot. |
-
-### Color
-
-Set the fill color of all my bars. Without it, they take the color my plot gets from the palette of its chart for me. Shown on `baseFruitSupply`.
-
-| `color: Color orange` | `color: Color gray` |
-| --- | --- |
-| ![orange](images/MRBarSeries-color-orange.png) | ![gray](images/MRBarSeries-color-gray.png) |
-
-### Edge color
-
-Outline my bars with aColor. They have no outline by default. Shown on `baseFruitSupply`.
-
-| `edgeColor: Color black` |
-| --- |
-| ![black](images/MRBarSeries-edgeColor-black.png) |
-
-### Line width
-
-Set the width of the outline of my bars in points (1 by default). Shown on `baseFruitSupply`.
-
-| `lineWidth: 1` | `lineWidth: 3` |
-| --- | --- |
-| ![1](images/MRBarSeries-lineWidth-1.png) | ![3](images/MRBarSeries-lineWidth-3.png) |
-
-### Alpha
-
-Set the opacity of this series alone; by default it is that of the bar plot. Shown on `baseFruitSupply`.
-
-| `alpha: 0.5` | `alpha: 1` |
-| --- | --- |
-| ![0.5](images/MRBarSeries-alpha-0.5.png) | ![1](images/MRBarSeries-alpha-1.png) |
+- Each series has one height per category or position; `addSeries:heightValues:` checks it.
+- `xValues:heightValues:` changes my only series: it raises an error when I have several.
 
 ## API
 
@@ -742,15 +748,6 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -782,10 +779,6 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

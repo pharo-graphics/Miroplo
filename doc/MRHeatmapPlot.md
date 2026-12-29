@@ -2,99 +2,11 @@
 
 I am a heatmap of a `MRChart`: I show the numbers of a matrix by the colors of cells (`MRHeatmapCell`). `rowNames:` and `columnNames:` name the rows and columns, and `showAmounts` / `hideAmounts` write the numbers in the cells or not. `linearScale` / `logScale` choose how numbers become colors, `center:` puts a number in the middle of a diverging color map, and `squareCells` makes the cells square.
 
-## Examples
+![MRHeatmapPlot](images/overview-MRHeatmapPlot.png)
 
-```
-MRHeatmapPlot exampleAnnotated.
-MRHeatmapPlot exampleOptions.
-MRHeatmapPlot exampleInteraction.
-MRHeatmapPlotSeabornExamples exampleFlightsSquare
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- A clustered heatmap is not a plot of its own: `clusterRows` and `clusterColumns` order the rows and columns by their hierarchical clustering (`MRHierarchicalClustering`, average linkage, Euclidean distance, as seaborn), `keepRowOrder` and `keepColumnOrder` come back to the order given; the matrix keeps the order given (`matrix`, `rowOrder`, `columnOrder`). `MRClusterMap` adds the dendrograms.
-- The cell of a row and a column is centered on its numbers, counted from 1: other plotters can be added over it with these coordinates.
-- My first row is at the top, as a matrix is written: I ask my chart to turn its y axis around (`MRPlotter>>invertedAxes`).
-- Without names, only some rows and columns are numbered, about ten, so that the numbers of a large matrix do not overlap.
-- A nil in the matrix is a missing number: it has no cell.
-- My settings are Booleans and numbers, never Symbols: the scale is a Boolean of my `MRColorScale`, set by `linearScale` and `logScale`.
-- Square cells are an `aspectRatio` (columns / rows) that my chart gives its plot area (`MRChart>>computePlotBoundsIn:`); its color bars then follow the plot area.
-- The edge of a cell has its color, unless `edgeColor:` is given, so that no seam shows between two cells. With an `alpha:`, the edges of neighbors overlap and show.
-
-## Usage
-
-1. `MRHeatmapPlot class>>matrix:` creates me with the rows of my matrix, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
-2. `MRChart>>addColorBarFor:` tells my numbers with a `MRColorBar`.
-3. My patches answer their `row`, `column` and `amount`, which interaction handlers given to `whenPatch:do:` use, with `rowNameAt:` and `columnNameAt:`.
-
-## Implementation Notes
-
-- Not supported yet: rotated names (long column names overlap).
-
-## Invariants and Assumptions
-
-- The matrix has at least one cell, its rows have the same size, and there are as many names as rows or columns: an error is raised otherwise.
-
-## Base examples
-
-### baseCorrelations
-
-A correlation matrix colored from red to blue between -1 and 1, with its numbers.
-
-![baseCorrelations](images/MRHeatmapPlot-baseCorrelations.png)
-
-```smalltalk
-| plot chart |
-plot := MRHeatmapPlot instanceCorrelations.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseHarvest
-
-The harvest of seven vegetables by seven farmers, in tons.
-
-![baseHarvest](images/MRHeatmapPlot-baseHarvest.png)
-
-```smalltalk
-| plot chart |
-plot := MRHeatmapPlot instanceHarvest.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseSeabornFlights
-
-The passengers of each month and year: seaborn's heatmap(flights).
-
-![baseSeabornFlights](images/MRHeatmapPlotSeabornExamples-baseSeabornFlights.png)
-
-```smalltalk
-| chart |
-chart := MRHeatmapPlotSeabornExamples chartOf: MRHeatmapPlotSeabornExamples flights.
-chart
-```
-
-### baseSeabornFlightsAnnotated
-
-The same heatmap with the numbers in the cells and thin white edges between them: seaborn's annot=True, fmt='d', linewidths=.5.
-
-![baseSeabornFlightsAnnotated](images/MRHeatmapPlotSeabornExamples-baseSeabornFlightsAnnotated.png)
-
-```smalltalk
-| chart |
-chart := MRHeatmapPlotSeabornExamples chartOf: (MRHeatmapPlotSeabornExamples flights
-	   showAmounts;
-	   edgeColor: Color white;
-	   lineWidth: 0.5;
-	   yourself).
-chart
-```
-
-### baseSeabornFlightsCentered
+## Quick start
 
 The months above and below January 1955 in diverging colors: seaborn's center=flights.loc['Jan', 1955].
 
@@ -109,23 +21,7 @@ chart := MRHeatmapPlotSeabornExamples chartOf: (MRHeatmapPlotSeabornExamples fli
 chart
 ```
 
-### baseSeabornFlightsSquare
-
-The same heatmap in square cells, framed by thin lines: seaborn's square=True, linewidths=1, linecolor='white'.
-
-![baseSeabornFlightsSquare](images/MRHeatmapPlotSeabornExamples-baseSeabornFlightsSquare.png)
-
-```smalltalk
-| chart |
-chart := MRHeatmapPlotSeabornExamples chartOf: (MRHeatmapPlotSeabornExamples flights
-	   squareCells;
-	   edgeColor: Color white;
-	   lineWidth: 1;
-	   yourself).
-chart
-```
-
-## Parameters of MRHeatmapPlot
+## Configuring MRHeatmapPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -192,6 +88,116 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | `alpha: 0.4` | `alpha: 1` |
 | --- | --- |
 | ![0.4](images/MRHeatmapPlot-alpha-0.4.png) | ![1](images/MRHeatmapPlot-alpha-1.png) |
+
+## More examples
+
+### baseCorrelations
+
+A correlation matrix colored from red to blue between -1 and 1, with its numbers.
+
+![baseCorrelations](images/MRHeatmapPlot-baseCorrelations.png)
+
+```smalltalk
+| plot chart |
+plot := MRHeatmapPlot instanceCorrelations.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseHarvest
+
+The harvest of seven vegetables by seven farmers, in tons.
+
+![baseHarvest](images/MRHeatmapPlot-baseHarvest.png)
+
+```smalltalk
+| plot chart |
+plot := MRHeatmapPlot instanceHarvest.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseSeabornFlights
+
+The passengers of each month and year: seaborn's heatmap(flights).
+
+![baseSeabornFlights](images/MRHeatmapPlotSeabornExamples-baseSeabornFlights.png)
+
+```smalltalk
+| chart |
+chart := MRHeatmapPlotSeabornExamples chartOf: MRHeatmapPlotSeabornExamples flights.
+chart
+```
+
+### baseSeabornFlightsAnnotated
+
+The same heatmap with the numbers in the cells and thin white edges between them: seaborn's annot=True, fmt='d', linewidths=.5.
+
+![baseSeabornFlightsAnnotated](images/MRHeatmapPlotSeabornExamples-baseSeabornFlightsAnnotated.png)
+
+```smalltalk
+| chart |
+chart := MRHeatmapPlotSeabornExamples chartOf: (MRHeatmapPlotSeabornExamples flights
+	   showAmounts;
+	   edgeColor: Color white;
+	   lineWidth: 0.5;
+	   yourself).
+chart
+```
+
+### baseSeabornFlightsSquare
+
+The same heatmap in square cells, framed by thin lines: seaborn's square=True, linewidths=1, linecolor='white'.
+
+![baseSeabornFlightsSquare](images/MRHeatmapPlotSeabornExamples-baseSeabornFlightsSquare.png)
+
+```smalltalk
+| chart |
+chart := MRHeatmapPlotSeabornExamples chartOf: (MRHeatmapPlotSeabornExamples flights
+	   squareCells;
+	   edgeColor: Color white;
+	   lineWidth: 1;
+	   yourself).
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRHeatmapPlot exampleAnnotated.
+MRHeatmapPlot exampleOptions.
+MRHeatmapPlot exampleInteraction.
+MRHeatmapPlotSeabornExamples exampleFlightsSquare
+```
+
+### Design Rationale
+
+- A clustered heatmap is not a plot of its own: `clusterRows` and `clusterColumns` order the rows and columns by their hierarchical clustering (`MRHierarchicalClustering`, average linkage, Euclidean distance, as seaborn), `keepRowOrder` and `keepColumnOrder` come back to the order given; the matrix keeps the order given (`matrix`, `rowOrder`, `columnOrder`). `MRClusterMap` adds the dendrograms.
+- The cell of a row and a column is centered on its numbers, counted from 1: other plotters can be added over it with these coordinates.
+- My first row is at the top, as a matrix is written: I ask my chart to turn its y axis around (`MRPlotter>>invertedAxes`).
+- Without names, only some rows and columns are numbered, about ten, so that the numbers of a large matrix do not overlap.
+- A nil in the matrix is a missing number: it has no cell.
+- My settings are Booleans and numbers, never Symbols: the scale is a Boolean of my `MRColorScale`, set by `linearScale` and `logScale`.
+- Square cells are an `aspectRatio` (columns / rows) that my chart gives its plot area (`MRChart>>computePlotBoundsIn:`); its color bars then follow the plot area.
+- The edge of a cell has its color, unless `edgeColor:` is given, so that no seam shows between two cells. With an `alpha:`, the edges of neighbors overlap and show.
+
+### Usage
+
+1. `MRHeatmapPlot class>>matrix:` creates me with the rows of my matrix, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
+2. `MRChart>>addColorBarFor:` tells my numbers with a `MRColorBar`.
+3. My patches answer their `row`, `column` and `amount`, which interaction handlers given to `whenPatch:do:` use, with `rowNameAt:` and `columnNameAt:`.
+
+### Implementation Notes
+
+- Not supported yet: rotated names (long column names overlap).
+
+### Invariants and Assumptions
+
+- The matrix has at least one cell, its rows have the same size, and there are as many names as rows or columns: an error is raised otherwise.
 
 ## API
 
@@ -274,15 +280,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -314,10 +311,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

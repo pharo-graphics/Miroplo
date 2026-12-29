@@ -2,33 +2,120 @@
 
 I am a density plot of a `MRChart`: I draw the estimated density of one or several datasets (`MRKernelDensity`) as curves over filled areas. Unlike a histogram, I have no bins to choose, but a bandwidth: `bandwidthByScott` (the default), `bandwidthBySilverman` or `bandwidthFactor:`.
 
-## Examples
+![MRDensityPlot](images/overview-MRDensityPlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+The density of numbers gathered in two groups, around 0 and around 4.
+
+![baseTwoGroups](images/MRDensityPlot-baseTwoGroups.png)
+
+```smalltalk
+| plot chart |
+plot := MRDensityPlot values: MRDensityPlot twoGroups.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
 ```
-MRDensityPlot exampleThreeSamples.
-MRDensityPlot exampleOptions.
-MRDensityPlot exampleInteraction
-```
 
-## Design Rationale
+## Configuring MRDensityPlot
 
-- A curve goes beyond its values by three times the width of the kernel (`cut:`), where it is nearly 0. `cut: 0` stops it at the values, as the body of a violin (`MRViolinPlot`).
-- The curves are drawn above all the areas. `alpha:` is the one of the areas (0.3 by default), which overlap.
-- The bandwidth is an object (`MRBandwidth`), not a Symbol or a number tested when computing.
-- `displayedAsOutlines` draws the curves only, as `MRHistogramPlot>>displayedAsOutlines`.
-- `stacked` and `stackedAsFractions` are seaborn's kdeplot multiple stack and fill: the densities are estimated over a common range and weighted by the share of each dataset in all the values, as seaborn's common_norm, so that the top curve is the density of all the values; `stackedAsFractions` scales them to sum to 1 at each value. `bottoms` answers the curve under each area.
-- A single `label:` is the one of the first dataset; give one per dataset otherwise.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Bandwidth | `bandwidthByScott, bandwidthBySilverman` | `#scott` | Give the kernel the width of Scott's rule or of Silverman's rule. |
+| Bandwidth factor | `bandwidthFactor:` | `0.3` | Give the kernel the width of the standard deviation times this factor: smaller shows more details. |
+| Multiple | `layered, stacked, stackedAsFractions` | `#layered` | Draw each density on its own, stack them weighted by the size of their dataset, or stack them as fractions summing to 1. |
+| Orientation | `beHorizontal, beVertical` | `#vertical` | Put the values on the x axis, or on the y axis. |
+| Shape | `displayedAsAreas, displayedAsOutlines` | `#areas` | Fill the area under each curve, or draw the curves only. |
+| Cut | `cut:` | `3` | Extend each curve beyond its extreme values by this many kernel widths; 0 stops it at the values. |
+| Color | `color:` | `-` | Draw every curve and area in this color. |
+| Line width | `lineWidth:` | `1.5` | Set the width of the curves, in points. |
+| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the curves solid, with dashes, dots, or both. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
-## Usage
+### Bandwidth
 
-1. `MRDensityPlot class>>values:` creates me with my datasets, and `MRChart>>addPlotter:` adds me to a chart, as `MRDensityPlot class>>exampleOptions` does with three curves of different bandwidths (see `MRPlotter`).
-2. My patches answer their `dataset`, which interaction handlers given to `whenPatch:do:` use. `estimates` and `curves` answer my results.
+Give the kernel the width of Scott's rule or of Silverman's rule. Shown on `baseTwoGroups`.
 
-## Invariants and Assumptions
+| `bandwidthByScott` | `bandwidthBySilverman` |
+| --- | --- |
+| ![scott](images/MRDensityPlot-bandwidth-scott.png) | ![silverman](images/MRDensityPlot-bandwidth-silverman.png) |
 
-- Each dataset holds at least two different numbers: an error is raised otherwise.
+### Bandwidth factor
 
-## Base examples
+Give the kernel the width of the standard deviation times this factor: smaller shows more details. Shown on `baseTwoGroups`.
+
+| `bandwidthFactor: 0.1` | `bandwidthFactor: 1` |
+| --- | --- |
+| ![0.1](images/MRDensityPlot-bandwidthFactor-0.1.png) | ![1](images/MRDensityPlot-bandwidthFactor-1.png) |
+
+### Multiple
+
+Draw each density on its own, stack them weighted by the size of their dataset, or stack them as fractions summing to 1. Shown on `baseThreeSamples`.
+
+| `layered` | `stacked` | `stackedAsFractions` |
+| --- | --- | --- |
+| ![layered](images/MRDensityPlot-multiple-layered.png) | ![stacked](images/MRDensityPlot-multiple-stacked.png) | ![fractions](images/MRDensityPlot-multiple-fractions.png) |
+
+### Orientation
+
+Put the values on the x axis, or on the y axis. Shown on `baseThreeSamples`.
+
+| `beVertical` | `beHorizontal` |
+| --- | --- |
+| ![vertical](images/MRDensityPlot-orientation-vertical.png) | ![horizontal](images/MRDensityPlot-orientation-horizontal.png) |
+
+### Shape
+
+Fill the area under each curve, or draw the curves only. Shown on `baseThreeSamples`.
+
+| `displayedAsAreas` | `displayedAsOutlines` |
+| --- | --- |
+| ![areas](images/MRDensityPlot-shape-areas.png) | ![outlines](images/MRDensityPlot-shape-outlines.png) |
+
+### Cut
+
+Extend each curve beyond its extreme values by this many kernel widths; 0 stops it at the values. Shown on `baseThreeSamples`.
+
+| `cut: 0` | `cut: 3` |
+| --- | --- |
+| ![0](images/MRDensityPlot-cut-0.png) | ![3](images/MRDensityPlot-cut-3.png) |
+
+### Color
+
+Draw every curve and area in this color. Shown on `baseThreeSamples`.
+
+| `color: Color black` |
+| --- |
+| ![black](images/MRDensityPlot-color-black.png) |
+
+### Line width
+
+Set the width of the curves, in points. Shown on `baseThreeSamples`.
+
+| `lineWidth: 1.5` | `lineWidth: 4` |
+| --- | --- |
+| ![1.5](images/MRDensityPlot-lineWidth-1.5.png) | ![4](images/MRDensityPlot-lineWidth-4.png) |
+
+### Line style
+
+Draw the curves solid, with dashes, dots, or both. Shown on `baseThreeSamples`.
+
+| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
+| --- | --- | --- | --- |
+| ![solid](images/MRDensityPlot-lineStyle-solid.png) | ![dashed](images/MRDensityPlot-lineStyle-dashed.png) | ![dotted](images/MRDensityPlot-lineStyle-dotted.png) | ![dashdot](images/MRDensityPlot-lineStyle-dashdot.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseThreeSamples`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRDensityPlot-alpha-0.4.png) | ![1](images/MRDensityPlot-alpha-1.png) |
+
+## More examples
 
 ### baseSeabornTips
 
@@ -166,114 +253,33 @@ chart addPlotter: plot.
 chart
 ```
 
-### baseTwoGroups
+## Design
 
-The density of numbers gathered in two groups, around 0 and around 4.
+### Examples
 
-![baseTwoGroups](images/MRDensityPlot-baseTwoGroups.png)
-
-```smalltalk
-| plot chart |
-plot := MRDensityPlot values: MRDensityPlot twoGroups.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
+```
+MRDensityPlot exampleThreeSamples.
+MRDensityPlot exampleOptions.
+MRDensityPlot exampleInteraction
 ```
 
-## Parameters of MRDensityPlot
+### Design Rationale
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Bandwidth | `bandwidthByScott, bandwidthBySilverman` | `#scott` | Give the kernel the width of Scott's rule or of Silverman's rule. |
-| Bandwidth factor | `bandwidthFactor:` | `0.3` | Give the kernel the width of the standard deviation times this factor: smaller shows more details. |
-| Multiple | `layered, stacked, stackedAsFractions` | `#layered` | Draw each density on its own, stack them weighted by the size of their dataset, or stack them as fractions summing to 1. |
-| Orientation | `beHorizontal, beVertical` | `#vertical` | Put the values on the x axis, or on the y axis. |
-| Shape | `displayedAsAreas, displayedAsOutlines` | `#areas` | Fill the area under each curve, or draw the curves only. |
-| Cut | `cut:` | `3` | Extend each curve beyond its extreme values by this many kernel widths; 0 stops it at the values. |
-| Color | `color:` | `-` | Draw every curve and area in this color. |
-| Line width | `lineWidth:` | `1.5` | Set the width of the curves, in points. |
-| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the curves solid, with dashes, dots, or both. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+- A curve goes beyond its values by three times the width of the kernel (`cut:`), where it is nearly 0. `cut: 0` stops it at the values, as the body of a violin (`MRViolinPlot`).
+- The curves are drawn above all the areas. `alpha:` is the one of the areas (0.3 by default), which overlap.
+- The bandwidth is an object (`MRBandwidth`), not a Symbol or a number tested when computing.
+- `displayedAsOutlines` draws the curves only, as `MRHistogramPlot>>displayedAsOutlines`.
+- `stacked` and `stackedAsFractions` are seaborn's kdeplot multiple stack and fill: the densities are estimated over a common range and weighted by the share of each dataset in all the values, as seaborn's common_norm, so that the top curve is the density of all the values; `stackedAsFractions` scales them to sum to 1 at each value. `bottoms` answers the curve under each area.
+- A single `label:` is the one of the first dataset; give one per dataset otherwise.
 
-### Bandwidth
+### Usage
 
-Give the kernel the width of Scott's rule or of Silverman's rule. Shown on `baseTwoGroups`.
+1. `MRDensityPlot class>>values:` creates me with my datasets, and `MRChart>>addPlotter:` adds me to a chart, as `MRDensityPlot class>>exampleOptions` does with three curves of different bandwidths (see `MRPlotter`).
+2. My patches answer their `dataset`, which interaction handlers given to `whenPatch:do:` use. `estimates` and `curves` answer my results.
 
-| `bandwidthByScott` | `bandwidthBySilverman` |
-| --- | --- |
-| ![scott](images/MRDensityPlot-bandwidth-scott.png) | ![silverman](images/MRDensityPlot-bandwidth-silverman.png) |
+### Invariants and Assumptions
 
-### Bandwidth factor
-
-Give the kernel the width of the standard deviation times this factor: smaller shows more details. Shown on `baseTwoGroups`.
-
-| `bandwidthFactor: 0.1` | `bandwidthFactor: 1` |
-| --- | --- |
-| ![0.1](images/MRDensityPlot-bandwidthFactor-0.1.png) | ![1](images/MRDensityPlot-bandwidthFactor-1.png) |
-
-### Multiple
-
-Draw each density on its own, stack them weighted by the size of their dataset, or stack them as fractions summing to 1. Shown on `baseThreeSamples`.
-
-| `layered` | `stacked` | `stackedAsFractions` |
-| --- | --- | --- |
-| ![layered](images/MRDensityPlot-multiple-layered.png) | ![stacked](images/MRDensityPlot-multiple-stacked.png) | ![fractions](images/MRDensityPlot-multiple-fractions.png) |
-
-### Orientation
-
-Put the values on the x axis, or on the y axis. Shown on `baseThreeSamples`.
-
-| `beVertical` | `beHorizontal` |
-| --- | --- |
-| ![vertical](images/MRDensityPlot-orientation-vertical.png) | ![horizontal](images/MRDensityPlot-orientation-horizontal.png) |
-
-### Shape
-
-Fill the area under each curve, or draw the curves only. Shown on `baseThreeSamples`.
-
-| `displayedAsAreas` | `displayedAsOutlines` |
-| --- | --- |
-| ![areas](images/MRDensityPlot-shape-areas.png) | ![outlines](images/MRDensityPlot-shape-outlines.png) |
-
-### Cut
-
-Extend each curve beyond its extreme values by this many kernel widths; 0 stops it at the values. Shown on `baseThreeSamples`.
-
-| `cut: 0` | `cut: 3` |
-| --- | --- |
-| ![0](images/MRDensityPlot-cut-0.png) | ![3](images/MRDensityPlot-cut-3.png) |
-
-### Color
-
-Draw every curve and area in this color. Shown on `baseThreeSamples`.
-
-| `color: Color black` |
-| --- |
-| ![black](images/MRDensityPlot-color-black.png) |
-
-### Line width
-
-Set the width of the curves, in points. Shown on `baseThreeSamples`.
-
-| `lineWidth: 1.5` | `lineWidth: 4` |
-| --- | --- |
-| ![1.5](images/MRDensityPlot-lineWidth-1.5.png) | ![4](images/MRDensityPlot-lineWidth-4.png) |
-
-### Line style
-
-Draw the curves solid, with dashes, dots, or both. Shown on `baseThreeSamples`.
-
-| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
-| --- | --- | --- | --- |
-| ![solid](images/MRDensityPlot-lineStyle-solid.png) | ![dashed](images/MRDensityPlot-lineStyle-dashed.png) | ![dotted](images/MRDensityPlot-lineStyle-dotted.png) | ![dashdot](images/MRDensityPlot-lineStyle-dashdot.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseThreeSamples`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRDensityPlot-alpha-0.4.png) | ![1](images/MRDensityPlot-alpha-1.png) |
+- Each dataset holds at least two different numbers: an error is raised otherwise.
 
 ## API
 
@@ -343,15 +349,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -383,10 +380,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

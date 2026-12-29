@@ -2,45 +2,192 @@
 
 I am a violin plot of a `MRChart`: for each dataset, a body showing the estimated density of its values on both sides of its position, with lines at its extrema, an inner box (quartiles, whiskers and median) and, on demand, at its mean, median and quantiles. Where a `MRBoxPlot` summarizes a dataset by its quartiles, I show the shape of its distribution, such as two groups of values. A `MRViolinStatistics` per dataset computes what I draw; I draw it with `MRPolygonPatch`es that `parts` gives by role.
 
-## Examples
+![MRViolinPlot](images/overview-MRViolinPlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+Six violins of 100 normal values of mean 0 and deviations 1, 2, 4, 5, 7 and 8, at those positions.
+
+![baseSixSpreads](images/MRViolinPlot-baseSixSpreads.png)
+
+```smalltalk
+| plot chart |
+plot := MRViolinPlot values: MRViolinPlot basicsData positions: #( 1 2 4 5 7 8 ).
+chart := MRChart new.
+chart addPlotter: plot.
+chart
 ```
-MRViolinPlot examplePlotType.
-MRViolinPlot exampleViolinPlotBasics.
-MRViolinPlot exampleSplitViolins.
-MRViolinPlot exampleInteraction
-```
 
-## Design Rationale
+## Configuring MRViolinPlot
 
-- Each body is scaled on its own: its highest density is half its width (`widths:`, 0.5 by default) away from its position. Bodies show shapes, not densities that could be compared across violins.
-- The body spans the values of the dataset, from its minimum to its maximum, extended by `cut:` kernel widths (0 by default; seaborn uses 2).
-- `showInnerBox`, the default as in seaborn and Roassal, draws a narrow box from the first to the third quartile, whiskers out to 1.5 interquartile ranges (`MRBoxStatistics`) and the median in white; `hideInnerBox` removes it.
-- A body is outlined in its own color, or in `bodyEdgeColor:` with `bodyLineWidth:` and my line style.
-- `MRViolinPlot class>>groups:labels:` answers one violin plot per group, each `dodgedAt:among:` the others around the same positions, labeled by `positionLabels:`: seaborn's hue and Roassal's added violin plots.
-- `displayedAsLowHalf` or `displayedAsHighHalf` draws only half of each violin (two Booleans, not a Symbol), so that two `MRViolinPlot`s at the same positions compare two groups side by side.
-- All violins share one color of the palette of their chart: the bodies are filled with it at 0.3 opacity (`alpha:` changes it) and the lines are drawn with it opaque. `faceColor:`, `edgeColor:` (the lines) and `color:` (both) take one color, or one per violin, as `MRFillBetweenPlot`; the line style messages of `TMRLineStyled` style the lines.
-- The extrema are shown by default, the means, medians and quantiles are not: `showExtrema`/`hideExtrema`, `showMeans`/`hideMeans`, `showMedians`/`hideMedians` and `quantiles:` choose them.
-- The bandwidth of the density estimates is an `MRBandwidth`: `bandwidthByScott` (the default), `bandwidthBySilverman` or `bandwidthFactor:`, as `MRDensityPlot`. `quantiles:` takes fractions for all violins, or one collection of fractions per violin.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Halves | `displayedAsBothHalves, displayedAsHighHalf, displayedAsLowHalf` | `#both` | Draw both halves of each violin, or only the half below or above its position, for split violins. |
+| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the violins up, or lay them along the x axis. |
+| Extrema | `hideExtrema, showExtrema` | `#shown` | Draw lines at the minimum and maximum of each violin and a bar between them, or not. |
+| Medians | `hideMedians, showMedians` | `#hidden` | Draw a line at the median of each violin, or not. |
+| Inner box | `hideInnerBox, showInnerBox` | `#shown` | Draw inside each violin a box from its first to its third quartile, with whiskers and its median, or not. |
+| Cut | `cut:` | `0` | Extend each body beyond its extreme values by this many kernel widths; 0 stops it at the values. |
+| Body edge color | `bodyEdgeColor:` | `-` | Outline the bodies in this color, in the line style. |
+| Body line width | `bodyLineWidth:` | `1` | Set the width of the outline of the bodies, in points. |
+| Means | `hideMeans, showMeans` | `#hidden` | Draw a line at the mean of each violin, or not. |
+| Bandwidth | `bandwidthByScott, bandwidthBySilverman` | `#scott` | Give the kernels of the density estimates the width of Scott's rule or of Silverman's rule. |
+| Bandwidth factor | `bandwidthFactor:` | `0.3` | Give the kernels the width of the standard deviation times this factor: smaller shows more details. |
+| Widths | `widths:` | `0.5` | Set the largest width of the violins, in data units. |
+| Color | `color:` | `-` | Draw the bodies and the lines in this color. |
+| Face color | `faceColor:` | `-` | Fill the bodies with this color. |
+| Edge color | `edgeColor:` | `-` | Draw the lines (extrema, means, medians, quantiles) in this color. |
+| Line width | `lineWidth:` | `1.5` | Set the width of the lines, in points. |
+| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the lines solid, with dashes, dots, or both. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
-## Usage
+### Halves
 
-1. `MRViolinPlot class>>values:` (positions 1, 2, 3, ...) and `MRViolinPlot class>>values:positions:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
-2. Each setter recomputes my statistics and rebuilds my patches.
-3. My chart reads my patches for autoscaling and my `legendEntries` (a rectangle filled as my bodies).
+Draw both halves of each violin, or only the half below or above its position, for split violins. Shown on `baseSixSpreads`.
 
-## Implementation Notes
+| `displayedAsBothHalves` | `displayedAsLowHalf` | `displayedAsHighHalf` |
+| --- | --- | --- |
+| ![both](images/MRViolinPlot-halves-both.png) | ![low](images/MRViolinPlot-halves-low.png) | ![high](images/MRViolinPlot-halves-high.png) |
 
-- My patches are drawn bodies first, then the lines: means, maxima, minima, bars, medians and quantiles, then the inner boxes: whiskers, boxes and medians.
-- I have one slot and setter per option, hence many slots.
-- Not supported yet: the shaded bands of Roassal's `showBands`.
+### Orientation
 
-## Invariants and Assumptions
+Stand the violins up, or lay them along the x axis. Shown on `baseSixSpreads`.
 
-- There is one position and, when widths are a collection, one width per dataset; set the data before them.
-- Each dataset has at least two different values, otherwise its density cannot be estimated.
+| `beVertical` | `beHorizontal` |
+| --- | --- |
+| ![vertical](images/MRViolinPlot-orientation-vertical.png) | ![horizontal](images/MRViolinPlot-orientation-horizontal.png) |
 
-## Base examples
+### Extrema
+
+Draw lines at the minimum and maximum of each violin and a bar between them, or not. Shown on `baseSixSpreads`.
+
+| `showExtrema` | `hideExtrema` |
+| --- | --- |
+| ![shown](images/MRViolinPlot-extrema-shown.png) | ![hidden](images/MRViolinPlot-extrema-hidden.png) |
+
+### Medians
+
+Draw a line at the median of each violin, or not. Shown on `baseSixSpreads`.
+
+| `hideMedians` | `showMedians` |
+| --- | --- |
+| ![hidden](images/MRViolinPlot-medians-hidden.png) | ![shown](images/MRViolinPlot-medians-shown.png) |
+
+### Inner box
+
+Draw inside each violin a box from its first to its third quartile, with whiskers and its median, or not. Shown on `baseSixSpreads`.
+
+| `showInnerBox` | `hideInnerBox` |
+| --- | --- |
+| ![shown](images/MRViolinPlot-innerBox-shown.png) | ![hidden](images/MRViolinPlot-innerBox-hidden.png) |
+
+### Cut
+
+Extend each body beyond its extreme values by this many kernel widths; 0 stops it at the values. Shown on `baseSixSpreads`.
+
+| `cut: 0` | `cut: 2` |
+| --- | --- |
+| ![0](images/MRViolinPlot-cut-0.png) | ![2](images/MRViolinPlot-cut-2.png) |
+
+### Body edge color
+
+Outline the bodies in this color, in the line style. Shown on `baseSixSpreads`.
+
+| `bodyEdgeColor: Color black` |
+| --- |
+| ![black](images/MRViolinPlot-bodyEdgeColor-black.png) |
+
+### Body line width
+
+Set the width of the outline of the bodies, in points. Shown on `baseSixSpreads`.
+
+| `bodyLineWidth: 0` | `bodyLineWidth: 3` |
+| --- | --- |
+| ![0](images/MRViolinPlot-bodyLineWidth-0.png) | ![3](images/MRViolinPlot-bodyLineWidth-3.png) |
+
+### Means
+
+Draw a line at the mean of each violin, or not. Shown on `baseSixSpreads`.
+
+| `hideMeans` | `showMeans` |
+| --- | --- |
+| ![hidden](images/MRViolinPlot-means-hidden.png) | ![shown](images/MRViolinPlot-means-shown.png) |
+
+### Bandwidth
+
+Give the kernels of the density estimates the width of Scott's rule or of Silverman's rule. Shown on `baseSixSpreads`.
+
+| `bandwidthByScott` | `bandwidthBySilverman` |
+| --- | --- |
+| ![scott](images/MRViolinPlot-bandwidth-scott.png) | ![silverman](images/MRViolinPlot-bandwidth-silverman.png) |
+
+### Bandwidth factor
+
+Give the kernels the width of the standard deviation times this factor: smaller shows more details. Shown on `baseSixSpreads`.
+
+| `bandwidthFactor: 0.1` | `bandwidthFactor: 1` |
+| --- | --- |
+| ![0.1](images/MRViolinPlot-bandwidthFactor-0.1.png) | ![1](images/MRViolinPlot-bandwidthFactor-1.png) |
+
+### Widths
+
+Set the largest width of the violins, in data units. Shown on `baseSixSpreads`.
+
+| `widths: 0.3` | `widths: 0.9` |
+| --- | --- |
+| ![0.3](images/MRViolinPlot-widths-0.3.png) | ![0.9](images/MRViolinPlot-widths-0.9.png) |
+
+### Color
+
+Draw the bodies and the lines in this color. Shown on `baseSixSpreads`.
+
+| `color: Color black` |
+| --- |
+| ![black](images/MRViolinPlot-color-black.png) |
+
+### Face color
+
+Fill the bodies with this color. Shown on `baseSixSpreads`.
+
+| `faceColor: Color gray` |
+| --- |
+| ![gray](images/MRViolinPlot-faceColor-gray.png) |
+
+### Edge color
+
+Draw the lines (extrema, means, medians, quantiles) in this color. Shown on `baseSixSpreads`.
+
+| `edgeColor: Color black` |
+| --- |
+| ![black](images/MRViolinPlot-edgeColor-black.png) |
+
+### Line width
+
+Set the width of the lines, in points. Shown on `baseSixSpreads`.
+
+| `lineWidth: 1.5` | `lineWidth: 4` |
+| --- | --- |
+| ![1.5](images/MRViolinPlot-lineWidth-1.5.png) | ![4](images/MRViolinPlot-lineWidth-4.png) |
+
+### Line style
+
+Draw the lines solid, with dashes, dots, or both. Shown on `baseSixSpreads`.
+
+| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
+| --- | --- | --- | --- |
+| ![solid](images/MRViolinPlot-lineStyle-solid.png) | ![dashed](images/MRViolinPlot-lineStyle-dashed.png) | ![dotted](images/MRViolinPlot-lineStyle-dotted.png) | ![dashdot](images/MRViolinPlot-lineStyle-dashdot.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseSixSpreads`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRViolinPlot-alpha-0.4.png) | ![1](images/MRViolinPlot-alpha-1.png) |
+
+## More examples
 
 ### baseRoassalColors
 
@@ -242,20 +389,6 @@ chart := MRChart new
 chart
 ```
 
-### baseSixSpreads
-
-Six violins of 100 normal values of mean 0 and deviations 1, 2, 4, 5, 7 and 8, at those positions.
-
-![baseSixSpreads](images/MRViolinPlot-baseSixSpreads.png)
-
-```smalltalk
-| plot chart |
-plot := MRViolinPlot values: MRViolinPlot basicsData positions: #( 1 2 4 5 7 8 ).
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
 ### baseThreeViolins
 
 Three violins of growing spread.
@@ -272,172 +405,45 @@ chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRViolinPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Halves | `displayedAsBothHalves, displayedAsHighHalf, displayedAsLowHalf` | `#both` | Draw both halves of each violin, or only the half below or above its position, for split violins. |
-| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the violins up, or lay them along the x axis. |
-| Extrema | `hideExtrema, showExtrema` | `#shown` | Draw lines at the minimum and maximum of each violin and a bar between them, or not. |
-| Medians | `hideMedians, showMedians` | `#hidden` | Draw a line at the median of each violin, or not. |
-| Inner box | `hideInnerBox, showInnerBox` | `#shown` | Draw inside each violin a box from its first to its third quartile, with whiskers and its median, or not. |
-| Cut | `cut:` | `0` | Extend each body beyond its extreme values by this many kernel widths; 0 stops it at the values. |
-| Body edge color | `bodyEdgeColor:` | `-` | Outline the bodies in this color, in the line style. |
-| Body line width | `bodyLineWidth:` | `1` | Set the width of the outline of the bodies, in points. |
-| Means | `hideMeans, showMeans` | `#hidden` | Draw a line at the mean of each violin, or not. |
-| Bandwidth | `bandwidthByScott, bandwidthBySilverman` | `#scott` | Give the kernels of the density estimates the width of Scott's rule or of Silverman's rule. |
-| Bandwidth factor | `bandwidthFactor:` | `0.3` | Give the kernels the width of the standard deviation times this factor: smaller shows more details. |
-| Widths | `widths:` | `0.5` | Set the largest width of the violins, in data units. |
-| Color | `color:` | `-` | Draw the bodies and the lines in this color. |
-| Face color | `faceColor:` | `-` | Fill the bodies with this color. |
-| Edge color | `edgeColor:` | `-` | Draw the lines (extrema, means, medians, quantiles) in this color. |
-| Line width | `lineWidth:` | `1.5` | Set the width of the lines, in points. |
-| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the lines solid, with dashes, dots, or both. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Halves
+```
+MRViolinPlot examplePlotType.
+MRViolinPlot exampleViolinPlotBasics.
+MRViolinPlot exampleSplitViolins.
+MRViolinPlot exampleInteraction
+```
 
-Draw both halves of each violin, or only the half below or above its position, for split violins. Shown on `baseSixSpreads`.
+### Design Rationale
 
-| `displayedAsBothHalves` | `displayedAsLowHalf` | `displayedAsHighHalf` |
-| --- | --- | --- |
-| ![both](images/MRViolinPlot-halves-both.png) | ![low](images/MRViolinPlot-halves-low.png) | ![high](images/MRViolinPlot-halves-high.png) |
+- Each body is scaled on its own: its highest density is half its width (`widths:`, 0.5 by default) away from its position. Bodies show shapes, not densities that could be compared across violins.
+- The body spans the values of the dataset, from its minimum to its maximum, extended by `cut:` kernel widths (0 by default; seaborn uses 2).
+- `showInnerBox`, the default as in seaborn and Roassal, draws a narrow box from the first to the third quartile, whiskers out to 1.5 interquartile ranges (`MRBoxStatistics`) and the median in white; `hideInnerBox` removes it.
+- A body is outlined in its own color, or in `bodyEdgeColor:` with `bodyLineWidth:` and my line style.
+- `MRViolinPlot class>>groups:labels:` answers one violin plot per group, each `dodgedAt:among:` the others around the same positions, labeled by `positionLabels:`: seaborn's hue and Roassal's added violin plots.
+- `displayedAsLowHalf` or `displayedAsHighHalf` draws only half of each violin (two Booleans, not a Symbol), so that two `MRViolinPlot`s at the same positions compare two groups side by side.
+- All violins share one color of the palette of their chart: the bodies are filled with it at 0.3 opacity (`alpha:` changes it) and the lines are drawn with it opaque. `faceColor:`, `edgeColor:` (the lines) and `color:` (both) take one color, or one per violin, as `MRFillBetweenPlot`; the line style messages of `TMRLineStyled` style the lines.
+- The extrema are shown by default, the means, medians and quantiles are not: `showExtrema`/`hideExtrema`, `showMeans`/`hideMeans`, `showMedians`/`hideMedians` and `quantiles:` choose them.
+- The bandwidth of the density estimates is an `MRBandwidth`: `bandwidthByScott` (the default), `bandwidthBySilverman` or `bandwidthFactor:`, as `MRDensityPlot`. `quantiles:` takes fractions for all violins, or one collection of fractions per violin.
 
-### Orientation
+### Usage
 
-Stand the violins up, or lay them along the x axis. Shown on `baseSixSpreads`.
+1. `MRViolinPlot class>>values:` (positions 1, 2, 3, ...) and `MRViolinPlot class>>values:positions:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
+2. Each setter recomputes my statistics and rebuilds my patches.
+3. My chart reads my patches for autoscaling and my `legendEntries` (a rectangle filled as my bodies).
 
-| `beVertical` | `beHorizontal` |
-| --- | --- |
-| ![vertical](images/MRViolinPlot-orientation-vertical.png) | ![horizontal](images/MRViolinPlot-orientation-horizontal.png) |
+### Implementation Notes
 
-### Extrema
+- My patches are drawn bodies first, then the lines: means, maxima, minima, bars, medians and quantiles, then the inner boxes: whiskers, boxes and medians.
+- I have one slot and setter per option, hence many slots.
+- Not supported yet: the shaded bands of Roassal's `showBands`.
 
-Draw lines at the minimum and maximum of each violin and a bar between them, or not. Shown on `baseSixSpreads`.
+### Invariants and Assumptions
 
-| `showExtrema` | `hideExtrema` |
-| --- | --- |
-| ![shown](images/MRViolinPlot-extrema-shown.png) | ![hidden](images/MRViolinPlot-extrema-hidden.png) |
-
-### Medians
-
-Draw a line at the median of each violin, or not. Shown on `baseSixSpreads`.
-
-| `hideMedians` | `showMedians` |
-| --- | --- |
-| ![hidden](images/MRViolinPlot-medians-hidden.png) | ![shown](images/MRViolinPlot-medians-shown.png) |
-
-### Inner box
-
-Draw inside each violin a box from its first to its third quartile, with whiskers and its median, or not. Shown on `baseSixSpreads`.
-
-| `showInnerBox` | `hideInnerBox` |
-| --- | --- |
-| ![shown](images/MRViolinPlot-innerBox-shown.png) | ![hidden](images/MRViolinPlot-innerBox-hidden.png) |
-
-### Cut
-
-Extend each body beyond its extreme values by this many kernel widths; 0 stops it at the values. Shown on `baseSixSpreads`.
-
-| `cut: 0` | `cut: 2` |
-| --- | --- |
-| ![0](images/MRViolinPlot-cut-0.png) | ![2](images/MRViolinPlot-cut-2.png) |
-
-### Body edge color
-
-Outline the bodies in this color, in the line style. Shown on `baseSixSpreads`.
-
-| `bodyEdgeColor: Color black` |
-| --- |
-| ![black](images/MRViolinPlot-bodyEdgeColor-black.png) |
-
-### Body line width
-
-Set the width of the outline of the bodies, in points. Shown on `baseSixSpreads`.
-
-| `bodyLineWidth: 0` | `bodyLineWidth: 3` |
-| --- | --- |
-| ![0](images/MRViolinPlot-bodyLineWidth-0.png) | ![3](images/MRViolinPlot-bodyLineWidth-3.png) |
-
-### Means
-
-Draw a line at the mean of each violin, or not. Shown on `baseSixSpreads`.
-
-| `hideMeans` | `showMeans` |
-| --- | --- |
-| ![hidden](images/MRViolinPlot-means-hidden.png) | ![shown](images/MRViolinPlot-means-shown.png) |
-
-### Bandwidth
-
-Give the kernels of the density estimates the width of Scott's rule or of Silverman's rule. Shown on `baseSixSpreads`.
-
-| `bandwidthByScott` | `bandwidthBySilverman` |
-| --- | --- |
-| ![scott](images/MRViolinPlot-bandwidth-scott.png) | ![silverman](images/MRViolinPlot-bandwidth-silverman.png) |
-
-### Bandwidth factor
-
-Give the kernels the width of the standard deviation times this factor: smaller shows more details. Shown on `baseSixSpreads`.
-
-| `bandwidthFactor: 0.1` | `bandwidthFactor: 1` |
-| --- | --- |
-| ![0.1](images/MRViolinPlot-bandwidthFactor-0.1.png) | ![1](images/MRViolinPlot-bandwidthFactor-1.png) |
-
-### Widths
-
-Set the largest width of the violins, in data units. Shown on `baseSixSpreads`.
-
-| `widths: 0.3` | `widths: 0.9` |
-| --- | --- |
-| ![0.3](images/MRViolinPlot-widths-0.3.png) | ![0.9](images/MRViolinPlot-widths-0.9.png) |
-
-### Color
-
-Draw the bodies and the lines in this color. Shown on `baseSixSpreads`.
-
-| `color: Color black` |
-| --- |
-| ![black](images/MRViolinPlot-color-black.png) |
-
-### Face color
-
-Fill the bodies with this color. Shown on `baseSixSpreads`.
-
-| `faceColor: Color gray` |
-| --- |
-| ![gray](images/MRViolinPlot-faceColor-gray.png) |
-
-### Edge color
-
-Draw the lines (extrema, means, medians, quantiles) in this color. Shown on `baseSixSpreads`.
-
-| `edgeColor: Color black` |
-| --- |
-| ![black](images/MRViolinPlot-edgeColor-black.png) |
-
-### Line width
-
-Set the width of the lines, in points. Shown on `baseSixSpreads`.
-
-| `lineWidth: 1.5` | `lineWidth: 4` |
-| --- | --- |
-| ![1.5](images/MRViolinPlot-lineWidth-1.5.png) | ![4](images/MRViolinPlot-lineWidth-4.png) |
-
-### Line style
-
-Draw the lines solid, with dashes, dots, or both. Shown on `baseSixSpreads`.
-
-| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
-| --- | --- | --- | --- |
-| ![solid](images/MRViolinPlot-lineStyle-solid.png) | ![dashed](images/MRViolinPlot-lineStyle-dashed.png) | ![dotted](images/MRViolinPlot-lineStyle-dotted.png) | ![dashdot](images/MRViolinPlot-lineStyle-dashdot.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseSixSpreads`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRViolinPlot-alpha-0.4.png) | ![1](images/MRViolinPlot-alpha-1.png) |
+- There is one position and, when widths are a collection, one width per dataset; set the data before them.
+- Each dataset has at least two different values, otherwise its density cannot be estimated.
 
 ## API
 
@@ -534,15 +540,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -574,10 +571,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

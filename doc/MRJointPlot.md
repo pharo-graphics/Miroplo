@@ -2,24 +2,55 @@
 
 I am a joint plot: a chart of points (x, y) with the distribution of the x values above it and of the y values on its right, as seaborn's jointplot.
 
-## Examples
+![MRJointPlot](images/overview-MRJointPlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+Hexagons in the middle, the chart of `MRHexbinPlotSeabornExamples class>>baseSeabornPenguinBills`: seaborn's jointplot(..., kind='hex').
+
+![basePenguinsHexbin](images/MRJointPlot-basePenguinsHexbin.png)
+
+```smalltalk
+| chart |
+chart := MRJointPlot around: MRHexbinPlotSeabornExamples baseSeabornPenguinBills.
+chart
 ```
-MRJointPlot exampleVariations
-```
 
-## Design Rationale
+## Configuring MRJointPlot
 
-- I am built around a main chart (`around:`), given or made for a plotter, rather than from data: any plotter showing points (scatter, hexbin, regression, bivariate density, as they answer `canBeDisplayedIn:`) can stand in the middle, with its own settings; its data come back for the margins through `pairsOfValues`, in its color (`colorOfPoints`).
-- The marginal charts share the limits of the main chart and their plot areas line up with its own (fixed margins). They show one histogram per plotter (`marginalHistograms`), or a density when the main chart has several groups (`marginalDensities`, seaborn's hue), clipped to the shared limits.
-- The layout is three linear rows and columns weighted by `ratio:` (5, as seaborn's ratio), not a figure grid, whose cells are all the same size.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Marginals | `marginalDensities, marginalHistograms` | `#histograms` | Show the distributions in the margins as histograms or as densities. |
+| Ratio | `ratio:` | `5` | Make the main chart this many times as wide and as high as the marginal ones. |
+| Title | `title:` | `''` | Set the title shown above all the charts. |
 
-## Usage
+### Marginals
 
-1. `MRJointPlot class>>around:` creates me; I am shown as a chart (see `MRCompositeChart`).
-2. When the plotters of the main chart change data, `refreshMarginals` shows their distributions again.
+Show the distributions in the margins as histograms or as densities. Shown on `basePenguinBills`.
 
-## Base examples
+| `marginalHistograms` | `marginalDensities` |
+| --- | --- |
+| ![histograms](images/MRJointPlot-marginals-histograms.png) | ![densities](images/MRJointPlot-marginals-densities.png) |
+
+### Ratio
+
+Make the main chart this many times as wide and as high as the marginal ones. Shown on `basePenguinBills`.
+
+| `ratio: 2` |
+| --- |
+| ![2](images/MRJointPlot-ratio-2.png) |
+
+### Title
+
+Set the title shown above all the charts. Shown on `basePenguinBills`.
+
+| `title: 'Penguins'` |
+| --- |
+| ![Penguins](images/MRJointPlot-title-Penguins.png) |
+
+## More examples
 
 ### basePenguinBills
 
@@ -75,18 +106,6 @@ chart := (MRJointPlot around: chart)
 chart
 ```
 
-### basePenguinsHexbin
-
-Hexagons in the middle, the chart of `MRHexbinPlotSeabornExamples class>>baseSeabornPenguinBills`: seaborn's jointplot(..., kind='hex').
-
-![basePenguinsHexbin](images/MRJointPlot-basePenguinsHexbin.png)
-
-```smalltalk
-| chart |
-chart := MRJointPlot around: MRHexbinPlotSeabornExamples baseSeabornPenguinBills.
-chart
-```
-
 ### basePenguinsRegression
 
 A regression in the middle and densities in the margins: seaborn's jointplot(..., kind='reg').
@@ -106,43 +125,26 @@ chart := (MRJointPlot around:
 chart
 ```
 
-## Parameters of MRJointPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Marginals | `marginalDensities, marginalHistograms` | `#histograms` | Show the distributions in the margins as histograms or as densities. |
-| Ratio | `ratio:` | `5` | Make the main chart this many times as wide and as high as the marginal ones. |
-| Title | `title:` | `''` | Set the title shown above all the charts. |
+### Examples
 
-### Marginals
+```
+MRJointPlot exampleVariations
+```
 
-Show the distributions in the margins as histograms or as densities. Shown on `basePenguinBills`.
+### Design Rationale
 
-| `marginalHistograms` | `marginalDensities` |
-| --- | --- |
-| ![histograms](images/MRJointPlot-marginals-histograms.png) | ![densities](images/MRJointPlot-marginals-densities.png) |
+- I am built around a main chart (`around:`), given or made for a plotter, rather than from data: any plotter showing points (scatter, hexbin, regression, bivariate density, as they answer `canBeDisplayedIn:`) can stand in the middle, with its own settings; its data come back for the margins through `pairsOfValues`, in its color (`colorOfPoints`).
+- The marginal charts share the limits of the main chart and their plot areas line up with its own (fixed margins). They show one histogram per plotter (`marginalHistograms`), or a density when the main chart has several groups (`marginalDensities`, seaborn's hue), clipped to the shared limits.
+- The layout is three linear rows and columns weighted by `ratio:` (5, as seaborn's ratio), not a figure grid, whose cells are all the same size.
 
-### Ratio
+### Usage
 
-Make the main chart this many times as wide and as high as the marginal ones. Shown on `basePenguinBills`.
-
-| `ratio: 2` |
-| --- |
-| ![2](images/MRJointPlot-ratio-2.png) |
-
-### Title
-
-Set the title shown above all the charts. Shown on `basePenguinBills`.
-
-| `title: 'Penguins'` |
-| --- |
-| ![Penguins](images/MRJointPlot-title-Penguins.png) |
+1. `MRJointPlot class>>around:` creates me; I am shown as a chart (see `MRCompositeChart`).
+2. When the plotters of the main chart change data, `refreshMarginals` shows their distributions again.
 
 ## API
-
-### composites (class side)
-
-- `showsPairsOfValues`: Answer true: my main chart shows points (x, y).
 
 ### instance creation (class side)
 
@@ -167,18 +169,6 @@ Set the title shown above all the charts. Shown on `basePenguinBills`.
 - `showsDensities`
 
 ## API inherited from MRCompositeChart
-
-### composites (class side)
-
-- `hostedPlotterClasses`: Answer the plotter classes that can stand in my main chart, asking each of them.
-- `showsPairsOfValues`: Answer whether my main chart shows points (x, y), so that the plotters doing so can stand in it (see `MRPlotter class>>canBeDisplayedIn:`).
-
-### studio (class side)
-
-- `baseExamples`: Answer my class-side methods marked <baseExample>, sorted by selector: the Studio and the documentation start from them.
-- `editsMainPlot`: Answer whether the Studio edits the plot of my main chart beside my own settings: true when my main chart stands for me, as in a joint plot.
-- `readsTables`: Answer false: I am built around a chart, not from a table.
-- `summary`: Answer the first paragraph of my comment, then the plotters that can stand in my main chart, asking each of them (see `hostedPlotterClasses`).
 
 ### accessing
 

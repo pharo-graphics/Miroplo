@@ -2,44 +2,120 @@
 
 I am a histogram of a `MRChart`. I bin one or several datasets with a `MRHistogramBinning`, chosen by `binNumber:` (10 by default), `binEdges:` or `binStrategy:`, compute the values of the bins (normalization, stacking, cumulative sums), and build the patches that draw them. Two independent choices say how: the arrangement of the datasets in the bins (`beGrouped`, the default, `beStacked` or `beOverlaid`) and the shape of each (`displayedAsBars`, the default, one `MRRectanglePatch` per bin; `displayedAsAreas` or `displayedAsOutlines`, one `MRPolygonPatch` per dataset, closed and filled or open). `whenPatch:do:` adds an interaction handler to all my patches.
 
-## Examples
+![MRHistogramPlot](images/overview-MRHistogramPlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+go.Histogram(x=np.random.randn(500)): the values are counted in 10 bins of equal width, the default.
+
+![basePlotlyBasic](images/MRHistogramPlotPlotlyExamples-basePlotlyBasic.png)
+
+```smalltalk
+| plot chart |
+plot := MRHistogramPlot xValues: (MRHistogramPlotPlotlyExamples normalSamples: 500 shiftedBy: 0).
+chart := MRChart new.
+chart addPlotter: plot.
+chart
 ```
-MRHistogramPlot exampleHistTypes.
-MRHistogramPlot exampleMultiHist.
-MRHistogramPlot exampleMultiHistStyles.
-MRHistogramPlot exampleHist.
-MRHistogramPlot exampleOptions.
-MRHistogramPlot exampleInteraction.
-MRHistogramPlot exampleArrangementsAndShapes.
-MRHistogramPlot exampleGrouped.
-MRHistogramPlot exampleStacked.
-MRHistogramPlot exampleOverlaid.
-MRHistogramPlot exampleAreas.
-MRHistogramPlot exampleOutlines
-```
 
-## Design Rationale
+## Configuring MRHistogramPlot
 
-- Each configuration has one spelling: matplotlib's histtype #bar is the default, #barstacked is `beStacked`, #stepfilled is `beOverlaid; displayedAsAreas` and #step is `displayedAsOutlines`. Areas and outlines cannot be split within a bin, so grouped they are overlaid: `displayedAsOutlines` alone draws matplotlib's #step. Nothing is filled but bars and areas, so there is no fill: setting.
-- Bar-like plotters share their vocabulary: as `MRBarPlot`, I answer `beGrouped`, `beStacked`, `beHorizontal`, `beVertical`, `width:` (the part of its bin a group takes, a fraction since bins can have different widths) and `barGap:` (the part of the slot of each bar left empty).
-- The normalization is one choice among four messages, `normalizedAsCounts` (the default), `normalizedAsProbabilities`, `normalizedAsPercents` and `normalizedAsDensity`, rather than booleans that could contradict each other; doc/histogramNormalisation.md explains them.
-- Some settings take symbols (`binStrategy: #auto`, `lineStyles: #( #solid #dashed )`); the line style of all datasets is chosen by a message (`lineStyleDashed`, see `TMRLineStyled`). The results are `counts`, `binEdges` and `patches`.
-- The datasets share their edges; stacked values are running sums, normalized together (by the total of the top of the stack), while side by side or overlaid datasets are normalized each on its own; a group of bars fills its bin unless `width:` says otherwise; an outline is drawn with the color of its dataset, not with `faceColor:`.
-- I have one slot and setter per option, hence many slots and methods.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Arrangement | `beGrouped, beOverlaid, beStacked` | `#grouped` | Put the bars of the datasets side by side in each bin, on top of each other, or over each other on whole bins. |
+| Shape | `displayedAsAreas, displayedAsBars, displayedAsOutlines` | `#bars` | Draw a box per bin, one filled shape per dataset, or one open line per dataset. Areas and outlines cannot be grouped: they are then overlaid. |
+| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the bins on the y axis. |
+| Width | `width:` | `1` | Give each group of bars this part of its bin. |
+| Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, so that the bars do not touch. |
+| Bin number | `binNumber:` | `10` | Cut the values into this number of bins of equal width. |
+| Normalization | `normalizedAsCounts, normalizedAsDensity, normalizedAsPercents, normalizedAsProbabilities` | `#counts` | Show in each bin the number of values, their fraction, their percentage, or their fraction divided by the bin width so that the area is 1. |
+| Cumulative | `cumulative:` | `false` | Show in each bin the count of the values up to its end. |
+| Log | `log:` | `false` | Use a logarithmic scale for the counts. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
-## Usage
+### Arrangement
 
-1. `MRHistogramPlot class>>xValues:` creates me with the data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which takes one color of its palette per dataset (`colorCount`). `MRHistogramPlot class>>exampleHistTypes` adds two of us to the same chart.
-2. My chart reads my `stickyValuesOn:` (the bottoms of the bins) and `logAxes` (the value axis when `log:` is true).
+Put the bars of the datasets side by side in each bin, on top of each other, or over each other on whole bins. Shown on `baseShiftedDistributions`.
 
-- The style setters take one value or one per dataset.
+| `beGrouped` | `beStacked` | `beOverlaid` |
+| --- | --- | --- |
+| ![grouped](images/MRHistogramPlot-arrangement-grouped.png) | ![stacked](images/MRHistogramPlot-arrangement-stacked.png) | ![overlaid](images/MRHistogramPlot-arrangement-overlaid.png) |
 
-## Implementation Notes
+### Shape
 
-- Not supported yet: hatches, the data keyword, the `stone` bin strategy.
+Draw a box per bin, one filled shape per dataset, or one open line per dataset. Areas and outlines cannot be grouped: they are then overlaid. Shown on `baseShiftedDistributions`.
 
-## Base examples
+| `displayedAsBars` | `displayedAsAreas` | `displayedAsOutlines` |
+| --- | --- | --- |
+| ![bars](images/MRHistogramPlot-shape-bars.png) | ![areas](images/MRHistogramPlot-shape-areas.png) | ![outlines](images/MRHistogramPlot-shape-outlines.png) |
+
+### Orientation
+
+Stand the bars up, or lay them along the x axis with the bins on the y axis. Shown on `baseOneDistribution`.
+
+| `beVertical` | `beHorizontal` |
+| --- | --- |
+| ![vertical](images/MRHistogramPlot-orientation-vertical.png) | ![horizontal](images/MRHistogramPlot-orientation-horizontal.png) |
+
+### Width
+
+Give each group of bars this part of its bin. Shown on `baseShiftedDistributions`.
+
+| `width: 0.5` | `width: 0.8` | `width: 1` |
+| --- | --- | --- |
+| ![0.5](images/MRHistogramPlot-width-0.5.png) | ![0.8](images/MRHistogramPlot-width-0.8.png) | ![1](images/MRHistogramPlot-width-1.png) |
+
+### Bar gap
+
+Leave this fraction of the slot of each bar empty, so that the bars do not touch. Shown on `baseShiftedDistributions`.
+
+| `barGap: 0` | `barGap: 0.1` | `barGap: 0.3` |
+| --- | --- | --- |
+| ![0](images/MRHistogramPlot-barGap-0.png) | ![0.1](images/MRHistogramPlot-barGap-0.1.png) | ![0.3](images/MRHistogramPlot-barGap-0.3.png) |
+
+### Bin number
+
+Cut the values into this number of bins of equal width. Shown on `baseOneDistribution`.
+
+| `binNumber: 5` | `binNumber: 40` |
+| --- | --- |
+| ![5](images/MRHistogramPlot-binNumber-5.png) | ![40](images/MRHistogramPlot-binNumber-40.png) |
+
+### Normalization
+
+Show in each bin the number of values, their fraction, their percentage, or their fraction divided by the bin width so that the area is 1. Shown on `baseOneDistribution`.
+
+| `normalizedAsCounts` | `normalizedAsProbabilities` | `normalizedAsPercents` | `normalizedAsDensity` |
+| --- | --- | --- | --- |
+| ![counts](images/MRHistogramPlot-normalization-counts.png) | ![probabilities](images/MRHistogramPlot-normalization-probabilities.png) | ![percents](images/MRHistogramPlot-normalization-percents.png) | ![density](images/MRHistogramPlot-normalization-density.png) |
+
+### Cumulative
+
+Show in each bin the count of the values up to its end. Shown on `baseOneDistribution`.
+
+| `cumulative: false` | `cumulative: true` |
+| --- | --- |
+| ![false](images/MRHistogramPlot-cumulative-false.png) | ![true](images/MRHistogramPlot-cumulative-true.png) |
+
+### Log
+
+Use a logarithmic scale for the counts. Shown on `baseOneDistribution`.
+
+| `log: false` | `log: true` |
+| --- | --- |
+| ![false](images/MRHistogramPlot-log-false.png) | ![true](images/MRHistogramPlot-log-true.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseOneDistribution`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRHistogramPlot-alpha-0.4.png) | ![1](images/MRHistogramPlot-alpha-1.png) |
+
+## More examples
 
 ### baseOneDistribution
 
@@ -73,20 +149,6 @@ plot := (MRHistogramPlot xValues: MRHistogramPlotPlotlyExamples tipsBills)
 	"color_discrete_sequence=['indianred']."
 	faceColor: (Color r: 205 g: 92 b: 92 range: 255);
 	yourself.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### basePlotlyBasic
-
-go.Histogram(x=np.random.randn(500)): the values are counted in 10 bins of equal width, the default.
-
-![basePlotlyBasic](images/MRHistogramPlotPlotlyExamples-basePlotlyBasic.png)
-
-```smalltalk
-| plot chart |
-plot := MRHistogramPlot xValues: (MRHistogramPlotPlotlyExamples normalSamples: 500 shiftedBy: 0).
 chart := MRChart new.
 chart addPlotter: plot.
 chart
@@ -312,100 +374,44 @@ chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRHistogramPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Arrangement | `beGrouped, beOverlaid, beStacked` | `#grouped` | Put the bars of the datasets side by side in each bin, on top of each other, or over each other on whole bins. |
-| Shape | `displayedAsAreas, displayedAsBars, displayedAsOutlines` | `#bars` | Draw a box per bin, one filled shape per dataset, or one open line per dataset. Areas and outlines cannot be grouped: they are then overlaid. |
-| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the bins on the y axis. |
-| Width | `width:` | `1` | Give each group of bars this part of its bin. |
-| Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, so that the bars do not touch. |
-| Bin number | `binNumber:` | `10` | Cut the values into this number of bins of equal width. |
-| Normalization | `normalizedAsCounts, normalizedAsDensity, normalizedAsPercents, normalizedAsProbabilities` | `#counts` | Show in each bin the number of values, their fraction, their percentage, or their fraction divided by the bin width so that the area is 1. |
-| Cumulative | `cumulative:` | `false` | Show in each bin the count of the values up to its end. |
-| Log | `log:` | `false` | Use a logarithmic scale for the counts. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Arrangement
+```
+MRHistogramPlot exampleHistTypes.
+MRHistogramPlot exampleMultiHist.
+MRHistogramPlot exampleMultiHistStyles.
+MRHistogramPlot exampleHist.
+MRHistogramPlot exampleOptions.
+MRHistogramPlot exampleInteraction.
+MRHistogramPlot exampleArrangementsAndShapes.
+MRHistogramPlot exampleGrouped.
+MRHistogramPlot exampleStacked.
+MRHistogramPlot exampleOverlaid.
+MRHistogramPlot exampleAreas.
+MRHistogramPlot exampleOutlines
+```
 
-Put the bars of the datasets side by side in each bin, on top of each other, or over each other on whole bins. Shown on `baseShiftedDistributions`.
+### Design Rationale
 
-| `beGrouped` | `beStacked` | `beOverlaid` |
-| --- | --- | --- |
-| ![grouped](images/MRHistogramPlot-arrangement-grouped.png) | ![stacked](images/MRHistogramPlot-arrangement-stacked.png) | ![overlaid](images/MRHistogramPlot-arrangement-overlaid.png) |
+- Each configuration has one spelling: matplotlib's histtype #bar is the default, #barstacked is `beStacked`, #stepfilled is `beOverlaid; displayedAsAreas` and #step is `displayedAsOutlines`. Areas and outlines cannot be split within a bin, so grouped they are overlaid: `displayedAsOutlines` alone draws matplotlib's #step. Nothing is filled but bars and areas, so there is no fill: setting.
+- Bar-like plotters share their vocabulary: as `MRBarPlot`, I answer `beGrouped`, `beStacked`, `beHorizontal`, `beVertical`, `width:` (the part of its bin a group takes, a fraction since bins can have different widths) and `barGap:` (the part of the slot of each bar left empty).
+- The normalization is one choice among four messages, `normalizedAsCounts` (the default), `normalizedAsProbabilities`, `normalizedAsPercents` and `normalizedAsDensity`, rather than booleans that could contradict each other; MiroploImplementationConcerns (doc/MiroploImplementationConcerns.md) explains them.
+- Some settings take symbols (`binStrategy: #auto`, `lineStyles: #( #solid #dashed )`); the line style of all datasets is chosen by a message (`lineStyleDashed`, see `TMRLineStyled`). The results are `counts`, `binEdges` and `patches`.
+- The datasets share their edges; stacked values are running sums, normalized together (by the total of the top of the stack), while side by side or overlaid datasets are normalized each on its own; a group of bars fills its bin unless `width:` says otherwise; an outline is drawn with the color of its dataset, not with `faceColor:`.
+- I have one slot and setter per option, hence many slots and methods.
 
-### Shape
+### Usage
 
-Draw a box per bin, one filled shape per dataset, or one open line per dataset. Areas and outlines cannot be grouped: they are then overlaid. Shown on `baseShiftedDistributions`.
+1. `MRHistogramPlot class>>xValues:` creates me with the data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which takes one color of its palette per dataset (`colorCount`). `MRHistogramPlot class>>exampleHistTypes` adds two of us to the same chart.
+2. My chart reads my `stickyValuesOn:` (the bottoms of the bins) and `logAxes` (the value axis when `log:` is true).
 
-| `displayedAsBars` | `displayedAsAreas` | `displayedAsOutlines` |
-| --- | --- | --- |
-| ![bars](images/MRHistogramPlot-shape-bars.png) | ![areas](images/MRHistogramPlot-shape-areas.png) | ![outlines](images/MRHistogramPlot-shape-outlines.png) |
+- The style setters take one value or one per dataset.
 
-### Orientation
+### Implementation Notes
 
-Stand the bars up, or lay them along the x axis with the bins on the y axis. Shown on `baseOneDistribution`.
-
-| `beVertical` | `beHorizontal` |
-| --- | --- |
-| ![vertical](images/MRHistogramPlot-orientation-vertical.png) | ![horizontal](images/MRHistogramPlot-orientation-horizontal.png) |
-
-### Width
-
-Give each group of bars this part of its bin. Shown on `baseShiftedDistributions`.
-
-| `width: 0.5` | `width: 0.8` | `width: 1` |
-| --- | --- | --- |
-| ![0.5](images/MRHistogramPlot-width-0.5.png) | ![0.8](images/MRHistogramPlot-width-0.8.png) | ![1](images/MRHistogramPlot-width-1.png) |
-
-### Bar gap
-
-Leave this fraction of the slot of each bar empty, so that the bars do not touch. Shown on `baseShiftedDistributions`.
-
-| `barGap: 0` | `barGap: 0.1` | `barGap: 0.3` |
-| --- | --- | --- |
-| ![0](images/MRHistogramPlot-barGap-0.png) | ![0.1](images/MRHistogramPlot-barGap-0.1.png) | ![0.3](images/MRHistogramPlot-barGap-0.3.png) |
-
-### Bin number
-
-Cut the values into this number of bins of equal width. Shown on `baseOneDistribution`.
-
-| `binNumber: 5` | `binNumber: 40` |
-| --- | --- |
-| ![5](images/MRHistogramPlot-binNumber-5.png) | ![40](images/MRHistogramPlot-binNumber-40.png) |
-
-### Normalization
-
-Show in each bin the number of values, their fraction, their percentage, or their fraction divided by the bin width so that the area is 1. Shown on `baseOneDistribution`.
-
-| `normalizedAsCounts` | `normalizedAsProbabilities` | `normalizedAsPercents` | `normalizedAsDensity` |
-| --- | --- | --- | --- |
-| ![counts](images/MRHistogramPlot-normalization-counts.png) | ![probabilities](images/MRHistogramPlot-normalization-probabilities.png) | ![percents](images/MRHistogramPlot-normalization-percents.png) | ![density](images/MRHistogramPlot-normalization-density.png) |
-
-### Cumulative
-
-Show in each bin the count of the values up to its end. Shown on `baseOneDistribution`.
-
-| `cumulative: false` | `cumulative: true` |
-| --- | --- |
-| ![false](images/MRHistogramPlot-cumulative-false.png) | ![true](images/MRHistogramPlot-cumulative-true.png) |
-
-### Log
-
-Use a logarithmic scale for the counts. Shown on `baseOneDistribution`.
-
-| `log: false` | `log: true` |
-| --- | --- |
-| ![false](images/MRHistogramPlot-log-false.png) | ![true](images/MRHistogramPlot-log-true.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseOneDistribution`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRHistogramPlot-alpha-0.4.png) | ![1](images/MRHistogramPlot-alpha-1.png) |
+- Not supported yet: hatches, the data keyword, the `stone` bin strategy.
 
 ## API
 
@@ -504,15 +510,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -544,10 +541,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

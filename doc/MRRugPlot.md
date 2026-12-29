@@ -2,68 +2,11 @@
 
 I am a rug plot of a `MRChart`: one short tick per value along the side of the plot area, on the bottom for values of the x axis, on the left for values of the y axis (`beHorizontal`). I show where each observation is, which a density, a histogram or a scatter plot of the same chart summarizes or hides.
 
-## Examples
+![MRRugPlot](images/overview-MRRugPlot.png)
 
-```
-MRRugPlot exampleVariations
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- I am meant to be added to a chart showing other plots of the same values, as seaborn's rugplot: the length of my ticks is a fraction of the plot area (`height:`, 0.025 by default as in seaborn), not a data value, so my ticks stay on the side whatever the limits of the other axis, and I take no room on it. My patches (`MRRugPatch`) compute their pixel bounds from the plot area and give autoscaling only their value.
-- I speak the vocabulary of the other plots of numbers: `values:` takes numbers or one collection per dataset, each with a color of the palette of my chart or of `color:`; `lineWidth:` is the thickness of the ticks; alpha makes dense rugs readable.
-
-## Usage
-
-1. `MRRugPlot class>>values:` creates me; `MRChart>>addPlotter:` shows me, usually beside a `MRDensityPlot`, a `MRHistogramPlot` or a `MRScatterPlot`.
-2. Each setting refreshes my ticks; `whenPatch:do:` adds an interaction handler to them.
-
-## Base examples
-
-### baseOnBothAxesOfAScatter
-
-The bills of the penguins, their lengths against their depths, with a rug on each axis: seaborn's rugplot added to a scatterplot.
-
-![baseOnBothAxesOfAScatter](images/MRRugPlot-baseOnBothAxesOfAScatter.png)
-
-```smalltalk
-| lengths depths chart |
-lengths := MRHexbinPlotSeabornExamples penguinBillLengths.
-depths := MRHexbinPlotSeabornExamples penguinBillDepths.
-chart := MRChart new.
-chart
-	addPlotter: ((MRRugPlot values: lengths)
-		 alpha: 0.5;
-		 yourself);
-	addPlotter: ((MRScatterPlot xValues: lengths yValues: depths)
-		 alpha: 0.6;
-		 yourself);
-	addPlotter: ((MRRugPlot values: depths)
-		 beHorizontal;
-		 alpha: 0.5;
-		 yourself).
-chart := chart
-	  xLabel: 'bill_length_mm';
-	  yLabel: 'bill_depth_mm';
-	  yourself.
-chart
-```
-
-### baseTwoGroups
-
-A rug alone: the two groups show as two dense bands of ticks.
-
-![baseTwoGroups](images/MRRugPlot-baseTwoGroups.png)
-
-```smalltalk
-| plot chart |
-plot := MRRugPlot instanceTwoGroups.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseUnderADensity
+## Quick start
 
 The bills of seaborn's tips: a rug under their density, the ticks telling where the curve comes from. The rug is the first plotter, the one the Studio sets.
 
@@ -85,7 +28,7 @@ chart := chart
 chart
 ```
 
-## Parameters of MRRugPlot
+## Configuring MRRugPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -135,6 +78,69 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRRugPlot-alpha-0.4.png) | ![1](images/MRRugPlot-alpha-1.png) |
 
+## More examples
+
+### baseOnBothAxesOfAScatter
+
+The bills of the penguins, their lengths against their depths, with a rug on each axis: seaborn's rugplot added to a scatterplot.
+
+![baseOnBothAxesOfAScatter](images/MRRugPlot-baseOnBothAxesOfAScatter.png)
+
+```smalltalk
+| lengths depths chart |
+lengths := MRHexbinPlotSeabornExamples penguinBillLengths.
+depths := MRHexbinPlotSeabornExamples penguinBillDepths.
+chart := MRChart new.
+chart
+	addPlotter: ((MRRugPlot values: lengths)
+		 alpha: 0.5;
+		 yourself);
+	addPlotter: ((MRScatterPlot xValues: lengths yValues: depths)
+		 alpha: 0.6;
+		 yourself);
+	addPlotter: ((MRRugPlot values: depths)
+		 beHorizontal;
+		 alpha: 0.5;
+		 yourself).
+chart := chart
+	  xLabel: 'bill_length_mm';
+	  yLabel: 'bill_depth_mm';
+	  yourself.
+chart
+```
+
+### baseTwoGroups
+
+A rug alone: the two groups show as two dense bands of ticks.
+
+![baseTwoGroups](images/MRRugPlot-baseTwoGroups.png)
+
+```smalltalk
+| plot chart |
+plot := MRRugPlot instanceTwoGroups.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRRugPlot exampleVariations
+```
+
+### Design Rationale
+
+- I am meant to be added to a chart showing other plots of the same values, as seaborn's rugplot: the length of my ticks is a fraction of the plot area (`height:`, 0.025 by default as in seaborn), not a data value, so my ticks stay on the side whatever the limits of the other axis, and I take no room on it. My patches (`MRRugPatch`) compute their pixel bounds from the plot area and give autoscaling only their value.
+- I speak the vocabulary of the other plots of numbers: `values:` takes numbers or one collection per dataset, each with a color of the palette of my chart or of `color:`; `lineWidth:` is the thickness of the ticks; alpha makes dense rugs readable.
+
+### Usage
+
+1. `MRRugPlot class>>values:` creates me; `MRChart>>addPlotter:` shows me, usually beside a `MRDensityPlot`, a `MRHistogramPlot` or a `MRScatterPlot`.
+2. Each setting refreshes my ticks; `whenPatch:do:` adds an interaction handler to them.
+
 ## API
 
 ### instance creation (class side)
@@ -171,15 +177,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -211,10 +208,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

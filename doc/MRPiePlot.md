@@ -2,54 +2,11 @@
 
 I am a pie: values shown as wedges (`MRPieWedgePatch`), labeled with `labels:`, `percentFormat:` and `addLabels:`.
 
-## Examples
+![MRPiePlot](images/overview-MRPiePlot.png)
 
-```
-MRPieChart examplePieFeatures.
-MRPieChart examplePieLabels
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- A pie is data in polar coordinates: each wedge is a range of angles at a fixed radius. So I am a plotter drawing in a polar chart (`MRAbstractPolarChart`), as a pie is a stacked bar chart in polar coordinates in the grammar of graphics. I build my wedges in data coordinates (an angle in radians @ a radius); the chart turns them with its start angle and direction (`startAngle:`, `clockwise`) and scales them with its radius limits. I draw best in a `MRPieChart`, which shows no ticks and no grid, and also in a `MRPolarChart`, with its rings.
-- My wedges are polygons with a point every degree of their arc, so that exploded wedges, moved along their bisector, are drawn by the same transform: their points are computed in x and y, then turned into angles and radii.
-- My texts are annotations (`MRPieLabel`) on the bisectors of the wedges; a `MRPieChart` shrinks the pie so that they stay inside it.
-- Angles are in degrees, counterclockwise from the angle 0 of my chart, as matplotlib gives them.
-- `percentFormat:` takes a printf string or a block; `addLabels:` takes strings, a format string or a block (`MRPieLabelSet`).
-- The default colors are the ones of the palette of my chart, one per value; `colors:` gives others.
-
-## Usage
-
-1. `MRPiePlot class>>values:` creates me; `MRPieChart>>addPlotter:` shows me, or `liveElement` puts me in a new pie chart.
-2. Each setting refreshes my wedges and my texts.
-3. `whenPatch:do:` adds an interaction handler to my wedges, kept across refreshes.
-
-## Base examples
-
-### baseExplodedWithShadows
-
-The hogs pulled out of the pie, with shadows, and white edges between the wedges.
-
-![baseExplodedWithShadows](images/MRPiePlot-baseExplodedWithShadows.png)
-
-```smalltalk
-| plot chart |
-plot := MRPiePlot values: #( 15 30 45 10 ).
-plot
-	labels: #( 'Frogs' 'Hogs' 'Dogs' 'Logs' );
-	percentFormat: '%1.1f%%';
-	explode: #( 0 0.1 0 0 );
-	showShadows;
-	edgeColor: Color white.
-chart := MRPieChart new.
-chart
-	addPlotter: plot;
-	startAngle: 90;
-	title: 'Pets'.
-chart
-```
-
-### baseFrogs
+## Quick start
 
 Matplotlib's basic pie: labels outside, percentages inside, starting at the top.
 
@@ -68,27 +25,7 @@ chart
 chart
 ```
 
-### baseSpamWithLegend
-
-The values and percentages of each wedge inside, the names in a legend.
-
-![baseSpamWithLegend](images/MRPiePlot-baseSpamWithLegend.png)
-
-```smalltalk
-| plot chart |
-plot := MRPiePlot values: #( 36 24 8 12 ).
-plot
-	labels: #( 'spam' 'eggs' 'bacon' 'sausage' );
-	hideLabels;
-	addLabels: '{absval:d}\n{frac:.1%}' distance: 0.65.
-chart := MRPieChart new.
-chart
-	addPlotter: plot;
-	legend.
-chart
-```
-
-## Parameters of MRPiePlot
+## Configuring MRPiePlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -174,6 +111,75 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRPiePlot-alpha-0.4.png) | ![1](images/MRPiePlot-alpha-1.png) |
 
+## More examples
+
+### baseExplodedWithShadows
+
+The hogs pulled out of the pie, with shadows, and white edges between the wedges.
+
+![baseExplodedWithShadows](images/MRPiePlot-baseExplodedWithShadows.png)
+
+```smalltalk
+| plot chart |
+plot := MRPiePlot values: #( 15 30 45 10 ).
+plot
+	labels: #( 'Frogs' 'Hogs' 'Dogs' 'Logs' );
+	percentFormat: '%1.1f%%';
+	explode: #( 0 0.1 0 0 );
+	showShadows;
+	edgeColor: Color white.
+chart := MRPieChart new.
+chart
+	addPlotter: plot;
+	startAngle: 90;
+	title: 'Pets'.
+chart
+```
+
+### baseSpamWithLegend
+
+The values and percentages of each wedge inside, the names in a legend.
+
+![baseSpamWithLegend](images/MRPiePlot-baseSpamWithLegend.png)
+
+```smalltalk
+| plot chart |
+plot := MRPiePlot values: #( 36 24 8 12 ).
+plot
+	labels: #( 'spam' 'eggs' 'bacon' 'sausage' );
+	hideLabels;
+	addLabels: '{absval:d}\n{frac:.1%}' distance: 0.65.
+chart := MRPieChart new.
+chart
+	addPlotter: plot;
+	legend.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRPieChart examplePieFeatures.
+MRPieChart examplePieLabels
+```
+
+### Design Rationale
+
+- A pie is data in polar coordinates: each wedge is a range of angles at a fixed radius. So I am a plotter drawing in a polar chart (`MRAbstractPolarChart`), as a pie is a stacked bar chart in polar coordinates in the grammar of graphics. I build my wedges in data coordinates (an angle in radians @ a radius); the chart turns them with its start angle and direction (`startAngle:`, `clockwise`) and scales them with its radius limits. I draw best in a `MRPieChart`, which shows no ticks and no grid, and also in a `MRPolarChart`, with its rings.
+- My wedges are polygons with a point every degree of their arc, so that exploded wedges, moved along their bisector, are drawn by the same transform: their points are computed in x and y, then turned into angles and radii.
+- My texts are annotations (`MRPieLabel`) on the bisectors of the wedges; a `MRPieChart` shrinks the pie so that they stay inside it.
+- Angles are in degrees, counterclockwise from the angle 0 of my chart, as matplotlib gives them.
+- `percentFormat:` takes a printf string or a block; `addLabels:` takes strings, a format string or a block (`MRPieLabelSet`).
+- The default colors are the ones of the palette of my chart, one per value; `colors:` gives others.
+
+### Usage
+
+1. `MRPiePlot class>>values:` creates me; `MRPieChart>>addPlotter:` shows me, or `liveElement` puts me in a new pie chart.
+2. Each setting refreshes my wedges and my texts.
+3. `whenPatch:do:` adds an interaction handler to my wedges, kept across refreshes.
+
 ## API
 
 ### instance creation (class side)
@@ -231,10 +237,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `polarPointOf: aCartesianPoint`: Answer aCartesianPoint, in the data units of my radius, as an angle in radians @ a radius.
 - `verticesFrom: aStartAngle to: anEndAngle center: aCenter offset: anOffset`: Answer the polygon of a wedge in polar data coordinates: its center, then a point every degree of its arc, all moved by anOffset (x and y).
 
-### inspecting
-
-- `liveElement`: Answer the figure showing me. When I have no chart yet, I am added to a pie chart of a new figure.
-
 ### labels
 
 - `addLabels: aSource`: Write a text per wedge at 0.6 of the radius (see addLabels:distance:rotate:textStyle:) and answer the label set.
@@ -255,15 +257,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `showShadows`: Draw a darker, half transparent copy of each wedge below it, moved down right.
 
 ## API inherited from MRPlotter
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
 
 ### testing (class side)
 
@@ -296,10 +289,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

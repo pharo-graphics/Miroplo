@@ -67,6 +67,19 @@ MRPairPlot class >> basePenguinsCorner [
 		  yourself
 ]
 
+{ #category : 'base examples' }
+MRPairPlot class >> baseQuickStart [
+	"Three measures of the penguins, colored by species: variables: takes name -> values associations, hue: one label per row."
+
+	<baseExample>
+	^ (MRPairPlot variables: {
+		   ('bill_length_mm' -> MRHexbinPlotSeabornExamples penguinBillLengths).
+		   ('bill_depth_mm' -> MRHexbinPlotSeabornExamples penguinBillDepths).
+		   ('body_mass_g' -> MRHexbinPlotSeabornExamples penguinBodyMasses) })
+		  hue: self penguinSpeciesLabels;
+		  yourself
+]
+
 { #category : 'studio' }
 MRPairPlot class >> editsMainPlot [
 	"Answer false: the Studio edits my own settings only, since editing one plot would change one cell of my grid."

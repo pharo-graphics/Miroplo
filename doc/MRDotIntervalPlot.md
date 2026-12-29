@@ -2,41 +2,145 @@
 
 I am a dot and interval plot, also called a forest plot: for each category, one dot per series (`MRDotIntervalSeries`) at its value, on a line from the low to the high end of its interval, such as a mean and its confidence interval. The dots of a category are spread across it so that the series can be compared side by side. Each dot is an `MRMarkerPatch` (a circle outlined in white by default) and each interval an `MRPolygonPatch`. A series added with `addSeries:values:` has no intervals: I am then a dot plot (`MRDotIntervalPlotPlotlyExamples`).
 
-## Examples
+![MRDotIntervalPlot](images/overview-MRDotIntervalPlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+The benchmarks of `baseBenchmarks`, every other one shaded.
+
+![baseShadedBenchmarks](images/MRDotIntervalPlot-baseShadedBenchmarks.png)
+
+```smalltalk
+| plot chart |
+plot := MRDotIntervalPlot baseBenchmarks
+	  showBands;
+	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
 ```
-MRDotIntervalPlot exampleBenchmarks.
-MRDotIntervalPlot exampleVertical
-```
 
-## Design Rationale
+## Configuring MRDotIntervalPlot
 
-- Seaborn's pointplot is not a class of its own: `MRDotIntervalPlot class>>pointsOf:by:` and `pointsOf:by:hue:` group observations by category, each series (`addSeries:samples:`) keeping its observations and taking their means as values and an `MRErrorInterval` around them as intervals (`errorInterval:`, `showConfidenceIntervals`, `showStandardDeviations`, `showStandardErrors`); `joinDots` joins the dots of each series with a line.
-- I follow `MRBarPlot`: my class creates me with my categories (`MRDotIntervalPlot class>>categories:`), `addSeries:values:lows:highs:` adds each series and answers it, and what describes a measure (label, color, alpha) belongs to the series, what describes the layout (`width:`, `markerSize:`, `lineWidth:`, `beHorizontal` / `beVertical`) to me.
-- Horizontal is my default, unlike `MRBarPlot`: the categories are often long names (benchmarks, studies), easier to read on the y axis.
-- The series spread evenly over `width:` of their category, the first one lowest (leftmost when vertical), as the series of a grouped bar plot.
-- With `width: 0` all the series of a category are on one line, as in Plotly's dot plots. It stays a setting rather than the default without intervals, so that adding a series never moves the others.
-- `texts:` of a series writes a text by each of its dots, at my `textPosition:`, with an `MRPointLabel` per dot (my `annotations`).
-- A nil value leaves its category empty for that series, so that missing measures need no other data.
-- I draw no line at 0: my chart does (`MRChart>>showXZeroLine`, `MRChart>>showYZeroLine`).
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Orientation | `beHorizontal, beVertical` | `#horizontal` | Put the categories on the y axis and the values along the x axis, or the other way around. |
+| Bands | `hideBands, showBands` | `false` | Shade every other category across the whole value axis. |
+| Band color | `bandColor:` | `-` | Set the color of the shaded bands. |
+| Width | `width:` | `0.6` | Set the part of its category over which the series are spread. |
+| Marker size | `markerSize:` | `8` | Set the diameter of the dots, in points. |
+| Line width | `lineWidth:` | `2` | Set the thickness of the intervals, in points. |
+| Join dots | `joinDots, separateDots` | `false` | Join the dots of each series with a line, as a point plot. |
+| Error interval | `showConfidenceIntervals, showStandardDeviations, showStandardErrors` | `#confidence` | For series of observations: draw around each mean its 95% confidence interval, one standard deviation or one standard error. |
+| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
-## Usage
+### Orientation
 
-1. My class creates me, `addSeries:values:lows:highs:` adds the series, and `MRChart>>addPlotter:` gives me one color of its palette per series (`colorCount`).
-2. My chart reads my `managedTicksOn:` (the categories at 0, 1, 2… on my position axis), my `requiredValuesOn:` (half a category of room around them) and my `legendEntries` (one per series with a label not starting with an underscore).
+Put the categories on the y axis and the values along the x axis, or the other way around. Shown on `baseBenchmarks`.
 
-- I am mutable: each setter, mine or of a series, rebuilds my patches.
-- Each dot knows its series (`dataset`), its category (`index`) and its value (`amount`), so that a handler given to `whenPatch:do:` can tell them apart.
+| `beHorizontal` | `beVertical` |
+| --- | --- |
+| ![horizontal](images/MRDotIntervalPlot-orientation-horizontal.png) | ![vertical](images/MRDotIntervalPlot-orientation-vertical.png) |
 
-## Implementation Notes
+### Bands
 
-- `showBands` shades every other category with an `MRBandPatch`, which spans the value axis whatever its limits and does not widen it.
+Shade every other category across the whole value axis. Shown on `baseBenchmarks`.
 
-## Invariants and Assumptions
+| `hideBands` | `showBands` |
+| --- | --- |
+| ![false](images/MRDotIntervalPlot-bandsShown-false.png) | ![true](images/MRDotIntervalPlot-bandsShown-true.png) |
 
-- Each series has one value per category, and one low and high per category or none; `addSeries:values:lows:highs:` checks it.
+### Band color
 
-## Base examples
+Set the color of the shaded bands. Shown on `baseShadedBenchmarks`.
+
+| `bandColor: Color paleBlue` |
+| --- |
+| ![paleBlue](images/MRDotIntervalPlot-bandColor-paleBlue.png) |
+
+### Width
+
+Set the part of its category over which the series are spread. Shown on `baseBenchmarks`.
+
+| `width: 0` | `width: 0.6` | `width: 0.9` |
+| --- | --- | --- |
+| ![0](images/MRDotIntervalPlot-width-0.png) | ![0.6](images/MRDotIntervalPlot-width-0.6.png) | ![0.9](images/MRDotIntervalPlot-width-0.9.png) |
+
+### Marker size
+
+Set the diameter of the dots, in points. Shown on `baseBenchmarks`.
+
+| `markerSize: 5` | `markerSize: 8` | `markerSize: 12` |
+| --- | --- | --- |
+| ![5](images/MRDotIntervalPlot-markerSize-5.png) | ![8](images/MRDotIntervalPlot-markerSize-8.png) | ![12](images/MRDotIntervalPlot-markerSize-12.png) |
+
+### Line width
+
+Set the thickness of the intervals, in points. Shown on `baseBenchmarks`.
+
+| `lineWidth: 1` | `lineWidth: 2` | `lineWidth: 4` |
+| --- | --- | --- |
+| ![1](images/MRDotIntervalPlot-lineWidth-1.png) | ![2](images/MRDotIntervalPlot-lineWidth-2.png) | ![4](images/MRDotIntervalPlot-lineWidth-4.png) |
+
+### Join dots
+
+Join the dots of each series with a line, as a point plot. Shown on `baseSeabornTitanicAges`.
+
+| `separateDots` | `joinDots` |
+| --- | --- |
+| ![false](images/MRDotIntervalPlot-joinsDots-false.png) | ![true](images/MRDotIntervalPlot-joinsDots-true.png) |
+
+### Error interval
+
+For series of observations: draw around each mean its 95% confidence interval, one standard deviation or one standard error. Shown on `baseSeabornTitanicAges`.
+
+| `showConfidenceIntervals` | `showStandardDeviations` | `showStandardErrors` |
+| --- | --- | --- |
+| ![confidence](images/MRDotIntervalPlot-errorInterval-confidence.png) | ![deviation](images/MRDotIntervalPlot-errorInterval-deviation.png) | ![error](images/MRDotIntervalPlot-errorInterval-error.png) |
+
+### Text position
+
+Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `baseLabeledBenchmarks`.
+
+| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![topLeft](images/MRDotIntervalPlot-textPosition-topLeft.png) | ![topCenter](images/MRDotIntervalPlot-textPosition-topCenter.png) | ![topRight](images/MRDotIntervalPlot-textPosition-topRight.png) | ![middleLeft](images/MRDotIntervalPlot-textPosition-middleLeft.png) | ![middleCenter](images/MRDotIntervalPlot-textPosition-middleCenter.png) | ![middleRight](images/MRDotIntervalPlot-textPosition-middleRight.png) | ![bottomLeft](images/MRDotIntervalPlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRDotIntervalPlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRDotIntervalPlot-textPosition-bottomRight.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseBenchmarks`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRDotIntervalPlot-alpha-0.4.png) | ![1](images/MRDotIntervalPlot-alpha-1.png) |
+
+## Configuring MRDotIntervalSeries (shown on the first one)
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Color | `color:` | `-` | Set the color of my dots and intervals. Without it, they take the color my plot gets from the palette of its chart for me. |
+| Alpha | `alpha:` | `1` | Set the opacity of this series alone; by default it is that of the plot. |
+
+### Color
+
+Set the color of my dots and intervals. Without it, they take the color my plot gets from the palette of its chart for me. Shown on `baseBenchmarks`.
+
+| `color: Color orange` | `color: Color gray` |
+| --- | --- |
+| ![orange](images/MRDotIntervalSeries-color-orange.png) | ![gray](images/MRDotIntervalSeries-color-gray.png) |
+
+### Alpha
+
+Set the opacity of this series alone; by default it is that of the plot. Shown on `baseBenchmarks`.
+
+| `alpha: 0.5` | `alpha: 1` |
+| --- | --- |
+| ![0.5](images/MRDotIntervalSeries-alpha-0.5.png) | ![1](images/MRDotIntervalSeries-alpha-1.png) |
+
+## More examples
 
 ### baseBenchmarks
 
@@ -228,139 +332,41 @@ chart addPlotter: plot.
 chart
 ```
 
-### baseShadedBenchmarks
+## Design
 
-The benchmarks of `baseBenchmarks`, every other one shaded.
+### Examples
 
-![baseShadedBenchmarks](images/MRDotIntervalPlot-baseShadedBenchmarks.png)
-
-```smalltalk
-| plot chart |
-plot := MRDotIntervalPlot baseBenchmarks
-	  showBands;
-	  yourself.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
+```
+MRDotIntervalPlot exampleBenchmarks.
+MRDotIntervalPlot exampleVertical
 ```
 
-## Parameters of MRDotIntervalPlot
+### Design Rationale
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Orientation | `beHorizontal, beVertical` | `#horizontal` | Put the categories on the y axis and the values along the x axis, or the other way around. |
-| Bands | `hideBands, showBands` | `false` | Shade every other category across the whole value axis. |
-| Band color | `bandColor:` | `-` | Set the color of the shaded bands. |
-| Width | `width:` | `0.6` | Set the part of its category over which the series are spread. |
-| Marker size | `markerSize:` | `8` | Set the diameter of the dots, in points. |
-| Line width | `lineWidth:` | `2` | Set the thickness of the intervals, in points. |
-| Join dots | `joinDots, separateDots` | `false` | Join the dots of each series with a line, as a point plot. |
-| Error interval | `showConfidenceIntervals, showStandardDeviations, showStandardErrors` | `#confidence` | For series of observations: draw around each mean its 95% confidence interval, one standard deviation or one standard error. |
-| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+- Seaborn's pointplot is not a class of its own: `MRDotIntervalPlot class>>pointsOf:by:` and `pointsOf:by:hue:` group observations by category, each series (`addSeries:samples:`) keeping its observations and taking their means as values and an `MRErrorInterval` around them as intervals (`errorInterval:`, `showConfidenceIntervals`, `showStandardDeviations`, `showStandardErrors`); `joinDots` joins the dots of each series with a line.
+- I follow `MRBarPlot`: my class creates me with my categories (`MRDotIntervalPlot class>>categories:`), `addSeries:values:lows:highs:` adds each series and answers it, and what describes a measure (label, color, alpha) belongs to the series, what describes the layout (`width:`, `markerSize:`, `lineWidth:`, `beHorizontal` / `beVertical`) to me.
+- Horizontal is my default, unlike `MRBarPlot`: the categories are often long names (benchmarks, studies), easier to read on the y axis.
+- The series spread evenly over `width:` of their category, the first one lowest (leftmost when vertical), as the series of a grouped bar plot.
+- With `width: 0` all the series of a category are on one line, as in Plotly's dot plots. It stays a setting rather than the default without intervals, so that adding a series never moves the others.
+- `texts:` of a series writes a text by each of its dots, at my `textPosition:`, with an `MRPointLabel` per dot (my `annotations`).
+- A nil value leaves its category empty for that series, so that missing measures need no other data.
+- I draw no line at 0: my chart does (`MRChart>>showXZeroLine`, `MRChart>>showYZeroLine`).
 
-### Orientation
+### Usage
 
-Put the categories on the y axis and the values along the x axis, or the other way around. Shown on `baseBenchmarks`.
+1. My class creates me, `addSeries:values:lows:highs:` adds the series, and `MRChart>>addPlotter:` gives me one color of its palette per series (`colorCount`).
+2. My chart reads my `managedTicksOn:` (the categories at 0, 1, 2… on my position axis), my `requiredValuesOn:` (half a category of room around them) and my `legendEntries` (one per series with a label not starting with an underscore).
 
-| `beHorizontal` | `beVertical` |
-| --- | --- |
-| ![horizontal](images/MRDotIntervalPlot-orientation-horizontal.png) | ![vertical](images/MRDotIntervalPlot-orientation-vertical.png) |
+- I am mutable: each setter, mine or of a series, rebuilds my patches.
+- Each dot knows its series (`dataset`), its category (`index`) and its value (`amount`), so that a handler given to `whenPatch:do:` can tell them apart.
 
-### Bands
+### Implementation Notes
 
-Shade every other category across the whole value axis. Shown on `baseBenchmarks`.
+- `showBands` shades every other category with an `MRBandPatch`, which spans the value axis whatever its limits and does not widen it.
 
-| `hideBands` | `showBands` |
-| --- | --- |
-| ![false](images/MRDotIntervalPlot-bandsShown-false.png) | ![true](images/MRDotIntervalPlot-bandsShown-true.png) |
+### Invariants and Assumptions
 
-### Band color
-
-Set the color of the shaded bands. Shown on `baseShadedBenchmarks`.
-
-| `bandColor: Color paleBlue` |
-| --- |
-| ![paleBlue](images/MRDotIntervalPlot-bandColor-paleBlue.png) |
-
-### Width
-
-Set the part of its category over which the series are spread. Shown on `baseBenchmarks`.
-
-| `width: 0` | `width: 0.6` | `width: 0.9` |
-| --- | --- | --- |
-| ![0](images/MRDotIntervalPlot-width-0.png) | ![0.6](images/MRDotIntervalPlot-width-0.6.png) | ![0.9](images/MRDotIntervalPlot-width-0.9.png) |
-
-### Marker size
-
-Set the diameter of the dots, in points. Shown on `baseBenchmarks`.
-
-| `markerSize: 5` | `markerSize: 8` | `markerSize: 12` |
-| --- | --- | --- |
-| ![5](images/MRDotIntervalPlot-markerSize-5.png) | ![8](images/MRDotIntervalPlot-markerSize-8.png) | ![12](images/MRDotIntervalPlot-markerSize-12.png) |
-
-### Line width
-
-Set the thickness of the intervals, in points. Shown on `baseBenchmarks`.
-
-| `lineWidth: 1` | `lineWidth: 2` | `lineWidth: 4` |
-| --- | --- | --- |
-| ![1](images/MRDotIntervalPlot-lineWidth-1.png) | ![2](images/MRDotIntervalPlot-lineWidth-2.png) | ![4](images/MRDotIntervalPlot-lineWidth-4.png) |
-
-### Join dots
-
-Join the dots of each series with a line, as a point plot. Shown on `baseSeabornTitanicAges`.
-
-| `separateDots` | `joinDots` |
-| --- | --- |
-| ![false](images/MRDotIntervalPlot-joinsDots-false.png) | ![true](images/MRDotIntervalPlot-joinsDots-true.png) |
-
-### Error interval
-
-For series of observations: draw around each mean its 95% confidence interval, one standard deviation or one standard error. Shown on `baseSeabornTitanicAges`.
-
-| `showConfidenceIntervals` | `showStandardDeviations` | `showStandardErrors` |
-| --- | --- | --- |
-| ![confidence](images/MRDotIntervalPlot-errorInterval-confidence.png) | ![deviation](images/MRDotIntervalPlot-errorInterval-deviation.png) | ![error](images/MRDotIntervalPlot-errorInterval-error.png) |
-
-### Text position
-
-Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `baseLabeledBenchmarks`.
-
-| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![topLeft](images/MRDotIntervalPlot-textPosition-topLeft.png) | ![topCenter](images/MRDotIntervalPlot-textPosition-topCenter.png) | ![topRight](images/MRDotIntervalPlot-textPosition-topRight.png) | ![middleLeft](images/MRDotIntervalPlot-textPosition-middleLeft.png) | ![middleCenter](images/MRDotIntervalPlot-textPosition-middleCenter.png) | ![middleRight](images/MRDotIntervalPlot-textPosition-middleRight.png) | ![bottomLeft](images/MRDotIntervalPlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRDotIntervalPlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRDotIntervalPlot-textPosition-bottomRight.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseBenchmarks`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRDotIntervalPlot-alpha-0.4.png) | ![1](images/MRDotIntervalPlot-alpha-1.png) |
-
-## Parameters of MRDotIntervalSeries (shown on the first one)
-
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Color | `color:` | `-` | Set the color of my dots and intervals. Without it, they take the color my plot gets from the palette of its chart for me. |
-| Alpha | `alpha:` | `1` | Set the opacity of this series alone; by default it is that of the plot. |
-
-### Color
-
-Set the color of my dots and intervals. Without it, they take the color my plot gets from the palette of its chart for me. Shown on `baseBenchmarks`.
-
-| `color: Color orange` | `color: Color gray` |
-| --- | --- |
-| ![orange](images/MRDotIntervalSeries-color-orange.png) | ![gray](images/MRDotIntervalSeries-color-gray.png) |
-
-### Alpha
-
-Set the opacity of this series alone; by default it is that of the plot. Shown on `baseBenchmarks`.
-
-| `alpha: 0.5` | `alpha: 1` |
-| --- | --- |
-| ![0.5](images/MRDotIntervalSeries-alpha-0.5.png) | ![1](images/MRDotIntervalSeries-alpha-1.png) |
+- Each series has one value per category, and one low and high per category or none; `addSeries:values:lows:highs:` checks it.
 
 ## API
 
@@ -431,15 +437,6 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -471,10 +468,6 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

@@ -2,40 +2,11 @@
 
 I am a step curve of a `MRChart`: one horizontal step per value, between two consecutive `binEdges`, joined by vertical risers. I suit data that is constant over intervals, such as a histogram computed beforehand. I draw one `MRPolygonPatch`: an open outline, or a closed and filled polygon after `displayedAsAreas`.
 
-## Examples
+![MRStairsPlot](images/overview-MRStairsPlot.png)
 
-```
-MRStairsPlot examplePlotType.
-MRStairsPlot exampleStairsDemo.
-MRStairsPlot exampleInteraction
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- Unlike a line through points, my values hold over intervals: there is one more edge than values, and the edges default to 0, 1, 2, ...
-- `bottom:` sets where the outline starts and ends: a number (0 by default), one value per step for a bottom that varies (the outline then comes back along it), or nil for no vertical lines at both ends. Autoscaling adds no margin beyond the lowest bottom value, so steps stand on the axis as bars do.
-- `color:` colors what I show: the outline when I am not filled, the fill when I am. A filled curve has no outline unless `lineWidth:` is given; `faceColor:` and `edgeColor:` set the fill and the outline one at a time.
-- `beHorizontal` puts the edges on the y axis, keeping the same vocabulary.
-- Like all patches, I am drawn above the grid.
-
-## Usage
-
-1. `MRStairsPlot class>>values:` (edges 0, 1, 2, ...) and `MRStairsPlot class>>values:binEdges:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
-2. My chart reads my polygon (`patches`) for autoscaling and my `legendEntries` (a rectangle drawn as my outline or fill).
-
-## Implementation Notes
-
-- My vertices follow the outline of a step patch: with a number as bottom, (e0, b), (e0, v1), (e1, v1), (e1, v2), ... (en, vn), (en, b); some vertices repeat, which draws nothing more.
-- I have one slot and setter per option, hence many slots.
-- Not supported yet: hatches, NaN values splitting the curve.
-
-## Invariants and Assumptions
-
-- There is one more edge than values, and a bottom collection has one value per step; `values:binEdges:` changes both at once.
-
-## Base examples
-
-### baseEightSteps
+## Quick start
 
 Eight steps between the edges 0 to 8.
 
@@ -49,21 +20,7 @@ chart addPlotter: plot.
 chart
 ```
 
-### baseStepHistogram
-
-The counts of 5000 normal samples drawn as steps on their 20 bin edges.
-
-![baseStepHistogram](images/MRStairsPlot-baseStepHistogram.png)
-
-```smalltalk
-| plot chart |
-plot := MRStairsPlot values: MRStairsPlot stepHistogramCounts binEdges: MRStairsPlot stepHistogramEdges.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-## Parameters of MRStairsPlot
+## Configuring MRStairsPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -140,6 +97,55 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRStairsPlot-alpha-0.4.png) | ![1](images/MRStairsPlot-alpha-1.png) |
 
+## More examples
+
+### baseStepHistogram
+
+The counts of 5000 normal samples drawn as steps on their 20 bin edges.
+
+![baseStepHistogram](images/MRStairsPlot-baseStepHistogram.png)
+
+```smalltalk
+| plot chart |
+plot := MRStairsPlot values: MRStairsPlot stepHistogramCounts binEdges: MRStairsPlot stepHistogramEdges.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRStairsPlot examplePlotType.
+MRStairsPlot exampleStairsDemo.
+MRStairsPlot exampleInteraction
+```
+
+### Design Rationale
+
+- Unlike a line through points, my values hold over intervals: there is one more edge than values, and the edges default to 0, 1, 2, ...
+- `bottom:` sets where the outline starts and ends: a number (0 by default), one value per step for a bottom that varies (the outline then comes back along it), or nil for no vertical lines at both ends. Autoscaling adds no margin beyond the lowest bottom value, so steps stand on the axis as bars do.
+- `color:` colors what I show: the outline when I am not filled, the fill when I am. A filled curve has no outline unless `lineWidth:` is given; `faceColor:` and `edgeColor:` set the fill and the outline one at a time.
+- `beHorizontal` puts the edges on the y axis, keeping the same vocabulary.
+- Like all patches, I am drawn above the grid.
+
+### Usage
+
+1. `MRStairsPlot class>>values:` (edges 0, 1, 2, ...) and `MRStairsPlot class>>values:binEdges:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
+2. My chart reads my polygon (`patches`) for autoscaling and my `legendEntries` (a rectangle drawn as my outline or fill).
+
+### Implementation Notes
+
+- My vertices follow the outline of a step patch: with a number as bottom, (e0, b), (e0, v1), (e1, v1), (e1, v2), ... (en, vn), (en, b); some vertices repeat, which draws nothing more.
+- I have one slot and setter per option, hence many slots.
+- Not supported yet: hatches, NaN values splitting the curve.
+
+### Invariants and Assumptions
+
+- There is one more edge than values, and a bottom collection has one value per step; `values:binEdges:` changes both at once.
+
 ## API
 
 ### instance creation (class side)
@@ -197,15 +203,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -237,10 +234,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

@@ -2,43 +2,11 @@
 
 I am the area between two curves of a `MRChart`. Both curves share their x values; `y1` and `y2` give one value per x, or one for all (a horizontal line, 0 by default). I fill one closed `MRPolygonPatch` per region: `where:` selects the x values to fill and splits the area into separate regions, `interpolate:` ends the regions where the curves cross, and `stepsBefore`, `stepsAfter` or `stepsMiddle` draw the curves as steps (`MRStepping`).
 
-## Examples
+![MRFillBetweenPlot](images/overview-MRFillBetweenPlot.png)
 
-```
-MRFillBetweenPlot examplePlotType.
-MRFillBetweenPlot exampleFillBetweenDemo.
-MRFillBetweenPlot exampleSelectiveFill.
-MRFillBetweenPlot exampleConfidenceBand.
-MRFillBetweenPlot exampleFillBetweenX.
-MRFillBetweenPlot exampleSteps.
-MRFillBetweenPlot exampleInteraction
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- I compute my polygons as follows: for each run of true values of `where`, the polygon starts at the first x on `y2`, goes along `y1`, comes back along `y2`; with `interpolate:` its two ends are the points where `y1 - y2` changes sign, found by linear interpolation; my stepping (`MRNoSteps` by default, see `MRStepping`) turns the x values and the values of each run into the vertices of its curves before.
-- I keep the vocabulary of `MRFillBetweenPlot class>>xValues:y1Values:y2Values:` whatever my orientation: `x` is the independent axis, `y1` and `y2` the dependent one. `MRFillBetweenPlot class>>yValues:x1Values:x2Values:` maps its arguments on them.
-- Without color, the fill takes the next color of the palette of my chart and has no outline; `color:` sets both the fill and the outline, `faceColor:` only the fill, `edgeColor:` only the outline; `alpha:` makes both transparent; the line style messages of `TMRLineStyled` style the outline.
-- Like all patches, my polygons are drawn above the grid.
-
-## Usage
-
-1. `MRFillBetweenPlot class>>xValues:y1Values:` (down to 0), `MRFillBetweenPlot class>>xValues:y1Values:y2Values:`, and their horizontal counterparts `MRFillBetweenPlot class>>yValues:x1Values:` and `MRFillBetweenPlot class>>yValues:x1Values:x2Values:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
-2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (a filled rectangle).
-
-## Implementation Notes
-
-- I have one slot and setter per argument, hence many slots.
-- Not supported yet: hatches, masked or NaN values.
-- I take a color of the palette even when `color:` or `faceColor:` is given, because my chart gives it to me before I am configured.
-
-## Invariants and Assumptions
-
-- `y1`, `y2` and `where`, when they are collections, have the size of `x`; `xValues:y1Values:y2Values:` changes the data at once.
-
-## Base examples
-
-### baseBetweenTwoCurves
+## Quick start
 
 The area between two sines.
 
@@ -51,6 +19,103 @@ chart := MRChart new.
 chart addPlotter: plot.
 chart
 ```
+
+## Configuring MRFillBetweenPlot
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Shape | `displayedAsAreas, displayedAsOutlines` | `#areas` | Fill the area between the curves, or draw only its outline. |
+| Steps | `noSteps, stepsAfter, stepsBefore, stepsMiddle` | `#none` | Join the points by straight lines, or draw steps holding each value before its x, after it, or around it. |
+| Orientation | `beHorizontal, beVertical` | `#vertical` | Fill between curves of x, or lay the area along the y axis, between curves of y. |
+| Color | `color:` | `-` | Set the color of the fill and of the outline. Without it, the fill takes the next color of the palette of its chart and has no outline. |
+| Face color | `faceColor:` | `-` | Set the color of the fill only. |
+| Edge color | `edgeColor:` | `-` | Set the color of the outline only. |
+| Line width | `lineWidth:` | `1` | Set the width of the outline, in points; 0 removes it. |
+| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the outline solid, with dashes, dots, or both. |
+| Edge alpha | `edgeAlpha:` | `1` | Set the opacity of the outline alone, between 0 and 1. Without it, the outline takes the opacity of the fill. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Shape
+
+Fill the area between the curves, or draw only its outline. Shown on `baseBetweenTwoCurves`.
+
+| `displayedAsAreas` | `displayedAsOutlines` |
+| --- | --- |
+| ![areas](images/MRFillBetweenPlot-shape-areas.png) | ![outlines](images/MRFillBetweenPlot-shape-outlines.png) |
+
+### Steps
+
+Join the points by straight lines, or draw steps holding each value before its x, after it, or around it. Shown on `baseOutlinedArea`.
+
+| `noSteps` | `stepsBefore` | `stepsAfter` | `stepsMiddle` |
+| --- | --- | --- | --- |
+| ![none](images/MRFillBetweenPlot-steps-none.png) | ![before](images/MRFillBetweenPlot-steps-before.png) | ![after](images/MRFillBetweenPlot-steps-after.png) | ![middle](images/MRFillBetweenPlot-steps-middle.png) |
+
+### Orientation
+
+Fill between curves of x, or lay the area along the y axis, between curves of y. Shown on `baseBetweenTwoCurves`.
+
+| `beVertical` | `beHorizontal` |
+| --- | --- |
+| ![vertical](images/MRFillBetweenPlot-orientation-vertical.png) | ![horizontal](images/MRFillBetweenPlot-orientation-horizontal.png) |
+
+### Color
+
+Set the color of the fill and of the outline. Without it, the fill takes the next color of the palette of its chart and has no outline. Shown on `baseBetweenTwoCurves`.
+
+| `color: Color orange` | `color: Color gray` |
+| --- | --- |
+| ![orange](images/MRFillBetweenPlot-color-orange.png) | ![gray](images/MRFillBetweenPlot-color-gray.png) |
+
+### Face color
+
+Set the color of the fill only. Shown on `baseBetweenTwoCurves`.
+
+| `faceColor: Color lightGray` |
+| --- |
+| ![lightGray](images/MRFillBetweenPlot-faceColor-lightGray.png) |
+
+### Edge color
+
+Set the color of the outline only. Shown on `baseBetweenTwoCurves`.
+
+| `edgeColor: Color black` |
+| --- |
+| ![black](images/MRFillBetweenPlot-edgeColor-black.png) |
+
+### Line width
+
+Set the width of the outline, in points; 0 removes it. Shown on `baseOutlinedArea`.
+
+| `lineWidth: 1` | `lineWidth: 3` |
+| --- | --- |
+| ![1](images/MRFillBetweenPlot-lineWidth-1.png) | ![3](images/MRFillBetweenPlot-lineWidth-3.png) |
+
+### Line style
+
+Draw the outline solid, with dashes, dots, or both. Shown on `baseOutlinedArea`.
+
+| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
+| --- | --- | --- | --- |
+| ![solid](images/MRFillBetweenPlot-lineStyle-solid.png) | ![dashed](images/MRFillBetweenPlot-lineStyle-dashed.png) | ![dotted](images/MRFillBetweenPlot-lineStyle-dotted.png) | ![dashdot](images/MRFillBetweenPlot-lineStyle-dashdot.png) |
+
+### Edge alpha
+
+Set the opacity of the outline alone, between 0 and 1. Without it, the outline takes the opacity of the fill. Shown on `baseOutlinedArea`.
+
+| `edgeAlpha: 0.3` | `edgeAlpha: 1` |
+| --- | --- |
+| ![0.3](images/MRFillBetweenPlot-edgeAlpha-0.3.png) | ![1](images/MRFillBetweenPlot-edgeAlpha-1.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseBetweenTwoCurves`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRFillBetweenPlot-alpha-0.4.png) | ![1](images/MRFillBetweenPlot-alpha-1.png) |
+
+## More examples
 
 ### baseConfidenceBand
 
@@ -394,100 +459,41 @@ chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRFillBetweenPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Shape | `displayedAsAreas, displayedAsOutlines` | `#areas` | Fill the area between the curves, or draw only its outline. |
-| Steps | `noSteps, stepsAfter, stepsBefore, stepsMiddle` | `#none` | Join the points by straight lines, or draw steps holding each value before its x, after it, or around it. |
-| Orientation | `beHorizontal, beVertical` | `#vertical` | Fill between curves of x, or lay the area along the y axis, between curves of y. |
-| Color | `color:` | `-` | Set the color of the fill and of the outline. Without it, the fill takes the next color of the palette of its chart and has no outline. |
-| Face color | `faceColor:` | `-` | Set the color of the fill only. |
-| Edge color | `edgeColor:` | `-` | Set the color of the outline only. |
-| Line width | `lineWidth:` | `1` | Set the width of the outline, in points; 0 removes it. |
-| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the outline solid, with dashes, dots, or both. |
-| Edge alpha | `edgeAlpha:` | `1` | Set the opacity of the outline alone, between 0 and 1. Without it, the outline takes the opacity of the fill. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Shape
+```
+MRFillBetweenPlot examplePlotType.
+MRFillBetweenPlot exampleFillBetweenDemo.
+MRFillBetweenPlot exampleSelectiveFill.
+MRFillBetweenPlot exampleConfidenceBand.
+MRFillBetweenPlot exampleFillBetweenX.
+MRFillBetweenPlot exampleSteps.
+MRFillBetweenPlot exampleInteraction
+```
 
-Fill the area between the curves, or draw only its outline. Shown on `baseBetweenTwoCurves`.
+### Design Rationale
 
-| `displayedAsAreas` | `displayedAsOutlines` |
-| --- | --- |
-| ![areas](images/MRFillBetweenPlot-shape-areas.png) | ![outlines](images/MRFillBetweenPlot-shape-outlines.png) |
+- I compute my polygons as follows: for each run of true values of `where`, the polygon starts at the first x on `y2`, goes along `y1`, comes back along `y2`; with `interpolate:` its two ends are the points where `y1 - y2` changes sign, found by linear interpolation; my stepping (`MRNoSteps` by default, see `MRStepping`) turns the x values and the values of each run into the vertices of its curves before.
+- I keep the vocabulary of `MRFillBetweenPlot class>>xValues:y1Values:y2Values:` whatever my orientation: `x` is the independent axis, `y1` and `y2` the dependent one. `MRFillBetweenPlot class>>yValues:x1Values:x2Values:` maps its arguments on them.
+- Without color, the fill takes the next color of the palette of my chart and has no outline; `color:` sets both the fill and the outline, `faceColor:` only the fill, `edgeColor:` only the outline; `alpha:` makes both transparent; the line style messages of `TMRLineStyled` style the outline.
+- Like all patches, my polygons are drawn above the grid.
 
-### Steps
+### Usage
 
-Join the points by straight lines, or draw steps holding each value before its x, after it, or around it. Shown on `baseOutlinedArea`.
+1. `MRFillBetweenPlot class>>xValues:y1Values:` (down to 0), `MRFillBetweenPlot class>>xValues:y1Values:y2Values:`, and their horizontal counterparts `MRFillBetweenPlot class>>yValues:x1Values:` and `MRFillBetweenPlot class>>yValues:x1Values:x2Values:` create me with my data, and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`), which gives me one color of its palette.
+2. My chart reads my polygons (`patches`) for autoscaling and my `legendEntries` (a filled rectangle).
 
-| `noSteps` | `stepsBefore` | `stepsAfter` | `stepsMiddle` |
-| --- | --- | --- | --- |
-| ![none](images/MRFillBetweenPlot-steps-none.png) | ![before](images/MRFillBetweenPlot-steps-before.png) | ![after](images/MRFillBetweenPlot-steps-after.png) | ![middle](images/MRFillBetweenPlot-steps-middle.png) |
+### Implementation Notes
 
-### Orientation
+- I have one slot and setter per argument, hence many slots.
+- Not supported yet: hatches, masked or NaN values.
+- I take a color of the palette even when `color:` or `faceColor:` is given, because my chart gives it to me before I am configured.
 
-Fill between curves of x, or lay the area along the y axis, between curves of y. Shown on `baseBetweenTwoCurves`.
+### Invariants and Assumptions
 
-| `beVertical` | `beHorizontal` |
-| --- | --- |
-| ![vertical](images/MRFillBetweenPlot-orientation-vertical.png) | ![horizontal](images/MRFillBetweenPlot-orientation-horizontal.png) |
-
-### Color
-
-Set the color of the fill and of the outline. Without it, the fill takes the next color of the palette of its chart and has no outline. Shown on `baseBetweenTwoCurves`.
-
-| `color: Color orange` | `color: Color gray` |
-| --- | --- |
-| ![orange](images/MRFillBetweenPlot-color-orange.png) | ![gray](images/MRFillBetweenPlot-color-gray.png) |
-
-### Face color
-
-Set the color of the fill only. Shown on `baseBetweenTwoCurves`.
-
-| `faceColor: Color lightGray` |
-| --- |
-| ![lightGray](images/MRFillBetweenPlot-faceColor-lightGray.png) |
-
-### Edge color
-
-Set the color of the outline only. Shown on `baseBetweenTwoCurves`.
-
-| `edgeColor: Color black` |
-| --- |
-| ![black](images/MRFillBetweenPlot-edgeColor-black.png) |
-
-### Line width
-
-Set the width of the outline, in points; 0 removes it. Shown on `baseOutlinedArea`.
-
-| `lineWidth: 1` | `lineWidth: 3` |
-| --- | --- |
-| ![1](images/MRFillBetweenPlot-lineWidth-1.png) | ![3](images/MRFillBetweenPlot-lineWidth-3.png) |
-
-### Line style
-
-Draw the outline solid, with dashes, dots, or both. Shown on `baseOutlinedArea`.
-
-| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
-| --- | --- | --- | --- |
-| ![solid](images/MRFillBetweenPlot-lineStyle-solid.png) | ![dashed](images/MRFillBetweenPlot-lineStyle-dashed.png) | ![dotted](images/MRFillBetweenPlot-lineStyle-dotted.png) | ![dashdot](images/MRFillBetweenPlot-lineStyle-dashdot.png) |
-
-### Edge alpha
-
-Set the opacity of the outline alone, between 0 and 1. Without it, the outline takes the opacity of the fill. Shown on `baseOutlinedArea`.
-
-| `edgeAlpha: 0.3` | `edgeAlpha: 1` |
-| --- | --- |
-| ![0.3](images/MRFillBetweenPlot-edgeAlpha-0.3.png) | ![1](images/MRFillBetweenPlot-edgeAlpha-1.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseBetweenTwoCurves`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRFillBetweenPlot-alpha-0.4.png) | ![1](images/MRFillBetweenPlot-alpha-1.png) |
+- `y1`, `y2` and `where`, when they are collections, have the size of `x`; `xValues:y1Values:y2Values:` changes the data at once.
 
 ## API
 
@@ -553,15 +559,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -593,10 +590,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

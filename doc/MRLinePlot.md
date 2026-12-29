@@ -2,32 +2,138 @@
 
 I am a line plot of a `MRChart`: a line through points given by their x and y values, with an optional marker at each point. The setters (`color:`, `lineWidth:`, `marker:`, `markerSize:`, `markerFaceColor:`, `markerEdgeColor:`, `markerEdgeWidth:`) set one property each, and `hideMarkers` removes the markers. The line style is chosen by a message (`lineStyleSolid`, `lineStyleDashed`, `lineStyleDotted`, `lineStyleDashdot`, see `TMRLineStyled`), and `hideLine` draws only the markers. `MRLinePlotPlotlyExamples` draws the line charts of the Plotly gallery with me.
 
-## Examples
+![MRLinePlot](images/overview-MRLinePlot.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+A sine over one period, sampled at 25 points.
+
+![baseSine](images/MRLinePlot-baseSine.png)
+
+```smalltalk
+| plot chart |
+plot := MRLinePlot xValues: (0 to: 2 * Float pi by: Float pi / 12) asArray yValues: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]).
+chart := MRChart new.
+chart addPlotter: plot.
+chart
 ```
-MRLinePlot exampleSine.
-MRLinePlot examplePlotType.
-MRLinePlot exampleFormats
-```
 
-## Design Rationale
+## Configuring MRLinePlot
 
-- Seaborn's aggregating lineplot is not a class of its own: `MRLinePlot class>>meansOf:at:` draws the mean of the values of each x and, as a band, an `MRErrorInterval` around it (`showConfidenceIntervals`, the default, `showStandardDeviations`, `showStandardErrors`, as `MRDotIntervalPlot`); `bandFrom:to:` draws a band computed elsewhere; `showBand` / `hideBand`, `bandAlpha:`.
-- My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
-- My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
-- Like all patches, mine are drawn above the grid.
-- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default): a `MRPointLabel` per point, given to the chart as my `annotations`.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the line solid, with dashes, dots, or both. |
+| Line width | `lineWidth:` | `1.5` | Set the width of the line, in points. |
+| Color | `color:` | `-` | Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart. |
+| Marker | `hideMarkers, marker:` | `#none` | Draw no marker, or a circle, a square or a triangle at each point. |
+| Marker size | `markerSize:` | `6` | Set the size of the markers, in points. |
+| Marker face color | `markerFaceColor:` | `-` | Fill the markers with another color than the line. |
+| Marker edge width | `markerEdgeWidth:` | `1` | Set the width of the edges of the markers, in points. |
+| Band | `hideBand, showBand` | `true` | Draw the band around the line, for a line of means (meansOf:at:) or with bandFrom:to:. |
+| Error interval | `showConfidenceIntervals, showStandardDeviations, showStandardErrors` | `#confidence` | For a line of means: draw as band the 95% confidence interval of each mean, one standard deviation or one standard error. |
+| Band alpha | `bandAlpha:` | `0.2` | Set the opacity of the band. |
+| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
 
-## Usage
+### Line style
 
-1. `MRLinePlot class>>xValues:yValues:` or `MRLinePlot class>>points:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLinePlot class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBarPlot` adds error bars to my points.
-2. My legend entry (`legendEntries`) is a short piece of my line with one marker in its middle.
+Draw the line solid, with dashes, dots, or both. Shown on `baseSine`.
 
-## Invariants and Assumptions
+| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
+| --- | --- | --- | --- |
+| ![solid](images/MRLinePlot-lineStyle-solid.png) | ![dashed](images/MRLinePlot-lineStyle-dashed.png) | ![dotted](images/MRLinePlot-lineStyle-dotted.png) | ![dashdot](images/MRLinePlot-lineStyle-dashdot.png) |
 
-- x and y have the same size (`xValues:yValues:` raises an error otherwise). Marker sizes are diameters in points, so a marker patch has an area of `markerSize squared`, as the `s` of `MRScatterPlot`.
+### Line width
 
-## Base examples
+Set the width of the line, in points. Shown on `baseSine`.
+
+| `lineWidth: 1.5` | `lineWidth: 4` |
+| --- | --- |
+| ![1.5](images/MRLinePlot-lineWidth-1.5.png) | ![4](images/MRLinePlot-lineWidth-4.png) |
+
+### Color
+
+Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart. Shown on `baseSine`.
+
+| `color: Color orange` | `color: Color gray` |
+| --- | --- |
+| ![orange](images/MRLinePlot-color-orange.png) | ![gray](images/MRLinePlot-color-gray.png) |
+
+### Marker
+
+Draw no marker, or a circle, a square or a triangle at each point. Shown on `baseSine`.
+
+| `hideMarkers` | `marker: MRMarker circle` | `marker: MRMarker square` | `marker: MRMarker triangleUp` |
+| --- | --- | --- | --- |
+| ![none](images/MRLinePlot-marker-none.png) | ![circle](images/MRLinePlot-marker-circle.png) | ![square](images/MRLinePlot-marker-square.png) | ![triangleUp](images/MRLinePlot-marker-triangleUp.png) |
+
+### Marker size
+
+Set the size of the markers, in points. Shown on `baseSineWithMarkers`.
+
+| `markerSize: 6` | `markerSize: 12` |
+| --- | --- |
+| ![6](images/MRLinePlot-markerSize-6.png) | ![12](images/MRLinePlot-markerSize-12.png) |
+
+### Marker face color
+
+Fill the markers with another color than the line. Shown on `baseSineWithMarkers`.
+
+| `markerFaceColor: Color white` |
+| --- |
+| ![white](images/MRLinePlot-markerFaceColor-white.png) |
+
+### Marker edge width
+
+Set the width of the edges of the markers, in points. Shown on `baseSineWithMarkers`.
+
+| `markerEdgeWidth: 1` | `markerEdgeWidth: 3` |
+| --- | --- |
+| ![1](images/MRLinePlot-markerEdgeWidth-1.png) | ![3](images/MRLinePlot-markerEdgeWidth-3.png) |
+
+### Band
+
+Draw the band around the line, for a line of means (meansOf:at:) or with bandFrom:to:. Shown on `baseSeabornFmriFrontalDeviations`.
+
+| `hideBand` | `showBand` |
+| --- | --- |
+| ![false](images/MRLinePlot-showsBand-false.png) | ![true](images/MRLinePlot-showsBand-true.png) |
+
+### Error interval
+
+For a line of means: draw as band the 95% confidence interval of each mean, one standard deviation or one standard error. Shown on `baseSeabornFmriFrontalDeviations`.
+
+| `showConfidenceIntervals` | `showStandardDeviations` | `showStandardErrors` |
+| --- | --- | --- |
+| ![confidence](images/MRLinePlot-errorInterval-confidence.png) | ![deviation](images/MRLinePlot-errorInterval-deviation.png) | ![error](images/MRLinePlot-errorInterval-error.png) |
+
+### Band alpha
+
+Set the opacity of the band. Shown on `baseSeabornFmriFrontalDeviations`.
+
+| `bandAlpha: 0.5` |
+| --- |
+| ![0.5](images/MRLinePlot-bandAlpha-0.5.png) |
+
+### Text position
+
+Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `basePlotlyConnectedScatter`.
+
+| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![topLeft](images/MRLinePlot-textPosition-topLeft.png) | ![topCenter](images/MRLinePlot-textPosition-topCenter.png) | ![topRight](images/MRLinePlot-textPosition-topRight.png) | ![middleLeft](images/MRLinePlot-textPosition-middleLeft.png) | ![middleCenter](images/MRLinePlot-textPosition-middleCenter.png) | ![middleRight](images/MRLinePlot-textPosition-middleRight.png) | ![bottomLeft](images/MRLinePlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRLinePlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRLinePlot-textPosition-bottomRight.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseSine`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRLinePlot-alpha-0.4.png) | ![1](images/MRLinePlot-alpha-1.png) |
+
+## More examples
 
 ### basePlotlyBasic
 
@@ -700,20 +806,6 @@ chart := MRChart new
 chart
 ```
 
-### baseSine
-
-A sine over one period, sampled at 25 points.
-
-![baseSine](images/MRLinePlot-baseSine.png)
-
-```smalltalk
-| plot chart |
-plot := MRLinePlot xValues: (0 to: 2 * Float pi by: Float pi / 12) asArray yValues: ((0 to: 2 * Float pi by: Float pi / 12) collect: [ :each | each sin ]).
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
 ### baseSineWithMarkers
 
 The sine with a circle at each point.
@@ -756,118 +848,32 @@ chart := MRChart new
 chart
 ```
 
-## Parameters of MRLinePlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the line solid, with dashes, dots, or both. |
-| Line width | `lineWidth:` | `1.5` | Set the width of the line, in points. |
-| Color | `color:` | `-` | Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart. |
-| Marker | `hideMarkers, marker:` | `#none` | Draw no marker, or a circle, a square or a triangle at each point. |
-| Marker size | `markerSize:` | `6` | Set the size of the markers, in points. |
-| Marker face color | `markerFaceColor:` | `-` | Fill the markers with another color than the line. |
-| Marker edge width | `markerEdgeWidth:` | `1` | Set the width of the edges of the markers, in points. |
-| Band | `hideBand, showBand` | `true` | Draw the band around the line, for a line of means (meansOf:at:) or with bandFrom:to:. |
-| Error interval | `showConfidenceIntervals, showStandardDeviations, showStandardErrors` | `#confidence` | For a line of means: draw as band the 95% confidence interval of each mean, one standard deviation or one standard error. |
-| Band alpha | `bandAlpha:` | `0.2` | Set the opacity of the band. |
-| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Line style
+```
+MRLinePlot exampleSine.
+MRLinePlot examplePlotType.
+MRLinePlot exampleFormats
+```
 
-Draw the line solid, with dashes, dots, or both. Shown on `baseSine`.
+### Design Rationale
 
-| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
-| --- | --- | --- | --- |
-| ![solid](images/MRLinePlot-lineStyle-solid.png) | ![dashed](images/MRLinePlot-lineStyle-dashed.png) | ![dotted](images/MRLinePlot-lineStyle-dotted.png) | ![dashdot](images/MRLinePlot-lineStyle-dashdot.png) |
+- Seaborn's aggregating lineplot is not a class of its own: `MRLinePlot class>>meansOf:at:` draws the mean of the values of each x and, as a band, an `MRErrorInterval` around it (`showConfidenceIntervals`, the default, `showStandardDeviations`, `showStandardErrors`, as `MRDotIntervalPlot`); `bandFrom:to:` draws a band computed elsewhere; `showBand` / `hideBand`, `bandAlpha:`.
+- My line is one `MRPolygonPatch` (open) through all the points, and each marker is a `MRMarkerPatch`, as in `MRScatterPlot`: interaction handlers (`whenPatch:do:`) can tell the line from the points.
+- My defaults are 1.5 point wide lines, 6 point markers with 1 point edges, and dashes that grow with the width of the line (`dashPatterns`, in points for a one point line). Solid lines have projecting caps, dashed ones butt caps.
+- Like all patches, mine are drawn above the grid.
+- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default): a `MRPointLabel` per point, given to the chart as my `annotations`.
 
-### Line width
+### Usage
 
-Set the width of the line, in points. Shown on `baseSine`.
+1. `MRLinePlot class>>xValues:yValues:` or `MRLinePlot class>>points:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRLinePlot class>>exampleFormats` does with three lines; see `MRPlotter` for the rest of the life cycle. `MRErrorBarPlot` adds error bars to my points.
+2. My legend entry (`legendEntries`) is a short piece of my line with one marker in its middle.
 
-| `lineWidth: 1.5` | `lineWidth: 4` |
-| --- | --- |
-| ![1.5](images/MRLinePlot-lineWidth-1.5.png) | ![4](images/MRLinePlot-lineWidth-4.png) |
+### Invariants and Assumptions
 
-### Color
-
-Set the color of the line and, by default, of its markers. Without it, the line takes the next color of the palette of its chart. Shown on `baseSine`.
-
-| `color: Color orange` | `color: Color gray` |
-| --- | --- |
-| ![orange](images/MRLinePlot-color-orange.png) | ![gray](images/MRLinePlot-color-gray.png) |
-
-### Marker
-
-Draw no marker, or a circle, a square or a triangle at each point. Shown on `baseSine`.
-
-| `hideMarkers` | `marker: MRMarker circle` | `marker: MRMarker square` | `marker: MRMarker triangleUp` |
-| --- | --- | --- | --- |
-| ![none](images/MRLinePlot-marker-none.png) | ![circle](images/MRLinePlot-marker-circle.png) | ![square](images/MRLinePlot-marker-square.png) | ![triangleUp](images/MRLinePlot-marker-triangleUp.png) |
-
-### Marker size
-
-Set the size of the markers, in points. Shown on `baseSineWithMarkers`.
-
-| `markerSize: 6` | `markerSize: 12` |
-| --- | --- |
-| ![6](images/MRLinePlot-markerSize-6.png) | ![12](images/MRLinePlot-markerSize-12.png) |
-
-### Marker face color
-
-Fill the markers with another color than the line. Shown on `baseSineWithMarkers`.
-
-| `markerFaceColor: Color white` |
-| --- |
-| ![white](images/MRLinePlot-markerFaceColor-white.png) |
-
-### Marker edge width
-
-Set the width of the edges of the markers, in points. Shown on `baseSineWithMarkers`.
-
-| `markerEdgeWidth: 1` | `markerEdgeWidth: 3` |
-| --- | --- |
-| ![1](images/MRLinePlot-markerEdgeWidth-1.png) | ![3](images/MRLinePlot-markerEdgeWidth-3.png) |
-
-### Band
-
-Draw the band around the line, for a line of means (meansOf:at:) or with bandFrom:to:. Shown on `baseSeabornFmriFrontalDeviations`.
-
-| `hideBand` | `showBand` |
-| --- | --- |
-| ![false](images/MRLinePlot-showsBand-false.png) | ![true](images/MRLinePlot-showsBand-true.png) |
-
-### Error interval
-
-For a line of means: draw as band the 95% confidence interval of each mean, one standard deviation or one standard error. Shown on `baseSeabornFmriFrontalDeviations`.
-
-| `showConfidenceIntervals` | `showStandardDeviations` | `showStandardErrors` |
-| --- | --- | --- |
-| ![confidence](images/MRLinePlot-errorInterval-confidence.png) | ![deviation](images/MRLinePlot-errorInterval-deviation.png) | ![error](images/MRLinePlot-errorInterval-error.png) |
-
-### Band alpha
-
-Set the opacity of the band. Shown on `baseSeabornFmriFrontalDeviations`.
-
-| `bandAlpha: 0.5` |
-| --- |
-| ![0.5](images/MRLinePlot-bandAlpha-0.5.png) |
-
-### Text position
-
-Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `basePlotlyConnectedScatter`.
-
-| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![topLeft](images/MRLinePlot-textPosition-topLeft.png) | ![topCenter](images/MRLinePlot-textPosition-topCenter.png) | ![topRight](images/MRLinePlot-textPosition-topRight.png) | ![middleLeft](images/MRLinePlot-textPosition-middleLeft.png) | ![middleCenter](images/MRLinePlot-textPosition-middleCenter.png) | ![middleRight](images/MRLinePlot-textPosition-middleRight.png) | ![bottomLeft](images/MRLinePlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRLinePlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRLinePlot-textPosition-bottomRight.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseSine`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRLinePlot-alpha-0.4.png) | ![1](images/MRLinePlot-alpha-1.png) |
+- x and y have the same size (`xValues:yValues:` raises an error otherwise). Marker sizes are diameters in points, so a marker patch has an area of `markerSize squared`, as the `s` of `MRScatterPlot`.
 
 ## API
 
@@ -939,15 +945,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -979,10 +976,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

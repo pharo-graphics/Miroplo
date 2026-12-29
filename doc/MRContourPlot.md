@@ -2,64 +2,30 @@
 
 I am a contour plot of a `MRChart`: the regions of a grid of values z where z is above given levels, filled one over the other (matplotlib's contourf) or drawn as contour lines (contour). I show a surface, a function of two variables, seen from above.
 
-## Examples
+![MRContourPlot](images/overview-MRContourPlot.png)
 
-```
-MRContourPlot exampleVariations
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
+## Quick start
 
-- The grid is given as matplotlib's: x values, y values and one row of z per y value (`xValues:yValues:zValues:`), or by a block (`xValues:yValues:function:`). The levels are a count evenly spread between the ends (`levels:`, 8 by default) or given values (`levelValues:`, `automaticLevels` to come back).
-- Each level is one `MRContourPatch` holding all the rings `MRContourFinder` finds for it, filled by the even-odd rule: a region with holes (around a pit) is painted exactly, and the higher levels painted over the lower ones give the bands. Filled, a base patch paints the grid under the lowest level, as contourf.
-- The rings are closed along the side of the grid so that regions reaching it can be filled; drawn as lines, the segments along the side are left out.
-- Colors come from a color map (`colorMap:`, viridis by default; a color bar can show it, `showsNumbersByColors`), or from one color (`color:`): the lines in it, the areas from a light tint to it, darker for higher levels.
-- `displayedAsAreas` / `displayedAsOutlines` are the messages of `MRDensityPlot`.
+The filled contours of a function of x and y, sampled on a grid: xValues:yValues:function: computes the values.
 
-## Usage
-
-1. `MRContourPlot class>>xValues:yValues:zValues:` creates me; `MRChart>>addPlotter:` shows me, `MRChart>>addColorBarFor:` adds my color bar.
-2. Each setting recomputes my levels and contours. `MRBivariateDensityPlot` computes its grid from points.
-
-## Base examples
-
-### basePeakAndPit
-
-A peak and a pit filled by viridis, with a color bar of the levels.
-
-![basePeakAndPit](images/MRContourPlot-basePeakAndPit.png)
+![baseQuickStart](images/MRContourPlot-baseQuickStart.png)
 
 ```smalltalk
-| chart plot |
-plot := MRContourPlot instancePeakAndPit.
+| plot chart |
+plot := (MRContourPlot
+	   xValues: (MRPlotter linspaceFrom: -3 to: 3 count: 61)
+	   yValues: (MRPlotter linspaceFrom: -2 to: 2 count: 41)
+	   function: [ :x :y | (x squared + y squared) negated exp ])
+	  levels: 8;
+	  yourself.
 chart := MRChart new.
 chart addPlotter: plot.
-(chart addColorBarFor: plot) label: 'z'.
 chart
 ```
 
-### basePeakAndPitOutlined
-
-The same grid as black contour lines over 14 filled levels, as matplotlib's contourf then contour. The filled levels are the first plotter, the one the Studio sets.
-
-![basePeakAndPitOutlined](images/MRContourPlot-basePeakAndPitOutlined.png)
-
-```smalltalk
-| chart |
-chart := MRChart new.
-chart
-	addPlotter: (MRContourPlot instancePeakAndPit
-		 levels: 14;
-		 yourself);
-	addPlotter: (MRContourPlot instancePeakAndPit
-		 displayedAsOutlines;
-		 color: Color black;
-		 lineWidth: 0.75;
-		 yourself).
-chart
-```
-
-## Parameters of MRContourPlot
+## Configuring MRContourPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -108,6 +74,65 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | `alpha: 0.4` | `alpha: 1` |
 | --- | --- |
 | ![0.4](images/MRContourPlot-alpha-0.4.png) | ![1](images/MRContourPlot-alpha-1.png) |
+
+## More examples
+
+### basePeakAndPit
+
+A peak and a pit filled by viridis, with a color bar of the levels.
+
+![basePeakAndPit](images/MRContourPlot-basePeakAndPit.png)
+
+```smalltalk
+| chart plot |
+plot := MRContourPlot instancePeakAndPit.
+chart := MRChart new.
+chart addPlotter: plot.
+(chart addColorBarFor: plot) label: 'z'.
+chart
+```
+
+### basePeakAndPitOutlined
+
+The same grid as black contour lines over 14 filled levels, as matplotlib's contourf then contour. The filled levels are the first plotter, the one the Studio sets.
+
+![basePeakAndPitOutlined](images/MRContourPlot-basePeakAndPitOutlined.png)
+
+```smalltalk
+| chart |
+chart := MRChart new.
+chart
+	addPlotter: (MRContourPlot instancePeakAndPit
+		 levels: 14;
+		 yourself);
+	addPlotter: (MRContourPlot instancePeakAndPit
+		 displayedAsOutlines;
+		 color: Color black;
+		 lineWidth: 0.75;
+		 yourself).
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRContourPlot exampleVariations
+```
+
+### Design Rationale
+
+- The grid is given as matplotlib's: x values, y values and one row of z per y value (`xValues:yValues:zValues:`), or by a block (`xValues:yValues:function:`). The levels are a count evenly spread between the ends (`levels:`, 8 by default) or given values (`levelValues:`, `automaticLevels` to come back).
+- Each level is one `MRContourPatch` holding all the rings `MRContourFinder` finds for it, filled by the even-odd rule: a region with holes (around a pit) is painted exactly, and the higher levels painted over the lower ones give the bands. Filled, a base patch paints the grid under the lowest level, as contourf.
+- The rings are closed along the side of the grid so that regions reaching it can be filled; drawn as lines, the segments along the side are left out.
+- Colors come from a color map (`colorMap:`, viridis by default; a color bar can show it, `showsNumbersByColors`), or from one color (`color:`): the lines in it, the areas from a light tint to it, darker for higher levels.
+- `displayedAsAreas` / `displayedAsOutlines` are the messages of `MRDensityPlot`.
+
+### Usage
+
+1. `MRContourPlot class>>xValues:yValues:zValues:` creates me; `MRChart>>addPlotter:` shows me, `MRChart>>addColorBarFor:` adds my color bar.
+2. Each setting recomputes my levels and contours. `MRBivariateDensityPlot` computes its grid from points.
 
 ## API
 
@@ -161,15 +186,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -201,10 +217,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

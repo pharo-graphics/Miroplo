@@ -48,6 +48,16 @@ MRBivariateDensityPlot class >> basePenguinBills [
 		  yourself
 ]
 
+{ #category : 'base examples' }
+MRBivariateDensityPlot class >> baseQuickStart [
+	"The density of the bill lengths and depths of the penguins, filled: xValues:yValues: takes the points."
+
+	<baseExample>
+	^ (self xValues: MRHexbinPlotSeabornExamples penguinBillLengths yValues: MRHexbinPlotSeabornExamples penguinBillDepths)
+		  displayedAsAreas;
+		  yourself
+]
+
 { #category : 'composites' }
 MRBivariateDensityPlot class >> canBeDisplayedIn: aCompositeClass [
 	"Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y)."

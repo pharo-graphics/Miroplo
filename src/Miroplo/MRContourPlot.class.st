@@ -73,6 +73,19 @@ MRContourPlot class >> basePeakAndPitOutlined [
 	^ chart
 ]
 
+{ #category : 'base examples' }
+MRContourPlot class >> baseQuickStart [
+	"The filled contours of a function of x and y, sampled on a grid: xValues:yValues:function: computes the values."
+
+	<baseExample>
+	^ (self
+		   xValues: (MRPlotter linspaceFrom: -3 to: 3 count: 61)
+		   yValues: (MRPlotter linspaceFrom: -2 to: 2 count: 41)
+		   function: [ :x :y | (x squared + y squared) negated exp ])
+		  levels: 8;
+		  yourself
+]
+
 { #category : 'examples' }
 MRContourPlot class >> exampleVariations [
 	"Show contours of a grid: filled by a color map with its color bar, outlined over the filled levels, given level values, and one color."

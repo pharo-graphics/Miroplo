@@ -2,43 +2,11 @@
 
 I am a box plot of one or several datasets in a `MRChart`: for each dataset, a box from the first to the third quartile crossed by the median, whiskers to the most extreme data within 1.5 interquartile ranges, caps at their ends, and the fliers beyond them as markers. I get the numbers from `MRBoxStatistics` and draw them with `MRPolygonPatch` lines and boxes and `MRMarkerPatch` fliers and means.
 
-## Examples
+![MRBoxPlot](images/overview-MRBoxPlot.png)
 
-```
-MRBoxPlot exampleBoxPlotDemo.
-MRBoxPlot exampleInteraction.
-MRBoxPlot examplePlotType.
-MRBoxPlotSeabornExamples exampleTitanicDodged
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- A letter-value plot (seaborn's boxenplot) is not a class of its own: `showLetterValues` draws, instead of whiskers, one box per letter value of Tukey (the fourths, that is the quartiles, then the eighths, sixteenths...: each leaves half of the remaining tails out), each narrower and lighter than the one inside it, and as fliers the values beyond the last one (`MRBoxStatistics>>letterValuesTo:`); their number grows with the size of each dataset (Tukey's rule, `automaticLetterValueDepth`) unless `letterValueDepth:` fixes it. `showWhiskers` comes back to the default.
-- I speak the vocabulary of the plotters of the Studio: `displayedAsAreas` / `displayedAsOutlines`, `beHorizontal` / `beVertical`, show/hide pairs (`showNotches`, `showMeans`, `showFliers`, `showCaps`, `showBoxes` and their `hide…`), `meansAsLines` / `meansAsMarkers`, `positionLabels:`, `dodgedAt:among:` and the line styles of `TMRLineStyled`. My settings are Booleans and objects, never Symbols.
-- How far the whiskers reach is an `MRWhiskers` object chosen by `whiskersAtInterquartileRanges:`, `whiskersAtPercentiles:to:` or `whiskersAtExtrema`.
-- Styles are messages: `color:` (face and edge), `faceColor:`, `edgeColor:` (outline, whiskers, caps), `medianColor:`, `meanColor:`, `flierColor:`, `flierFaceColor:`, `flierSize:`, `flierMarker:`, `lineWidth:`, `whiskerLineWidth:`. The defaults are those of matplotlib: black outlines and whiskers, the face in the color my chart gives me, the median and the mean in the second and third colors of the palette.
-- I keep the patches of each part apart (`parts` at `#boxes`, `#medians`, `#whiskers`, `#caps`, `#fliers`, `#means`) and draw them in that layered order: whiskers and caps under the boxes, medians and means over them.
-- I work in (position @ value) and swap the coordinates once, in `oriented:`, so horizontal boxes need no other code.
-- I put a tick at each position (`managedTicksOn:`) and require half a unit around the extreme positions (`requiredValuesOn:`), which autoscaling does not go past. Ticks fixed with `xTicks:` win.
-
-## Usage
-
-1. `MRBoxPlot class>>values:` gives me a collection of numbers (one box) or a collection of such collections (one box per collection), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`). `MRBoxPlot class>>groups:labels:` answers one dodged box plot per group, as seaborn's hue.
-2. My setters rebuild me: `compute` asks `MRBoxStatistics` for the statistics of each dataset, `newPatches` builds the parts.
-3. `statistics` answers them, one per dataset; each patch knows its `dataset` index, so a handler given to `whenPatch:do:` finds the box it belongs to.
-
-## Implementation Notes
-
-- The notched box is a ten-vertex polygon narrowed to half its width at the median, between `confidenceLow` and `confidenceHigh`.
-- Default widths are 0.15 times the span of the positions, clipped between 0.15 and 0.5. A dodged box plot draws its boxes 1/count as wide, shifted from the position (`drawnPositionAt:`).
-
-## Invariants and Assumptions
-
-- Each dataset has at least one number. `positions:` and per-dataset settings have one entry per dataset.
-
-## Base examples
-
-### baseOutliers
+## Quick start
 
 One box of the gallery data: values between 0 and 100, a peak at 50, and outliers on both sides.
 
@@ -51,6 +19,211 @@ chart := MRChart new.
 chart addPlotter: plot.
 chart
 ```
+
+## Configuring MRBoxPlot
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Display | `displayedAsAreas, displayedAsOutlines` | `#outlines` | Draw only the outline of the boxes, or fill them with their face color. |
+| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the boxes up, or lay them along the x axis. |
+| Summary | `showLetterValues, showWhiskers` | `#whiskers` | Draw a box and whiskers, or a box per letter value (fourths, eighths, sixteenths...) as seaborn's boxenplot. |
+| Letter value depth | `letterValueDepth:` | `4` | Draw this many letter values for every dataset, instead of a number growing with its size. |
+| Whiskers at interquartile ranges | `whiskersAtInterquartileRanges:` | `1.5` | Make the whiskers reach this many interquartile ranges beyond the quartiles; more values are fliers with less. |
+| Notches | `hideNotches, showNotches` | `#hidden` | Narrow the boxes around their medians over the confidence interval of the median, or not. |
+| Fliers | `hideFliers, showFliers` | `#shown` | Draw the values beyond the whiskers as markers, or not. |
+| Caps | `hideCaps, showCaps` | `#shown` | Draw a cap at the end of each whisker, or not. |
+| Boxes | `hideBoxes, showBoxes` | `#shown` | Draw the boxes, or only their whiskers, medians, means and fliers. |
+| Means | `hideMeans, showMeans` | `#hidden` | Draw the mean of each box, or not. |
+| Mean style | `meansAsLines, meansAsMarkers` | `#markers` | Draw the shown means as triangles, or as dashed lines across the boxes. |
+| Widths | `widths:` | `0.5` | Set the width of the boxes, in data units. |
+| Color | `color:` | `-` | Draw the faces and the edges of the boxes in this color. |
+| Face color | `faceColor:` | `-` | Fill the boxes with this color, when they are displayed as areas. |
+| Edge color | `edgeColor:` | `-` | Draw the outlines of the boxes, the whiskers and the caps in this color. |
+| Median color | `medianColor:` | `-` | Draw the medians in this color. |
+| Flier color | `flierColor:` | `-` | Outline the fliers in this color. |
+| Flier size | `flierSize:` | `6` | Set the size of the flier markers, in points. |
+| Line width | `lineWidth:` | `1` | Set the width of the outlines and the medians, in points. |
+| Whisker line width | `whiskerLineWidth:` | `1` | Set the width of the whiskers and the caps, in points. |
+| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the lines solid, with dashes, dots, or both. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Display
+
+Draw only the outline of the boxes, or fill them with their face color. Shown on `baseOutliers`.
+
+| `displayedAsOutlines` | `displayedAsAreas` |
+| --- | --- |
+| ![outlines](images/MRBoxPlot-display-outlines.png) | ![areas](images/MRBoxPlot-display-areas.png) |
+
+### Orientation
+
+Stand the boxes up, or lay them along the x axis. Shown on `baseOutliers`.
+
+| `beVertical` | `beHorizontal` |
+| --- | --- |
+| ![vertical](images/MRBoxPlot-orientation-vertical.png) | ![horizontal](images/MRBoxPlot-orientation-horizontal.png) |
+
+### Summary
+
+Draw a box and whiskers, or a box per letter value (fourths, eighths, sixteenths...) as seaborn's boxenplot. Shown on `baseOutliers`.
+
+| `showWhiskers` | `showLetterValues` |
+| --- | --- |
+| ![whiskers](images/MRBoxPlot-summary-whiskers.png) | ![letterValues](images/MRBoxPlot-summary-letterValues.png) |
+
+### Letter value depth
+
+Draw this many letter values for every dataset, instead of a number growing with its size. Shown on `baseSeabornTitanicLetterValues`.
+
+| `letterValueDepth: 2` | `letterValueDepth: 6` |
+| --- | --- |
+| ![2](images/MRBoxPlot-letterValueDepth-2.png) | ![6](images/MRBoxPlot-letterValueDepth-6.png) |
+
+### Whiskers at interquartile ranges
+
+Make the whiskers reach this many interquartile ranges beyond the quartiles; more values are fliers with less. Shown on `baseOutliers`.
+
+| `whiskersAtInterquartileRanges: 0.75` | `whiskersAtInterquartileRanges: 3` |
+| --- | --- |
+| ![0.75](images/MRBoxPlot-whiskersAtInterquartileRanges-0.75.png) | ![3](images/MRBoxPlot-whiskersAtInterquartileRanges-3.png) |
+
+### Notches
+
+Narrow the boxes around their medians over the confidence interval of the median, or not. Shown on `baseOutliers`.
+
+| `hideNotches` | `showNotches` |
+| --- | --- |
+| ![hidden](images/MRBoxPlot-notches-hidden.png) | ![shown](images/MRBoxPlot-notches-shown.png) |
+
+### Fliers
+
+Draw the values beyond the whiskers as markers, or not. Shown on `baseOutliers`.
+
+| `showFliers` | `hideFliers` |
+| --- | --- |
+| ![shown](images/MRBoxPlot-fliers-shown.png) | ![hidden](images/MRBoxPlot-fliers-hidden.png) |
+
+### Caps
+
+Draw a cap at the end of each whisker, or not. Shown on `baseOutliers`.
+
+| `showCaps` | `hideCaps` |
+| --- | --- |
+| ![shown](images/MRBoxPlot-caps-shown.png) | ![hidden](images/MRBoxPlot-caps-hidden.png) |
+
+### Boxes
+
+Draw the boxes, or only their whiskers, medians, means and fliers. Shown on `baseOutliers`.
+
+| `showBoxes` | `hideBoxes` |
+| --- | --- |
+| ![shown](images/MRBoxPlot-boxes-shown.png) | ![hidden](images/MRBoxPlot-boxes-hidden.png) |
+
+### Means
+
+Draw the mean of each box, or not. Shown on `baseOutliers`.
+
+| `hideMeans` | `showMeans` |
+| --- | --- |
+| ![hidden](images/MRBoxPlot-means-hidden.png) | ![shown](images/MRBoxPlot-means-shown.png) |
+
+### Mean style
+
+Draw the shown means as triangles, or as dashed lines across the boxes. Shown on `baseOutliers`.
+
+| `meansAsMarkers` | `meansAsLines` |
+| --- | --- |
+| ![markers](images/MRBoxPlot-meanStyle-markers.png) | ![lines](images/MRBoxPlot-meanStyle-lines.png) |
+
+### Widths
+
+Set the width of the boxes, in data units. Shown on `baseOutliers`.
+
+| `widths: 0.3` | `widths: 0.9` |
+| --- | --- |
+| ![0.3](images/MRBoxPlot-widths-0.3.png) | ![0.9](images/MRBoxPlot-widths-0.9.png) |
+
+### Color
+
+Draw the faces and the edges of the boxes in this color. Shown on `baseOutliers`.
+
+| `color: Color black` |
+| --- |
+| ![black](images/MRBoxPlot-color-black.png) |
+
+### Face color
+
+Fill the boxes with this color, when they are displayed as areas. Shown on `baseOutliers`.
+
+| `faceColor: Color gray` |
+| --- |
+| ![gray](images/MRBoxPlot-faceColor-gray.png) |
+
+### Edge color
+
+Draw the outlines of the boxes, the whiskers and the caps in this color. Shown on `baseOutliers`.
+
+| `edgeColor: Color black` |
+| --- |
+| ![black](images/MRBoxPlot-edgeColor-black.png) |
+
+### Median color
+
+Draw the medians in this color. Shown on `baseOutliers`.
+
+| `medianColor: Color red` |
+| --- |
+| ![red](images/MRBoxPlot-medianColor-red.png) |
+
+### Flier color
+
+Outline the fliers in this color. Shown on `baseOutliers`.
+
+| `flierColor: Color red` |
+| --- |
+| ![red](images/MRBoxPlot-flierColor-red.png) |
+
+### Flier size
+
+Set the size of the flier markers, in points. Shown on `baseOutliers`.
+
+| `flierSize: 3` | `flierSize: 10` |
+| --- | --- |
+| ![3](images/MRBoxPlot-flierSize-3.png) | ![10](images/MRBoxPlot-flierSize-10.png) |
+
+### Line width
+
+Set the width of the outlines and the medians, in points. Shown on `baseOutliers`.
+
+| `lineWidth: 1` | `lineWidth: 3` |
+| --- | --- |
+| ![1](images/MRBoxPlot-lineWidth-1.png) | ![3](images/MRBoxPlot-lineWidth-3.png) |
+
+### Whisker line width
+
+Set the width of the whiskers and the caps, in points. Shown on `baseOutliers`.
+
+| `whiskerLineWidth: 1` | `whiskerLineWidth: 3` |
+| --- | --- |
+| ![1](images/MRBoxPlot-whiskerLineWidth-1.png) | ![3](images/MRBoxPlot-whiskerLineWidth-3.png) |
+
+### Line style
+
+Draw the lines solid, with dashes, dots, or both. Shown on `baseOutliers`.
+
+| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
+| --- | --- | --- | --- |
+| ![solid](images/MRBoxPlot-lineStyle-solid.png) | ![dashed](images/MRBoxPlot-lineStyle-dashed.png) | ![dotted](images/MRBoxPlot-lineStyle-dotted.png) | ![dashdot](images/MRBoxPlot-lineStyle-dashdot.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseOutliers`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRBoxPlot-alpha-0.4.png) | ![1](images/MRBoxPlot-alpha-1.png) |
+
+## More examples
 
 ### baseSeabornTitanicAge
 
@@ -265,208 +438,41 @@ chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRBoxPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Display | `displayedAsAreas, displayedAsOutlines` | `#outlines` | Draw only the outline of the boxes, or fill them with their face color. |
-| Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the boxes up, or lay them along the x axis. |
-| Summary | `showLetterValues, showWhiskers` | `#whiskers` | Draw a box and whiskers, or a box per letter value (fourths, eighths, sixteenths...) as seaborn's boxenplot. |
-| Letter value depth | `letterValueDepth:` | `4` | Draw this many letter values for every dataset, instead of a number growing with its size. |
-| Whiskers at interquartile ranges | `whiskersAtInterquartileRanges:` | `1.5` | Make the whiskers reach this many interquartile ranges beyond the quartiles; more values are fliers with less. |
-| Notches | `hideNotches, showNotches` | `#hidden` | Narrow the boxes around their medians over the confidence interval of the median, or not. |
-| Fliers | `hideFliers, showFliers` | `#shown` | Draw the values beyond the whiskers as markers, or not. |
-| Caps | `hideCaps, showCaps` | `#shown` | Draw a cap at the end of each whisker, or not. |
-| Boxes | `hideBoxes, showBoxes` | `#shown` | Draw the boxes, or only their whiskers, medians, means and fliers. |
-| Means | `hideMeans, showMeans` | `#hidden` | Draw the mean of each box, or not. |
-| Mean style | `meansAsLines, meansAsMarkers` | `#markers` | Draw the shown means as triangles, or as dashed lines across the boxes. |
-| Widths | `widths:` | `0.5` | Set the width of the boxes, in data units. |
-| Color | `color:` | `-` | Draw the faces and the edges of the boxes in this color. |
-| Face color | `faceColor:` | `-` | Fill the boxes with this color, when they are displayed as areas. |
-| Edge color | `edgeColor:` | `-` | Draw the outlines of the boxes, the whiskers and the caps in this color. |
-| Median color | `medianColor:` | `-` | Draw the medians in this color. |
-| Flier color | `flierColor:` | `-` | Outline the fliers in this color. |
-| Flier size | `flierSize:` | `6` | Set the size of the flier markers, in points. |
-| Line width | `lineWidth:` | `1` | Set the width of the outlines and the medians, in points. |
-| Whisker line width | `whiskerLineWidth:` | `1` | Set the width of the whiskers and the caps, in points. |
-| Line style | `lineStyleDashdot, lineStyleDashed, lineStyleDotted, lineStyleSolid` | `#solid` | Draw the lines solid, with dashes, dots, or both. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Display
+```
+MRBoxPlot exampleBoxPlotDemo.
+MRBoxPlot exampleInteraction.
+MRBoxPlot examplePlotType.
+MRBoxPlotSeabornExamples exampleTitanicDodged
+```
 
-Draw only the outline of the boxes, or fill them with their face color. Shown on `baseOutliers`.
+### Design Rationale
 
-| `displayedAsOutlines` | `displayedAsAreas` |
-| --- | --- |
-| ![outlines](images/MRBoxPlot-display-outlines.png) | ![areas](images/MRBoxPlot-display-areas.png) |
+- A letter-value plot (seaborn's boxenplot) is not a class of its own: `showLetterValues` draws, instead of whiskers, one box per letter value of Tukey (the fourths, that is the quartiles, then the eighths, sixteenths...: each leaves half of the remaining tails out), each narrower and lighter than the one inside it, and as fliers the values beyond the last one (`MRBoxStatistics>>letterValuesTo:`); their number grows with the size of each dataset (Tukey's rule, `automaticLetterValueDepth`) unless `letterValueDepth:` fixes it. `showWhiskers` comes back to the default.
+- I speak the vocabulary of the plotters of the Studio: `displayedAsAreas` / `displayedAsOutlines`, `beHorizontal` / `beVertical`, show/hide pairs (`showNotches`, `showMeans`, `showFliers`, `showCaps`, `showBoxes` and their `hide…`), `meansAsLines` / `meansAsMarkers`, `positionLabels:`, `dodgedAt:among:` and the line styles of `TMRLineStyled`. My settings are Booleans and objects, never Symbols.
+- How far the whiskers reach is an `MRWhiskers` object chosen by `whiskersAtInterquartileRanges:`, `whiskersAtPercentiles:to:` or `whiskersAtExtrema`.
+- Styles are messages: `color:` (face and edge), `faceColor:`, `edgeColor:` (outline, whiskers, caps), `medianColor:`, `meanColor:`, `flierColor:`, `flierFaceColor:`, `flierSize:`, `flierMarker:`, `lineWidth:`, `whiskerLineWidth:`. The defaults are those of matplotlib: black outlines and whiskers, the face in the color my chart gives me, the median and the mean in the second and third colors of the palette.
+- I keep the patches of each part apart (`parts` at `#boxes`, `#medians`, `#whiskers`, `#caps`, `#fliers`, `#means`) and draw them in that layered order: whiskers and caps under the boxes, medians and means over them.
+- I work in (position @ value) and swap the coordinates once, in `oriented:`, so horizontal boxes need no other code.
+- I put a tick at each position (`managedTicksOn:`) and require half a unit around the extreme positions (`requiredValuesOn:`), which autoscaling does not go past. Ticks fixed with `xTicks:` win.
 
-### Orientation
+### Usage
 
-Stand the boxes up, or lay them along the x axis. Shown on `baseOutliers`.
+1. `MRBoxPlot class>>values:` gives me a collection of numbers (one box) or a collection of such collections (one box per collection), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`). `MRBoxPlot class>>groups:labels:` answers one dodged box plot per group, as seaborn's hue.
+2. My setters rebuild me: `compute` asks `MRBoxStatistics` for the statistics of each dataset, `newPatches` builds the parts.
+3. `statistics` answers them, one per dataset; each patch knows its `dataset` index, so a handler given to `whenPatch:do:` finds the box it belongs to.
 
-| `beVertical` | `beHorizontal` |
-| --- | --- |
-| ![vertical](images/MRBoxPlot-orientation-vertical.png) | ![horizontal](images/MRBoxPlot-orientation-horizontal.png) |
+### Implementation Notes
 
-### Summary
+- The notched box is a ten-vertex polygon narrowed to half its width at the median, between `confidenceLow` and `confidenceHigh`.
+- Default widths are 0.15 times the span of the positions, clipped between 0.15 and 0.5. A dodged box plot draws its boxes 1/count as wide, shifted from the position (`drawnPositionAt:`).
 
-Draw a box and whiskers, or a box per letter value (fourths, eighths, sixteenths...) as seaborn's boxenplot. Shown on `baseOutliers`.
+### Invariants and Assumptions
 
-| `showWhiskers` | `showLetterValues` |
-| --- | --- |
-| ![whiskers](images/MRBoxPlot-summary-whiskers.png) | ![letterValues](images/MRBoxPlot-summary-letterValues.png) |
-
-### Letter value depth
-
-Draw this many letter values for every dataset, instead of a number growing with its size. Shown on `baseSeabornTitanicLetterValues`.
-
-| `letterValueDepth: 2` | `letterValueDepth: 6` |
-| --- | --- |
-| ![2](images/MRBoxPlot-letterValueDepth-2.png) | ![6](images/MRBoxPlot-letterValueDepth-6.png) |
-
-### Whiskers at interquartile ranges
-
-Make the whiskers reach this many interquartile ranges beyond the quartiles; more values are fliers with less. Shown on `baseOutliers`.
-
-| `whiskersAtInterquartileRanges: 0.75` | `whiskersAtInterquartileRanges: 3` |
-| --- | --- |
-| ![0.75](images/MRBoxPlot-whiskersAtInterquartileRanges-0.75.png) | ![3](images/MRBoxPlot-whiskersAtInterquartileRanges-3.png) |
-
-### Notches
-
-Narrow the boxes around their medians over the confidence interval of the median, or not. Shown on `baseOutliers`.
-
-| `hideNotches` | `showNotches` |
-| --- | --- |
-| ![hidden](images/MRBoxPlot-notches-hidden.png) | ![shown](images/MRBoxPlot-notches-shown.png) |
-
-### Fliers
-
-Draw the values beyond the whiskers as markers, or not. Shown on `baseOutliers`.
-
-| `showFliers` | `hideFliers` |
-| --- | --- |
-| ![shown](images/MRBoxPlot-fliers-shown.png) | ![hidden](images/MRBoxPlot-fliers-hidden.png) |
-
-### Caps
-
-Draw a cap at the end of each whisker, or not. Shown on `baseOutliers`.
-
-| `showCaps` | `hideCaps` |
-| --- | --- |
-| ![shown](images/MRBoxPlot-caps-shown.png) | ![hidden](images/MRBoxPlot-caps-hidden.png) |
-
-### Boxes
-
-Draw the boxes, or only their whiskers, medians, means and fliers. Shown on `baseOutliers`.
-
-| `showBoxes` | `hideBoxes` |
-| --- | --- |
-| ![shown](images/MRBoxPlot-boxes-shown.png) | ![hidden](images/MRBoxPlot-boxes-hidden.png) |
-
-### Means
-
-Draw the mean of each box, or not. Shown on `baseOutliers`.
-
-| `hideMeans` | `showMeans` |
-| --- | --- |
-| ![hidden](images/MRBoxPlot-means-hidden.png) | ![shown](images/MRBoxPlot-means-shown.png) |
-
-### Mean style
-
-Draw the shown means as triangles, or as dashed lines across the boxes. Shown on `baseOutliers`.
-
-| `meansAsMarkers` | `meansAsLines` |
-| --- | --- |
-| ![markers](images/MRBoxPlot-meanStyle-markers.png) | ![lines](images/MRBoxPlot-meanStyle-lines.png) |
-
-### Widths
-
-Set the width of the boxes, in data units. Shown on `baseOutliers`.
-
-| `widths: 0.3` | `widths: 0.9` |
-| --- | --- |
-| ![0.3](images/MRBoxPlot-widths-0.3.png) | ![0.9](images/MRBoxPlot-widths-0.9.png) |
-
-### Color
-
-Draw the faces and the edges of the boxes in this color. Shown on `baseOutliers`.
-
-| `color: Color black` |
-| --- |
-| ![black](images/MRBoxPlot-color-black.png) |
-
-### Face color
-
-Fill the boxes with this color, when they are displayed as areas. Shown on `baseOutliers`.
-
-| `faceColor: Color gray` |
-| --- |
-| ![gray](images/MRBoxPlot-faceColor-gray.png) |
-
-### Edge color
-
-Draw the outlines of the boxes, the whiskers and the caps in this color. Shown on `baseOutliers`.
-
-| `edgeColor: Color black` |
-| --- |
-| ![black](images/MRBoxPlot-edgeColor-black.png) |
-
-### Median color
-
-Draw the medians in this color. Shown on `baseOutliers`.
-
-| `medianColor: Color red` |
-| --- |
-| ![red](images/MRBoxPlot-medianColor-red.png) |
-
-### Flier color
-
-Outline the fliers in this color. Shown on `baseOutliers`.
-
-| `flierColor: Color red` |
-| --- |
-| ![red](images/MRBoxPlot-flierColor-red.png) |
-
-### Flier size
-
-Set the size of the flier markers, in points. Shown on `baseOutliers`.
-
-| `flierSize: 3` | `flierSize: 10` |
-| --- | --- |
-| ![3](images/MRBoxPlot-flierSize-3.png) | ![10](images/MRBoxPlot-flierSize-10.png) |
-
-### Line width
-
-Set the width of the outlines and the medians, in points. Shown on `baseOutliers`.
-
-| `lineWidth: 1` | `lineWidth: 3` |
-| --- | --- |
-| ![1](images/MRBoxPlot-lineWidth-1.png) | ![3](images/MRBoxPlot-lineWidth-3.png) |
-
-### Whisker line width
-
-Set the width of the whiskers and the caps, in points. Shown on `baseOutliers`.
-
-| `whiskerLineWidth: 1` | `whiskerLineWidth: 3` |
-| --- | --- |
-| ![1](images/MRBoxPlot-whiskerLineWidth-1.png) | ![3](images/MRBoxPlot-whiskerLineWidth-3.png) |
-
-### Line style
-
-Draw the lines solid, with dashes, dots, or both. Shown on `baseOutliers`.
-
-| `lineStyleSolid` | `lineStyleDashed` | `lineStyleDotted` | `lineStyleDashdot` |
-| --- | --- | --- | --- |
-| ![solid](images/MRBoxPlot-lineStyle-solid.png) | ![dashed](images/MRBoxPlot-lineStyle-dashed.png) | ![dotted](images/MRBoxPlot-lineStyle-dotted.png) | ![dashdot](images/MRBoxPlot-lineStyle-dashdot.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseOutliers`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRBoxPlot-alpha-0.4.png) | ![1](images/MRBoxPlot-alpha-1.png) |
+- Each dataset has at least one number. `positions:` and per-dataset settings have one entry per dataset.
 
 ## API
 
@@ -568,15 +574,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -608,10 +605,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

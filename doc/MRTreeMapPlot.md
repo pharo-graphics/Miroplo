@@ -2,70 +2,25 @@
 
 I am a tree map: a tree of objects shown as nested boxes (`MRTreeMapPatch`), the area of each object without children being its value, and the area of the others the sum of the objects in them. The boxes are labeled (`MRTreeMapLabel`) and colored by branch, by a block (`colorsBy:`) or by a number through a color map (`colorValuesBy:`).
 
-## Examples
+![MRTreeMapPlot](images/overview-MRTreeMapPlot.png)
 
-```
-MRTreeMapChart exampleAmounts.
-MRTreeMapChart exampleClassesOfPackage.
-MRTreeMapChart exampleColorBar
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
+## Quick start
 
-- I am a plotter drawing in a `MRTreeMapChart`, as the other plotters draw in their charts, instead of being an element of my own: so I have a title, a legend, a background and a color bar as every chart, and the Studio describes me.
-- My tree is given by blocks (`roots:children:values:`), as in Roassal and in Plotly's `labels`/`parents`/`values`: any objects (packages, classes, files) can be shown without being converted. Symbols can be given as blocks.
-- The boxes are laid out by `MRSquarifier`, level by level, in pixels and not in data coordinates: the room of a box depends on the padding (`padding:`, Plotly's tiling pad) and on the labels of the boxes around it, which have a size in pixels. So my patches ask me for their rectangle when they are measured (`MRTreeMapPatch>>pixelBoundsWith:`), and I lay the whole tree out once per extent of the plot area (`placeIn:`). Their data bounds are kept as fractions of the plot area.
-- A label is shown only when it fits in its box; a branch keeps its label at its top left, above its inner boxes, which take the room of a hidden label.
-- The leaves take the color of their branch (the colors of the palette of my chart, or `colors:`), and the boxes holding others a lighter one, or a grey when the colors are not the ones of the branches. `paletteColors` comes back to the colors of the branches.
-- An object whose value is 0 has no box; a negative value is an error.
+Seven amounts as boxes whose areas are the amounts: values:labels: takes them flat, without a tree.
 
-## Usage
-
-1. `MRTreeMapPlot class>>roots:children:values:`, `values:` or `values:labels:` creates me; `MRTreeMapChart>>addPlotter:` shows me, or `liveElement` puts me in a new tree map chart.
-2. Each setting refreshes my patches and their labels.
-3. `whenPatch:do:` adds an interaction handler to my boxes, kept across refreshes; the handler receives the event and the box, whose `object` and `amount` tell what it shows.
-
-## Base examples
-
-### baseAmounts
-
-Seven labeled amounts, each one shown by the area of a box.
-
-![baseAmounts](images/MRTreeMapPlot-baseAmounts.png)
-
-```smalltalk
-| chart |
-chart := MRTreeMapChart with: MRTreeMapPlot instanceAmounts title: 'Projects'.
-chart
-```
-
-### baseClassesOfPackage
-
-The classes of a package by lines of code, in the boxes and the colors of their tags.
-
-![baseClassesOfPackage](images/MRTreeMapPlot-baseClassesOfPackage.png)
-
-```smalltalk
-| chart |
-chart := MRTreeMapChart with: MRTreeMapPlot instanceClassesOfPackage title: 'Classes by tag'.
-chart
-```
-
-### baseMethodsByColor
-
-The classes of a package: their areas are their lines of code, their colors their numbers of methods, told by a color bar.
-
-![baseMethodsByColor](images/MRTreeMapPlot-baseMethodsByColor.png)
+![baseQuickStart](images/MRTreeMapPlot-baseQuickStart.png)
 
 ```smalltalk
 | plot chart |
-plot := MRTreeMapPlot instanceMethodsByColor.
-chart := MRTreeMapChart with: plot title: 'Lines of code and methods'.
-(chart addColorBarFor: plot) label: 'methods'.
+plot := MRTreeMapPlot values: #( 6 6 4 3 2 2 1 ) labels: #( 'Bloc' 'Toplo' 'Spec' 'Roassal' 'Iceberg' 'Calypso' 'Ombu' ).
+chart := MRChart new.
+chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRTreeMapPlot
+## Configuring MRTreeMapPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -114,6 +69,71 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | `alpha: 0.4` | `alpha: 1` |
 | --- | --- |
 | ![0.4](images/MRTreeMapPlot-alpha-0.4.png) | ![1](images/MRTreeMapPlot-alpha-1.png) |
+
+## More examples
+
+### baseAmounts
+
+Seven labeled amounts, each one shown by the area of a box.
+
+![baseAmounts](images/MRTreeMapPlot-baseAmounts.png)
+
+```smalltalk
+| chart |
+chart := MRTreeMapChart with: MRTreeMapPlot instanceAmounts title: 'Projects'.
+chart
+```
+
+### baseClassesOfPackage
+
+The classes of a package by lines of code, in the boxes and the colors of their tags.
+
+![baseClassesOfPackage](images/MRTreeMapPlot-baseClassesOfPackage.png)
+
+```smalltalk
+| chart |
+chart := MRTreeMapChart with: MRTreeMapPlot instanceClassesOfPackage title: 'Classes by tag'.
+chart
+```
+
+### baseMethodsByColor
+
+The classes of a package: their areas are their lines of code, their colors their numbers of methods, told by a color bar.
+
+![baseMethodsByColor](images/MRTreeMapPlot-baseMethodsByColor.png)
+
+```smalltalk
+| plot chart |
+plot := MRTreeMapPlot instanceMethodsByColor.
+chart := MRTreeMapChart with: plot title: 'Lines of code and methods'.
+(chart addColorBarFor: plot) label: 'methods'.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRTreeMapChart exampleAmounts.
+MRTreeMapChart exampleClassesOfPackage.
+MRTreeMapChart exampleColorBar
+```
+
+### Design Rationale
+
+- I am a plotter drawing in a `MRTreeMapChart`, as the other plotters draw in their charts, instead of being an element of my own: so I have a title, a legend, a background and a color bar as every chart, and the Studio describes me.
+- My tree is given by blocks (`roots:children:values:`), as in Roassal and in Plotly's `labels`/`parents`/`values`: any objects (packages, classes, files) can be shown without being converted. Symbols can be given as blocks.
+- The boxes are laid out by `MRSquarifier`, level by level, in pixels and not in data coordinates: the room of a box depends on the padding (`padding:`, Plotly's tiling pad) and on the labels of the boxes around it, which have a size in pixels. So my patches ask me for their rectangle when they are measured (`MRTreeMapPatch>>pixelBoundsWith:`), and I lay the whole tree out once per extent of the plot area (`placeIn:`). Their data bounds are kept as fractions of the plot area.
+- A label is shown only when it fits in its box; a branch keeps its label at its top left, above its inner boxes, which take the room of a hidden label.
+- The leaves take the color of their branch (the colors of the palette of my chart, or `colors:`), and the boxes holding others a lighter one, or a grey when the colors are not the ones of the branches. `paletteColors` comes back to the colors of the branches.
+- An object whose value is 0 has no box; a negative value is an error.
+
+### Usage
+
+1. `MRTreeMapPlot class>>roots:children:values:`, `values:` or `values:labels:` creates me; `MRTreeMapChart>>addPlotter:` shows me, or `liveElement` puts me in a new tree map chart.
+2. Each setting refreshes my patches and their labels.
+3. `whenPatch:do:` adds an interaction handler to my boxes, kept across refreshes; the handler receives the event and the box, whose `object` and `amount` tell what it shows.
 
 ## API
 
@@ -164,12 +184,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer 0 and 1: my patches fill the plot area, whose data coordinates go from 0 to 1 on both axes.
 - `showsNumbersByColors`: Answer whether colorValuesBy: gives my colors: I can then have a color bar.
 
-### layout
-
-- `innerRectangleOf: aPatch`: Answer the rectangle of the patches in aPatch, below its label when it is shown. It is empty when the padding takes all the room.
-- `place: aCollectionOfPatches in: aRectangle of: anExtent`: Share aRectangle between aCollectionOfPatches, then each patch between those in it, below its label.
-- `placeIn: anExtent`: Share a plot area of anExtent between my patches, once per extent: the room of each patch depends on the padding and the labels of the patches around it.
-
 ### options
 
 - `automaticLimits`: Map the smallest and the largest numbers of colorValuesBy: to the ends of the color map, the default.
@@ -183,15 +197,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `showsLabels`
 
 ## API inherited from MRPlotter
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
 
 ### testing (class side)
 
@@ -224,10 +229,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

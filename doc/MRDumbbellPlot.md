@@ -2,54 +2,11 @@
 
 I am a dumbbell plot: for each category, the dots of two (or more) series on one line, joined by a thick segment from the lowest value to the highest one, painted with a gradient between the colors of the series at its ends. I compare two measures per category, such as the values of women and men at each education level.
 
-## Examples
+![MRDumbbellPlot](images/overview-MRDumbbellPlot.png)
 
-```
-MRDumbbellPlot exampleEducationLevels
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- I am a `MRDotIntervalPlot` whose series have no intervals (`addSeries:values:`): I keep its categories, series, markers, orientation, bands and texts, and add my segments through its `newSegments` hook, drawn after the bands and before the dots. My `width` is 0, so that the dots of a category are on one line.
-- A segment is an open `MRPolygonPatch` whose border is a `BlLinearGradientPaint`. Its colors are those of the series at its ends, half transparent (`segmentAlpha`), so the dots stand out. A Bloc gradient is laid in the coordinates of its element, so the segment lays it from its low end to its high end each time its element is laid out (`layGradient:along:`): left to right, or bottom to top when vertical.
-- `showValues` writes each value in the color of its series on the outer side of its category: before the lowest value, after the others (above and below when vertical), `markerSize / 2 + 3` points from the center of the dot to clear it (`MRPointLabel>>distance:`). `valueFormat:` formats the values, as `MRBarPlot>>valueFormat:`.
-- `showSeriesNames` names each series once, on the top row (my last category), beyond its value, instead of a legend: the name and the value are one `MRPointLabel`, so they never overlap.
-
-## Usage
-
-1. `MRDotIntervalPlot class>>categories:` creates me, `addSeries:values:` adds each series and answers it to style it, and `MRChart>>addPlotter:` adds me to a chart, as `MRDumbbellPlot class>>exampleEducationLevels` does; see `MRDotIntervalPlot` for the rest.
-2. My chart reads my `annotations`: the texts of my series, then my values and series names.
-
-- I am mutable: each setter rebuilds my patches and labels.
-
-## Invariants and Assumptions
-
-- A category with fewer than two values has no segment.
-
-## Base examples
-
-### baseEducationLevels
-
-A dumbbell plot of the values of women and men at eight education levels, the lowest level on the top row, each value written on the outer side of its dot and the series named on the top row instead of a legend, after a Plotly chart.
-
-![baseEducationLevels](images/MRDumbbellPlot-baseEducationLevels.png)
-
-```smalltalk
-| plot chart |
-plot := MRDumbbellPlot categories: #( 'Doctorate Degree' 'Master''s Degree' 'Bachelor''s Degree' 'Associate Degree' 'Some college, no degree' 'High School' '9th 12th (no degree)' 'Less Than 9th Grade' ).
-(plot addSeries: 'Women' values: #( 91 69 54 38 35 29 22 21 ))
-	color: (Color r: 211 g: 84 b: 0 range: 255).
-(plot addSeries: 'Men' values: #( 151 99 84 56 53 47 37 34 ))
-	color: (Color r: 31 g: 112 b: 101 range: 255).
-plot
-	showValues;
-	showSeriesNames.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseShadedEducationLevels
+## Quick start
 
 The education levels of baseEducationLevels with every other level shaded.
 
@@ -65,7 +22,7 @@ chart addPlotter: plot.
 chart
 ```
 
-## Parameters of MRDumbbellPlot
+## Configuring MRDumbbellPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -142,7 +99,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRDumbbellPlot-alpha-0.4.png) | ![1](images/MRDumbbellPlot-alpha-1.png) |
 
-## Parameters of MRDotIntervalSeries (shown on the first one)
+## Configuring MRDotIntervalSeries (shown on the first one)
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -164,6 +121,55 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 | `alpha: 0.5` | `alpha: 1` |
 | --- | --- |
 | ![0.5](images/MRDotIntervalSeries-alpha-0.5.png) | ![1](images/MRDotIntervalSeries-alpha-1.png) |
+
+## More examples
+
+### baseEducationLevels
+
+A dumbbell plot of the values of women and men at eight education levels, the lowest level on the top row, each value written on the outer side of its dot and the series named on the top row instead of a legend, after a Plotly chart.
+
+![baseEducationLevels](images/MRDumbbellPlot-baseEducationLevels.png)
+
+```smalltalk
+| plot chart |
+plot := MRDumbbellPlot categories: #( 'Doctorate Degree' 'Master''s Degree' 'Bachelor''s Degree' 'Associate Degree' 'Some college, no degree' 'High School' '9th 12th (no degree)' 'Less Than 9th Grade' ).
+(plot addSeries: 'Women' values: #( 91 69 54 38 35 29 22 21 ))
+	color: (Color r: 211 g: 84 b: 0 range: 255).
+(plot addSeries: 'Men' values: #( 151 99 84 56 53 47 37 34 ))
+	color: (Color r: 31 g: 112 b: 101 range: 255).
+plot
+	showValues;
+	showSeriesNames.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRDumbbellPlot exampleEducationLevels
+```
+
+### Design Rationale
+
+- I am a `MRDotIntervalPlot` whose series have no intervals (`addSeries:values:`): I keep its categories, series, markers, orientation, bands and texts, and add my segments through its `newSegments` hook, drawn after the bands and before the dots. My `width` is 0, so that the dots of a category are on one line.
+- A segment is an open `MRPolygonPatch` whose border is a `BlLinearGradientPaint`. Its colors are those of the series at its ends, half transparent (`segmentAlpha`), so the dots stand out. A Bloc gradient is laid in the coordinates of its element, so the segment lays it from its low end to its high end each time its element is laid out (`layGradient:along:`): left to right, or bottom to top when vertical.
+- `showValues` writes each value in the color of its series on the outer side of its category: before the lowest value, after the others (above and below when vertical), `markerSize / 2 + 3` points from the center of the dot to clear it (`MRPointLabel>>distance:`). `valueFormat:` formats the values, as `MRBarPlot>>valueFormat:`.
+- `showSeriesNames` names each series once, on the top row (my last category), beyond its value, instead of a legend: the name and the value are one `MRPointLabel`, so they never overlap.
+
+### Usage
+
+1. `MRDotIntervalPlot class>>categories:` creates me, `addSeries:values:` adds each series and answers it to style it, and `MRChart>>addPlotter:` adds me to a chart, as `MRDumbbellPlot class>>exampleEducationLevels` does; see `MRDotIntervalPlot` for the rest.
+2. My chart reads my `annotations`: the texts of my series, then my values and series names.
+
+- I am mutable: each setter rebuilds my patches and labels.
+
+### Invariants and Assumptions
+
+- A category with fewer than two values has no segment.
 
 ## API
 
@@ -259,15 +265,6 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -299,10 +296,6 @@ Set the opacity of this series alone; by default it is that of the plot. Shown o
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

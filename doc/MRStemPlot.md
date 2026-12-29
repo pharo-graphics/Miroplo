@@ -2,37 +2,11 @@
 
 I am a stem plot of a `MRChart`. For each location I draw a vertical line (a stem) from a baseline to its head, and a marker on the head; a horizontal baseline joins the first and the last location. Messages style these parts: the line style messages of `TMRLineStyled` (`lineStyleDashed`, ...) the stems, `marker:` the markers (an `MRMarker`, `MRMarker circle` by default), and `baseLineStyleDashed`, ... or `hideBaseLine` the baseline.
 
-## Examples
+![MRStemPlot](images/overview-MRStemPlot.png)
 
-```
-MRStemPlot examplePlotType.
-MRStemPlot exampleStemPlot.
-MRStemPlot exampleInteraction
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid.
-- I take the next color of the palette of my chart, as `MRLinePlot`: stems and markers are drawn in it, and the baseline in the fourth color of the palette, unless `color:`, `markerEdgeColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
-- The styles are chosen by messages, not by matplotlib format strings: nothing has to be parsed.
-- `markerFaceColor:` sets the fill of the markers, the only part style the gallery changes; `Color transparent` gives hollow markers.
-
-## Usage
-
-1. `MRStemPlot class>>yValues:` (heads only, located from 0) and `MRStemPlot class>>xValues:yValues:` create me with my data (`setXValues:yValues:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
-2. My chart reads my `legendEntries`: a stem with its marker on a piece of baseline.
-
-## Implementation Notes
-
-- I have one slot and setter per option, hence many slots.
-
-## Invariants and Assumptions
-
-- `xValues` (the locations) and `yValues` (the heads) have the same size; `setXValues:yValues:` changes both at once.
-
-## Base examples
-
-### baseEightStems
+## Quick start
 
 Eight stems at 0.5, 1.5, ... 7.5.
 
@@ -46,21 +20,7 @@ chart addPlotter: plot.
 chart
 ```
 
-### baseExpSine
-
-exp(sin(x)) at 41 locations between 0.1 and 2 pi.
-
-![baseExpSine](images/MRStemPlot-baseExpSine.png)
-
-```smalltalk
-| plot chart |
-plot := MRStemPlot xValues: MRStemPlot stemPlotLocations yValues: (MRStemPlot stemPlotLocations collect: [ :each | each sin exp ]).
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-## Parameters of MRStemPlot
+## Configuring MRStemPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -164,6 +124,52 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRStemPlot-alpha-0.4.png) | ![1](images/MRStemPlot-alpha-1.png) |
 
+## More examples
+
+### baseExpSine
+
+exp(sin(x)) at 41 locations between 0.1 and 2 pi.
+
+![baseExpSine](images/MRStemPlot-baseExpSine.png)
+
+```smalltalk
+| plot chart |
+plot := MRStemPlot xValues: MRStemPlot stemPlotLocations yValues: (MRStemPlot stemPlotLocations collect: [ :each | each sin exp ]).
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRStemPlot examplePlotType.
+MRStemPlot exampleStemPlot.
+MRStemPlot exampleInteraction
+```
+
+### Design Rationale
+
+- My parts are `stemLines` (one open `MRPolygonPatch` of two vertices per stem), `markerLine` (one `MRMarkerPatch` per head) and `baseLine` (one `MRPolygonPatch`, nil when hidden). They are drawn in that order, above the grid.
+- I take the next color of the palette of my chart, as `MRLinePlot`: stems and markers are drawn in it, and the baseline in the fourth color of the palette, unless `color:`, `markerEdgeColor:` or `baseColor:` gives another. Markers take the color of the stems by default.
+- The styles are chosen by messages, not by matplotlib format strings: nothing has to be parsed.
+- `markerFaceColor:` sets the fill of the markers, the only part style the gallery changes; `Color transparent` gives hollow markers.
+
+### Usage
+
+1. `MRStemPlot class>>yValues:` (heads only, located from 0) and `MRStemPlot class>>xValues:yValues:` create me with my data (`setXValues:yValues:`), and `MRChart>>addPlotter:` adds me to a chart (see `MRPlotter`).
+2. My chart reads my `legendEntries`: a stem with its marker on a piece of baseline.
+
+### Implementation Notes
+
+- I have one slot and setter per option, hence many slots.
+
+### Invariants and Assumptions
+
+- `xValues` (the locations) and `yValues` (the heads) have the same size; `setXValues:yValues:` changes both at once.
+
 ## API
 
 ### instance creation (class side)
@@ -227,15 +233,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -267,10 +264,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

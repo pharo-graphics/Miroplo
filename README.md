@@ -8,25 +8,39 @@
     <img alt="Pharo" src="https://img.shields.io/static/v1?style=for-the-badge&message=Pharo&color=3297d4&logo=Harbor&logoColor=FFFFFF&label=" />
 </a>
 
-Pay attention this is a proof of concept. We are not sure to keep it. 
+Miroplo draws statistical plots in [Bloc](https://github.com/pharo-graphics/Bloc), after matplotlib and seaborn:
+- 22 plotters, from bars, lines and histograms to violins, contours, hexbins and tree maps;
+- charts in cartesian and polar coordinates, radar (Kiviat) charts and pies;
+- joint plots, pair plots, facet grids and cluster maps, made of linked charts;
+- legends, fonts, palettes and color bars;
+- PNG, PDF and SVG export;
+- a Studio to try every setting of every plot.
 
-A matplotlib-like plotting library for [Bloc](https://github.com/pharo-graphics/Bloc): figures, axes and plotters
-for pie charts, histograms, scatter plots, line plots and box plots, with interactive patches and SVG, PDF and
-PNG export.  Main design is based on matplotlib but we will revise. .
-
-Plan:
-- get the important plots
-- refactor, refactor, refactor by confronting with Roassal.
-- separate DSL from core entities.
-- Avoid dsl inside strings.
-- Minimize isNil, exception, asArray
-- More pharoism
-- Get uniform options such as beHorizontal, beVertical
-- Legend as a first class object
-- More metadescription
-
+```smalltalk
+| chart |
+chart := MRChart new.
+chart addPlotter: (MRScatterPlot xValues: #( 1 2 3 4 5 ) yValues: #( 2 4 3 5 4 )).
+chart title: 'A first plot'.
+chart show: 'Miroplo'
+```
 
 Miroplo depends on [Bloc](https://github.com/pharo-graphics/Bloc) and [Rainbows](https://github.com/pharo-graphics/Rainbows), which holds the color palettes.
+
+## Documentation
+
+- [MiroploOverview](doc/MiroploOverview.md): figures, charts, composite charts and plotters, and what each is responsible for.
+- [MiroploImplementationConcerns](doc/MiroploImplementationConcerns.md): what the plots share (limits, ticks, legends, fonts, colors, export, the Studio), the design rules of the API, and how Miroplo compares with matplotlib, seaborn and Plotly.
+- [The plot pages](doc/README.md): one page per plot, composite chart and chart, all built the same way: a quick start, how each message configures it with images, more examples, its design and its API.
+
+## New in 1.0
+
+| | | |
+| --- | --- | --- |
+| ![Facet grid](doc/images/MRFacetGrid-baseSeabornTitanicByClassAndSurvival.png)<br/>[Facet grids](doc/MRFacetGrid.md): `MRFacetGrid rows:columns:plot:` | ![Cluster map](doc/images/MRClusterMap-baseSeabornFlights.png)<br/>[Cluster maps](doc/MRClusterMap.md): `MRClusterMap of:` | ![Marimekko](doc/images/MRBarPlot-baseMarimekkoMarkets.png)<br/>[Marimekko and mosaic bars](doc/MRBarPlot.md): `proportionalWidths`, `mosaicOf:hue:` |
+| ![Bubbles](doc/images/MRScatterPlotSeabornExamples-baseSeabornMpgBubbles.png)<br/>[Bubbles](doc/MRScatterPlot.md): `MRScatterPlot sizeValues:` | ![Boxen](doc/images/MRBoxPlotSeabornExamples-baseSeabornTitanicLetterValues.png)<br/>[Letter-value (boxen) plots](doc/MRBoxPlot.md): `showLetterValues` | ![Mean and band](doc/images/MRLinePlotSeabornExamples-baseSeabornFmriFrontalMeans.png)<br/>[Means with a confidence band](doc/MRLinePlot.md): `MRLinePlot meansOf:at:` |
+| ![2D histogram](doc/images/MRHexbinPlotSeabornExamples-baseSeabornPenguinHistogramBySpecies.png)<br/>[2D histograms](doc/MRHexbinPlot.md): `squareBins` | ![Count plot](doc/images/MRBarPlot-baseSeabornTitanicClasses.png)<br/>[Count plots](doc/MRBarPlot.md): `MRBarPlot countsOf:` | ![Legend](doc/images/MRChart-legendLocation-best.png)<br/>[Legend locations](doc/MiroploImplementationConcerns.md#legends): `legendLocation: #best` |
+
+Also: point plots (`MRDotIntervalPlot pointsOf:by:`), fonts (`fontFamily:`, `fontScale:`), tick labels that make room for each other, and PNG export at any dpi.
 
 ## Gallery
 
@@ -41,7 +55,7 @@ Miroplo depends on [Bloc](https://github.com/pharo-graphics/Bloc) and [Rainbows]
   <tr><td align="center"><a href="#mrclustermap"><img src="doc/images/overview-MRClusterMap.png" width="180" alt="MRClusterMap" /><br/>MRClusterMap</a></td><td align="center"><a href="#mrfacetgrid"><img src="doc/images/overview-MRFacetGrid.png" width="180" alt="MRFacetGrid" /><br/>MRFacetGrid</a></td></tr>
 </table>
 
-Four charts per plotter; each name links to the page of the plotter, with its API, parameters and examples.
+Four charts per plot; each name links to its page.
 
 ### [MRBarPlot](doc/MRBarPlot.md)
 
@@ -169,11 +183,12 @@ Line, scatter, histogram and filled-area plotters drawn in polar coordinates (`M
 
 ```smalltalk
 Metacello new
-	mvs;
 	baseline: 'Miroplo';
-	repository: 'github://pharo-graphics/Miroplo:master/src';
+	repository: 'github://pharo-graphics/Miroplo:v1.0.0/src';
 	load.
 ```
+
+Replace `v1.0.0` with `master` for the latest version.
 
 To load the library without its tests, replace `load` with `load: 'Core'`.
 
@@ -182,7 +197,7 @@ To load the library without its tests, replace `load` with `load: 'Core'`.
 ```smalltalk
 spec
 	baseline: 'Miroplo'
-	with: [ spec repository: 'github://pharo-graphics/Miroplo:master/src' ].
+	with: [ spec repository: 'github://pharo-graphics/Miroplo:v1.0.0/src' ].
 ```
 
 ----

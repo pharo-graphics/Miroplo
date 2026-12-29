@@ -77,6 +77,14 @@ MRTreeMapPlot class >> baseMethodsByColor [
 	^ chart
 ]
 
+{ #category : 'base examples' }
+MRTreeMapPlot class >> baseQuickStart [
+	"Seven amounts as boxes whose areas are the amounts: values:labels: takes them flat, without a tree."
+
+	<baseExample>
+	^ MRTreeMapPlot values: #( 6 6 4 3 2 2 1 ) labels: #( 'Bloc' 'Toplo' 'Spec' 'Roassal' 'Iceberg' 'Calypso' 'Ombu' )
+]
+
 { #category : 'private - demo' }
 MRTreeMapPlot class >> demoChildrenOf: aPackageOrTagOrClass [
 

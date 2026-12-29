@@ -2,44 +2,11 @@
 
 I am a scatter plot of a `MRChart`. I show one `MRMarkerPatch` per point, whose `MRMarker`, size and color may vary from point to point: the numbers given by `colorValues:` are mapped to colors through a color map.
 
-## Examples
+![MRScatterPlot](images/overview-MRScatterPlot.png)
 
-```
-MRScatterPlot exampleScatter.
-MRScatterPlot exampleScatterWithLegend.
-MRScatterPlot exampleMarkers.
-MRScatterPlot exampleInteraction.
-MRScatterPlot exampleColoredPoints
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- A bubble plot is not a class of its own: `sizeValues:` shows a third variable by the area of the markers, from `smallestArea` to `largestArea` (40 and 400 points squared, as seaborn), the size limits being mine or shared (`sizeLimits:`, `automaticSizeLimits`) so that several plots of a chart compare; the largest bubbles are drawn first, and `showSizeLegend` adds round size values to the legend. See `MRScatterPlotSeabornExamples`.
-- I speak the marker vocabulary of `MRLinePlot`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
-- Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
-- My results are `offsets` and `patches`.
-- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default), as `MRLinePlot` does: a `MRPointLabel` per point, given to the chart as my `annotations`.
-- Alpha applies to the faces and to the edges, and an unfilled marker ('+', 'x', an asterisk) is drawn with the face color.
-- Color values are mapped to colors by a `MRColorScale`: placed between the ends given by `colorValuesFrom:to:` (their smallest and largest by default), clipped, then mapped by the color map, a `MRInterpolatedPalette` (`MRInterpolatedPalette class>>viridis` by default) or a block.
-
-## Usage
-
-1. `MRScatterPlot class>>xValues:yValues:` or `MRScatterPlot class>>points:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRPlotter`).
-2. `MRChart>>addColorBarFor:` tells my color values with a `MRColorBar`.
-3. My patches answer their `index`, `dataPoint`, `area` and `amount` (the color value), which interaction handlers given to `whenPatch:do:` use.
-
-## Implementation Notes
-
-- My patches cover only their point in data coordinates, so autoscaling ignores the size of the markers.
-- Not supported yet: normalizations other than linear, non-finite and masked values, and legend entries built from the sizes or colors.
-
-## Invariants and Assumptions
-
-- x and y have the same size; `xValues:yValues:` raises an error otherwise.
-
-## Base examples
-
-### baseBodySizes
+## Quick start
 
 The height (cm) and weight (kg) of ten people, one point each.
 
@@ -52,6 +19,85 @@ chart := MRChart new.
 chart addPlotter: plot.
 chart
 ```
+
+## Configuring MRScatterPlot
+
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Marker | `marker:` | `MRMarker circle` | Draw each point as a circle, a square, a triangle or a diamond. |
+| Marker size | `markerSize:` | `6` | Set the size of the markers, in points. |
+| Color | `color:` | `-` | Draw every point in this color. Without it, the points take the next color of the palette of their chart. |
+| Marker edge color | `markerEdgeColor:` | `-` | Draw the edges of the markers in another color than their faces. |
+| Marker edge width | `markerEdgeWidth:` | `1.5` | Set the width of the edges of the markers, in points; 0 draws none. |
+| Size legend | `hideSizeLegend, showSizeLegend` | `false` | For a bubble plot (sizeValues:), add round size values with a marker of their size to the legend. |
+| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
+| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Marker
+
+Draw each point as a circle, a square, a triangle or a diamond. Shown on `baseBodySizes`.
+
+| `marker: MRMarker circle` | `marker: MRMarker square` | `marker: MRMarker triangleUp` | `marker: MRMarker diamond` |
+| --- | --- | --- | --- |
+| ![circle](images/MRScatterPlot-marker-circle.png) | ![square](images/MRScatterPlot-marker-square.png) | ![triangleUp](images/MRScatterPlot-marker-triangleUp.png) | ![diamond](images/MRScatterPlot-marker-diamond.png) |
+
+### Marker size
+
+Set the size of the markers, in points. Shown on `baseBodySizes`.
+
+| `markerSize: 6` | `markerSize: 12` |
+| --- | --- |
+| ![6](images/MRScatterPlot-markerSize-6.png) | ![12](images/MRScatterPlot-markerSize-12.png) |
+
+### Color
+
+Draw every point in this color. Without it, the points take the next color of the palette of their chart. Shown on `baseBodySizes`.
+
+| `color: Color orange` | `color: Color gray` |
+| --- | --- |
+| ![orange](images/MRScatterPlot-color-orange.png) | ![gray](images/MRScatterPlot-color-gray.png) |
+
+### Marker edge color
+
+Draw the edges of the markers in another color than their faces. Shown on `baseBodySizes`.
+
+| `markerEdgeColor: Color black` |
+| --- |
+| ![black](images/MRScatterPlot-markerEdgeColor-black.png) |
+
+### Marker edge width
+
+Set the width of the edges of the markers, in points; 0 draws none. Shown on `baseBodySizes`.
+
+| `markerEdgeWidth: 0` | `markerEdgeWidth: 3` |
+| --- | --- |
+| ![0](images/MRScatterPlot-markerEdgeWidth-0.png) | ![3](images/MRScatterPlot-markerEdgeWidth-3.png) |
+
+### Size legend
+
+For a bubble plot (sizeValues:), add round size values with a marker of their size to the legend. Shown on `baseSeabornMpgWeights`.
+
+| `hideSizeLegend` | `showSizeLegend` |
+| --- | --- |
+| ![false](images/MRScatterPlot-showsSizeLegend-false.png) | ![true](images/MRScatterPlot-showsSizeLegend-true.png) |
+
+### Text position
+
+Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `basePlanets`.
+
+| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![topLeft](images/MRScatterPlot-textPosition-topLeft.png) | ![topCenter](images/MRScatterPlot-textPosition-topCenter.png) | ![topRight](images/MRScatterPlot-textPosition-topRight.png) | ![middleLeft](images/MRScatterPlot-textPosition-middleLeft.png) | ![middleCenter](images/MRScatterPlot-textPosition-middleCenter.png) | ![middleRight](images/MRScatterPlot-textPosition-middleRight.png) | ![bottomLeft](images/MRScatterPlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRScatterPlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRScatterPlot-textPosition-bottomRight.png) |
+
+### Alpha
+
+Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseBodySizes`.
+
+| `alpha: 0.4` | `alpha: 1` |
+| --- | --- |
+| ![0.4](images/MRScatterPlot-alpha-0.4.png) | ![1](images/MRScatterPlot-alpha-1.png) |
+
+## More examples
 
 ### baseColorValues
 
@@ -176,92 +222,48 @@ chart := MRChart new
 chart
 ```
 
-## Parameters of MRScatterPlot
+## Design
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Marker | `marker:` | `MRMarker circle` | Draw each point as a circle, a square, a triangle or a diamond. |
-| Marker size | `markerSize:` | `6` | Set the size of the markers, in points. |
-| Color | `color:` | `-` | Draw every point in this color. Without it, the points take the next color of the palette of their chart. |
-| Marker edge color | `markerEdgeColor:` | `-` | Draw the edges of the markers in another color than their faces. |
-| Marker edge width | `markerEdgeWidth:` | `1.5` | Set the width of the edges of the markers, in points; 0 draws none. |
-| Size legend | `hideSizeLegend, showSizeLegend` | `false` | For a bubble plot (sizeValues:), add round size values with a marker of their size to the legend. |
-| Text position | `textPosition:` | `#topCenter` | Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. |
-| Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+### Examples
 
-### Marker
+```
+MRScatterPlot exampleScatter.
+MRScatterPlot exampleScatterWithLegend.
+MRScatterPlot exampleMarkers.
+MRScatterPlot exampleInteraction.
+MRScatterPlot exampleColoredPoints
+```
 
-Draw each point as a circle, a square, a triangle or a diamond. Shown on `baseBodySizes`.
+### Design Rationale
 
-| `marker: MRMarker circle` | `marker: MRMarker square` | `marker: MRMarker triangleUp` | `marker: MRMarker diamond` |
-| --- | --- | --- | --- |
-| ![circle](images/MRScatterPlot-marker-circle.png) | ![square](images/MRScatterPlot-marker-square.png) | ![triangleUp](images/MRScatterPlot-marker-triangleUp.png) | ![diamond](images/MRScatterPlot-marker-diamond.png) |
+- A bubble plot is not a class of its own: `sizeValues:` shows a third variable by the area of the markers, from `smallestArea` to `largestArea` (40 and 400 points squared, as seaborn), the size limits being mine or shared (`sizeLimits:`, `automaticSizeLimits`) so that several plots of a chart compare; the largest bubbles are drawn first, and `showSizeLegend` adds round size values to the legend. See `MRScatterPlotSeabornExamples`.
+- I speak the marker vocabulary of `MRLinePlot`: `marker:`, `markerSize:` (in points, 6 by default), `markerEdgeColor:` (the face color by default), `markerEdgeWidth:`, and `hideMarkerEdges`. My colors are `color:` for every point, `colors:` for one per point, or `colorValues:`, numbers mapped through `colorMap:` between `colorValuesFrom:to:`.
+- Each setting given for every point has a plural form for one value per point (`markerSizes:`, `colors:`, `markerEdgeColors:`, `markerEdgeWidths:`), so that no message has to guess whether its argument is one value or several; the plural forms check that they get one value per point.
+- My results are `offsets` and `patches`.
+- `texts:` writes a text next to each point, at the `textPosition:` (`#topCenter` by default), as `MRLinePlot` does: a `MRPointLabel` per point, given to the chart as my `annotations`.
+- Alpha applies to the faces and to the edges, and an unfilled marker ('+', 'x', an asterisk) is drawn with the face color.
+- Color values are mapped to colors by a `MRColorScale`: placed between the ends given by `colorValuesFrom:to:` (their smallest and largest by default), clipped, then mapped by the color map, a `MRInterpolatedPalette` (`MRInterpolatedPalette class>>viridis` by default) or a block.
 
-### Marker size
+### Usage
 
-Set the size of the markers, in points. Shown on `baseBodySizes`.
+1. `MRScatterPlot class>>xValues:yValues:` or `MRScatterPlot class>>points:` creates me, and `MRChart>>addPlotter:` adds me to a chart, as `MRScatterPlot class>>exampleScatterWithLegend` does with three scatters (see `MRPlotter`).
+2. `MRChart>>addColorBarFor:` tells my color values with a `MRColorBar`.
+3. My patches answer their `index`, `dataPoint`, `area` and `amount` (the color value), which interaction handlers given to `whenPatch:do:` use.
 
-| `markerSize: 6` | `markerSize: 12` |
-| --- | --- |
-| ![6](images/MRScatterPlot-markerSize-6.png) | ![12](images/MRScatterPlot-markerSize-12.png) |
+### Implementation Notes
 
-### Color
+- My patches cover only their point in data coordinates, so autoscaling ignores the size of the markers.
+- Not supported yet: normalizations other than linear, non-finite and masked values, and legend entries built from the sizes or colors.
 
-Draw every point in this color. Without it, the points take the next color of the palette of their chart. Shown on `baseBodySizes`.
+### Invariants and Assumptions
 
-| `color: Color orange` | `color: Color gray` |
-| --- | --- |
-| ![orange](images/MRScatterPlot-color-orange.png) | ![gray](images/MRScatterPlot-color-gray.png) |
-
-### Marker edge color
-
-Draw the edges of the markers in another color than their faces. Shown on `baseBodySizes`.
-
-| `markerEdgeColor: Color black` |
-| --- |
-| ![black](images/MRScatterPlot-markerEdgeColor-black.png) |
-
-### Marker edge width
-
-Set the width of the edges of the markers, in points; 0 draws none. Shown on `baseBodySizes`.
-
-| `markerEdgeWidth: 0` | `markerEdgeWidth: 3` |
-| --- | --- |
-| ![0](images/MRScatterPlot-markerEdgeWidth-0.png) | ![3](images/MRScatterPlot-markerEdgeWidth-3.png) |
-
-### Size legend
-
-For a bubble plot (sizeValues:), add round size values with a marker of their size to the legend. Shown on `baseSeabornMpgWeights`.
-
-| `hideSizeLegend` | `showSizeLegend` |
-| --- | --- |
-| ![false](images/MRScatterPlot-showsSizeLegend-false.png) | ![true](images/MRScatterPlot-showsSizeLegend-true.png) |
-
-### Text position
-
-Write the texts of the points above, below or level with them, and left of them, right of them or centered on them. Shown on `basePlanets`.
-
-| `textPosition: #topLeft` | `textPosition: #topCenter` | `textPosition: #topRight` | `textPosition: #middleLeft` | `textPosition: #middleCenter` | `textPosition: #middleRight` | `textPosition: #bottomLeft` | `textPosition: #bottomCenter` | `textPosition: #bottomRight` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ![topLeft](images/MRScatterPlot-textPosition-topLeft.png) | ![topCenter](images/MRScatterPlot-textPosition-topCenter.png) | ![topRight](images/MRScatterPlot-textPosition-topRight.png) | ![middleLeft](images/MRScatterPlot-textPosition-middleLeft.png) | ![middleCenter](images/MRScatterPlot-textPosition-middleCenter.png) | ![middleRight](images/MRScatterPlot-textPosition-middleRight.png) | ![bottomLeft](images/MRScatterPlot-textPosition-bottomLeft.png) | ![bottomCenter](images/MRScatterPlot-textPosition-bottomCenter.png) | ![bottomRight](images/MRScatterPlot-textPosition-bottomRight.png) |
-
-### Alpha
-
-Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). Shown on `baseBodySizes`.
-
-| `alpha: 0.4` | `alpha: 1` |
-| --- | --- |
-| ![0.4](images/MRScatterPlot-alpha-0.4.png) | ![1](images/MRScatterPlot-alpha-1.png) |
+- x and y have the same size; `xValues:yValues:` raises an error otherwise.
 
 ## API
 
 ### accessing (class side)
 
 - `defaultMarkerSize`: Answer the size of a marker in points when none is given.
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y).
 
 ### instance creation (class side)
 
@@ -312,11 +314,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `legendEntries`: Answer my label with a marker of my first point, then, when I show my size legend, each value of sizeLegendValues with a grey marker of its size.
 - `showsNumbersByColors`: Answer whether my points are colored by numbers (see colorValues:).
 
-### composites
-
-- `colorOfPoints`: Answer the color of my markers when they have one, else the first color my chart gave me.
-- `pairsOfValues`: Answer my x values and my y values, for the marginal plots of a composite chart.
-
 ### configuring
 
 - `automaticSizeLimits`: Give the smallest and largest areas to my lowest and highest size values, the default.
@@ -333,15 +330,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `showsSizeLegend`
 
 ## API inherited from MRPlotter
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
 
 ### testing (class side)
 
@@ -374,10 +362,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

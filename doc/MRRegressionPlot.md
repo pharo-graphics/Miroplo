@@ -2,63 +2,11 @@
 
 I am a regression plot of a `MRChart`: points, the polynomial fitted to them by least squares, and the confidence band of that curve, as seaborn's regplot. I show a trend and how sure the data make it.
 
-## Examples
+![MRRegressionPlot](images/overview-MRRegressionPlot.png)
 
-```
-MRRegressionPlotSeabornExamples exampleAnscombe.
-MRRegressionPlotSeabornExamples examplePenguins
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
-
-- One plotter draws the points, the band and the curve, in that order and in one color, so that several regressions on one chart (one per group, as seaborn's hue) take one color of the palette each and one legend entry (`label:`).
-- The fit is a `MRPolynomialFit` of degree `order:` (1, a line, by default). The band is analytic: the fitted value plus or minus the t quantile (`criticalValue`) times the standard error of the fitted mean. Seaborn bootstraps it instead; the analytic band is close, does not change from one drawing to the next, and costs nothing.
-- The t quantile comes from the normal quantile (`normalQuantile:`, a rational approximation) by its Cornish-Fisher expansion: within a few percent from 3 degrees of freedom, exact enough for a band.
-- The curve covers the range of the data (`truncate`, the default) or the whole x axis (`extendToLimits`). The x limits are only known once the chart has autoscaled, from the data among others: the extended curve and band are `MRFittedCurvePatch`es, sampled over the limits when the plot area measures them, while autoscaling sees only the data range.
-- Booleans are set by message pairs: `showBand` / `hideBand`, `showPoints` / `hidePoints`, `truncate` / `extendToLimits`.
-
-## Usage
-
-1. `MRRegressionPlot class>>xValues:yValues:` creates me; `MRChart>>addPlotter:` shows me.
-2. Each setting refits and rebuilds my patches; `fit` answers the polynomial, `hasFit` tells whether there were enough points for one.
-
-## Base examples
-
-### baseAnscombeFirst
-
-The first dataset of Anscombe's quartet, its fitted line and its 95% confidence band.
-
-![baseAnscombeFirst](images/MRRegressionPlot-baseAnscombeFirst.png)
-
-```smalltalk
-| plot chart |
-plot := MRRegressionPlot instanceAnscombeFirst.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseSeabornAnscombeQuadratic
-
-The second dataset of Anscombe's quartet fitted by a parabola, which the line misses: seaborn's lmplot of the dataset II with order=2.
-
-![baseSeabornAnscombeQuadratic](images/MRRegressionPlotSeabornExamples-baseSeabornAnscombeQuadratic.png)
-
-```smalltalk
-| dataset chart |
-dataset := MRRegressionPlotSeabornExamples anscombe second.
-chart := MRChart new
-	  addPlotter: ((MRRegressionPlot xValues: dataset key yValues: dataset value)
-		   order: 2;
-		   markerSize: 8;
-		   yourself);
-	  xLabel: 'x';
-	  yLabel: 'y';
-	  yourself.
-chart
-```
-
-### baseSeabornPenguins
+## Quick start
 
 The bill depth against the bill length of all the penguins, with the fitted line and its 95% band: seaborn's regplot(data=penguins, x='bill_length_mm', y='bill_depth_mm').
 
@@ -73,21 +21,7 @@ chart := MRRegressionPlotSeabornExamples penguinChartOf:
 chart
 ```
 
-### baseSeabornPenguinsBySpecies
-
-One fit per species: seaborn's lmplot(data=penguins, x='bill_length_mm', y='bill_depth_mm', hue='species'). Within each species deeper bills go with longer ones, though over all the penguins the line goes down: Simpson's paradox.
-
-![baseSeabornPenguinsBySpecies](images/MRRegressionPlotSeabornExamples-baseSeabornPenguinsBySpecies.png)
-
-```smalltalk
-| chart |
-chart := (MRRegressionPlotSeabornExamples penguinChartOf: (MRRegressionPlotSeabornExamples penguinSpecies collect: [ :each | MRRegressionPlotSeabornExamples regressionOf: each ]))
-	  legend;
-	  yourself.
-chart
-```
-
-## Parameters of MRRegressionPlot
+## Configuring MRRegressionPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -182,11 +116,79 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRRegressionPlot-alpha-0.4.png) | ![1](images/MRRegressionPlot-alpha-1.png) |
 
+## More examples
+
+### baseAnscombeFirst
+
+The first dataset of Anscombe's quartet, its fitted line and its 95% confidence band.
+
+![baseAnscombeFirst](images/MRRegressionPlot-baseAnscombeFirst.png)
+
+```smalltalk
+| plot chart |
+plot := MRRegressionPlot instanceAnscombeFirst.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseSeabornAnscombeQuadratic
+
+The second dataset of Anscombe's quartet fitted by a parabola, which the line misses: seaborn's lmplot of the dataset II with order=2.
+
+![baseSeabornAnscombeQuadratic](images/MRRegressionPlotSeabornExamples-baseSeabornAnscombeQuadratic.png)
+
+```smalltalk
+| dataset chart |
+dataset := MRRegressionPlotSeabornExamples anscombe second.
+chart := MRChart new
+	  addPlotter: ((MRRegressionPlot xValues: dataset key yValues: dataset value)
+		   order: 2;
+		   markerSize: 8;
+		   yourself);
+	  xLabel: 'x';
+	  yLabel: 'y';
+	  yourself.
+chart
+```
+
+### baseSeabornPenguinsBySpecies
+
+One fit per species: seaborn's lmplot(data=penguins, x='bill_length_mm', y='bill_depth_mm', hue='species'). Within each species deeper bills go with longer ones, though over all the penguins the line goes down: Simpson's paradox.
+
+![baseSeabornPenguinsBySpecies](images/MRRegressionPlotSeabornExamples-baseSeabornPenguinsBySpecies.png)
+
+```smalltalk
+| chart |
+chart := (MRRegressionPlotSeabornExamples penguinChartOf: (MRRegressionPlotSeabornExamples penguinSpecies collect: [ :each | MRRegressionPlotSeabornExamples regressionOf: each ]))
+	  legend;
+	  yourself.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRRegressionPlotSeabornExamples exampleAnscombe.
+MRRegressionPlotSeabornExamples examplePenguins
+```
+
+### Design Rationale
+
+- One plotter draws the points, the band and the curve, in that order and in one color, so that several regressions on one chart (one per group, as seaborn's hue) take one color of the palette each and one legend entry (`label:`).
+- The fit is a `MRPolynomialFit` of degree `order:` (1, a line, by default). The band is analytic: the fitted value plus or minus the t quantile (`criticalValue`) times the standard error of the fitted mean. Seaborn bootstraps it instead; the analytic band is close, does not change from one drawing to the next, and costs nothing.
+- The t quantile comes from the normal quantile (`normalQuantile:`, a rational approximation) by its Cornish-Fisher expansion: within a few percent from 3 degrees of freedom, exact enough for a band.
+- The curve covers the range of the data (`truncate`, the default) or the whole x axis (`extendToLimits`). The x limits are only known once the chart has autoscaled, from the data among others: the extended curve and band are `MRFittedCurvePatch`es, sampled over the limits when the plot area measures them, while autoscaling sees only the data range.
+- Booleans are set by message pairs: `showBand` / `hideBand`, `showPoints` / `hidePoints`, `truncate` / `extendToLimits`.
+
+### Usage
+
+1. `MRRegressionPlot class>>xValues:yValues:` creates me; `MRChart>>addPlotter:` shows me.
+2. Each setting refits and rebuilds my patches; `fit` answers the polynomial, `hasFit` tells whether there were enough points for one.
+
 ## API
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer true for a composite showing pairs of values, such as `MRJointPlot`: I show points (x, y).
 
 ### computing (class side)
 
@@ -220,11 +222,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `legendEntries`: Answer my label and a marker on a line of my color, when I have a label.
 
-### composites
-
-- `colorOfPoints`: Answer my color.
-- `pairsOfValues`: Answer my x values and my y values, for the marginal plots of a composite chart.
-
 ### computing
 
 - `bandFrom: aLow to: aHigh`: Answer the vertices of the confidence band between aLow and aHigh: its upper side, then its lower side back.
@@ -253,15 +250,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `showsPoints`
 
 ## API inherited from MRPlotter
-
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
 
 ### testing (class side)
 
@@ -294,10 +282,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

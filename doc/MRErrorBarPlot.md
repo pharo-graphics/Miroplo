@@ -2,156 +2,30 @@
 
 I am a line plot with error bars, in a `MRChart`: around each point, a bar on y (`yErrors:`), on x (`xErrors:`) or both shows the uncertainty of the measure. As a `MRLinePlot`, I draw the points with my line and markers (`color:`, `marker:`, `lineStyleDashed`, ...; `hideLine` and `hideMarkers` draw only the bars). The bars can end with caps (`capSize:`), and a value can be marked as a limit, which draws its bar on one side only with an arrow (`lowerLimits:`, `upperLimits:`, `xLowerLimits:`, `xUpperLimits:`).
 
-## Examples
+![MRErrorBarPlot](images/overview-MRErrorBarPlot.png)
 
-```
-MRErrorBarPlot examplePlotType.
-MRErrorBarPlot exampleErrorBarFunction.
-MRErrorBarPlot exampleErrorBarFeatures.
-MRErrorBarPlot exampleLimits.
-MRErrorBarPlot exampleSubsample.
-MRErrorBarPlot exampleInteraction.
-MRErrorBarPlotSeabornExamples examplePenguinsDodged
-```
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
 
-## Design Rationale
+## Quick start
 
-- I am a `MRLinePlot` rather than a plotter holding one: the points keep all the settings, the line style, the markers and the legend of a line plot, and I only add the bars.
-- An error is a number for every point or one number per point; `yLowerErrors:upperErrors:` and `xLowerErrors:upperErrors:` give different errors below and above the points. I keep them as a pair, the lower then the upper errors, so symmetric errors are a pair of the same value. They are lengths, never negative. `noYErrors` removes the bars on y.
-- A lower limit means the true value is above the point: its bar goes only up and ends with an arrow pointing up (`caret:`); an upper limit is the opposite. Limits are booleans for all points or one per point.
-- The bars, caps and arrows take the color and width of my line unless `errorColor:` and `errorLineWidth:` are given, and are drawn below my line and markers unless `barsAboveLine` (`barsBelowLine` is the default). Caps and arrows are 1 point thick (`capLineWidth:`).
-- With many points, `errorEvery:` draws one bar in n, and `errorEvery:startingAt:` shifts them so that two series sharing x values do not hide each other's bars.
+Five measures with their errors, as circles with capped bars and no line.
 
-## Usage
-
-1. `MRLinePlot class>>xValues:yValues:` creates me with my points, `yErrors:` and `xErrors:` give my errors, and `MRChart>>addPlotter:` adds me to a chart, as `MRErrorBarPlot class>>exampleLimits` does with four series; see `MRPlotter` for the rest of the life cycle.
-2. Each setter rebuilds my patches: `barPatches` (`MRPolygonPatch`es whose `dataset` is the index of their point) and `capPatches` (`MRMarkerPatch`es for caps and arrows), then those of my line.
-3. My legend entry is the swatch of my line crossed by an error bar.
-
-## Implementation Notes
-
-- My patches are the x bars then the y bars, then the caps: at both ends of the bars that are not limits, then the arrows of the lower limits, then those of the upper limits, each followed by a cap on its point when I have caps.
-- Arrows are open markers whose base is at the end of the bar, so they point away from it.
-- I have one slot and setter per option, hence many slots.
-
-## Invariants and Assumptions
-
-- Errors and limit collections have one value per point; errors are checked each time I am rebuilt.
-
-## Base examples
-
-### baseAsymmetricErrors
-
-A decaying curve of circles whose errors on x are smaller on the left.
-
-![baseAsymmetricErrors](images/MRErrorBarPlot-baseAsymmetricErrors.png)
+![baseQuickStart](images/MRErrorBarPlot-baseQuickStart.png)
 
 ```smalltalk
 | plot chart |
-plot := MRErrorBarPlot instanceAsymmetricErrors.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseDecay
-
-A decaying curve with the same errors on every point, on x and on y.
-
-![baseDecay](images/MRErrorBarPlot-baseDecay.png)
-
-```smalltalk
-| plot chart |
-plot := MRErrorBarPlot instanceSameErrors.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseMeasures
-
-Five measures drawn as circles with error bars and caps.
-
-![baseMeasures](images/MRErrorBarPlot-baseMeasures.png)
-
-```smalltalk
-| plot chart |
-plot := MRErrorBarPlot instanceMeasures.
-chart := MRChart new.
-chart addPlotter: plot.
-chart
-```
-
-### baseSeabornPenguinsBySex
-
-The same means for the males and the females: seaborn's hue='sex'.
-
-![baseSeabornPenguinsBySex](images/MRErrorBarPlotSeabornExamples-baseSeabornPenguinsBySex.png)
-
-```smalltalk
-| chart |
-chart := (MRErrorBarPlotSeabornExamples chartOf: {
-	   ((MRErrorBarPlotSeabornExamples
-		     pointsOf: MRErrorBarPlotSeabornExamples penguinMassOfMales
-		     shiftedBy: 0
-		     errors: 3
-		     color: MRLinePlotSeabornExamples deepColors first)
-		    label: 'Male';
-		    yourself).
-	   ((MRErrorBarPlotSeabornExamples
-		     pointsOf: MRErrorBarPlotSeabornExamples penguinMassOfFemales
-		     shiftedBy: 0
-		     errors: 3
-		     color: (MRLinePlotSeabornExamples deepColors at: 2))
-		    label: 'Female';
-		    yourself) })
-	  legend;
+plot := (MRErrorBarPlot xValues: #( 1 2 3 4 5 ) yValues: #( 2.1 3.4 2.9 4.6 5.2 ))
+	  yErrors: #( 0.3 0.5 0.4 0.6 0.3 );
+	  marker: MRMarker circle;
+	  hideLine;
+	  capSize: 4;
 	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
 chart
 ```
 
-### baseSeabornPenguinsDodged
-
-The means of each sex side by side, without lines, with error bars of one standard deviation ending with caps: seaborn's dodge=.4, linestyle='none', errorbar='sd', capsize=.4.
-
-![baseSeabornPenguinsDodged](images/MRErrorBarPlotSeabornExamples-baseSeabornPenguinsDodged.png)
-
-```smalltalk
-| chart |
-chart := (MRErrorBarPlotSeabornExamples chartOf: ({
-	    MRErrorBarPlotSeabornExamples penguinMassOfMales.
-	    MRErrorBarPlotSeabornExamples penguinMassOfFemales } withIndexCollect: [ :stats :index |
-		    (MRErrorBarPlotSeabornExamples
-			     pointsOf: stats
-			     shiftedBy: index * 0.4 - 0.6
-			     errors: 2
-			     color: (MRLinePlotSeabornExamples deepColors at: index))
-			    hideLine;
-			    capSize: 8;
-			    label: (#( 'Male' 'Female' ) at: index);
-			    yourself ]))
-	  legend;
-	  yourself.
-chart
-```
-
-### baseSeabornPenguinsMass
-
-The mean body mass of the penguins of each island and its 95% confidence interval: seaborn's pointplot(data=penguins, x='island', y='body_mass_g').
-
-![baseSeabornPenguinsMass](images/MRErrorBarPlotSeabornExamples-baseSeabornPenguinsMass.png)
-
-```smalltalk
-| chart |
-chart := MRErrorBarPlotSeabornExamples chartOf: { (MRErrorBarPlotSeabornExamples
-	   pointsOf: MRErrorBarPlotSeabornExamples penguinMassOfAll
-	   shiftedBy: 0
-	   errors: 3
-	   color: MRLinePlotSeabornExamples deepColors first) }.
-chart
-```
-
-## Parameters of MRErrorBarPlot
+## Configuring MRErrorBarPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
@@ -318,6 +192,157 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 | --- | --- |
 | ![0.4](images/MRErrorBarPlot-alpha-0.4.png) | ![1](images/MRErrorBarPlot-alpha-1.png) |
 
+## More examples
+
+### baseAsymmetricErrors
+
+A decaying curve of circles whose errors on x are smaller on the left.
+
+![baseAsymmetricErrors](images/MRErrorBarPlot-baseAsymmetricErrors.png)
+
+```smalltalk
+| plot chart |
+plot := MRErrorBarPlot instanceAsymmetricErrors.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseDecay
+
+A decaying curve with the same errors on every point, on x and on y.
+
+![baseDecay](images/MRErrorBarPlot-baseDecay.png)
+
+```smalltalk
+| plot chart |
+plot := MRErrorBarPlot instanceSameErrors.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseMeasures
+
+Five measures drawn as circles with error bars and caps.
+
+![baseMeasures](images/MRErrorBarPlot-baseMeasures.png)
+
+```smalltalk
+| plot chart |
+plot := MRErrorBarPlot instanceMeasures.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseSeabornPenguinsBySex
+
+The same means for the males and the females: seaborn's hue='sex'.
+
+![baseSeabornPenguinsBySex](images/MRErrorBarPlotSeabornExamples-baseSeabornPenguinsBySex.png)
+
+```smalltalk
+| chart |
+chart := (MRErrorBarPlotSeabornExamples chartOf: {
+	   ((MRErrorBarPlotSeabornExamples
+		     pointsOf: MRErrorBarPlotSeabornExamples penguinMassOfMales
+		     shiftedBy: 0
+		     errors: 3
+		     color: MRLinePlotSeabornExamples deepColors first)
+		    label: 'Male';
+		    yourself).
+	   ((MRErrorBarPlotSeabornExamples
+		     pointsOf: MRErrorBarPlotSeabornExamples penguinMassOfFemales
+		     shiftedBy: 0
+		     errors: 3
+		     color: (MRLinePlotSeabornExamples deepColors at: 2))
+		    label: 'Female';
+		    yourself) })
+	  legend;
+	  yourself.
+chart
+```
+
+### baseSeabornPenguinsDodged
+
+The means of each sex side by side, without lines, with error bars of one standard deviation ending with caps: seaborn's dodge=.4, linestyle='none', errorbar='sd', capsize=.4.
+
+![baseSeabornPenguinsDodged](images/MRErrorBarPlotSeabornExamples-baseSeabornPenguinsDodged.png)
+
+```smalltalk
+| chart |
+chart := (MRErrorBarPlotSeabornExamples chartOf: ({
+	    MRErrorBarPlotSeabornExamples penguinMassOfMales.
+	    MRErrorBarPlotSeabornExamples penguinMassOfFemales } withIndexCollect: [ :stats :index |
+		    (MRErrorBarPlotSeabornExamples
+			     pointsOf: stats
+			     shiftedBy: index * 0.4 - 0.6
+			     errors: 2
+			     color: (MRLinePlotSeabornExamples deepColors at: index))
+			    hideLine;
+			    capSize: 8;
+			    label: (#( 'Male' 'Female' ) at: index);
+			    yourself ]))
+	  legend;
+	  yourself.
+chart
+```
+
+### baseSeabornPenguinsMass
+
+The mean body mass of the penguins of each island and its 95% confidence interval: seaborn's pointplot(data=penguins, x='island', y='body_mass_g').
+
+![baseSeabornPenguinsMass](images/MRErrorBarPlotSeabornExamples-baseSeabornPenguinsMass.png)
+
+```smalltalk
+| chart |
+chart := MRErrorBarPlotSeabornExamples chartOf: { (MRErrorBarPlotSeabornExamples
+	   pointsOf: MRErrorBarPlotSeabornExamples penguinMassOfAll
+	   shiftedBy: 0
+	   errors: 3
+	   color: MRLinePlotSeabornExamples deepColors first) }.
+chart
+```
+
+## Design
+
+### Examples
+
+```
+MRErrorBarPlot examplePlotType.
+MRErrorBarPlot exampleErrorBarFunction.
+MRErrorBarPlot exampleErrorBarFeatures.
+MRErrorBarPlot exampleLimits.
+MRErrorBarPlot exampleSubsample.
+MRErrorBarPlot exampleInteraction.
+MRErrorBarPlotSeabornExamples examplePenguinsDodged
+```
+
+### Design Rationale
+
+- I am a `MRLinePlot` rather than a plotter holding one: the points keep all the settings, the line style, the markers and the legend of a line plot, and I only add the bars.
+- An error is a number for every point or one number per point; `yLowerErrors:upperErrors:` and `xLowerErrors:upperErrors:` give different errors below and above the points. I keep them as a pair, the lower then the upper errors, so symmetric errors are a pair of the same value. They are lengths, never negative. `noYErrors` removes the bars on y.
+- A lower limit means the true value is above the point: its bar goes only up and ends with an arrow pointing up (`caret:`); an upper limit is the opposite. Limits are booleans for all points or one per point.
+- The bars, caps and arrows take the color and width of my line unless `errorColor:` and `errorLineWidth:` are given, and are drawn below my line and markers unless `barsAboveLine` (`barsBelowLine` is the default). Caps and arrows are 1 point thick (`capLineWidth:`).
+- With many points, `errorEvery:` draws one bar in n, and `errorEvery:startingAt:` shifts them so that two series sharing x values do not hide each other's bars.
+
+### Usage
+
+1. `MRLinePlot class>>xValues:yValues:` creates me with my points, `yErrors:` and `xErrors:` give my errors, and `MRChart>>addPlotter:` adds me to a chart, as `MRErrorBarPlot class>>exampleLimits` does with four series; see `MRPlotter` for the rest of the life cycle.
+2. Each setter rebuilds my patches: `barPatches` (`MRPolygonPatch`es whose `dataset` is the index of their point) and `capPatches` (`MRMarkerPatch`es for caps and arrows), then those of my line.
+3. My legend entry is the swatch of my line crossed by an error bar.
+
+### Implementation Notes
+
+- My patches are the x bars then the y bars, then the caps: at both ends of the bars that are not limits, then the arrows of the lower limits, then those of the upper limits, each followed by a cap on its point when I have caps.
+- Arrows are open markers whose base is at the end of the bar, so they point away from it.
+- I have one slot and setter per option, hence many slots.
+
+### Invariants and Assumptions
+
+- Errors and limit collections have one value per point; errors are checked each time I am rebuilt.
+
 ## API
 
 ### markers (class side)
@@ -432,15 +457,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ## API inherited from MRPlotter
 
-### composites (class side)
-
-- `canBeDisplayedIn: aCompositeClass`: Answer whether my instances can stand in the main chart of a composite chart of aCompositeClass (see `MRCompositeChart`). By default they cannot: the plotters showing pairs of values answer what the composite needs.
-
-### studio (class side)
-
-- `firstParagraph`: Answer the first paragraph of my comment, which says what I am.
-- `summary`: Answer the first paragraph of my comment, which says what I am, then the composite charts I can stand in, asking them at the time (see `canBeDisplayedIn:`).
-
 ### testing (class side)
 
 - `readsTables`: Answer whether I can be built from a table of the user's data (table:), as the studio needs for its data pane.
@@ -472,10 +488,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer values on anAxis (#x or #y) that autoscaling must cover besides my patches.
 - `showsNumbersByColors`: Answer whether the colors of my patches show numbers, on the `MRColorScale` answered by colorScale: I can then have a color bar.
 - `stickyValuesOn: anAxis`: Answer the values autoscaling margins must not go past on anAxis (#x or #y).
-
-### composites
-
-- `colorOfPoints`: Answer the color standing for my data, for the marginal plots of a composite chart: the first color my chart gave me, or the first of my palette.
 
 ### interaction
 

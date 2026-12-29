@@ -2,26 +2,60 @@
 
 I am a facet grid: one chart per value of a variable splitting the data rows (or per pair of values of two variables, one along my rows and one along my columns), each chart drawing the same plot of its subset of the data, on the same scales (seaborn's FacetGrid, relplot and displot with col= and row=). I let the eye compare groups that would overlap in one chart.
 
-## Examples
+![MRFacetGrid](images/overview-MRFacetGrid.png)
 
+Part of [Miroplo](README.md): [MiroploOverview](MiroploOverview.md) tells how figures, charts, composite charts and plotters share the work; [MiroploImplementationConcerns](MiroploImplementationConcerns.md) covers what they have in common.
+
+## Quick start
+
+The ages of the Titanic passengers, one histogram per class and survival, the rows telling survival: seaborn's displot(titanic, x='age', col='class', row='alive').
+
+![baseSeabornTitanicByClassAndSurvival](images/MRFacetGrid-baseSeabornTitanicByClassAndSurvival.png)
+
+```smalltalk
+| rows chart |
+rows := MRViolinPlotSeabornExamples titanicRows.
+chart := (MRFacetGrid rows: rows third columns: rows second plot: [ :indexes | MRHistogramPlot xValues: (rows first atAll: indexes) ])
+	  rowName: 'alive';
+	  columnName: 'class';
+	  xLabel: 'age';
+	  yourself.
+chart
 ```
-MRFacetGrid exampleTitanic
-```
 
-## Design Rationale
+## Configuring MRFacetGrid
 
-- Miroplo has no data frame: I receive the labels splitting the rows (one per data row, as `MRBarPlot class>>countsOf:hue:`) and a block answering, for the indexes of the data rows of a facet, a plotter, a collection of plotters or a chart (`columns:plot:`, `rows:plot:`, `rows:columns:plot:`). The block may use any plot, and hue inside a facet.
-- I am an `MRCompositeChart`, as `MRPairPlot`: my charts share their limits (`MRChart>>shareLimitsAmong:`, `MRCommonLimits`, covering the data of all of them) unless `independentAxes`; fixed margins line their plot areas up, the inner tick labels are hidden, and the axis titles (`xLabel:`, `yLabel:`) are shown on the outer charts only.
-- Each facet is titled name = value, as seaborn (`rowName:`, `columnName:`); `wrap:` lays the facets of one variable out on several lines; `legend` shows the legend once, at the top right.
-- In the Studio, I am edited by my own settings only (`editsMainPlot`): editing one plot would change one facet.
-- The plots of the facets compute their own statistics: histograms bin each facet on its own data, where seaborn uses the same bins for all.
+| Parameter | Message | Default | Help |
+| --- | --- | --- | --- |
+| Axes | `independentAxes, shareAxes` | `#shared` | Give all the facets the same x and y limits, or let each scale on its own data. |
+| Wrap | `wrap:` | `0` | When only columns split the data, lay the facets out this many by line (0 keeps one line). |
+| Title | `title:` | `''` | Set the title shown above all the charts. |
 
-## Usage
+### Axes
 
-1. My class-side messages create me; every setting builds my charts again with the block.
-2. `chartAt:` answers the chart of a facet, the facets counted by row then column.
+Give all the facets the same x and y limits, or let each scale on its own data. Shown on `baseSeabornPenguinsWrapped`.
 
-## Base examples
+| `shareAxes` | `independentAxes` |
+| --- | --- |
+| ![shared](images/MRFacetGrid-axes-shared.png) | ![independent](images/MRFacetGrid-axes-independent.png) |
+
+### Wrap
+
+When only columns split the data, lay the facets out this many by line (0 keeps one line). Shown on `baseSeabornTitanicAges`.
+
+| `wrap: 2` |
+| --- |
+| ![2](images/MRFacetGrid-wrap-2.png) |
+
+### Title
+
+Set the title shown above all the charts. Shown on `baseSeabornPenguinsWrapped`.
+
+| `title: 'Penguins'` |
+| --- |
+| ![Penguins](images/MRFacetGrid-title-Penguins.png) |
+
+## More examples
 
 ### baseSeabornPenguinsWrapped
 
@@ -61,54 +95,26 @@ chart := MRFacetGrid instanceTitanicAges.
 chart
 ```
 
-### baseSeabornTitanicByClassAndSurvival
+## Design
 
-The ages of the Titanic passengers, one histogram per class and survival, the rows telling survival: seaborn's displot(titanic, x='age', col='class', row='alive').
+### Examples
 
-![baseSeabornTitanicByClassAndSurvival](images/MRFacetGrid-baseSeabornTitanicByClassAndSurvival.png)
-
-```smalltalk
-| rows chart |
-rows := MRViolinPlotSeabornExamples titanicRows.
-chart := (MRFacetGrid rows: rows third columns: rows second plot: [ :indexes | MRHistogramPlot xValues: (rows first atAll: indexes) ])
-	  rowName: 'alive';
-	  columnName: 'class';
-	  xLabel: 'age';
-	  yourself.
-chart
+```
+MRFacetGrid exampleTitanic
 ```
 
-## Parameters of MRFacetGrid
+### Design Rationale
 
-| Parameter | Message | Default | Help |
-| --- | --- | --- | --- |
-| Axes | `independentAxes, shareAxes` | `#shared` | Give all the facets the same x and y limits, or let each scale on its own data. |
-| Wrap | `wrap:` | `0` | When only columns split the data, lay the facets out this many by line (0 keeps one line). |
-| Title | `title:` | `''` | Set the title shown above all the charts. |
+- Miroplo has no data frame: I receive the labels splitting the rows (one per data row, as `MRBarPlot class>>countsOf:hue:`) and a block answering, for the indexes of the data rows of a facet, a plotter, a collection of plotters or a chart (`columns:plot:`, `rows:plot:`, `rows:columns:plot:`). The block may use any plot, and hue inside a facet.
+- I am an `MRCompositeChart`, as `MRPairPlot`: my charts share their limits (`MRChart>>shareLimitsAmong:`, `MRCommonLimits`, covering the data of all of them) unless `independentAxes`; fixed margins line their plot areas up, the inner tick labels are hidden, and the axis titles (`xLabel:`, `yLabel:`) are shown on the outer charts only.
+- Each facet is titled name = value, as seaborn (`rowName:`, `columnName:`); `wrap:` lays the facets of one variable out on several lines; `legend` shows the legend once, at the top right.
+- In the Studio, I am edited by my own settings only (`editsMainPlot`): editing one plot would change one facet.
+- The plots of the facets compute their own statistics: histograms bin each facet on its own data, where seaborn uses the same bins for all.
 
-### Axes
+### Usage
 
-Give all the facets the same x and y limits, or let each scale on its own data. Shown on `baseSeabornPenguinsWrapped`.
-
-| `shareAxes` | `independentAxes` |
-| --- | --- |
-| ![shared](images/MRFacetGrid-axes-shared.png) | ![independent](images/MRFacetGrid-axes-independent.png) |
-
-### Wrap
-
-When only columns split the data, lay the facets out this many by line (0 keeps one line). Shown on `baseSeabornTitanicAges`.
-
-| `wrap: 2` |
-| --- |
-| ![2](images/MRFacetGrid-wrap-2.png) |
-
-### Title
-
-Set the title shown above all the charts. Shown on `baseSeabornPenguinsWrapped`.
-
-| `title: 'Penguins'` |
-| --- |
-| ![Penguins](images/MRFacetGrid-title-Penguins.png) |
+1. My class-side messages create me; every setting builds my charts again with the block.
+2. `chartAt:` answers the chart of a facet, the facets counted by row then column.
 
 ## API
 
@@ -117,10 +123,6 @@ Set the title shown above all the charts. Shown on `baseSeabornPenguinsWrapped`.
 - `columns: someLabels plot: aBlock`: Answer a grid of one column per distinct label of someLabels, one per data row, in the order of their first occurrence; aBlock answers, for the indexes of the data rows of a facet, a plotter, plotters or a chart (seaborn's col=).
 - `rows: someRowLabels columns: someColumnLabels plot: aBlock`: Answer a grid of one facet per pair of a distinct label of someRowLabels and of someColumnLabels (seaborn's row= and col=); see columns:plot:.
 - `rows: someLabels plot: aBlock`: Answer a grid of one row per distinct label of someLabels (seaborn's row=); see columns:plot:.
-
-### studio (class side)
-
-- `editsMainPlot`: Answer false: editing one plot would change one facet.
 
 ### accessing
 
@@ -132,10 +134,6 @@ Set the title shown above all the charts. Shown on `baseSeabornPenguinsWrapped`.
 - `mainChart`: Answer my first chart, standing for me.
 - `rowCount`: Answer the number of rows of my grid.
 - `titleOfFacetAt: anIndex`: Answer the title of the facet at anIndex: name = value for each split, as seaborn.
-
-### building
-
-- `rebuild`: Build my charts again, one per facet, laid out in my grid, their limits shared unless independent.
 
 ### configuring
 
@@ -153,18 +151,6 @@ Set the title shown above all the charts. Shown on `baseSeabornPenguinsWrapped`.
 - `sharesAxes`
 
 ## API inherited from MRCompositeChart
-
-### composites (class side)
-
-- `hostedPlotterClasses`: Answer the plotter classes that can stand in my main chart, asking each of them.
-- `showsPairsOfValues`: Answer whether my main chart shows points (x, y), so that the plotters doing so can stand in it (see `MRPlotter class>>canBeDisplayedIn:`).
-
-### studio (class side)
-
-- `baseExamples`: Answer my class-side methods marked <baseExample>, sorted by selector: the Studio and the documentation start from them.
-- `editsMainPlot`: Answer whether the Studio edits the plot of my main chart beside my own settings: true when my main chart stands for me, as in a joint plot.
-- `readsTables`: Answer false: I am built around a chart, not from a table.
-- `summary`: Answer the first paragraph of my comment, then the plotters that can stand in my main chart, asking each of them (see `hostedPlotterClasses`).
 
 ### accessing
 
