@@ -35,6 +35,17 @@ MRBoxPlotTest >> testASingleCollectionOfNumbersIsOneDataset [
 	self assert: self boxPlot statistics size equals: 1
 ]
 
+{ #category : 'tests - letter values' }
+MRBoxPlotTest >> testAutomaticLetterValueDepthFollowsTukey [
+
+	self
+		assert: (MRBoxStatistics of: (1 to: 16) asArray whiskers: MRBoxStatistics defaultWhiskers) automaticLetterValueDepth
+		equals: 1.
+	self
+		assert: (MRBoxStatistics of: (1 to: 256) asArray whiskers: MRBoxStatistics defaultWhiskers) automaticLetterValueDepth
+		equals: 5
+]
+
 { #category : 'tests' }
 MRBoxPlotTest >> testBeVerticalAfterBeHorizontalStandsTheBoxesUp [
 
@@ -340,6 +351,35 @@ MRBoxPlotTest >> testLabelGivesALegendEntry [
 		equals: #( 'data' )
 ]
 
+{ #category : 'tests - letter values' }
+MRBoxPlotTest >> testLetterValueFliersAreBeyondTheLastBox [
+	"The eighths of 1 to 100 are 13.375 and 87.625: 13 values lie beyond each."
+
+	| plot |
+	plot := (MRBoxPlot values: { (1 to: 100) asArray })
+		        showLetterValues;
+		        letterValueDepth: 2;
+		        yourself.
+	plot
+		compute;
+		newPatches.
+	self assert: (plot parts at: #fliers) size equals: 26
+]
+
+{ #category : 'tests - letter values' }
+MRBoxPlotTest >> testLetterValuesAreTheFourthsThenTheEighths [
+
+	| stats values |
+	stats := MRBoxStatistics of: (1 to: 17) asArray whiskers: MRBoxStatistics defaultWhiskers.
+	values := stats letterValuesTo: 2.
+	self assert: values first equals: {
+		stats q1.
+		stats q3 }.
+	self assert: values last equals: {
+		(stats percentile: 12.5).
+		(stats percentile: 87.5) }
+]
+
 { #category : 'tests' }
 MRBoxPlotTest >> testLineStyleDashesTheBox [
 
@@ -418,6 +458,21 @@ MRBoxPlotTest >> testPositionsOfAnotherSizeRaiseError [
 	self should: [ self boxPlot positions: #( 1 2 ) ] raise: Error
 ]
 
+{ #category : 'tests - letter values' }
+MRBoxPlotTest >> testShowLetterValuesDrawsOneBoxPerLetterValue [
+
+	| plot |
+	plot := (MRBoxPlot values: { (1 to: 100) asArray })
+		        showLetterValues;
+		        letterValueDepth: 3;
+		        yourself.
+	plot
+		compute;
+		newPatches.
+	self assert: (plot parts at: #boxes) size equals: 3.
+	self assertEmpty: (plot parts at: #whiskers)
+]
+
 { #category : 'tests' }
 MRBoxPlotTest >> testShowMeansAddsAGreenTriangle [
 
@@ -442,6 +497,21 @@ MRBoxPlotTest >> testShowNotchesNarrowsTheBoxAtTheMedian [
 	self assert: (boxPlot parts at: #medians) first dataVertices equals: {
 		(0.875 @ (11 / 2)).
 		(1.125 @ (11 / 2)) }
+]
+
+{ #category : 'tests - letter values' }
+MRBoxPlotTest >> testShowWhiskersBackToTheDefault [
+
+	| plot |
+	plot := (MRBoxPlot values: { (1 to: 100) asArray })
+		        showLetterValues;
+		        showWhiskers;
+		        yourself.
+	plot
+		compute;
+		newPatches.
+	self deny: plot showsLetterValues.
+	self assert: (plot parts at: #whiskers) size equals: 2
 ]
 
 { #category : 'tests' }

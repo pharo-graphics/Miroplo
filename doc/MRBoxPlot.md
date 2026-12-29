@@ -13,6 +13,7 @@ MRBoxPlotSeabornExamples exampleTitanicDodged
 
 ## Design Rationale
 
+- A letter-value plot (seaborn's boxenplot) is not a class of its own: `showLetterValues` draws, instead of whiskers, one box per letter value of Tukey (the fourths, that is the quartiles, then the eighths, sixteenths...: each leaves half of the remaining tails out), each narrower and lighter than the one inside it, and as fliers the values beyond the last one (`MRBoxStatistics>>letterValuesTo:`); their number grows with the size of each dataset (Tukey's rule, `automaticLetterValueDepth`) unless `letterValueDepth:` fixes it. `showWhiskers` comes back to the default.
 - I speak the vocabulary of the plotters of the Studio: `displayedAsAreas` / `displayedAsOutlines`, `beHorizontal` / `beVertical`, show/hide pairs (`showNotches`, `showMeans`, `showFliers`, `showCaps`, `showBoxes` and their `hide…`), `meansAsLines` / `meansAsMarkers`, `positionLabels:`, `dodgedAt:among:` and the line styles of `TMRLineStyled`. My settings are Booleans and objects, never Symbols.
 - How far the whiskers reach is an `MRWhiskers` object chosen by `whiskersAtInterquartileRanges:`, `whiskersAtPercentiles:to:` or `whiskersAtExtrema`.
 - Styles are messages: `color:` (face and edge), `faceColor:`, `edgeColor:` (outline, whiskers, caps), `medianColor:`, `meanColor:`, `flierColor:`, `flierFaceColor:`, `flierSize:`, `flierMarker:`, `lineWidth:`, `whiskerLineWidth:`. The defaults are those of matplotlib: black outlines and whiskers, the face in the color my chart gives me, the median and the mean in the second and third colors of the palette.
@@ -141,6 +142,55 @@ chart := MRChart new
 chart
 ```
 
+### baseSeabornTitanicLetterValues
+
+The ages of the passengers of each class as letter-value boxes: seaborn's boxenplot(data=titanic, x='class', y='age').
+
+![baseSeabornTitanicLetterValues](images/MRBoxPlotSeabornExamples-baseSeabornTitanicLetterValues.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	  addPlotter: ((MRBoxPlotSeabornExamples
+		    seabornStyled: (MRBoxPlot values: MRViolinPlotSeabornExamples titanicAgesByClass)
+		    color: MRViolinPlotSeabornExamples deepColors first)
+			   showLetterValues;
+			   widths: 0.8;
+			   positionLabels: MRBoxPlotSeabornExamples classLabels;
+			   yourself);
+	  xLabel: 'class';
+	  yLabel: 'age';
+	  yourself.
+chart
+```
+
+### baseSeabornTitanicLetterValuesDodged
+
+The ages in each class of the passengers who died and who survived, as letter-value boxes side by side, three letter values each: seaborn's boxenplot(data=titanic, x='class', y='age', hue='alive', k_depth=3).
+
+![baseSeabornTitanicLetterValuesDodged](images/MRBoxPlotSeabornExamples-baseSeabornTitanicLetterValuesDodged.png)
+
+```smalltalk
+| chart |
+chart := MRChart new.
+(MRBoxPlot
+	 groups: {
+		 (MRViolinPlotSeabornExamples titanicAgesOfAlive: 1).
+		 (MRViolinPlotSeabornExamples titanicAgesOfAlive: 2) }
+	 labels: MRBoxPlotSeabornExamples classLabels) withIndexDo: [ :boxes :index |
+		chart addPlotter: ((MRBoxPlotSeabornExamples seabornStyled: boxes color: (MRViolinPlotSeabornExamples deepColors at: index))
+			 showLetterValues;
+			 letterValueDepth: 3;
+			 label: (#( 'no' 'yes' ) at: index);
+			 yourself) ].
+chart := chart
+	  xLabel: 'class';
+	  yLabel: 'age';
+	  legend;
+	  yourself.
+chart
+```
+
 ### baseSeabornTitanicNotched
 
 The ages of each class in notched boxes without caps, crosses as fliers and thick red medians: seaborn's notch=True, showcaps=False, flierprops, medianprops.
@@ -221,6 +271,8 @@ chart
 | --- | --- | --- | --- |
 | Display | `displayedAsAreas, displayedAsOutlines` | `#outlines` | Draw only the outline of the boxes, or fill them with their face color. |
 | Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the boxes up, or lay them along the x axis. |
+| Summary | `showLetterValues, showWhiskers` | `#whiskers` | Draw a box and whiskers, or a box per letter value (fourths, eighths, sixteenths...) as seaborn's boxenplot. |
+| Letter value depth | `letterValueDepth:` | `4` | Draw this many letter values for every dataset, instead of a number growing with its size. |
 | Whiskers at interquartile ranges | `whiskersAtInterquartileRanges:` | `1.5` | Make the whiskers reach this many interquartile ranges beyond the quartiles; more values are fliers with less. |
 | Notches | `hideNotches, showNotches` | `#hidden` | Narrow the boxes around their medians over the confidence interval of the median, or not. |
 | Fliers | `hideFliers, showFliers` | `#shown` | Draw the values beyond the whiskers as markers, or not. |
@@ -255,6 +307,22 @@ Stand the boxes up, or lay them along the x axis. Shown on `baseOutliers`.
 | `beVertical` | `beHorizontal` |
 | --- | --- |
 | ![vertical](images/MRBoxPlot-orientation-vertical.png) | ![horizontal](images/MRBoxPlot-orientation-horizontal.png) |
+
+### Summary
+
+Draw a box and whiskers, or a box per letter value (fourths, eighths, sixteenths...) as seaborn's boxenplot. Shown on `baseOutliers`.
+
+| `showWhiskers` | `showLetterValues` |
+| --- | --- |
+| ![whiskers](images/MRBoxPlot-summary-whiskers.png) | ![letterValues](images/MRBoxPlot-summary-letterValues.png) |
+
+### Letter value depth
+
+Draw this many letter values for every dataset, instead of a number growing with its size. Shown on `baseSeabornTitanicLetterValues`.
+
+| `letterValueDepth: 2` | `letterValueDepth: 6` |
+| --- | --- |
+| ![2](images/MRBoxPlot-letterValueDepth-2.png) | ![6](images/MRBoxPlot-letterValueDepth-6.png) |
 
 ### Whiskers at interquartile ranges
 
@@ -429,6 +497,7 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `isFilled`
 - `isHorizontal`
 - `isNotched`
+- `letterValueDepthOf: aStatistics`: Answer the number of letter values drawn for the dataset of aStatistics.
 - `lineStyle`
 - `lineWidth`
 - `lineWidth: aNumberOfPoints`: Set the width of the outlines of the boxes, of the medians and, unless whiskerLineWidth: says otherwise, of the whiskers and caps, in points (1 by default).
@@ -463,6 +532,13 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `requiredValuesOn: anAxis`: Answer half a unit around my extreme positions on my position axis, so that even a single box looks right.
 - `stickyValuesOn: anAxis`: Answer the values my required ones on my position axis: autoscaling adds no margin beyond them.
 
+### configuring
+
+- `automaticLetterValueDepth`: Draw for each dataset as many letter values as Tukey's rule gives for its size (about 8 values left in each tail), the default.
+- `letterValueDepth: anInteger`: Draw anInteger letter values for every dataset, instead of a number depending on its size (see automaticLetterValueDepth).
+- `showLetterValues`: Draw, instead of whiskers, a box per letter value of each dataset (Tukey's fourths, eighths, sixteenths...), each narrower and lighter than the one inside it, and as fliers the values beyond the last one: a letter-value plot (seaborn's boxenplot).
+- `showWhiskers`: Draw a box and whiskers per dataset, the default.
+
 ### options
 
 - `beHorizontal`: Lay the boxes along the x axis, their positions on the y axis.
@@ -485,6 +561,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `whiskersAtExtrema`: Make the whiskers reach the smallest and largest values: no value is a flier.
 - `whiskersAtInterquartileRanges: aNumber`: Make the whiskers reach aNumber interquartile ranges beyond the quartiles (1.5 by default, Tukey).
 - `whiskersAtPercentiles: aLowPercentile to: aHighPercentile`: Make the whiskers reach two percentiles of the values, between 0 and 100.
+
+### testing
+
+- `showsLetterValues`
 
 ## API inherited from MRPlotter
 

@@ -97,6 +97,48 @@ MRBoxPlotSeabornExamples class >> baseSeabornTitanicExtrema [
 		  yourself
 ]
 
+{ #category : 'base examples' }
+MRBoxPlotSeabornExamples class >> baseSeabornTitanicLetterValues [
+	"The ages of the passengers of each class as letter-value boxes: seaborn's boxenplot(data=titanic, x='class', y='age')."
+
+	<baseExampleOf: #MRBoxPlot>
+	^ MRChart new
+		  addPlotter: ((self
+			    seabornStyled: (MRBoxPlot values: MRViolinPlotSeabornExamples titanicAgesByClass)
+			    color: MRViolinPlotSeabornExamples deepColors first)
+				   showLetterValues;
+				   widths: 0.8;
+				   positionLabels: self classLabels;
+				   yourself);
+		  xLabel: 'class';
+		  yLabel: 'age';
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRBoxPlotSeabornExamples class >> baseSeabornTitanicLetterValuesDodged [
+	"The ages in each class of the passengers who died and who survived, as letter-value boxes side by side, three letter values each: seaborn's boxenplot(data=titanic, x='class', y='age', hue='alive', k_depth=3)."
+
+	<baseExampleOf: #MRBoxPlot>
+	| chart |
+	chart := MRChart new.
+	(MRBoxPlot
+		 groups: {
+			 (MRViolinPlotSeabornExamples titanicAgesOfAlive: 1).
+			 (MRViolinPlotSeabornExamples titanicAgesOfAlive: 2) }
+		 labels: self classLabels) withIndexDo: [ :boxes :index |
+			chart addPlotter: ((self seabornStyled: boxes color: (MRViolinPlotSeabornExamples deepColors at: index))
+				 showLetterValues;
+				 letterValueDepth: 3;
+				 label: (#( 'no' 'yes' ) at: index);
+				 yourself) ].
+	^ chart
+		  xLabel: 'class';
+		  yLabel: 'age';
+		  legend;
+		  yourself
+]
+
 { #category : 'examples' }
 MRBoxPlotSeabornExamples class >> baseSeabornTitanicNotched [
 	"The ages of each class in notched boxes without caps, crosses as fliers and thick red medians: seaborn's notch=True, showcaps=False, flierprops, medianprops."

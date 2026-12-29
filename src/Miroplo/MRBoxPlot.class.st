@@ -12,6 +12,7 @@ MRBoxPlotSeabornExamples exampleTitanicDodged
 
 ## Design Rationale
 
+- A letter-value plot (seaborn's boxenplot) is not a class of its own: `showLetterValues` draws, instead of whiskers, one box per letter value of Tukey (the fourths, that is the quartiles, then the eighths, sixteenths...: each leaves half of the remaining tails out), each narrower and lighter than the one inside it, and as fliers the values beyond the last one (`MRBoxStatistics>>letterValuesTo:`); their number grows with the size of each dataset (Tukey's rule, `automaticLetterValueDepth`) unless `letterValueDepth:` fixes it. `showWhiskers` comes back to the default.
 - I speak the vocabulary of the plotters of the Studio: `displayedAsAreas` / `displayedAsOutlines`, `beHorizontal` / `beVertical`, show/hide pairs (`showNotches`, `showMeans`, `showFliers`, `showCaps`, `showBoxes` and their `hide…`), `meansAsLines` / `meansAsMarkers`, `positionLabels:`, `dodgedAt:among:` and the line styles of `TMRLineStyled`. My settings are Booleans and objects, never Symbols.
 - How far the whiskers reach is an `MRWhiskers` object chosen by `whiskersAtInterquartileRanges:`, `whiskersAtPercentiles:to:` or `whiskersAtExtrema`.
 - Styles are messages: `color:` (face and edge), `faceColor:`, `edgeColor:` (outline, whiskers, caps), `medianColor:`, `meanColor:`, `flierColor:`, `flierFaceColor:`, `flierSize:`, `flierMarker:`, `lineWidth:`, `whiskerLineWidth:`. The defaults are those of matplotlib: black outlines and whiskers, the face in the color my chart gives me, the median and the mean in the second and third colors of the palette.
@@ -68,7 +69,10 @@ Class {
 		'showsCaps',
 		'isNotched',
 		'positionLabels',
-		'isFilled'
+		'isFilled',
+		'showsLetterValues',
+		'letterValueDepth',
+		'hasFixedLetterValueDepth'
 	],
 	#category : 'Miroplo-Box',
 	#package : 'Miroplo',
@@ -340,6 +344,19 @@ MRBoxPlot class >> parametersOn: aBuilder [
 		option: #horizontal send: #beHorizontal;
 		default: #vertical;
 		help: 'Stand the boxes up, or lay them along the x axis.'.
+	(aBuilder choice: #summary)
+		option: #whiskers send: #showWhiskers;
+		option: #letterValues send: #showLetterValues;
+		default: #whiskers;
+		help: 'Draw a box and whiskers, or a box per letter value (fourths, eighths, sixteenths...) as seaborn''s boxenplot.'.
+	(aBuilder number: #letterValueDepth:)
+		default: 4;
+		minimum: 1;
+		maximum: 8;
+		step: 1;
+		showing: #( 2 6 );
+		baseExample: MRBoxPlotSeabornExamples class >> #baseSeabornTitanicLetterValues;
+		help: 'Draw this many letter values for every dataset, instead of a number growing with its size.'.
 	(aBuilder number: #whiskersAtInterquartileRanges:)
 		default: 1.5;
 		minimum: 0;
@@ -440,8 +457,53 @@ MRBoxPlot class >> values: aCollection [
 ]
 
 { #category : 'private - computing' }
+MRBoxPlot >> addLetterValuePartsOf: aStatistics dataset: anIndex [
+	"Add the boxes of the letter values of the dataset anIndex, the outermost first so that the inner ones are drawn over it, then its median and the values beyond its last letter value."
+
+	| position half depth letterValues color |
+	position := self drawnPositionAt: anIndex.
+	half := (self widths at: anIndex) / dodgeCount / 2.
+	depth := self letterValueDepthOf: aStatistics.
+	letterValues := aStatistics letterValuesTo: depth.
+	color := self faceColorAt: anIndex.
+	depth to: 1 by: -1 do: [ :k |
+		| boxHalf box ends |
+		ends := letterValues at: k.
+		boxHalf := half * (1 - (k - 1 / (depth + 1))).
+		box := self
+			       newPolygon: {
+				       (position - boxHalf @ ends first).
+				       (position + boxHalf @ ends first).
+				       (position + boxHalf @ ends last).
+				       (position - boxHalf @ ends last) }
+			       closed: true
+			       dataset: anIndex.
+		box
+			background: (self paintOf: (color mixed: 1 - (k - 1 / depth * 0.85) with: Color white));
+			border: (self strokeOf: Color white width: lineWidth).
+		(parts at: #boxes) add: box ].
+	(parts at: #medians) add: (self
+		 newLine: {
+			 (position - half @ aStatistics median).
+			 (position + half @ aStatistics median) }
+		 stroke: (self strokeOf: self medianColorOrDefault width: lineWidth * 1.5)
+		 dataset: anIndex).
+	showsFliers ifTrue: [
+		(parts at: #fliers) addAll:
+			((aStatistics fliersBeyondLetterValuesTo: depth) collect: [ :each | self newFlierAt: position @ each dataset: anIndex ]) ]
+]
+
+{ #category : 'private - computing' }
 MRBoxPlot >> addPartsOf: aStatistics dataset: anIndex [
-	"Add the patches of the box anIndex to my parts, in (position @ value) coordinates."
+	"Add the patches of the box anIndex to my parts, in (position @ value) coordinates: a box and whiskers, or its letter-value boxes."
+
+	showsLetterValues ifTrue: [ ^ self addLetterValuePartsOf: aStatistics dataset: anIndex ].
+	self addWhiskerPartsOf: aStatistics dataset: anIndex
+]
+
+{ #category : 'private - computing' }
+MRBoxPlot >> addWhiskerPartsOf: aStatistics dataset: anIndex [
+	"Add the box, whiskers, caps, median, mean and fliers of the dataset anIndex to my parts, in (position @ value) coordinates."
 
 	| position width half capHalf medianHalf whiskerStroke |
 	position := self drawnPositionAt: anIndex.
@@ -499,6 +561,14 @@ MRBoxPlot >> addPartsOf: aStatistics dataset: anIndex [
 			 dataset: anIndex) ].
 	showsFliers ifTrue: [
 		(parts at: #fliers) addAll: (aStatistics fliers collect: [ :each | self newFlierAt: position @ each dataset: anIndex ]) ]
+]
+
+{ #category : 'configuring' }
+MRBoxPlot >> automaticLetterValueDepth [
+	"Draw for each dataset as many letter values as Tukey's rule gives for its size (about 8 values left in each tail), the default."
+
+	hasFixedLetterValueDepth := false.
+	self refresh
 ]
 
 { #category : 'options' }
@@ -757,7 +827,10 @@ MRBoxPlot >> initialize [
 	lineStyle := #solid.
 	dodgeIndex := 1.
 	dodgeCount := 1.
-	parts := Dictionary new
+	parts := Dictionary new.
+	showsLetterValues := false.
+	letterValueDepth := 1.
+	hasFixedLetterValueDepth := false
 ]
 
 { #category : 'accessing' }
@@ -787,6 +860,23 @@ MRBoxPlot >> legendEntries [
 		    extent: 20 @ 10;
 		    in: [ :swatch | self paintBox: swatch dataset: 1 ];
 		    yourself)) }
+]
+
+{ #category : 'configuring' }
+MRBoxPlot >> letterValueDepth: anInteger [
+	"Draw anInteger letter values for every dataset, instead of a number depending on its size (see automaticLetterValueDepth)."
+
+	letterValueDepth := anInteger.
+	hasFixedLetterValueDepth := true.
+	self refresh
+]
+
+{ #category : 'accessing' }
+MRBoxPlot >> letterValueDepthOf: aStatistics [
+	"Answer the number of letter values drawn for the dataset of aStatistics."
+
+	hasFixedLetterValueDepth ifTrue: [ ^ letterValueDepth ].
+	^ aStatistics automaticLetterValueDepth
 ]
 
 { #category : 'accessing' }
@@ -1116,6 +1206,14 @@ MRBoxPlot >> showFliers [
 	self refresh
 ]
 
+{ #category : 'configuring' }
+MRBoxPlot >> showLetterValues [
+	"Draw, instead of whiskers, a box per letter value of each dataset (Tukey's fourths, eighths, sixteenths...), each narrower and lighter than the one inside it, and as fliers the values beyond the last one: a letter-value plot (seaborn's boxenplot)."
+
+	showsLetterValues := true.
+	self refresh
+]
+
 { #category : 'options' }
 MRBoxPlot >> showMeans [
 	"Draw the mean of each box, as a marker or a line (see `meansAsLines`)."
@@ -1129,6 +1227,14 @@ MRBoxPlot >> showNotches [
 	"Narrow the boxes around their medians, over the confidence interval of the median."
 
 	isNotched := true.
+	self refresh
+]
+
+{ #category : 'configuring' }
+MRBoxPlot >> showWhiskers [
+	"Draw a box and whiskers per dataset, the default."
+
+	showsLetterValues := false.
 	self refresh
 ]
 
@@ -1148,6 +1254,12 @@ MRBoxPlot >> showsCaps [
 MRBoxPlot >> showsFliers [
 
 	^ showsFliers
+]
+
+{ #category : 'testing' }
+MRBoxPlot >> showsLetterValues [
+
+	^ showsLetterValues
 ]
 
 { #category : 'accessing' }

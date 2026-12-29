@@ -89,6 +89,13 @@ MRBoxStatistics class >> percentile: aNumber of: aSortedArray [
 	^ (aSortedArray at: low + 1) + (fraction * ((aSortedArray at: low + 2) - (aSortedArray at: low + 1)))
 ]
 
+{ #category : 'letter values' }
+MRBoxStatistics >> automaticLetterValueDepth [
+	"Answer the number of letter values worth drawing for my values, Tukey's rule as seaborn: the depth at which about 8 values are left in each tail, at least 1."
+
+	^ (values size log: 2) floor - 3 max: 1
+]
+
 { #category : 'accessing' }
 MRBoxStatistics >> confidenceHigh [
 
@@ -107,6 +114,15 @@ MRBoxStatistics >> fliers [
 	^ fliers
 ]
 
+{ #category : 'letter values' }
+MRBoxStatistics >> fliersBeyondLetterValuesTo: aDepth [
+	"Answer my values out of my deepest letter value, drawn as fliers by a letter-value plot."
+
+	| outer |
+	outer := (self letterValuesTo: aDepth) last.
+	^ values select: [ :each | each < outer first or: [ each > outer last ] ]
+]
+
 { #category : 'private - computing' }
 MRBoxStatistics >> highestValueBelow: aLimit [
 	"Answer the end of the upper whisker: my highest value up to aLimit, or the third quartile when there is none above it."
@@ -119,6 +135,18 @@ MRBoxStatistics >> iqr [
 	"Answer the interquartile range, from the first to the third quartile."
 
 	^ q3 - q1
+]
+
+{ #category : 'letter values' }
+MRBoxStatistics >> letterValuesTo: aDepth [
+	"Answer the letter values of my values down to aDepth, from the fourths (the quartiles) outwards: the k-th is the pair of the percentiles leaving 1/2^(k+1) of my values in each tail (Tukey's fourths, eighths, sixteenths...)."
+
+	^ (1 to: aDepth) collect: [ :k |
+		  | tail |
+		  tail := 100 / (2 raisedTo: k + 1).
+		  {
+			  (self percentile: tail).
+			  (self percentile: 100 - tail) } ]
 ]
 
 { #category : 'private - computing' }
