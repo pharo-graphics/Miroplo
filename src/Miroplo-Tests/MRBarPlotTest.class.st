@@ -52,6 +52,22 @@ MRBarPlotTest >> ppp [
 	^ MRPlotter pixelsPerPoint
 ]
 
+{ #category : 'tests - shares' }
+MRBarPlotTest >> testAbsoluteAndEqualWidthsByDefault [
+
+	| bars |
+	bars := (MRBarPlot categories: #( a ))
+		        addSeries: 'x' heightValues: #( 5 );
+		        normalized;
+		        absolute;
+		        proportionalWidths;
+		        equalWidths;
+		        yourself.
+	bars compute.
+	self assert: (bars heightOf: bars series first at: 1) equals: 5.
+	self assert: bars positions equals: #( 0 )
+]
+
 { #category : 'tests' }
 MRBarPlotTest >> testAddSeriesAnswersTheSeries [
 
@@ -666,6 +682,18 @@ MRBarPlotTest >> testMixedNumbersAndCategoriesRaiseError [
 	self should: [ MRBarPlot new xValues: #( 1 'apple' ) heightValues: #( 1 2 ) ] raise: Error
 ]
 
+{ #category : 'tests - shares' }
+MRBarPlotTest >> testMosaicOfHue [
+
+	| bars |
+	bars := MRBarPlot mosaicOf: #( a a a b ) hue: #( x y y x ).
+	bars compute.
+	self assert: bars isNormalized.
+	self assert: bars hasProportionalWidths.
+	self assert: (bars heightOf: bars series first at: 1) equals: 1 / 3.
+	self assert: (bars thicknessAt: 1) equals: 3 / 4
+]
+
 { #category : 'tests - errors' }
 MRBarPlotTest >> testNegativeBarGapRaisesError [
 
@@ -699,6 +727,22 @@ MRBarPlotTest >> testNegativeWidthWithEdgeAlignEndsTheBarsAtTheirPositions [
 MRBarPlotTest >> testNoLabelGivesNoLegendEntry [
 
 	self assert: self bars legendEntries isEmpty
+]
+
+{ #category : 'tests - shares' }
+MRBarPlotTest >> testNormalizedStackedColumnsReachOne [
+
+	| bars |
+	bars := (MRBarPlot categories: #( a b ))
+		        addSeries: 'x' heightValues: #( 1 3 );
+		        addSeries: 'y' heightValues: #( 3 1 );
+		        beStacked;
+		        normalized;
+		        yourself.
+	bars compute.
+	self assert: (bars heightOf: bars series first at: 1) equals: 1 / 4.
+	self assert: (bars baseOfSeries: 2 at: 1) equals: 1 / 4.
+	self assert: (bars heightOf: bars series last at: 1) equals: 3 / 4
 ]
 
 { #category : 'tests' }
@@ -785,6 +829,23 @@ MRBarPlotTest >> testPositionsAreThePlacesOfTheGroups [
 		addSeries: 'count' heightValues: #( 1 2 ).
 	self assert: bars positions equals: #( 10 20 ).
 	self assert: bars patches second dataBounds equals: (19.75 @ 0 corner: 20.25 @ 2)
+]
+
+{ #category : 'tests - shares' }
+MRBarPlotTest >> testProportionalWidthsSpanTheShares [
+
+	| bars |
+	bars := (MRBarPlot categories: #( a b ))
+		        addSeries: 'x' heightValues: #( 1 6 );
+		        addSeries: 'y' heightValues: #( 1 0 );
+		        beStacked;
+		        proportionalWidths;
+		        yourself.
+	bars compute.
+	self assert: bars positions equals: {
+		(1 / 8).
+		(5 / 8) }.
+	self assert: (bars thicknessAt: 2) equals: 3 / 4
 ]
 
 { #category : 'tests' }

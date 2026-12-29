@@ -16,6 +16,7 @@ MRBarPlot exampleInteraction
 
 ## Design Rationale
 
+- Marimekko charts and mosaic plots are not classes of their own: `normalized` draws each bar as its share of its group (`absolute` is the default), `proportionalWidths` makes each group as wide as its share of the total, the groups side by side from 0 to 1 (`equalWidths` is the default); stacked, both make a Marimekko chart (`baseMarimekkoMarkets`), and `MRBarPlot class>>mosaicOf:hue:` a mosaic plot of counts.
 - Seaborn's countplot is not a class of its own: `MRBarPlot class>>countsOf:` and `countsOf:hue:` count the rows of each label (and hue label) and answer an ordinary bar plot, keeping one bar vocabulary.
 - I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
@@ -60,7 +61,10 @@ Class {
 		'widthIsPerBar',
 		'valuesShown',
 		'valueFormat',
-		'isHorizontal'
+		'isHorizontal',
+		'isNormalized',
+		'hasProportionalWidths',
+		'groupFractions'
 	],
 	#category : 'Miroplo-Bar',
 	#package : 'Miroplo',
@@ -95,6 +99,36 @@ MRBarPlot class >> baseFruitSupply [
 	bars := MRBarPlot categories: #( 'apple' 'blueberry' 'cherry' 'orange' ).
 	bars addSeries: 'supply' heightValues: #( 40 100 30 55 ).
 	^ bars
+]
+
+{ #category : 'base examples' }
+MRBarPlot class >> baseMarimekkoMarkets [
+	"The sales of four markets and the shares of three products in each: each column as wide as the share of its market, its segments the shares of the products (a Marimekko chart, after Plotly's)."
+
+	<baseExample>
+	| bars |
+	bars := MRBarPlot categories: #( 'North' 'South' 'East' 'West' ).
+	bars
+		addSeries: 'Phones' heightValues: #( 50 80 30 20 );
+		addSeries: 'Laptops' heightValues: #( 40 20 50 10 );
+		addSeries: 'Tablets' heightValues: #( 10 20 40 10 ).
+	^ bars
+		  beStacked;
+		  normalized;
+		  proportionalWidths;
+		  showValues;
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRBarPlot class >> baseNormalizedPenguinMasses [
+	"The penguins of each species below and above their average body mass, as shares of the species: a 100% stacked bar chart."
+
+	<baseExample>
+	^ self basePenguinMasses
+		  beStacked;
+		  normalized;
+		  yourself
 ]
 
 { #category : 'base examples' }
@@ -140,6 +174,16 @@ MRBarPlot class >> baseSeabornTitanicCounts [
 	| rows |
 	rows := MRViolinPlotSeabornExamples titanicRows.
 	^ self countsOf: rows second hue: rows third
+]
+
+{ #category : 'base examples' }
+MRBarPlot class >> baseSeabornTitanicMosaic [
+	"The Titanic passengers whose age is known: each class as wide as its share of them, split into those who died and who survived (a mosaic plot)."
+
+	<baseExample>
+	| rows |
+	rows := MRViolinPlotSeabornExamples titanicRows.
+	^ self mosaicOf: rows second hue: rows third
 ]
 
 { #category : 'instance creation' }
@@ -385,6 +429,17 @@ MRBarPlot class >> isRow: anObject [
 	^ anObject isCollection and: [ anObject isString not ]
 ]
 
+{ #category : 'instance creation' }
+MRBarPlot class >> mosaicOf: someLabels hue: otherLabels [
+	"Answer a mosaic plot of the pairs of someLabels and otherLabels, one per row: one column per distinct label of someLabels, as wide as its share of the rows, split by the shares of the labels of otherLabels in it (countsOf:hue: stacked, normalized, with proportional widths)."
+
+	^ (self countsOf: someLabels hue: otherLabels)
+		  beStacked;
+		  normalized;
+		  proportionalWidths;
+		  yourself
+]
+
 { #category : 'description' }
 MRBarPlot class >> parametersOn: aBuilder [
 
@@ -394,6 +449,18 @@ MRBarPlot class >> parametersOn: aBuilder [
 		default: #grouped;
 		baseExample: self class >> #basePenguinMasses;
 		help: 'Put the series side by side in each group, or on top of each other.'.
+	(aBuilder choice: #heights)
+		option: #absolute send: #absolute;
+		option: #normalized send: #normalized;
+		default: #absolute;
+		baseExample: self class >> #baseNormalizedPenguinMasses;
+		help: 'Draw the bars as high as their values, or as shares of their group (100% stacked).'.
+	(aBuilder choice: #groupWidths)
+		option: #equal send: #equalWidths;
+		option: #proportional send: #proportionalWidths;
+		default: #equal;
+		baseExample: self class >> #baseMarimekkoMarkets;
+		help: 'Give every group the same width, or a width proportional to its total (Marimekko, mosaic).'.
 	(aBuilder choice: #orientation)
 		option: #vertical send: #beVertical;
 		option: #horizontal send: #beHorizontal;
@@ -460,6 +527,14 @@ MRBarPlot class >> table: aCollectionOfRows [
 	^ bars
 ]
 
+{ #category : 'configuring' }
+MRBarPlot >> absolute [
+	"Draw the bars as high as their values, the default."
+
+	isNormalized := false.
+	self refresh
+]
+
 { #category : 'accessing - data' }
 MRBarPlot >> addSeries: aString heightValues: aCollectionOfNumbers [
 	"Add a series named aString, with one height per category or position, and answer it (an `MRBarSeries`), to style it. Each series takes one bar of each group."
@@ -505,12 +580,13 @@ MRBarPlot >> barCount [
 	^ xValues size
 ]
 
-{ #category : 'private - values' }
+{ #category : 'private - computing' }
 MRBarPlot >> barEnds [
 	"Answer the bottom -> end of each of my bars on my value axis."
 
 	^ series flatCollect: [ :each |
-		  (1 to: positions size) collect: [ :index | (self bottomAt: index) -> ((self bottomAt: index) + (each heightAt: index)) ] ]
+		  (1 to: positions size) collect: [ :index |
+			  (self bottomAt: index) -> ((self bottomAt: index) + (self heightOf: each at: index)) ] ]
 ]
 
 { #category : 'accessing - options' }
@@ -540,15 +616,15 @@ MRBarPlot >> barWidth: aNumberOrCollection [
 	self refresh
 ]
 
-{ #category : 'private - patches' }
+{ #category : 'private - computing' }
 MRBarPlot >> baseOfSeries: aSeriesIndex at: anIndex [
 	"Answer where the bar of the series at aSeriesIndex starts on the value axis: my bottom, plus, when stacked, the heights of the previous series of the same sign, so that positive values go up from the bottom and negative ones down."
 
 	| height below |
 	stacked ifFalse: [ ^ self bottomAt: anIndex ].
-	height := (series at: aSeriesIndex) heightAt: anIndex.
+	height := self heightOf: (series at: aSeriesIndex) at: anIndex.
 	below := (series first: aSeriesIndex - 1)
-		         collect: [ :each | each heightAt: anIndex ]
+		         collect: [ :each | self heightOf: each at: anIndex ]
 		         thenSelect: [ :each | each negative = height negative ].
 	^ below inject: (self bottomAt: anIndex) into: [ :sum :each | sum + each ]
 ]
@@ -649,11 +725,22 @@ MRBarPlot >> columnStartAt: anIndex [
 
 { #category : 'private - computing' }
 MRBarPlot >> compute [
-	"Place each category or position: categories take the positions 0, 1, 2... in their order."
+	"Place each category or position: categories take the positions 0, 1, 2... in their order; with proportional widths, the groups lie side by side from 0 to 1, each centered on its middle."
 
-	positions := categories
-		             ifNil: [ xValues ]
-		             ifNotNil: [ xValues collect: [ :each | (categories indexOf: each) - 1 ] ]
+	| start grand |
+	positions := categories ifNil: [ xValues ] ifNotNil: [ xValues collect: [ :each | (categories indexOf: each) - 1 ] ].
+	hasProportionalWidths ifFalse: [ ^ self ].
+	grand := (1 to: positions size) inject: 0 into: [ :sum :each | sum + (self totalAt: each) ].
+	groupFractions := (1 to: positions size) collect: [ :each |
+		                  grand isZero
+			                  ifTrue: [ 1 / positions size ]
+			                  ifFalse: [ (self totalAt: each) / grand ] ].
+	start := 0.
+	positions := groupFractions collect: [ :each |
+		             | middle |
+		             middle := start + (each / 2).
+		             start := start + each.
+		             middle ]
 ]
 
 { #category : 'private - computing' }
@@ -676,6 +763,14 @@ MRBarPlot >> describedParts [
 	^ series
 ]
 
+{ #category : 'configuring' }
+MRBarPlot >> equalWidths [
+	"Give every group the same width, the default."
+
+	hasProportionalWidths := false.
+	self refresh
+]
+
 { #category : 'private - patches' }
 MRBarPlot >> groupStartAt: anIndex [
 	"Answer where the group at anIndex starts on the position axis: half its width before its position, or at its position with align: #edge."
@@ -689,6 +784,23 @@ MRBarPlot >> groupWidthAt: anIndex [
 	"Answer the width of the group at anIndex: one slot per series."
 
 	^ (self slotAt: anIndex) * series size
+]
+
+{ #category : 'testing' }
+MRBarPlot >> hasProportionalWidths [
+
+	^ hasProportionalWidths
+]
+
+{ #category : 'accessing' }
+MRBarPlot >> heightOf: aSeries at: anIndex [
+	"Answer the height of the bar of aSeries at anIndex: its value, or its share of its group when I am normalized."
+
+	| total |
+	isNormalized ifFalse: [ ^ aSeries heightAt: anIndex ].
+	total := self totalAt: anIndex.
+	total isZero ifTrue: [ ^ 0 ].
+	^ (aSeries heightAt: anIndex) / total
 ]
 
 { #category : 'options' }
@@ -715,7 +827,10 @@ MRBarPlot >> initialize [
 	log := false.
 	valuesShown := false.
 	valueFormat := [ :value | self textOfValue: value ].
-	positions := #(  )
+	positions := #(  ).
+	isNormalized := false.
+	hasProportionalWidths := false.
+	groupFractions := #(  )
 ]
 
 { #category : 'initialization' }
@@ -737,6 +852,12 @@ MRBarPlot >> isHorizontal [
 	"Answer whether my bars grow along the x axis (see beHorizontal)."
 
 	^ isHorizontal
+]
+
+{ #category : 'testing' }
+MRBarPlot >> isNormalized [
+
+	^ isNormalized
 ]
 
 { #category : 'private - style' }
@@ -808,11 +929,11 @@ MRBarPlot >> managedTicksOn: anAxis [
 
 	(anAxis ~= self positionAxis or: [ positions isEmpty ]) ifTrue: [ ^ nil ].
 	tickLabel ifNotNil: [ ^ positions withIndexCollect: [ :each :index | each -> (self setting: tickLabel at: index) asString ] ].
-	categories ifNotNil: [ ^ categories withIndexCollect: [ :each :index | index - 1 -> each asString ] ].
+	categories ifNotNil: [ ^ categories withIndexCollect: [ :each :index | (positions at: index) -> each asString ] ].
 	^ positions with: (MRTickLocator labelsFor: positions) asArray collect: [ :each :text | each -> text asString ]
 ]
 
-{ #category : 'private - patches' }
+{ #category : 'private - computing' }
 MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
 	"Answer the bar of aSeries at anIndex, from its start on the position axis to start + thickness and from its base to base + height. A bar of height 0 is hidden: it has no area, and its outline would draw a line on the axis or on the bar below."
 
@@ -822,12 +943,12 @@ MRBarPlot >> newBarOf: aSeries number: aSeriesIndex at: anIndex [
 		         ifTrue: [ self columnStartAt: anIndex ]
 		         ifFalse: [ self barStartOf: aSeriesIndex at: anIndex ].
 	base := self baseOfSeries: aSeriesIndex at: anIndex.
-	height := aSeries heightAt: anIndex.
+	height := self heightOf: aSeries at: anIndex.
 	bar := MRRectanglePatch new
 		       plotter: self;
 		       dataset: aSeriesIndex;
 		       bin: anIndex;
-		       amount: height;
+		       amount: (aSeries heightAt: anIndex);
 		       dataBounds: (Rectangle encompassing: {
 			        (self oriented: start @ base).
 			        (self oriented: start + thickness @ (base + height)) });
@@ -877,6 +998,14 @@ MRBarPlot >> newSwatchOf: aSeriesIndex at: anIndex [
 	^ swatch
 ]
 
+{ #category : 'configuring' }
+MRBarPlot >> normalized [
+	"Draw the bars of each group as fractions of its total, so that each stacked column reaches 1: a 100% stacked bar chart. The values written on the bars stay the ones given."
+
+	isNormalized := true.
+	self refresh
+]
+
 { #category : 'private - patches' }
 MRBarPlot >> oriented: aPoint [
 	"Answer aPoint, given as (position @ value), in data coordinates: swapped for horizontal bars."
@@ -918,6 +1047,14 @@ MRBarPlot >> positions [
 	"Answer the position of each group on the position axis: the categories replaced by their positions."
 
 	^ positions
+]
+
+{ #category : 'configuring' }
+MRBarPlot >> proportionalWidths [
+	"Make each group as wide as its share of the total of all my values, the groups side by side from 0 to 1: with beStacked and normalized, a Marimekko chart, or a mosaic plot of counts."
+
+	hasProportionalWidths := true.
+	self refresh
 ]
 
 { #category : 'axes' }
@@ -987,11 +1124,15 @@ MRBarPlot >> sideOfHeight: aNumber [
 		  ifFalse: [ #right ]
 ]
 
-{ #category : 'private - patches' }
+{ #category : 'private - computing' }
 MRBarPlot >> slotAt: anIndex [
-	"Answer the part of the group at anIndex given to each series: the bar width, or the group width shared by my series."
+	"Answer the part of the group at anIndex given to each series: the bar width, or the group width shared by my series; with proportional widths, the share of the group, whole when stacked."
 
 	| setting |
+	hasProportionalWidths ifTrue: [
+		^ stacked
+			  ifTrue: [ groupFractions at: anIndex ]
+			  ifFalse: [ (groupFractions at: anIndex) / series size ] ].
 	setting := self setting: width at: anIndex.
 	^ widthIsPerBar
 		  ifTrue: [ setting ]
@@ -1049,6 +1190,13 @@ MRBarPlot >> tickLabel: aStringOrCollection [
 
 	tickLabel := aStringOrCollection.
 	self refresh
+]
+
+{ #category : 'accessing' }
+MRBarPlot >> totalAt: anIndex [
+	"Answer the sum of the sizes of the values of the group at anIndex."
+
+	^ series inject: 0 into: [ :sum :each | sum + (each heightAt: anIndex) abs ]
 ]
 
 { #category : 'axes' }

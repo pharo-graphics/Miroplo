@@ -26,7 +26,7 @@ MRParameterTest >> testBarPlotDescribesItsParametersInOrder [
 
 	self
 		assert: (MRBarPlot parameters collect: [ :each | each name ] as: Array)
-		equals: #( #arrangement #orientation #width: #barGap: #valuesShown #align: #log: #alpha: )
+		equals: #( #arrangement #heights #groupWidths #orientation #width: #barGap: #valuesShown #align: #log: #alpha: )
 ]
 
 { #category : 'tests' }

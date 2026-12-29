@@ -17,6 +17,7 @@ MRBarPlot exampleInteraction
 
 ## Design Rationale
 
+- Marimekko charts and mosaic plots are not classes of their own: `normalized` draws each bar as its share of its group (`absolute` is the default), `proportionalWidths` makes each group as wide as its share of the total, the groups side by side from 0 to 1 (`equalWidths` is the default); stacked, both make a Marimekko chart (`baseMarimekkoMarkets`), and `MRBarPlot class>>mosaicOf:hue:` a mosaic plot of counts.
 - Seaborn's countplot is not a class of its own: `MRBarPlot class>>countsOf:` and `countsOf:hue:` count the rows of each label (and hue label) and answer an ordinary bar plot, keeping one bar vocabulary.
 - I lay out my series myself, so that the user never shifts bars by hand: grouped (`beGrouped`, the default), the bars of a group share its `width:` side by side, in the order of the series, and the group is centered on its position; stacked (`beStacked`), each bar starts on the end of the bars of the previous series of the same sign, so that positive values go up from the bottom and negative ones down (Plotly's relative bar mode), in a column as wide as a bar of a group, so that switching between the two keeps the bars as wide, centered on its position.
 - `MRBarPlot class>>categories:` and `MRBarPlot class>>positions:` say how the groups are placed: categories at 0, 1, 2… and named on the position axis (any objects, numbers too), positions at their numbers, the chart choosing the ticks. `tickLabel:` names the groups at their positions instead.
@@ -56,6 +57,47 @@ The supply of four fruits, one series.
 bars := MRBarPlot categories: #( 'apple' 'blueberry' 'cherry' 'orange' ).
 bars addSeries: 'supply' heightValues: #( 40 100 30 55 ).
 plot := bars.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseMarimekkoMarkets
+
+The sales of four markets and the shares of three products in each: each column as wide as the share of its market, its segments the shares of the products (a Marimekko chart, after Plotly's).
+
+![baseMarimekkoMarkets](images/MRBarPlot-baseMarimekkoMarkets.png)
+
+```smalltalk
+| bars plot chart |
+bars := MRBarPlot categories: #( 'North' 'South' 'East' 'West' ).
+bars
+	addSeries: 'Phones' heightValues: #( 50 80 30 20 );
+	addSeries: 'Laptops' heightValues: #( 40 20 50 10 );
+	addSeries: 'Tablets' heightValues: #( 10 20 40 10 ).
+plot := bars
+	  beStacked;
+	  normalized;
+	  proportionalWidths;
+	  showValues;
+	  yourself.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
+### baseNormalizedPenguinMasses
+
+The penguins of each species below and above their average body mass, as shares of the species: a 100% stacked bar chart.
+
+![baseNormalizedPenguinMasses](images/MRBarPlot-baseNormalizedPenguinMasses.png)
+
+```smalltalk
+| plot chart |
+plot := MRBarPlot basePenguinMasses
+	  beStacked;
+	  normalized;
+	  yourself.
 chart := MRChart new.
 chart addPlotter: plot.
 chart
@@ -456,11 +498,28 @@ chart addPlotter: plot.
 chart
 ```
 
+### baseSeabornTitanicMosaic
+
+The Titanic passengers whose age is known: each class as wide as its share of them, split into those who died and who survived (a mosaic plot).
+
+![baseSeabornTitanicMosaic](images/MRBarPlot-baseSeabornTitanicMosaic.png)
+
+```smalltalk
+| rows plot chart |
+rows := MRViolinPlotSeabornExamples titanicRows.
+plot := MRBarPlot mosaicOf: rows second hue: rows third.
+chart := MRChart new.
+chart addPlotter: plot.
+chart
+```
+
 ## Parameters of MRBarPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
 | Arrangement | `beGrouped, beStacked` | `#grouped` | Put the series side by side in each group, or on top of each other. |
+| Heights | `absolute, normalized` | `#absolute` | Draw the bars as high as their values, or as shares of their group (100% stacked). |
+| Group widths | `equalWidths, proportionalWidths` | `#equal` | Give every group the same width, or a width proportional to its total (Marimekko, mosaic). |
 | Orientation | `beHorizontal, beVertical` | `#vertical` | Stand the bars up, or lay them along the x axis with the groups on the y axis. |
 | Width | `width:` | `0.8` | Set the width of each group along the position axis (0.8 by default), shared by the bars of its series, one for all or one per group. A negative width with align: #edge puts the groups before their positions. See barWidth: to give the width of one bar instead. |
 | Bar gap | `barGap:` | `0` | Leave this fraction of the slot of each bar empty, half on each side, so that the bars of a group do not touch (0 by default). The groups keep their width: see width: for the space between them. |
@@ -476,6 +535,22 @@ Put the series side by side in each group, or on top of each other. Shown on `ba
 | `beGrouped` | `beStacked` |
 | --- | --- |
 | ![grouped](images/MRBarPlot-arrangement-grouped.png) | ![stacked](images/MRBarPlot-arrangement-stacked.png) |
+
+### Heights
+
+Draw the bars as high as their values, or as shares of their group (100% stacked). Shown on `baseNormalizedPenguinMasses`.
+
+| `absolute` | `normalized` |
+| --- | --- |
+| ![absolute](images/MRBarPlot-heights-absolute.png) | ![normalized](images/MRBarPlot-heights-normalized.png) |
+
+### Group widths
+
+Give every group the same width, or a width proportional to its total (Marimekko, mosaic). Shown on `baseMarimekkoMarkets`.
+
+| `equalWidths` | `proportionalWidths` |
+| --- | --- |
+| ![equal](images/MRBarPlot-groupWidths-equal.png) | ![proportional](images/MRBarPlot-groupWidths-proportional.png) |
 
 ### Orientation
 
@@ -583,6 +658,7 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 - `categories: aCollection`: Answer a bar plot of one group per element of aCollection, placed at 0, 1, 2... and named by it on the position axis. Add its series with addSeries:heightValues:.
 - `countsOf: someLabels`: Answer a bar plot counting someLabels: one bar per distinct label, in the order of their first occurrence, as high as the number of times it occurs (seaborn's countplot).
 - `countsOf: someLabels hue: otherLabels`: Answer a bar plot counting the pairs of someLabels and otherLabels, one per row: one group per distinct label of someLabels, one series per distinct label of otherLabels, each in the order of their first occurrence (seaborn's countplot with hue).
+- `mosaicOf: someLabels hue: otherLabels`: Answer a mosaic plot of the pairs of someLabels and otherLabels, one per row: one column per distinct label of someLabels, as wide as its share of the rows, split by the shares of the labels of otherLabels in it (countsOf:hue: stacked, normalized, with proportional widths).
 - `positions: aCollectionOfNumbers`: Answer a bar plot of one group at each number of aCollectionOfNumbers on the position axis. Add its series with addSeries:heightValues:.
 - `table: aCollectionOfRows`: Answer a bar plot of a table: a header row naming the columns, then one row per category, holding the category then one value per column. Each column after the first is a series named by its header.
 
@@ -593,7 +669,9 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 ### accessing
 
 - `annotations`: Answer the label of each of my bars when my values are shown.
+- `heightOf: aSeries at: anIndex`: Answer the height of the bar of aSeries at anIndex: its value, or its share of its group when I am normalized.
 - `table`: Answer my data as table: reads it: a header row ('Category' then the label of each series), then one row per group, its category or position then the height of each series.
+- `totalAt: anIndex`: Answer the sum of the sizes of the values of the group at anIndex.
 
 ### accessing - data
 
@@ -639,6 +717,13 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 - `stickyValuesOn: anAxis`: Answer the bottoms of my bars on my value axis: autoscaling adds no margin beyond them.
 - `valueAxis`: Answer the axis (#x or #y) along which my bars grow.
 
+### configuring
+
+- `absolute`: Draw the bars as high as their values, the default.
+- `equalWidths`: Give every group the same width, the default.
+- `normalized`: Draw the bars of each group as fractions of its total, so that each stacked column reaches 1: a 100% stacked bar chart. The values written on the bars stay the ones given.
+- `proportionalWidths`: Make each group as wide as its share of the total of all my values, the groups side by side from 0 to 1: with beStacked and normalized, a Marimekko chart, or a mosaic plot of counts.
+
 ### options
 
 - `beGrouped`: Put the bars of a group side by side, sharing its width (the default).
@@ -648,6 +733,11 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 - `hideValues`: Stop writing the value of each bar next to it (see showValues).
 - `showValues`: Write the value of each bar on it: after its end when grouped, in its middle when stacked (hidden when it does not fit there).
 - `valueFormat: aBlock`: Use aBlock to turn the value of a bar into the text shown by showValues. By default, integers and numbers without fraction show no decimals, the others at most two.
+
+### testing
+
+- `hasProportionalWidths`
+- `isNormalized`
 
 ## API inherited from MRPlotter
 
