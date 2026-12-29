@@ -38,7 +38,7 @@ Miroplo depends on [Bloc](https://github.com/pharo-graphics/Bloc) and [Rainbows]
   <tr><td align="center"><a href="#mrboxplot"><img src="doc/images/overview-MRBoxPlot.png" width="180" alt="MRBoxPlot" /><br/>MRBoxPlot</a></td><td align="center"><a href="#mrstripplot"><img src="doc/images/overview-MRStripPlot.png" width="180" alt="MRStripPlot" /><br/>MRStripPlot</a></td><td align="center"><a href="#mrerrorbarplot"><img src="doc/images/overview-MRErrorBarPlot.png" width="180" alt="MRErrorBarPlot" /><br/>MRErrorBarPlot</a></td><td align="center"><a href="#mrheatmapplot"><img src="doc/images/overview-MRHeatmapPlot.png" width="180" alt="MRHeatmapPlot" /><br/>MRHeatmapPlot</a></td></tr>
   <tr><td align="center"><a href="#mrhexbinplot"><img src="doc/images/overview-MRHexbinPlot.png" width="180" alt="MRHexbinPlot" /><br/>MRHexbinPlot</a></td><td align="center"><a href="#mrcontourplot"><img src="doc/images/overview-MRContourPlot.png" width="180" alt="MRContourPlot" /><br/>MRContourPlot</a></td><td align="center"><a href="#mrkiviatplot"><img src="doc/images/overview-MRKiviatPlot.png" width="180" alt="MRKiviatPlot" /><br/>MRKiviatPlot</a></td><td align="center"><a href="#mrpieplot"><img src="doc/images/overview-MRPiePlot.png" width="180" alt="MRPiePlot" /><br/>MRPiePlot</a></td></tr>
   <tr><td align="center"><a href="#mrpolarchart"><img src="doc/images/overview-MRPolarChart.png" width="180" alt="MRPolarChart" /><br/>MRPolarChart</a></td><td align="center"><a href="#mrtreemapplot"><img src="doc/images/overview-MRTreeMapPlot.png" width="180" alt="MRTreeMapPlot" /><br/>MRTreeMapPlot</a></td><td align="center"><a href="#mrjointplot"><img src="doc/images/overview-MRJointPlot.png" width="180" alt="MRJointPlot" /><br/>MRJointPlot</a></td><td align="center"><a href="#mrpairplot"><img src="doc/images/overview-MRPairPlot.png" width="180" alt="MRPairPlot" /><br/>MRPairPlot</a></td></tr>
-  <tr><td align="center"><a href="#mrclustermap"><img src="doc/images/overview-MRClusterMap.png" width="180" alt="MRClusterMap" /><br/>MRClusterMap</a></td></tr>
+  <tr><td align="center"><a href="#mrclustermap"><img src="doc/images/overview-MRClusterMap.png" width="180" alt="MRClusterMap" /><br/>MRClusterMap</a></td><td align="center"><a href="#mrfacetgrid"><img src="doc/images/overview-MRFacetGrid.png" width="180" alt="MRFacetGrid" /><br/>MRFacetGrid</a></td></tr>
 </table>
 
 Four charts per plotter; each name links to the page of the plotter, with its API, parameters and examples.
@@ -160,6 +160,10 @@ Line, scatter, histogram and filled-area plotters drawn in polar coordinates (`M
 ### [MRClusterMap](doc/MRClusterMap.md)
 
 ![MRClusterMap](doc/images/overview-MRClusterMap.png)
+
+### [MRFacetGrid](doc/MRFacetGrid.md)
+
+![MRFacetGrid](doc/images/overview-MRFacetGrid.png)
 
 ## Loading
 

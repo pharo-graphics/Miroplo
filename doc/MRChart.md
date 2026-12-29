@@ -320,6 +320,7 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 
 - `automaticMargins`: Leave around my plot area the room my tick labels, titles and color bars take, the default.
 - `margins: anInsets`: Keep my plot area anInsets (in pixels) away from my sides, whatever room my tick labels and titles take: charts placed side by side then line their plot areas up, as the marginal charts of `MRJointPlot`.
+- `shareLimitsAmong: someCharts`: Give my x and y axes limits covering the data of all of someCharts (me among them), and rebuild: the facets of a grid show the same ranges. Each of someCharts is sent this message once all are built.
 - `shareX: anAxis of: aChart`: Take my x limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does.
 - `shareXOf: aChart`: Take my x limits from the x axis of aChart, and rebuild when it does: the two charts show the same x values at the same places when their plot areas are as wide.
 - `shareY: anAxis of: aChart`: Take my y limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does.

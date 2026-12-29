@@ -1042,6 +1042,15 @@ MRChart >> scaleOf: anAxis [
 ]
 
 { #category : 'configuring' }
+MRChart >> shareLimitsAmong: someCharts [
+	"Give my x and y axes limits covering the data of all of someCharts (me among them), and rebuild: the facets of a grid show the same ranges. Each of someCharts is sent this message once all are built."
+
+	xLimits := MRCommonLimits among: someCharts.
+	yLimits := MRCommonLimits among: someCharts.
+	self rebuild
+]
+
+{ #category : 'configuring' }
 MRChart >> shareX: anAxis of: aChart [
 	"Take my x limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does."
 
