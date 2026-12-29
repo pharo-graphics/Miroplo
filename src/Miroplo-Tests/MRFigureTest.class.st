@@ -281,6 +281,31 @@ MRFigureTest >> testSaveAsPDFWritesAPdf [
 		self assert: (file binaryReadStreamDo: [ :stream | (stream next: 5) asString ]) equals: '%PDF-' ]
 ]
 
+{ #category : 'tests' }
+MRFigureTest >> testSaveAsPNGAtLowDpiDrawsTheWholeFigure [
+
+	| figure |
+	figure := MRFigure rows: 1 columns: 1.
+	figure extent: 400 @ 400.
+	figure chartAtRow: 1 column: 1 put: (MRChart new
+		 addPlotter: ((MRScatterPlot xValues: #( 1 4 ) yValues: #( 1 4 ))
+			  color: Color blue;
+			  markerSize: 20;
+			  yourself);
+		 yourself).
+	self withFileNamed: 'figure.png' do: [ :file |
+		| image blue |
+		figure saveAsPNG: file dpi: 50.
+		image := file binaryReadStreamDo: [ :stream | (PNGReadWriter on: stream) nextImage ].
+		"The marker of 4 @ 4 stands in the upper right quarter: some of its pixels are blue."
+		blue := (image width // 2 to: image width - 1) anySatisfy: [ :x |
+			        (0 to: image height // 2) anySatisfy: [ :y |
+				        | color |
+				        color := image colorAt: x @ y.
+				        color blue - color red > 0.5 ] ].
+		self assert: blue ]
+]
+
 { #category : 'tests - saving' }
 MRFigureTest >> testSaveAsPNGDpiScalesTheImage [
 

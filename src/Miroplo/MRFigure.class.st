@@ -599,7 +599,7 @@ MRFigure >> saveAsPNG: aFileReference dpi: aNumber [
 	"Save me in aFileReference as a PNG of aNumber dots per inch: 100 gives my extent in pixels. Answer the file."
 
 	^ self
-		  save: (BAExporter png
+		  save: (MRPngExporter new
 			   scale: aNumber / 100;
 			   yourself)
 		  in: aFileReference
