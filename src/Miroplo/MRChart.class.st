@@ -40,6 +40,7 @@ Plotter (`MRPlotter`): one way of drawing data.
 
 ## Design Rationale
 
+- Tick labels that would overlap are left out, keeping every second one, else every third one..., when the ticks are chosen by the chart or placed by a plotter (`thinTickLabels`, `MRAxisTicks>>mayDropLabels`); ticks given by `xTicks:`, `xTicks:labels:` and their y twins keep all their labels. Turning the labels (`xTickLabelAngle:`) is the other way to make room.
 - The legend location is an object (`MRLegendLocation`): #automatic (the default, upper right or beside a plot area filled by its plotter), a corner, the middle of a side, #best, or #outsideRight (`legendLocation:`, `MRChart exampleLegendLocations`).
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
 - So a new kind of coordinates is a subclass of me, not of `MRPlotter`: the polar charts (`MRAbstractPolarChart`: `MRPolarChart`, `MRKiviat`, `MRPieChart`) replace my transform, ticks and grid lines, and every plotter draws in them unchanged. `MRTreeMapChart` is one too: it shows no axes and gives its whole plot area to the boxes of a tree map. A new way of drawing data is a plotter, and it works in all the charts.
@@ -1237,6 +1238,26 @@ MRChart >> showsYTicks [
 	^ yTicksVisible
 ]
 
+{ #category : 'private' }
+MRChart >> thinTickLabels [
+	"Leave out labels of my ticks that would overlap, keeping every second one, else every third one..., on each axis whose ticks are not given explicitly. My ticks must be measured and my plot bounds computed."
+
+	self thinTickLabelsOn: #x when: xTicks mayDropLabels.
+	self thinTickLabelsOn: #y when: yTicks mayDropLabels
+]
+
+{ #category : 'private' }
+MRChart >> thinTickLabelsOn: anAxis when: aBoolean [
+
+	| axisTicks step |
+	axisTicks := (ticks select: [ :each | each axis = anAxis ]) sorted: [ :a :b |
+		             (a pixelPositionIn: self) <= (b pixelPositionIn: self) ].
+	step := aBoolean
+		        ifTrue: [ (1 to: (axisTicks size max: 1)) detect: [ :each | self ticks: axisTicks fitEvery: each ] ]
+		        ifFalse: [ 1 ].
+	axisTicks doWithIndex: [ :each :index | each showLabel: index - 1 \\ step = 0 ]
+]
+
 { #category : 'private - building' }
 MRChart >> tickCountOn: anAxis [
 
@@ -1285,6 +1306,17 @@ MRChart >> tickLabelFontSize: aNumber [
 MRChart >> ticks [
 
 	^ ticks
+]
+
+{ #category : 'private' }
+MRChart >> ticks: someTicks fitEvery: aStep [
+	"Answer whether the labels of someTicks, sorted along their axis, keeping one every aStep, stand apart from each other."
+
+	| kept |
+	kept := (1 to: someTicks size by: aStep) collect: [ :each | someTicks at: each ].
+	kept overlappingPairsDo: [ :a :b |
+		(b pixelPositionIn: self) - (a pixelPositionIn: self) < (a labelLength + b labelLength / 2 + 4) ifTrue: [ ^ false ] ].
+	^ true
 ]
 
 { #category : 'accessing' }

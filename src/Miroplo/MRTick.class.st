@@ -116,6 +116,15 @@ MRTick >> labelFontSize: aNumber color: aColor [
 		 foreground: aColor)
 ]
 
+{ #category : 'accessing' }
+MRTick >> labelLength [
+	"Answer the room my label takes along my axis, once turned. It must be measured."
+
+	^ axis = #x
+		  ifTrue: [ self labelExtent x ]
+		  ifFalse: [ self labelExtent y ]
+]
+
 { #category : 'layout' }
 MRTick >> layoutIn: aChart context: aBlElementBoundsUpdater [
 	"Place my mark outside the plot area, against its side, and my label next to it. A turned x label ends at my mark."
@@ -145,6 +154,32 @@ MRTick >> location [
 MRTick >> mark [
 
 	^ mark
+]
+
+{ #category : 'accessing' }
+MRTick >> pixelPositionIn: aChart [
+	"Answer where I stand along my axis, in pixels from the top left corner of the chart."
+
+	| plot |
+	plot := aChart plotBounds.
+	^ axis = #x
+		  ifTrue: [ plot left + (aChart dataTransform pointFor: location @ aChart dataTransform yLimits first) x ]
+		  ifFalse: [ plot top + (aChart dataTransform pointFor: aChart dataTransform xLimits first @ location) y ]
+]
+
+{ #category : 'showing' }
+MRTick >> showLabel: aBoolean [
+	"Show my label, or leave it out when there is no room for it; my mark stays."
+
+	label visibility: (aBoolean
+		 ifTrue: [ BlVisibility visible ]
+		 ifFalse: [ BlVisibility hidden ])
+]
+
+{ #category : 'testing' }
+MRTick >> showsLabel [
+
+	^ label visibility isVisible
 ]
 
 { #category : 'layout' }

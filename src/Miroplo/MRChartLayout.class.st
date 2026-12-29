@@ -51,7 +51,7 @@ MRChartLayout >> layout: aChart in: aRectangle context: aBlElementBoundsUpdater 
 
 { #category : 'measure' }
 MRChartLayout >> measure: aChart with: anExtentSpec [
-	"Measure the tick marks, labels, title and color bars, compute the plot bounds from their sizes, then give the plot area its size and the color bars its height."
+	"Measure the tick marks, labels, title and color bars, compute the plot bounds from their sizes, leave out the tick labels that would overlap, then give the plot area its size and the color bars its height."
 
 	| extent |
 	extent := anExtentSpec extentForWidth: 0.0 height: 0.0.
@@ -59,6 +59,7 @@ MRChartLayout >> measure: aChart with: anExtentSpec [
 	aChart children do: [ :each |
 		each == aChart plotArea ifFalse: [ self measureChild: each parentSpec: BlExtentMeasurementSpec unspecified ] ].
 	aChart computePlotBoundsIn: extent.
+	aChart thinTickLabels.
 	aChart plotArea measure: (BlExtentMeasurementSpec exact: aChart plotBounds extent).
 	aChart measureColorBars
 ]

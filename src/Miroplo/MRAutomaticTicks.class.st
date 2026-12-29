@@ -26,6 +26,13 @@ MRAutomaticTicks class >> instanceAutomatic [
 	^ self new
 ]
 
+{ #category : 'testing' }
+MRAutomaticTicks >> mayDropLabels [
+	"Answer true: my ticks are chosen by the chart or placed by a plotter, one per category, and may be too many to label."
+
+	^ true
+]
+
 { #category : 'ticks' }
 MRAutomaticTicks >> ticksOn: anAxis of: aChart [
 	"Answer the ticks a plotter of aChart places (a box plot, a bar plot), or else ticks chosen for the limits and scale of aChart."

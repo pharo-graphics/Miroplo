@@ -256,6 +256,18 @@ MRChartTest >> testExplicitLimitsReplaceAutoScaling [
 	self assert: chart xLimits equals: #( 0 100 )
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testExplicitTickLabelsAreNeverLeftOut [
+
+	| chart |
+	chart := self newChart.
+	chart addPlotter: (MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 )).
+	chart xTicks: (1 to: 2 by: 0.05) asArray labels: ((1 to: 21) collect: [ :each | 'label ' , each printString ]).
+	chart extent: 300 @ 300.
+	chart forceLayout.
+	chart ticks do: [ :each | each axis = #x ifTrue: [ self assert: each showsLabel ] ]
+]
+
 { #category : 'tests - layout' }
 MRChartTest >> testFixedMarginsPlaceThePlotArea [
 
@@ -1099,6 +1111,16 @@ MRChartTest >> testWhenPatchDoSurvivesARebuild [
 	self assert: clicked identicalTo: histogram patches first
 ]
 
+{ #category : 'tests - ticks' }
+MRChartTest >> testWideChartKeepsEveryTickLabel [
+
+	| chart |
+	chart := MRBarPlotPlotlyExamples exampleColoredAndStyled charts first.
+	chart extent: 1600 @ 400.
+	chart forceLayout.
+	chart ticks do: [ :each | each axis = #x ifTrue: [ self assert: each showsLabel ] ]
+]
+
 { #category : 'tests - axis labels' }
 MRChartTest >> testXLabel [
 
@@ -1162,6 +1184,20 @@ MRChartTest >> testXTickLabelAngleAboveRightAngleRaisesError [
 MRChartTest >> testXTickLabelAngleIsZeroByDefault [
 
 	self assert: self newChart xTickLabelAngle equals: 0
+]
+
+{ #category : 'tests - ticks' }
+MRChartTest >> testXTickLabelsDoNotOverlap [
+
+	| chart labels |
+	chart := MRBarPlotPlotlyExamples exampleColoredAndStyled charts first.
+	chart extent: 600 @ 400.
+	chart forceLayout.
+	labels := chart ticks
+		          select: [ :each | each axis = #x and: [ each showsLabel ] ]
+		          thenCollect: [ :each | self boundsOf: each label ].
+	self assert: labels size > 4.
+	labels overlappingPairsDo: [ :a :b | self assert: a right <= b left ]
 ]
 
 { #category : 'tests - ticks' }

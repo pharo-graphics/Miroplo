@@ -35,6 +35,13 @@ Class {
 	#tag : 'Core-Chart'
 }
 
+{ #category : 'testing' }
+MRAxisTicks >> mayDropLabels [
+	"Answer whether a chart may leave some of my labels out when they would overlap: not when the ticks are given explicitly."
+
+	^ false
+]
+
 { #category : 'ticks' }
 MRAxisTicks >> ticksOn: anAxis of: aChart [
 	"Answer the ticks of aChart on anAxis, as location -> label associations."
