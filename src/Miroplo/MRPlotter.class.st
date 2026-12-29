@@ -281,6 +281,13 @@ MRPlotter >> describedParts [
 	^ #(  )
 ]
 
+{ #category : 'testing' }
+MRPlotter >> fillsPlotArea [
+	"Answer whether my patches cover my whole plot area, leaving no room for a legend inside it: the automatic legend location then puts it beside."
+
+	^ false
+]
+
 { #category : 'initialization' }
 MRPlotter >> initialize [
 

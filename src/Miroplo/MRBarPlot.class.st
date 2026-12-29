@@ -771,6 +771,13 @@ MRBarPlot >> equalWidths [
 	self refresh
 ]
 
+{ #category : 'testing' }
+MRBarPlot >> fillsPlotArea [
+	"Answer true when my stacked bars are normalized: they reach the top of the plot area."
+
+	^ isNormalized and: [ self isStacked ]
+]
+
 { #category : 'private - patches' }
 MRBarPlot >> groupStartAt: anIndex [
 	"Answer where the group at anIndex starts on the position axis: half its width before its position, or at its position with align: #edge."

@@ -75,6 +75,29 @@ MRChartTest >> newChart [
 		  yourself
 ]
 
+{ #category : 'tests - legend' }
+MRChartTest >> testAutomaticLegendStandsBesideNormalizedBars [
+
+	| chart |
+	chart := self newChart.
+	chart
+		addPlotter: MRBarPlot baseMarimekkoMarkets;
+		legend.
+	self deny: (chart plotArea children includes: chart legendElement).
+	self assert: chart legendElement parent equals: chart
+]
+
+{ #category : 'tests - legend' }
+MRChartTest >> testAutomaticLegendStandsInsideAPlotAreaLeftFree [
+
+	| chart |
+	chart := self newChart.
+	chart
+		addPlotter: MRBarPlot baseMarimekkoMarkets absolute;
+		legend.
+	self assert: (chart plotArea children includes: chart legendElement)
+]
+
 { #category : 'tests - layout' }
 MRChartTest >> testAutomaticMarginsComeBack [
 
@@ -102,6 +125,24 @@ MRChartTest >> testBackgroundColorFillsThePlotArea [
 	chart := MRChart new.
 	chart backgroundColor: Color yellow.
 	self assert: chart plotArea background paint color equals: Color yellow
+]
+
+{ #category : 'tests - legend' }
+MRChartTest >> testBestLegendAvoidsThePatches [
+
+	| chart legend |
+	chart := self newChart.
+	chart addPlotter: ((MRScatterPlot xValues: (1 to: 30) asArray yValues: (1 to: 30) asArray)
+		 label: 'points';
+		 yourself).
+	chart
+		legend;
+		legendLocation: #best;
+		extent: 400 @ 300;
+		forceLayout.
+	legend := chart legendElement.
+	self deny: (chart plotArea patches anySatisfy: [ :each |
+		 each isVisible and: [ each bounds inParent asRectangle intersects: legend bounds inParent asRectangle ] ])
 ]
 
 { #category : 'tests - box plot' }
@@ -140,6 +181,21 @@ MRChartTest >> testBoxPlotPutsATickAtEachPosition [
 		equals: {
 			(1 -> '1').
 			(2 -> '2') }
+]
+
+{ #category : 'tests - legend' }
+MRChartTest >> testCenterRightLegendIsHalfwayDown [
+
+	| chart legend |
+	chart := self newChart.
+	chart
+		addPlotter: MRBarPlot baseMarimekkoMarkets;
+		legend;
+		legendLocation: #centerRight;
+		extent: 500 @ 400;
+		forceLayout.
+	legend := chart legendElement.
+	self assert: (legend bounds inParent center y - (chart plotArea height / 2)) abs < 2
 ]
 
 { #category : 'tests' }
@@ -486,10 +542,10 @@ MRChartTest >> testLegendIsInTheUpperRightCornerByDefault [
 	self assert: bounds right equals: chart plotArea width - 6
 ]
 
-{ #category : 'tests - legend location' }
-MRChartTest >> testLegendLocationIsUpperRightByDefault [
+{ #category : 'tests - legend' }
+MRChartTest >> testLegendLocationIsAutomaticByDefault [
 
-	self assert: self newChart legendLocation equals: #upperRight
+	self assert: self newChart legendLocation equals: #automatic
 ]
 
 { #category : 'tests' }
@@ -575,6 +631,29 @@ MRChartTest >> testNoLegendByDefault [
 	chart := self newChart.
 	(chart addPlotter: (MRHistogramPlot xValues: #( 1 2 3 ))) label: 'a'.
 	self assert: chart legendElement isNil
+]
+
+{ #category : 'tests - legend' }
+MRChartTest >> testOutsideLegendNarrowsThePlotArea [
+
+	| inside outside |
+	inside := self newChart
+		          addPlotter: MRBarPlot baseMarimekkoMarkets;
+		          legend;
+		          legendLocation: #upperRight;
+		          yourself.
+	outside := self newChart
+		           addPlotter: MRBarPlot baseMarimekkoMarkets;
+		           legend;
+		           legendLocation: #outsideRight;
+		           yourself.
+	{
+		inside.
+		outside } do: [ :each |
+			each
+				extent: 500 @ 400;
+				forceLayout ].
+	self assert: outside plotBounds width < (inside plotBounds width - 50)
 ]
 
 { #category : 'tests - palette' }
@@ -962,10 +1041,10 @@ MRChartTest >> testTurnedXTickLabelsMakeRoomBelowThePlot [
 MRChartTest >> testUnknownLegendLocationRaisesError [
 
 	self
-		should: [ self newChart legendLocation: #center ]
+		should: [ self newChart legendLocation: #middle ]
 		raise: Error
 		withExceptionDo: [ :error |
-		self assert: error messageText equals: 'A legend location is one of #upperRight #upperLeft #lowerLeft #lowerRight' ]
+		self assert: error messageText equals: 'A legend location is one of automatic upperRight upperLeft lowerLeft lowerRight centerRight centerLeft lowerCenter upperCenter center best outsideRight' ]
 ]
 
 { #category : 'tests - ticks' }

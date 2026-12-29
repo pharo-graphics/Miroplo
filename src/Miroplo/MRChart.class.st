@@ -40,6 +40,7 @@ Plotter (`MRPlotter`): one way of drawing data.
 
 ## Design Rationale
 
+- The legend location is an object (`MRLegendLocation`): #automatic (the default, upper right or beside a plot area filled by its plotter), a corner, the middle of a side, #best, or #outsideRight (`legendLocation:`, `MRChart exampleLegendLocations`).
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
 - So a new kind of coordinates is a subclass of me, not of `MRPlotter`: the polar charts (`MRAbstractPolarChart`: `MRPolarChart`, `MRKiviat`, `MRPieChart`) replace my transform, ticks and grid lines, and every plotter draws in them unchanged. `MRTreeMapChart` is one too: it shows no axes and gives its whole plot area to the boxes of a tree map. A new way of drawing data is a plotter, and it works in all the charts.
 - The plotters with several datasets keep each one as a part (`MRPlotter>>describedParts`): the series of a `MRBarPlot`, the rows of a `MRKiviatPlot`. The Studio and the documentation show three levels: me, the plot, and each of its parts.
@@ -119,7 +120,8 @@ Class {
 		'showsFrame',
 		'fixedMargins',
 		'hasFixedMargins',
-		'sharingCharts'
+		'sharingCharts',
+		'outsideLegend'
 	],
 	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
@@ -145,6 +147,14 @@ MRChart class >> editsMainPlot [
 ]
 
 { #category : 'examples' }
+MRChart class >> exampleLegendLocations [
+	"Show the legend of Marimekko bars, which fill their plot area, beside it (automatic) and over them in the middle of the right side; and the legend of a scatter plot where it covers the fewest points (best)."
+
+	<example>
+	^ self figureOfLegendLocations show: 'Legend locations'
+]
+
+{ #category : 'examples' }
 MRChart class >> examplePlottersInOneChart [
 	"Show two kinds of plotters in the same chart: a histogram and a scatter plot of its counts (see `MRChart class>>instancePlottersInOneChart`)."
 
@@ -153,6 +163,41 @@ MRChart class >> examplePlottersInOneChart [
 	figure := MRFigure new.
 	figure chartAtRow: 1 column: 1 put: self instancePlottersInOneChart.
 	^ figure show: 'Plotters'
+]
+
+{ #category : 'private' }
+MRChart class >> figureOfLegendLocations [
+
+	| figure |
+	figure := MRFigure rows: 1 columns: 3.
+	figure extent: 1500 @ 450.
+	#( #automatic #centerRight ) doWithIndex: [ :each :index |
+		figure chartAtRow: 1 column: index put: (self new
+			 addPlotter: MRBarPlot baseMarimekkoMarkets;
+			 legend;
+			 legendLocation: each;
+			 title: each;
+			 yourself) ].
+	figure chartAtRow: 1 column: 3 put: self instanceBestLegend.
+	^ figure
+]
+
+{ #category : 'instances' }
+MRChart class >> instanceBestLegend [
+	"Answer a chart showing points along a curve and a line, its legend where it covers the fewest of them."
+
+	<sampleInstance>
+	^ self new
+		  addPlotter: ((MRScatterPlot xValues: (1 to: 50) asArray yValues: ((1 to: 50) collect: [ :each | each sqrt ]))
+			   label: 'square root';
+			   yourself);
+		  addPlotter: ((MRLinePlot xValues: #( 1 50 ) yValues: #( 1 7 ))
+			   label: 'line';
+			   yourself);
+		  legend;
+		  legendLocation: #best;
+		  title: #best;
+		  yourself
 ]
 
 { #category : 'instances' }
@@ -277,9 +322,9 @@ MRChart class >> parametersOn: aBuilder [
 		default: false;
 		help: 'Show a legend with the label of each dataset that has one.'.
 	(aBuilder choice: #legendLocation:)
-		choices: #( #upperRight #upperLeft #lowerLeft #lowerRight );
-		default: #upperRight;
-		help: 'Put the legend in a corner of the plot area.'.
+		choices: MRLegendLocation names;
+		default: #automatic;
+		help: 'Put the legend in the upper right corner, or beside the plot area when bars fill it (automatic); in a corner or at the middle of a side of the plot area, where it covers the fewest patches (best), or beside the plot area (outsideRight).'.
 	(aBuilder boolean: #grid:) default: false.
 	(aBuilder choice: #xScale:)
 		choices: #( #linear #log );
@@ -457,7 +502,7 @@ MRChart >> colorBarsWidth [
 
 { #category : 'layout' }
 MRChart >> computePlotBoundsIn: anExtent [
-	"Compute the bounds of my plot area in anExtent: my fixed margins, or room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it."
+	"Compute the bounds of my plot area in anExtent: my fixed margins, or room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right; and room for my legend on the right when it stands outside. My tick labels, titles, color bars and legend must be measured. A plotter asking for an aspect ratio narrows the bounds to it."
 
 	| leftTicks bottomTicks left bottom top right |
 	hasFixedMargins
@@ -470,12 +515,14 @@ MRChart >> computePlotBoundsIn: anExtent [
 			leftTicks := ticks select: [ :each | each axis = #y ].
 			bottomTicks := ticks select: [ :each | each axis = #x ].
 			left := (leftTicks inject: 0 into: [ :max :each | max max: each labelExtent x ]) + 10 + (self roomForAxisLabel: yLabelElement).
-			bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each labelExtent y ]) + 10 + (self roomForAxisLabel: xLabelElement).
+			bottom := (bottomTicks inject: 0 into: [ :max :each | max max: each labelExtent y ]) + 10
+			          + (self roomForAxisLabel: xLabelElement).
 			top := self title isEmpty
-				ifTrue: [ 10 ]
-				ifFalse: [ titleElement measuredExtent y + 10 ].
-			right := bottomTicks ifEmpty: [ 12 ] ifNotEmpty: [ (bottomTicks last labelExtent x / 2) + 4 max: 12 ].
+				       ifTrue: [ 10 ]
+				       ifFalse: [ titleElement measuredExtent y + 10 ].
+			right := bottomTicks ifEmpty: [ 12 ] ifNotEmpty: [ bottomTicks last labelExtent x / 2 + 4 max: 12 ].
 			right := right max: self colorBarsWidth ].
+	right := right + self legendWidthOutside.
 	self plotBounds: (self
 		 constrained: (left @ top corner: (anExtent x - right max: left + 1) @ (anExtent y - bottom max: top + 1))
 		 toAspectRatio: (plotters detect: [ :each | each aspectRatio isNotNil ] ifFound: [ :each | each aspectRatio ] ifNone: [ nil ]))
@@ -682,7 +729,7 @@ MRChart >> initializeSettings [
 	colorBars := OrderedCollection new.
 	ticks := #(  ).
 	showLegend := false.
-	legendLocation := #upperRight.
+	legendLocation := MRLegendLocation named: #automatic.
 	showGrid := false.
 	backgroundColor := Color white.
 	showsFrame := true.
@@ -730,11 +777,14 @@ MRChart >> layoutColorBarsContext: aBlElementBoundsUpdater [
 		left := left + each measuredExtent x ]
 ]
 
-{ #category : 'layout' }
+{ #category : 'private' }
 MRChart >> layoutLegendContext: aBlElementBoundsUpdater [
-	"Place my legend. Nothing to do: my plot area places it."
+	"Place my legend when it stands out of my plot area: just right of it, at its top. My plot area places it otherwise."
 
-	
+	outsideLegend ifNil: [ ^ self ].
+	outsideLegend
+		applyLayoutIn: (plotBounds right + 12 @ plotBounds top extent: outsideLegend measuredExtent)
+		context: aBlElementBoundsUpdater
 ]
 
 { #category : 'plotting' }
@@ -747,25 +797,32 @@ MRChart >> legend [
 
 { #category : 'accessing' }
 MRChart >> legendElement [
-	"Answer the element showing my legend."
+	"Answer the element showing my legend, in my plot area or beside it."
 
-	^ plotArea legend
+	^ outsideLegend ifNil: [ plotArea legend ]
 ]
 
 { #category : 'accessing' }
 MRChart >> legendLocation [
+	"Answer the Symbol naming where my legend is shown (see legendLocation:)."
 
-	^ legendLocation
+	^ legendLocation name
 ]
 
-{ #category : 'options' }
+{ #category : 'configuring' }
 MRChart >> legendLocation: aSymbol [
-	"Show my legend in a corner of my plot area: #upperRight (the default), #upperLeft, #lowerLeft or #lowerRight."
+	"Show my legend: in the upper right corner of my plot area, or beside it when a plotter fills it, #automatic (the default); in a corner of my plot area, #upperRight, #upperLeft, #lowerLeft or #lowerRight; in the middle of a side, #centerRight, #centerLeft, #upperCenter or #lowerCenter; at its #center; where it covers the fewest patches, #best (matplotlib's); or out of my plot area on its right, #outsideRight, my plot area making room for it."
 
-	(#( #upperRight #upperLeft #lowerLeft #lowerRight ) includes: aSymbol) ifFalse: [
-		self error: 'A legend location is one of #upperRight #upperLeft #lowerLeft #lowerRight' ].
-	legendLocation := aSymbol.
+	legendLocation := MRLegendLocation named: aSymbol.
 	self rebuild
+]
+
+{ #category : 'private' }
+MRChart >> legendWidthOutside [
+	"Answer the width my legend takes out of my plot area on my right, with the space before it: none unless it is shown there. It must be measured."
+
+	outsideLegend ifNil: [ ^ 0 ].
+	^ outsideLegend measuredExtent x + 18
 ]
 
 { #category : 'private - building' }
@@ -853,7 +910,7 @@ MRChart >> newGridLines [
 		  ifFalse: [ #(  ) ]
 ]
 
-{ #category : 'private - building' }
+{ #category : 'private' }
 MRChart >> newLegend [
 
 	| entries |
@@ -1107,11 +1164,16 @@ MRChart >> showFrame [
 	self rebuild
 ]
 
-{ #category : 'private - building' }
+{ #category : 'private' }
 MRChart >> showLegend: aLegendOrNil [
-	"Show aLegendOrNil instead of my current legend, in my plot area."
+	"Show aLegendOrNil instead of my current legend: in my plot area, or beside it, as my own child, when its location is outside."
 
-	plotArea legend: aLegendOrNil
+	outsideLegend ifNotNil: [ :legend | legend removeFromParent ].
+	outsideLegend := nil.
+	(aLegendOrNil isNotNil and: [ (legendLocation isOutsideIn: self) ]) ifFalse: [ ^ plotArea legend: aLegendOrNil ].
+	plotArea legend: nil.
+	outsideLegend := aLegendOrNil.
+	self addChild: outsideLegend
 ]
 
 { #category : 'options' }

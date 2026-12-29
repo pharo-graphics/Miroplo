@@ -311,5 +311,6 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### testing
 
+- `fillsPlotArea`: Answer whether my patches cover my whole plot area, leaving no room for a legend inside it: the automatic legend location then puts it beside.
 - `isBelowGrid`: Answer whether the grid of my chart is drawn over my patches. By default it is not: the grid stays behind the plot.
 - `isChart`: Answer false: I am a plotter, drawn inside a chart.

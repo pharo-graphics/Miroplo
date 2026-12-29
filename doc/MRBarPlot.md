@@ -736,6 +736,7 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 
 ### testing
 
+- `fillsPlotArea`: Answer true when my stacked bars are normalized: they reach the top of the plot area.
 - `hasProportionalWidths`
 - `isNormalized`
 
@@ -796,5 +797,6 @@ Set the opacity of this series alone; by default it is that of the bar plot. Sho
 
 ### testing
 
+- `fillsPlotArea`: Answer whether my patches cover my whole plot area, leaving no room for a legend inside it: the automatic legend location then puts it beside.
 - `isBelowGrid`: Answer whether the grid of my chart is drawn over my patches. By default it is not: the grid stays behind the plot.
 - `isChart`: Answer false: I am a plotter, drawn inside a chart.

@@ -57,7 +57,7 @@ MRLegend >> entries: aCollectionOfAssociations [
 MRLegend >> initialize [
 
 	super initialize.
-	location := #upperRight.
+	location := MRLegendLocation named: #upperRight.
 	self
 		layout: (BlLinearLayout vertical cellSpacing: 3);
 		padding: (BlInsets all: 5);
@@ -77,29 +77,22 @@ MRLegend >> labels [
 
 { #category : 'accessing' }
 MRLegend >> location [
-	"Answer the corner of the plot area I am shown in: #upperRight, #upperLeft, #lowerLeft or #lowerRight."
+	"Answer where I am shown, an MRLegendLocation."
 
 	^ location
 ]
 
 { #category : 'accessing' }
-MRLegend >> location: aSymbol [
+MRLegend >> location: aLegendLocation [
 
-	location := aSymbol
+	location := aLegendLocation
 ]
 
 { #category : 'layout' }
-MRLegend >> originIn: anExtent margin: aNumber [
-	"Answer my top left corner in a plot area of anExtent, aNumber away from the sides of my corner. I must be measured."
+MRLegend >> originIn: aPlotArea margin: aNumber [
+	"Answer my top left corner in aPlotArea, whose patches are laid out, aNumber away from the sides my location places me against. I must be measured."
 
-	| left top |
-	left := (#( #upperLeft #lowerLeft ) includes: location)
-		        ifTrue: [ aNumber ]
-		        ifFalse: [ anExtent x - self measuredExtent x - aNumber ].
-	top := (#( #upperLeft #upperRight ) includes: location)
-		       ifTrue: [ aNumber ]
-		       ifFalse: [ anExtent y - self measuredExtent y - aNumber ].
-	^ left @ top
+	^ location originOf: self in: aPlotArea margin: aNumber
 ]
 
 { #category : 'accessing' }

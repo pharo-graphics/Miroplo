@@ -41,6 +41,7 @@ Plotter (`MRPlotter`): one way of drawing data.
 
 ## Design Rationale
 
+- The legend location is an object (`MRLegendLocation`): #automatic (the default, upper right or beside a plot area filled by its plotter), a corner, the middle of a side, #best, or #outsideRight (`legendLocation:`, `MRChart exampleLegendLocations`).
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
 - So a new kind of coordinates is a subclass of me, not of `MRPlotter`: the polar charts (`MRAbstractPolarChart`: `MRPolarChart`, `MRKiviat`, `MRPieChart`) replace my transform, ticks and grid lines, and every plotter draws in them unchanged. `MRTreeMapChart` is one too: it shows no axes and gives its whole plot area to the boxes of a tree map. A new way of drawing data is a plotter, and it works in all the charts.
 - The plotters with several datasets keep each one as a part (`MRPlotter>>describedParts`): the series of a `MRBarPlot`, the rows of a `MRKiviatPlot`. The Studio and the documentation show three levels: me, the plot, and each of its parts.
@@ -101,7 +102,7 @@ chart
 | X label | `xLabel:` | `''` | Write a title under the x axis. |
 | Y label | `yLabel:` | `''` | Write a title along the y axis, turned to read upwards. |
 | Legend | `legend` | `false` | Show a legend with the label of each dataset that has one. |
-| Legend location | `legendLocation:` | `#upperRight` | Put the legend in a corner of the plot area. |
+| Legend location | `legendLocation:` | `#automatic` | Put the legend in the upper right corner, or beside the plot area when bars fill it (automatic); in a corner or at the middle of a side of the plot area, where it covers the fewest patches (best), or beside the plot area (outsideRight). |
 | Grid | `grid:` | `false` | Show or hide lines across the plot area at each tick. |
 | X scale | `xScale:` | `#linear` | Set #linear or #log. |
 | Y scale | `yScale:` | `#linear` | Set #linear or #log. |
@@ -149,11 +150,11 @@ Show a legend with the label of each dataset that has one. Shown on `basePenguin
 
 ### Legend location
 
-Put the legend in a corner of the plot area. Shown on `basePenguinMasses`.
+Put the legend in the upper right corner, or beside the plot area when bars fill it (automatic); in a corner or at the middle of a side of the plot area, where it covers the fewest patches (best), or beside the plot area (outsideRight). Shown on `basePenguinMasses`.
 
-| `legendLocation: #upperRight` | `legendLocation: #upperLeft` | `legendLocation: #lowerLeft` | `legendLocation: #lowerRight` |
-| --- | --- | --- | --- |
-| ![upperRight](images/MRChart-legendLocation-upperRight.png) | ![upperLeft](images/MRChart-legendLocation-upperLeft.png) | ![lowerLeft](images/MRChart-legendLocation-lowerLeft.png) | ![lowerRight](images/MRChart-legendLocation-lowerRight.png) |
+| `legendLocation: #automatic` | `legendLocation: #upperRight` | `legendLocation: #upperLeft` | `legendLocation: #lowerLeft` | `legendLocation: #lowerRight` | `legendLocation: #centerRight` | `legendLocation: #centerLeft` | `legendLocation: #lowerCenter` | `legendLocation: #upperCenter` | `legendLocation: #center` | `legendLocation: #best` | `legendLocation: #outsideRight` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ![automatic](images/MRChart-legendLocation-automatic.png) | ![upperRight](images/MRChart-legendLocation-upperRight.png) | ![upperLeft](images/MRChart-legendLocation-upperLeft.png) | ![lowerLeft](images/MRChart-legendLocation-lowerLeft.png) | ![lowerRight](images/MRChart-legendLocation-lowerRight.png) | ![centerRight](images/MRChart-legendLocation-centerRight.png) | ![centerLeft](images/MRChart-legendLocation-centerLeft.png) | ![lowerCenter](images/MRChart-legendLocation-lowerCenter.png) | ![upperCenter](images/MRChart-legendLocation-upperCenter.png) | ![center](images/MRChart-legendLocation-center.png) | ![best](images/MRChart-legendLocation-best.png) | ![outsideRight](images/MRChart-legendLocation-outsideRight.png) |
 
 ### Grid
 
@@ -264,8 +265,8 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `computedLimitsOn: anAxis`: Answer the limits of anAxis (#x or #y) as I compute them when I rebuild: given, automatic, or shared with another chart.
 - `dataTransform`: Answer the transform from data coordinates to the pixels of my plot area.
 - `gridColor`: Answer the color of my grid lines, or nil while they keep their own grey.
-- `legendElement`: Answer the element showing my legend.
-- `legendLocation`
+- `legendElement`: Answer the element showing my legend, in my plot area or beside it.
+- `legendLocation`: Answer the Symbol naming where my legend is shown (see legendLocation:).
 - `palette`
 - `palette: anEnumeratedPalette`: Take the colors of my plotters from anEnumeratedPalette: the plotters I already show are recolored, in the order they were added.
 - `patches`: Answer the patches drawn by all my plotters.
@@ -319,6 +320,7 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 ### configuring
 
 - `automaticMargins`: Leave around my plot area the room my tick labels, titles and color bars take, the default.
+- `legendLocation: aSymbol`: Show my legend: in the upper right corner of my plot area, or beside it when a plotter fills it, #automatic (the default); in a corner of my plot area, #upperRight, #upperLeft, #lowerLeft or #lowerRight; in the middle of a side, #centerRight, #centerLeft, #upperCenter or #lowerCenter; at its #center; where it covers the fewest patches, #best (matplotlib's); or out of my plot area on its right, #outsideRight, my plot area making room for it.
 - `margins: anInsets`: Keep my plot area anInsets (in pixels) away from my sides, whatever room my tick labels and titles take: charts placed side by side then line their plot areas up, as the marginal charts of `MRJointPlot`.
 - `shareLimitsAmong: someCharts`: Give my x and y axes limits covering the data of all of someCharts (me among them), and rebuild: the facets of a grid show the same ranges. Each of someCharts is sent this message once all are built.
 - `shareX: anAxis of: aChart`: Take my x limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does.
@@ -330,10 +332,9 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 
 - `axisLabelMargin`: Answer the space between an axis title and the edge of my bounds.
 - `colorBarsWidth`: Answer the width my color bars take on my right side, with the space before each one. They must be measured.
-- `computePlotBoundsIn: anExtent`: Compute the bounds of my plot area in anExtent: my fixed margins, or room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right. My tick labels, titles and color bars must be measured. A plotter asking for an aspect ratio narrows the bounds to it.
+- `computePlotBoundsIn: anExtent`: Compute the bounds of my plot area in anExtent: my fixed margins, or room for the tick labels and the axis titles on the left and at the bottom, for my title at the top and for my color bars on the right; and room for my legend on the right when it stands outside. My tick labels, titles, color bars and legend must be measured. A plotter asking for an aspect ratio narrows the bounds to it.
 - `layoutAxisLabelsContext: aBlElementBoundsUpdater`: Place my x title centered below my plot area at my bottom edge, and my turned y title centered beside it at my left edge.
 - `layoutColorBarsContext: aBlElementBoundsUpdater`: Place my color bars along my right side, or just right of my plot area when a plotter narrows it to an aspect ratio.
-- `layoutLegendContext: aBlElementBoundsUpdater`: Place my legend. Nothing to do: my plot area places it.
 - `measureColorBars`: Give my color bars the height of my plot area.
 - `roomForAxisLabel: aText`: Answer the room an axis title takes beside my tick labels: its height (the y title is turned) and a margin, or nothing when it is empty.
 - `titleBottom`: Answer the y below my title, above my plot area.
@@ -349,7 +350,6 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `hideXZeroLine`: Do not draw the vertical line at x = 0.
 - `hideYTicks`: Hide the ticks and tick labels of the y axis.
 - `hideYZeroLine`: Do not draw the horizontal line at y = 0.
-- `legendLocation: aSymbol`: Show my legend in a corner of my plot area: #upperRight (the default), #upperLeft, #lowerLeft or #lowerRight.
 - `showFrame`: Draw a black edge around my plot area, the default.
 - `showTicks`: Show the ticks and tick labels of both axes, as by default.
 - `showXTicks`: Show the ticks and tick labels of the x axis, as by default.
