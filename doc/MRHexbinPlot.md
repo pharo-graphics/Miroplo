@@ -14,6 +14,7 @@ MRHexbinPlotSeabornExamples examplePenguinBills
 
 ## Design Rationale
 
+- A 2D histogram is not a plot of its own: `squareBins` bins the points in rectangles of an `MRSquareGrid` instead of the hexagons of an `MRHexagonGrid` (`hexagonalBins`, the default); both grids answer the same messages, so counting, `minCount:`, reductions, color scales and color bars are the same. Several plots of one chart, one per group, share their bins with `region:` and are told apart in the legend by the color of their densest bins (see `MRHexbinPlotSeabornExamples class>>baseSeabornPenguinHistogramBySpecies`).
 - `gridSize:`, `gridColumns:rows:`, `region:`, `minCount:`, `reduction:`, `logXScale` / `linearXScale` and `logYScale` / `linearYScale` change the hexagons; `linearScale` / `logScale`, `binCount:`, `binEdges:`, `continuousColors`, `colorMap:`, `vMin:`, `vMax:`, `edgeColor:`, `lineWidth:` and `alpha:` only their colors and edges, and do not count the points again.
 - My settings are Booleans, numbers and collections, never Symbols: the scales of x and y are `isXLogarithmic` and `isYLogarithmic`, the color scale is a Boolean of my `MRColorScale`, and the steps are `binCount` or `binEdges`.
 - The hexagons without points are shown, with the first color of the color map. `minCount: 1` hides them. They are always hidden with `cValues:`, having no number to show, and transparent with `logScale`, 0 having no logarithm.
@@ -145,21 +146,84 @@ chart := chart
 chart
 ```
 
+### baseSeabornPenguinHistogram
+
+The body mass against the bill depth of the penguins counted in rectangular bins, a 2D histogram: seaborn's histplot(penguins, x='bill_depth_mm', y='body_mass_g').
+
+![baseSeabornPenguinHistogram](images/MRHexbinPlotSeabornExamples-baseSeabornPenguinHistogram.png)
+
+```smalltalk
+| chart |
+chart := MRChart new
+	  addPlotter: ((MRHexbinPlot xValues: MRHexbinPlotSeabornExamples penguinBillDepths yValues: MRHexbinPlotSeabornExamples penguinBodyMasses)
+		   squareBins;
+		   gridSize: 20;
+		   minCount: 1;
+		   colorMap: (MRHexbinPlotSeabornExamples lightMapTo: MRLinePlotSeabornExamples deepColors first);
+		   noEdges;
+		   yourself);
+	  xLabel: 'bill_depth_mm';
+	  yLabel: 'body_mass_g';
+	  yourself.
+chart
+```
+
+### baseSeabornPenguinHistogramBySpecies
+
+The 2D histograms of the three species, each in a ramp of its color, on the same bins: seaborn's histplot(penguins, x='bill_depth_mm', y='body_mass_g', hue='species').
+
+![baseSeabornPenguinHistogramBySpecies](images/MRHexbinPlotSeabornExamples-baseSeabornPenguinHistogramBySpecies.png)
+
+```smalltalk
+| chart depths masses region |
+depths := MRHexbinPlotSeabornExamples penguinBillDepths.
+masses := MRHexbinPlotSeabornExamples penguinBodyMasses.
+region := depths min @ masses min corner: depths max @ masses max.
+chart := MRChart new.
+MRRegressionPlotSeabornExamples penguinSpecies doWithIndex: [ :species :index |
+	chart addPlotter: ((MRHexbinPlot
+		  xValues: (species value collect: [ :each | depths at: each ])
+		  yValues: (species value collect: [ :each | masses at: each ]))
+			 squareBins;
+			 gridSize: 20;
+			 region: region;
+			 minCount: 1;
+			 colorMap: (MRHexbinPlotSeabornExamples lightMapTo: (MRLinePlotSeabornExamples deepColors at: index));
+			 noEdges;
+			 label: species key;
+			 yourself) ].
+chart := chart
+	  xLabel: 'bill_depth_mm';
+	  yLabel: 'body_mass_g';
+	  legend;
+	  yourself.
+chart
+```
+
 ## Parameters of MRHexbinPlot
 
 | Parameter | Message | Default | Help |
 | --- | --- | --- | --- |
-| Grid size | `gridSize:` | `100` | Set the number of hexagons in a row. |
-| Min count | `minCount:` | `0` | Show only the hexagons of at least this many points. |
+| Bins | `hexagonalBins, squareBins` | `#hexagonal` | Count the points in hexagons, or in rectangles as a 2D histogram. |
+| Grid size | `gridSize:` | `100` | Set the number of bins in a row. |
+| Min count | `minCount:` | `0` | Show only the bins of at least this many points. |
 | Scale | `linearScale, logScale` | `#linear` | Map the amounts to colors along a linear scale, or by their orders of magnitude. |
 | Bin count | `binCount:` | `4` | Color the amounts in this many steps of equal width. |
-| Edge color | `edgeColor:` | `-` | Draw the edges of the hexagons in this color (by default the color of each hexagon, so that no seam shows). |
-| Line width | `lineWidth:` | `1` | Set the width of the edges of the hexagons, in points. |
+| Edge color | `edgeColor:` | `-` | Draw the edges of the bins in this color (by default the color of each bin, so that no seam shows). |
+| Line width | `lineWidth:` | `1` | Set the width of the edges of the bins, in points. |
 | Alpha | `alpha:` | `1` | Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the default). |
+
+### Bins
+
+Count the points in hexagons, or in rectangles as a 2D histogram. Shown on `baseAverageOfSine`.
+
+| `hexagonalBins` | `squareBins` |
+| --- | --- |
+| ![hexagonal](images/MRHexbinPlot-bins-hexagonal.png) | ![square](images/MRHexbinPlot-bins-square.png) |
 
 ### Grid size
 
-Set the number of hexagons in a row. Shown on `baseAverageOfSine`.
+Set the number of bins in a row. Shown on `baseAverageOfSine`.
 
 | `gridSize: 8` | `gridSize: 30` |
 | --- | --- |
@@ -167,7 +231,7 @@ Set the number of hexagons in a row. Shown on `baseAverageOfSine`.
 
 ### Min count
 
-Show only the hexagons of at least this many points. Shown on `baseAverageOfSine`.
+Show only the bins of at least this many points. Shown on `baseAverageOfSine`.
 
 | `minCount: 1` | `minCount: 5` |
 | --- | --- |
@@ -191,7 +255,7 @@ Color the amounts in this many steps of equal width. Shown on `baseAverageOfSine
 
 ### Edge color
 
-Draw the edges of the hexagons in this color (by default the color of each hexagon, so that no seam shows). Shown on `baseAverageOfSine`.
+Draw the edges of the bins in this color (by default the color of each bin, so that no seam shows). Shown on `baseAverageOfSine`.
 
 | `edgeColor: Color white` |
 | --- |
@@ -199,7 +263,7 @@ Draw the edges of the hexagons in this color (by default the color of each hexag
 
 ### Line width
 
-Set the width of the edges of the hexagons, in points. Shown on `baseAverageOfSine`.
+Set the width of the edges of the bins, in points. Shown on `baseAverageOfSine`.
 
 | `lineWidth: 3` |
 | --- |
@@ -266,14 +330,20 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 - `colorCount`: My colors come from my color map.
 - `colorScale`: Answer what maps my amounts, or their steps, to colors.
+- `legendEntries`: Answer, when I have a label, my label with a square in the color of my densest bins, so that several plots of one chart, one per group, are told apart.
 - `logAxes`: Answer the axes my chart shows on a log scale: those of my logarithmic coordinates.
-- `requiredValuesOn: anAxis`: Answer the ends of my region.
+- `requiredValuesOn: anAxis`: Answer the ends of the region of my grid, the centers of its corner hexagons or the outer sides of its corner rectangles.
 - `showsNumbersByColors`: Answer true: my colors tell numbers, which a color bar can show.
 - `stickyValuesOn: anAxis`: Answer the ends of my region: autoscaling adds no margin beyond them.
 
 ### composites
 
 - `pairsOfValues`: Answer my x values and my y values, for the marginal plots of a composite chart.
+
+### configuring
+
+- `hexagonalBins`: Bin the points in hexagons, the default.
+- `squareBins`: Bin the points in rectangles, gridSize: across and as many up (unless gridColumns:rows: says otherwise), making me a 2D histogram (seaborn's histplot with x and y).
 
 ### options
 
@@ -289,6 +359,10 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `logYScale`: Lay my hexagons, and my chart, on a log scale of y: they are regular in the logarithms of y. y must be positive.
 - `noEdges`: Outline each hexagon in its own color, so that no edge shows, the default.
 - `noMinCount`: Show every hexagon of the grid, the empty ones too unless cValues: was given, the default.
+
+### testing
+
+- `hasSquareBins`: Answer whether my bins are rectangles (a 2D histogram) rather than hexagons.
 
 ## API inherited from MRPlotter
 

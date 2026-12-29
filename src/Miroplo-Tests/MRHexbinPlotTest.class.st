@@ -246,6 +246,19 @@ MRHexbinPlotTest >> testHexagonIsPaintedAroundItsCenter [
 	self assert: (form colorAt: (center + (chart plotBounds width / 8 * 1.3 @ 0)) rounded) equals: Color white
 ]
 
+{ #category : 'tests - square bins' }
+MRHexbinPlotTest >> testHexagonalBinsByDefault [
+
+	| plot |
+	plot := MRHexbinPlot xValues: #( 0 1 ) yValues: #( 0 1 ).
+	self deny: plot hasSquareBins.
+	plot
+		squareBins;
+		hexagonalBins.
+	plot compute.
+	self assert: (plot grid isKindOf: MRHexagonGrid)
+]
+
 { #category : 'tests' }
 MRHexbinPlotTest >> testHexbinOfNoDataHasTheUnitRegion [
 
@@ -269,6 +282,16 @@ MRHexbinPlotTest >> testInstanceMinCountHasFewerHexagons [
 		       gridSize: 25;
 		       yourself.
 	self assert: MRHexbinPlot instanceMinCount patches size < all patches size
+]
+
+{ #category : 'tests - square bins' }
+MRHexbinPlotTest >> testLabelGivesALegendEntry [
+
+	| plot |
+	plot := (MRHexbinPlot xValues: #( 0 1 ) yValues: #( 0 1 ))
+		        label: 'a';
+		        yourself.
+	self assert: (plot legendEntries collect: [ :each | each key ]) equals: #( 'a' )
 ]
 
 { #category : 'tests' }
@@ -471,6 +494,19 @@ MRHexbinPlotTest >> testRegionOfEqualValuesIsWidened [
 	| hexbin |
 	hexbin := MRHexbinPlot xValues: #( 10 10 ) yValues: #( 0 0 ).
 	self assert: hexbin grid region equals: (9 @ -0.1 corner: 11 @ 0.1)
+]
+
+{ #category : 'tests - square bins' }
+MRHexbinPlotTest >> testSquareBinsCountThePointsInRectangles [
+
+	| plot |
+	plot := (MRHexbinPlot xValues: #( 0 0.1 1 2 ) yValues: #( 0 0.1 1 2 ))
+		        squareBins;
+		        gridSize: 2;
+		        yourself.
+	plot compute.
+	self assert: plot grid size equals: 4.
+	self assert: plot counts equals: #( 2 0 0 2 )
 ]
 
 { #category : 'tests' }

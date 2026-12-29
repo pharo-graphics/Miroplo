@@ -229,8 +229,9 @@ MRChartConfigurationTest >> testCodeOfATableConfigurationStartsWithTheTable [
 
 { #category : 'tests' }
 MRChartConfigurationTest >> testCodeOfEveryBaseExampleRuns [
-	"Regression: a base example sending another one to self gave code whose self is nil in the studio."
+	"Regression: a base example sending another one to self gave code whose self is nil in the studio. Running every base example takes longer than the default limit."
 
+	self timeLimit: 2 minutes.
 	MRPlotter withAllSubclasses , { MRChart } do: [ :each |
 		each baseExamples do: [ :method |
 			self assert: ((Smalltalk compiler evaluate: (MRChartConfiguration on: method) code) isKindOf: MRChart) ] ]

@@ -13,6 +13,7 @@ MRHexbinPlotSeabornExamples examplePenguinBills
 
 ## Design Rationale
 
+- A 2D histogram is not a plot of its own: `squareBins` bins the points in rectangles of an `MRSquareGrid` instead of the hexagons of an `MRHexagonGrid` (`hexagonalBins`, the default); both grids answer the same messages, so counting, `minCount:`, reductions, color scales and color bars are the same. Several plots of one chart, one per group, share their bins with `region:` and are told apart in the legend by the color of their densest bins (see `MRHexbinPlotSeabornExamples class>>baseSeabornPenguinHistogramBySpecies`).
 - `gridSize:`, `gridColumns:rows:`, `region:`, `minCount:`, `reduction:`, `logXScale` / `linearXScale` and `logYScale` / `linearYScale` change the hexagons; `linearScale` / `logScale`, `binCount:`, `binEdges:`, `continuousColors`, `colorMap:`, `vMin:`, `vMax:`, `edgeColor:`, `lineWidth:` and `alpha:` only their colors and edges, and do not count the points again.
 - My settings are Booleans, numbers and collections, never Symbols: the scales of x and y are `isXLogarithmic` and `isYLogarithmic`, the color scale is a Boolean of my `MRColorScale`, and the steps are `binCount` or `binEdges`.
 - The hexagons without points are shown, with the first color of the color map. `minCount: 1` hides them. They are always hidden with `cValues:`, having no number to show, and transparent with `logScale`, 0 having no logarithm.
@@ -57,7 +58,8 @@ Class {
 		'edgeColor',
 		'lineWidth',
 		'gridColumns',
-		'gridRows'
+		'gridRows',
+		'hasSquareBins'
 	],
 	#category : 'Miroplo-Hexbin',
 	#package : 'Miroplo',
@@ -316,22 +318,27 @@ MRHexbinPlot class >> optionPoints [
 
 { #category : 'description' }
 MRHexbinPlot class >> parametersOn: aBuilder [
-	"Declare the settings the Studio offers for hexbins."
+	"Declare the settings the Studio offers for hexbins and 2D histograms."
 
+	(aBuilder choice: #bins)
+		option: #hexagonal send: #hexagonalBins;
+		option: #square send: #squareBins;
+		default: #hexagonal;
+		help: 'Count the points in hexagons, or in rectangles as a 2D histogram.'.
 	(aBuilder number: #gridSize:)
 		default: 100;
 		minimum: 2;
 		maximum: 100;
 		step: 1;
 		showing: #( 8 30 );
-		help: 'Set the number of hexagons in a row.'.
+		help: 'Set the number of bins in a row.'.
 	(aBuilder number: #minCount:)
 		default: 0;
 		minimum: 0;
 		maximum: 20;
 		step: 1;
 		showing: #( 1 5 );
-		help: 'Show only the hexagons of at least this many points.'.
+		help: 'Show only the bins of at least this many points.'.
 	(aBuilder choice: #scale)
 		option: #linear send: #linearScale;
 		option: #log send: #logScale;
@@ -346,14 +353,14 @@ MRHexbinPlot class >> parametersOn: aBuilder [
 		help: 'Color the amounts in this many steps of equal width.'.
 	(aBuilder color: #edgeColor:)
 		showing: { Color white };
-		help: 'Draw the edges of the hexagons in this color (by default the color of each hexagon, so that no seam shows).'.
+		help: 'Draw the edges of the bins in this color (by default the color of each bin, so that no seam shows).'.
 	(aBuilder number: #lineWidth:)
 		default: 1;
 		minimum: 0;
 		maximum: 10;
 		step: 0.5;
 		showing: #( 3 );
-		help: 'Set the width of the edges of the hexagons, in points.'.
+		help: 'Set the width of the edges of the bins, in points.'.
 	super parametersOn: aBuilder
 ]
 
@@ -584,6 +591,21 @@ MRHexbinPlot >> gridSize: anInteger [
 	self rebin
 ]
 
+{ #category : 'testing' }
+MRHexbinPlot >> hasSquareBins [
+	"Answer whether my bins are rectangles (a 2D histogram) rather than hexagons."
+
+	^ hasSquareBins
+]
+
+{ #category : 'configuring' }
+MRHexbinPlot >> hexagonalBins [
+	"Bin the points in hexagons, the default."
+
+	hasSquareBins := false.
+	self rebin
+]
+
 { #category : 'initialization' }
 MRHexbinPlot >> initialize [
 
@@ -595,7 +617,8 @@ MRHexbinPlot >> initialize [
 	isYLogarithmic := false.
 	reduction := [ :values | values average ].
 	colorScale := MRColorScale new.
-	lineWidth := 1
+	lineWidth := 1.
+	hasSquareBins := false
 ]
 
 { #category : 'accessing' }
@@ -615,6 +638,19 @@ MRHexbinPlot >> isXLogarithmic [
 MRHexbinPlot >> isYLogarithmic [
 
 	^ isYLogarithmic
+]
+
+{ #category : 'axes' }
+MRHexbinPlot >> legendEntries [
+	"Answer, when I have a label, my label with a square in the color of my densest bins, so that several plots of one chart, one per group, are told apart."
+
+	| swatch |
+	label ifNil: [ ^ #(  ) ].
+	swatch := BlElement new
+		          extent: 10 @ 10;
+		          background: (colorScale colorAt: 1);
+		          yourself.
+	^ { (label asString -> swatch) }
 ]
 
 { #category : 'private - computing' }
@@ -725,10 +761,10 @@ MRHexbinPlot >> minCount: anInteger [
 { #category : 'private - computing' }
 MRHexbinPlot >> newGrid [
 
-	^ MRHexagonGrid
-		  region: (region ifNil: [ self dataRegion ] ifNotNil: [ (self scaled: region origin) corner: (self scaled: region corner) ])
-		  columns: gridColumns
-		  rows: (gridRows ifNil: [ (gridColumns / 3 sqrt) truncated max: 1 ])
+	| gridRegion |
+	gridRegion := region ifNil: [ self dataRegion ] ifNotNil: [ (self scaled: region origin) corner: (self scaled: region corner) ].
+	hasSquareBins ifTrue: [ ^ MRSquareGrid region: gridRegion columns: gridColumns rows: (gridRows ifNil: [ gridColumns ]) ].
+	^ MRHexagonGrid region: gridRegion columns: gridColumns rows: (gridRows ifNil: [ (gridColumns / 3 sqrt) truncated max: 1 ])
 ]
 
 { #category : 'private - computing' }
@@ -836,11 +872,11 @@ MRHexbinPlot >> region: aRectangleOrNil [
 
 { #category : 'axes' }
 MRHexbinPlot >> requiredValuesOn: anAxis [
-	"Answer the ends of my region."
+	"Answer the ends of the region of my grid, the centers of its corner hexagons or the outer sides of its corner rectangles."
 
 	| first last |
-	first := self dataPointFor: (grid centerAt: 1).
-	last := self dataPointFor: (grid centerAt: grid lastIndexOfRegion).
+	first := self dataPointFor: grid region origin.
+	last := self dataPointFor: grid region corner.
 	^ anAxis = #x
 		  ifTrue: [
 			  {
@@ -879,6 +915,14 @@ MRHexbinPlot >> showsNumbersByColors [
 	"Answer true: my colors tell numbers, which a color bar can show."
 
 	^ true
+]
+
+{ #category : 'configuring' }
+MRHexbinPlot >> squareBins [
+	"Bin the points in rectangles, gridSize: across and as many up (unless gridColumns:rows: says otherwise), making me a 2D histogram (seaborn's histplot with x and y)."
+
+	hasSquareBins := true.
+	self rebin
 ]
 
 { #category : 'axes' }

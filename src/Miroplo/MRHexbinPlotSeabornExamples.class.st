@@ -77,6 +77,53 @@ MRHexbinPlotSeabornExamples class >> baseSeabornPenguinBillsWithColorBar [
 		  yourself
 ]
 
+{ #category : 'base examples' }
+MRHexbinPlotSeabornExamples class >> baseSeabornPenguinHistogram [
+	"The body mass against the bill depth of the penguins counted in rectangular bins, a 2D histogram: seaborn's histplot(penguins, x='bill_depth_mm', y='body_mass_g')."
+
+	<baseExampleOf: #MRHexbinPlot>
+	^ MRChart new
+		  addPlotter: ((MRHexbinPlot xValues: self penguinBillDepths yValues: self penguinBodyMasses)
+			   squareBins;
+			   gridSize: 20;
+			   minCount: 1;
+			   colorMap: (self lightMapTo: MRLinePlotSeabornExamples deepColors first);
+			   noEdges;
+			   yourself);
+		  xLabel: 'bill_depth_mm';
+		  yLabel: 'body_mass_g';
+		  yourself
+]
+
+{ #category : 'base examples' }
+MRHexbinPlotSeabornExamples class >> baseSeabornPenguinHistogramBySpecies [
+	"The 2D histograms of the three species, each in a ramp of its color, on the same bins: seaborn's histplot(penguins, x='bill_depth_mm', y='body_mass_g', hue='species')."
+
+	<baseExampleOf: #MRHexbinPlot>
+	| chart depths masses region |
+	depths := self penguinBillDepths.
+	masses := self penguinBodyMasses.
+	region := depths min @ masses min corner: depths max @ masses max.
+	chart := MRChart new.
+	MRRegressionPlotSeabornExamples penguinSpecies doWithIndex: [ :species :index |
+		chart addPlotter: ((MRHexbinPlot
+			  xValues: (species value collect: [ :each | depths at: each ])
+			  yValues: (species value collect: [ :each | masses at: each ]))
+				 squareBins;
+				 gridSize: 20;
+				 region: region;
+				 minCount: 1;
+				 colorMap: (self lightMapTo: (MRLinePlotSeabornExamples deepColors at: index));
+				 noEdges;
+				 label: species key;
+				 yourself) ].
+	^ chart
+		  xLabel: 'bill_depth_mm';
+		  yLabel: 'body_mass_g';
+		  legend;
+		  yourself
+]
+
 { #category : 'examples' }
 MRHexbinPlotSeabornExamples class >> exampleGammaHexbin [
 
