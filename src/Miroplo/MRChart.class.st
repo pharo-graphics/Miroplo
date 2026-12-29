@@ -40,6 +40,7 @@ Plotter (`MRPlotter`): one way of drawing data.
 
 ## Design Rationale
 
+- All my texts share one font family (`fontFamily:`, Source Sans Pro by default); their sizes are set one by one (`titleFontSize:`, `axisLabelFontSize:`, `tickLabelFontSize:`, `legendFontSize:`) or together from their defaults (`fontScale:`, seaborn's font_scale). My ticks and legend take them when they are rebuilt; my title and axis titles are written again (`MRChart exampleFonts`).
 - Tick labels that would overlap are left out, keeping every second one, else every third one..., when the ticks are chosen by the chart or placed by a plotter (`thinTickLabels`, `MRAxisTicks>>mayDropLabels`); ticks given by `xTicks:`, `xTicks:labels:` and their y twins keep all their labels. Turning the labels (`xTickLabelAngle:`) is the other way to make room.
 - The legend location is an object (`MRLegendLocation`): #automatic (the default, upper right or beside a plot area filled by its plotter), a corner, the middle of a side, #best, or #outsideRight (`legendLocation:`, `MRChart exampleLegendLocations`).
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
@@ -122,7 +123,11 @@ Class {
 		'fixedMargins',
 		'hasFixedMargins',
 		'sharingCharts',
-		'outsideLegend'
+		'outsideLegend',
+		'fontFamily',
+		'titleFontSize',
+		'axisLabelFontSize',
+		'legendFontSize'
 	],
 	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
@@ -140,11 +145,26 @@ MRChart class >> basePenguinMasses [
 	^ chart
 ]
 
+{ #category : 'defaults' }
+MRChart class >> defaultFontFamily [
+	"Answer the family of the texts of a new chart, the default of Bloc."
+
+	^ 'Source Sans Pro'
+]
+
 { #category : 'studio' }
 MRChart class >> editsMainPlot [
 	"Answer true: the Studio edits my first plotter beside my own settings."
 
 	^ true
+]
+
+{ #category : 'examples' }
+MRChart class >> exampleFonts [
+	"Show a chart in the default fonts, and the same one in a serif family, larger, with a larger title."
+
+	<example>
+	^ self figureOfFonts show: 'Fonts'
 ]
 
 { #category : 'examples' }
@@ -164,6 +184,24 @@ MRChart class >> examplePlottersInOneChart [
 	figure := MRFigure new.
 	figure chartAtRow: 1 column: 1 put: self instancePlottersInOneChart.
 	^ figure show: 'Plotters'
+]
+
+{ #category : 'private' }
+MRChart class >> figureOfFonts [
+
+	| figure |
+	figure := MRFigure rows: 1 columns: 2.
+	figure extent: 1200 @ 450.
+	figure chartAtRow: 1 column: 1 put: (self new
+		 addPlotter: MRBarPlot baseNormalizedPenguinMasses;
+		 title: 'Penguins by body mass';
+		 yLabel: 'share';
+		 legend;
+		 yourself).
+	figure chartAtRow: 1 column: 2 put: (self instanceSerifSlide
+		 titleFontSize: 26;
+		 yourself).
+	^ figure
 ]
 
 { #category : 'private' }
@@ -293,6 +331,21 @@ MRChart class >> instancePlottersInOneChart [
 ]
 
 { #category : 'instances' }
+MRChart class >> instanceSerifSlide [
+	"Answer the penguin bars written in Inria Serif, every text half as large again as by default, for a slide."
+
+	<sampleInstance>
+	^ self new
+		  addPlotter: MRBarPlot baseNormalizedPenguinMasses;
+		  title: 'Penguins by body mass';
+		  yLabel: 'share';
+		  legend;
+		  fontFamily: 'Inria Serif';
+		  fontScale: 1.5;
+		  yourself
+]
+
+{ #category : 'instances' }
 MRChart class >> instanceStackedBars [
 	"Answer a chart of two series of bars, the second standing on the first (see `MRBarPlot`)."
 
@@ -352,11 +405,37 @@ MRChart class >> parametersOn: aBuilder [
 		step: 15;
 		showing: #( 0 45 90 );
 		help: 'Turn the labels of the x ticks counterclockwise, in degrees, so that long ones do not overlap.'.
+	(aBuilder choice: #fontFamily:)
+		choices: #( 'Source Sans Pro' 'Inria Serif' 'Source Code Pro' );
+		default: 'Source Sans Pro';
+		help: 'Write all the texts of the chart in this font family.'.
+	(aBuilder number: #fontScale:)
+		default: 1;
+		minimum: 0.5;
+		maximum: 3;
+		step: 0.25;
+		showing: #( 1.5 );
+		help: 'Write all the texts this many times as large as their default sizes.'.
+	(aBuilder number: #titleFontSize:)
+		default: 14;
+		minimum: 1;
+		step: 1;
+		showing: #( 20 ).
+	(aBuilder number: #axisLabelFontSize:)
+		default: 12;
+		minimum: 1;
+		step: 1;
+		showing: #( 16 ).
 	(aBuilder number: #tickLabelFontSize:)
 		default: 11;
 		minimum: 1;
 		step: 1;
 		showing: #( 8 14 ).
+	(aBuilder number: #legendFontSize:)
+		default: 11;
+		minimum: 1;
+		step: 1;
+		showing: #( 14 ).
 	(aBuilder color: #tickLabelColor:)
 		default: Color black;
 		showing: { Color gray }.
@@ -452,6 +531,20 @@ MRChart >> automaticTickLocationsOn: anAxis [
 		  ifFalse: [ MRTickLocator linearTicksFrom: limits min to: limits max count: (self tickCountOn: anAxis) ]
 ]
 
+{ #category : 'accessing' }
+MRChart >> axisLabelFontSize [
+
+	^ axisLabelFontSize
+]
+
+{ #category : 'configuring' }
+MRChart >> axisLabelFontSize: aNumber [
+	"Write the titles of my axes in aNumber points (12 by default)."
+
+	axisLabelFontSize := self checkFontSize: aNumber.
+	self updateFonts
+]
+
 { #category : 'layout' }
 MRChart >> axisLabelMargin [
 	"Answer the space between an axis title and the edge of my bounds."
@@ -485,6 +578,14 @@ MRChart >> barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber [
 	"Add horizontal bars at the positions aCollectionOrValue on the y axis, aCollectionOrNumber long, and answer them, the horizontal counterpart of `barXValues:heightValues:`. They keep the vocabulary of `barXValues:heightValues:`: their thickness is width:, their start is bottom:."
 
 	^ self addPlotter: (MRBarPlot barhYValues: aCollectionOrValue widthValues: aCollectionOrNumber)
+]
+
+{ #category : 'private' }
+MRChart >> checkFontSize: aNumber [
+	"Answer aNumber when it is a font size, a positive number."
+
+	aNumber > 0 ifFalse: [ self error: 'A font size is a positive number' ].
+	^ aNumber
 ]
 
 { #category : 'accessing' }
@@ -585,6 +686,34 @@ MRChart >> defaultTickFormatter [
 	"Answer a block keeping the labels the ticks have without a formatter."
 
 	^ [ :locations :labels | labels ]
+]
+
+{ #category : 'accessing' }
+MRChart >> fontFamily [
+
+	^ fontFamily
+]
+
+{ #category : 'configuring' }
+MRChart >> fontFamily: aString [
+	"Write all my texts (title, axis titles, tick labels, legend) in the font family named aString, as 'Inria Serif'."
+
+	fontFamily := aString.
+	self updateFonts.
+	self rebuild
+]
+
+{ #category : 'configuring' }
+MRChart >> fontScale: aNumber [
+	"Write all my texts aNumber times as large as their default sizes (seaborn's font_scale): 1.5 for a slide."
+
+	aNumber > 0 ifFalse: [ self error: 'A font scale is a positive number' ].
+	titleFontSize := 14 * aNumber.
+	axisLabelFontSize := 12 * aNumber.
+	tickLabelFontSize := 11 * aNumber.
+	legendFontSize := 11 * aNumber.
+	self updateFonts.
+	self rebuild
 ]
 
 { #category : 'private - building' }
@@ -701,7 +830,7 @@ MRChart >> initialize [
 
 { #category : 'initialization' }
 MRChart >> initializeAxisSettings [
-	"Make both axes linear, with limits computed from the data and visible ticks chosen for them, horizontal black tick labels of 11 points, and no zero line."
+	"Make both axes linear, with limits computed from the data and visible ticks chosen for them, horizontal black tick labels of 11 points, and no zero line; write my texts in Source Sans Pro, 14 points for my title, 12 for my axis titles, 11 for my legend."
 
 	xScale := #linear.
 	yScale := #linear.
@@ -719,7 +848,11 @@ MRChart >> initializeAxisSettings [
 	xZeroLineVisible := false.
 	yZeroLineVisible := false.
 	xTickFormatter := self defaultTickFormatter.
-	yTickFormatter := self defaultTickFormatter
+	yTickFormatter := self defaultTickFormatter.
+	fontFamily := self class defaultFontFamily.
+	titleFontSize := 14.
+	axisLabelFontSize := 12.
+	legendFontSize := 11
 ]
 
 { #category : 'initialization' }
@@ -801,6 +934,20 @@ MRChart >> legendElement [
 	"Answer the element showing my legend, in my plot area or beside it."
 
 	^ outsideLegend ifNil: [ plotArea legend ]
+]
+
+{ #category : 'accessing' }
+MRChart >> legendFontSize [
+
+	^ legendFontSize
+]
+
+{ #category : 'configuring' }
+MRChart >> legendFontSize: aNumber [
+	"Write the labels of my legend in aNumber points (11 by default)."
+
+	legendFontSize := self checkFontSize: aNumber.
+	self rebuild
 ]
 
 { #category : 'accessing' }
@@ -918,7 +1065,9 @@ MRChart >> newLegend [
 	showLegend ifFalse: [ ^ nil ].
 	entries := plotters flatCollect: [ :each | each legendEntries ].
 	entries ifEmpty: [ ^ nil ].
-	^ (MRLegend entries: entries)
+	^ MRLegend new
+		  font: fontFamily size: legendFontSize;
+		  entries: entries;
 		  location: legendLocation;
 		  yourself
 ]
@@ -933,12 +1082,12 @@ MRChart >> newStyledGridLines [
 	^ lines
 ]
 
-{ #category : 'private - building' }
+{ #category : 'private' }
 MRChart >> newTickOn: anAxis location: aNumber text: aString [
 
 	| tick |
 	tick := MRTick axis: anAxis location: aNumber text: aString.
-	tick labelFontSize: tickLabelFontSize color: tickLabelColor.
+	tick labelFont: fontFamily size: tickLabelFontSize color: tickLabelColor.
 	anAxis = #x ifTrue: [ tick labelAngle: xTickLabelAngle ].
 	^ tick
 ]
@@ -1239,6 +1388,16 @@ MRChart >> showsYTicks [
 ]
 
 { #category : 'private' }
+MRChart >> text: aString ofSize: aNumber [
+	"Answer aString as a text in my font family, of aNumber points."
+
+	^ aString asRopedText
+		  fontName: fontFamily;
+		  fontSize: aNumber;
+		  yourself
+]
+
+{ #category : 'private' }
 MRChart >> thinTickLabels [
 	"Leave out labels of my ticks that would overlap, keeping every second one, else every third one..., on each axis whose ticks are not given explicitly. My ticks must be measured and my plot bounds computed."
 
@@ -1293,12 +1452,11 @@ MRChart >> tickLabelFontSize [
 	^ tickLabelFontSize
 ]
 
-{ #category : 'options' }
+{ #category : 'configuring' }
 MRChart >> tickLabelFontSize: aNumber [
-	"Write the labels of my ticks in aNumber points."
+	"Write the labels of my ticks in aNumber points (11 by default)."
 
-	aNumber > 0 ifFalse: [ self error: 'A font size is a positive number' ].
-	tickLabelFontSize := aNumber.
+	tickLabelFontSize := self checkFontSize: aNumber.
 	self rebuild
 ]
 
@@ -1326,11 +1484,11 @@ MRChart >> title [
 	^ titleElement text asString
 ]
 
-{ #category : 'accessing' }
+{ #category : 'configuring' }
 MRChart >> title: aString [
 	"Set the title shown above my plot area; a line break gives a title on several lines."
 
-	titleElement text: (aString asRopedText fontSize: 14)
+	titleElement text: (self text: aString ofSize: titleFontSize)
 ]
 
 { #category : 'layout' }
@@ -1344,6 +1502,30 @@ MRChart >> titleBottom [
 MRChart >> titleElement [
 
 	^ titleElement
+]
+
+{ #category : 'accessing' }
+MRChart >> titleFontSize [
+
+	^ titleFontSize
+]
+
+{ #category : 'configuring' }
+MRChart >> titleFontSize: aNumber [
+	"Write my title in aNumber points (14 by default)."
+
+	titleFontSize := self checkFontSize: aNumber.
+	self updateFonts
+]
+
+{ #category : 'private' }
+MRChart >> updateFonts [
+	"Write my title and axis titles again in my current font family and sizes; my ticks and legend take them when they are rebuilt."
+
+	self
+		title: self title;
+		xLabel: self xLabel;
+		yLabel: self yLabel
 ]
 
 { #category : 'private - building' }
@@ -1375,11 +1557,11 @@ MRChart >> xLabel [
 	^ xLabelElement text asString
 ]
 
-{ #category : 'options' }
+{ #category : 'configuring' }
 MRChart >> xLabel: aString [
 	"Set the title of my x axis, shown centered below my tick labels."
 
-	xLabelElement text: (aString asRopedText fontSize: 12)
+	xLabelElement text: (self text: aString ofSize: axisLabelFontSize)
 ]
 
 { #category : 'accessing' }
@@ -1485,11 +1667,11 @@ MRChart >> yLabel [
 	^ yLabelElement text asString
 ]
 
-{ #category : 'options' }
+{ #category : 'configuring' }
 MRChart >> yLabel: aString [
 	"Set the title of my y axis, shown turned a quarter left of my tick labels."
 
-	yLabelElement text: (aString asRopedText fontSize: 12)
+	yLabelElement text: (self text: aString ofSize: axisLabelFontSize)
 ]
 
 { #category : 'accessing' }

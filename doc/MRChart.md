@@ -41,6 +41,7 @@ Plotter (`MRPlotter`): one way of drawing data.
 
 ## Design Rationale
 
+- All my texts share one font family (`fontFamily:`, Source Sans Pro by default); their sizes are set one by one (`titleFontSize:`, `axisLabelFontSize:`, `tickLabelFontSize:`, `legendFontSize:`) or together from their defaults (`fontScale:`, seaborn's font_scale). My ticks and legend take them when they are rebuilt; my title and axis titles are written again (`MRChart exampleFonts`).
 - Tick labels that would overlap are left out, keeping every second one, else every third one..., when the ticks are chosen by the chart or placed by a plotter (`thinTickLabels`, `MRAxisTicks>>mayDropLabels`); ticks given by `xTicks:`, `xTicks:labels:` and their y twins keep all their labels. Turning the labels (`xTickLabelAngle:`) is the other way to make room.
 - The legend location is an object (`MRLegendLocation`): #automatic (the default, upper right or beside a plot area filled by its plotter), a corner, the middle of a side, #best, or #outsideRight (`legendLocation:`, `MRChart exampleLegendLocations`).
 - Drawing is split in two, as in matplotlib (Axes and artists) and in the grammar of graphics (coordinates and geoms). I own the coordinate system: the data transform that turns data into places, the axes with their limits and scales, the ticks, the grid, the frame and background of my plot area (`backgroundColor:`, `gridColor:`, `hideFrame`), the title and the legend. A plotter owns the data: it computes what they show and builds patches in data coordinates, and tells me which values it needs covered and which colors it takes. Neither knows how the other works: I place the patches through my transform, so the same plotter draws in any chart.
@@ -110,7 +111,12 @@ chart
 | X ticks | `hideXTicks, showXTicks` | `true` | Show or hide the ticks of the x axis, mark and label. |
 | Y ticks | `hideYTicks, showYTicks` | `true` | Show or hide the ticks of the y axis, mark and label. |
 | X tick label angle | `xTickLabelAngle:` | `0` | Turn the labels of the x ticks counterclockwise, in degrees, so that long ones do not overlap. |
-| Tick label font size | `tickLabelFontSize:` | `11` | Write the labels of my ticks in aNumber points. |
+| Font family | `fontFamily:` | `'Source Sans Pro'` | Write all the texts of the chart in this font family. |
+| Font scale | `fontScale:` | `1` | Write all the texts this many times as large as their default sizes. |
+| Title font size | `titleFontSize:` | `14` | Write my title in aNumber points (14 by default). |
+| Axis label font size | `axisLabelFontSize:` | `12` | Write the titles of my axes in aNumber points (12 by default). |
+| Tick label font size | `tickLabelFontSize:` | `11` | Write the labels of my ticks in aNumber points (11 by default). |
+| Legend font size | `legendFontSize:` | `11` | Write the labels of my legend in aNumber points (11 by default). |
 | Tick label color | `tickLabelColor:` | `Color black` | Write the labels of my ticks in aColor. |
 | Y zero line | `hideYZeroLine, showYZeroLine` | `false` | Draw a line at the value 0 of the y axis, above the plots: the base of bars going up and down. |
 | Background color | `backgroundColor:` | `Color white` | Fill the plot area with this color. |
@@ -205,13 +211,53 @@ Turn the labels of the x ticks counterclockwise, in degrees, so that long ones d
 | --- | --- | --- |
 | ![0](images/MRChart-xTickLabelAngle-0.png) | ![45](images/MRChart-xTickLabelAngle-45.png) | ![90](images/MRChart-xTickLabelAngle-90.png) |
 
+### Font family
+
+Write all the texts of the chart in this font family. Shown on `basePenguinMasses`.
+
+| `fontFamily: 'Source Sans Pro'` | `fontFamily: 'Inria Serif'` | `fontFamily: 'Source Code Pro'` |
+| --- | --- | --- |
+| ![SourceSansPro](images/MRChart-fontFamily-SourceSansPro.png) | ![InriaSerif](images/MRChart-fontFamily-InriaSerif.png) | ![SourceCodePro](images/MRChart-fontFamily-SourceCodePro.png) |
+
+### Font scale
+
+Write all the texts this many times as large as their default sizes. Shown on `basePenguinMasses`.
+
+| `fontScale: 1.5` |
+| --- |
+| ![1.5](images/MRChart-fontScale-1.5.png) |
+
+### Title font size
+
+Write my title in aNumber points (14 by default). Shown on `basePenguinMasses`.
+
+| `titleFontSize: 20` |
+| --- |
+| ![20](images/MRChart-titleFontSize-20.png) |
+
+### Axis label font size
+
+Write the titles of my axes in aNumber points (12 by default). Shown on `basePenguinMasses`.
+
+| `axisLabelFontSize: 16` |
+| --- |
+| ![16](images/MRChart-axisLabelFontSize-16.png) |
+
 ### Tick label font size
 
-Write the labels of my ticks in aNumber points. Shown on `basePenguinMasses`.
+Write the labels of my ticks in aNumber points (11 by default). Shown on `basePenguinMasses`.
 
 | `tickLabelFontSize: 8` | `tickLabelFontSize: 14` |
 | --- | --- |
 | ![8](images/MRChart-tickLabelFontSize-8.png) | ![14](images/MRChart-tickLabelFontSize-14.png) |
+
+### Legend font size
+
+Write the labels of my legend in aNumber points (11 by default). Shown on `basePenguinMasses`.
+
+| `legendFontSize: 14` |
+| --- |
+| ![14](images/MRChart-legendFontSize-14.png) |
 
 ### Tick label color
 
@@ -255,18 +301,25 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 
 ## API
 
+### defaults (class side)
+
+- `defaultFontFamily`: Answer the family of the texts of a new chart, the default of Bloc.
+
 ### studio (class side)
 
 - `editsMainPlot`: Answer true: the Studio edits my first plotter beside my own settings.
 
 ### accessing
 
+- `axisLabelFontSize`
 - `backgroundColor`
 - `colorBars`
 - `computedLimitsOn: anAxis`: Answer the limits of anAxis (#x or #y) as I compute them when I rebuild: given, automatic, or shared with another chart.
 - `dataTransform`: Answer the transform from data coordinates to the pixels of my plot area.
+- `fontFamily`
 - `gridColor`: Answer the color of my grid lines, or nil while they keep their own grey.
 - `legendElement`: Answer the element showing my legend, in my plot area or beside it.
+- `legendFontSize`
 - `legendLocation`: Answer the Symbol naming where my legend is shown (see legendLocation:).
 - `palette`
 - `palette: anEnumeratedPalette`: Take the colors of my plotters from anEnumeratedPalette: the plotters I already show are recolored, in the order they were added.
@@ -282,8 +335,8 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `tickLabelFontSize`
 - `ticks`
 - `title`: Answer the text of my title.
-- `title: aString`: Set the title shown above my plot area; a line break gives a title on several lines.
 - `titleElement`
+- `titleFontSize`
 - `xLabel`: Answer the title of my x axis.
 - `xLabelElement`
 - `xLimits`: Answer the data values shown at the left and right of my plot area.
@@ -321,6 +374,10 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 ### configuring
 
 - `automaticMargins`: Leave around my plot area the room my tick labels, titles and color bars take, the default.
+- `axisLabelFontSize: aNumber`: Write the titles of my axes in aNumber points (12 by default).
+- `fontFamily: aString`: Write all my texts (title, axis titles, tick labels, legend) in the font family named aString, as 'Inria Serif'.
+- `fontScale: aNumber`: Write all my texts aNumber times as large as their default sizes (seaborn's font_scale): 1.5 for a slide.
+- `legendFontSize: aNumber`: Write the labels of my legend in aNumber points (11 by default).
 - `legendLocation: aSymbol`: Show my legend: in the upper right corner of my plot area, or beside it when a plotter fills it, #automatic (the default); in a corner of my plot area, #upperRight, #upperLeft, #lowerLeft or #lowerRight; in the middle of a side, #centerRight, #centerLeft, #upperCenter or #lowerCenter; at its #center; where it covers the fewest patches, #best (matplotlib's); or out of my plot area on its right, #outsideRight, my plot area making room for it.
 - `margins: anInsets`: Keep my plot area anInsets (in pixels) away from my sides, whatever room my tick labels and titles take: charts placed side by side then line their plot areas up, as the marginal charts of `MRJointPlot`.
 - `shareLimitsAmong: someCharts`: Give my x and y axes limits covering the data of all of someCharts (me among them), and rebuild: the facets of a grid show the same ranges. Each of someCharts is sent this message once all are built.
@@ -328,6 +385,11 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `shareXOf: aChart`: Take my x limits from the x axis of aChart, and rebuild when it does: the two charts show the same x values at the same places when their plot areas are as wide.
 - `shareY: anAxis of: aChart`: Take my y limits from the axis anAxis (#x or #y) of aChart, and rebuild when it does.
 - `shareYOf: aChart`: Take my y limits from the y axis of aChart, and rebuild when it does.
+- `tickLabelFontSize: aNumber`: Write the labels of my ticks in aNumber points (11 by default).
+- `title: aString`: Set the title shown above my plot area; a line break gives a title on several lines.
+- `titleFontSize: aNumber`: Write my title in aNumber points (14 by default).
+- `xLabel: aString`: Set the title of my x axis, shown centered below my tick labels.
+- `yLabel: aString`: Set the title of my y axis, shown turned a quarter left of my tick labels.
 
 ### layout
 
@@ -358,10 +420,7 @@ Draw a black edge around the plot area, or none. Shown on `basePenguinMasses`.
 - `showYTicks`: Show the ticks and tick labels of the y axis, as by default.
 - `showYZeroLine`: Draw a horizontal line at the value 0 of the y axis, above the patches, when 0 is within my y limits: the base of bars going up and down.
 - `tickLabelColor: aColor`: Write the labels of my ticks in aColor.
-- `tickLabelFontSize: aNumber`: Write the labels of my ticks in aNumber points.
-- `xLabel: aString`: Set the title of my x axis, shown centered below my tick labels.
 - `xTickLabelAngle: aNumber`: Turn the labels of my x ticks aNumber degrees counterclockwise, from 0 to 90, each ending at its tick: long labels then do not overlap.
-- `yLabel: aString`: Set the title of my y axis, shown turned a quarter left of my tick labels.
 
 ### plotting
 

@@ -19,7 +19,9 @@ Class {
 	#traits : 'TMRLiveInspection',
 	#classTraits : 'TMRLiveInspection classTrait',
 	#instVars : [
-		'location'
+		'location',
+		'fontFamily',
+		'fontSize'
 	],
 	#category : 'Miroplo-Core-Chart',
 	#package : 'Miroplo',
@@ -53,11 +55,21 @@ MRLegend >> entries: aCollectionOfAssociations [
 	aCollectionOfAssociations do: [ :each | self addChild: (self rowFor: each key swatch: each value) ]
 ]
 
+{ #category : 'accessing' }
+MRLegend >> font: aFamilyName size: aNumber [
+	"Write the labels of my entries, set afterwards, in the font family named aFamilyName and aNumber points."
+
+	fontFamily := aFamilyName.
+	fontSize := aNumber
+]
+
 { #category : 'initialization' }
 MRLegend >> initialize [
 
 	super initialize.
 	location := MRLegendLocation named: #upperRight.
+	fontFamily := MRChart defaultFontFamily.
+	fontSize := 11.
 	self
 		layout: (BlLinearLayout vertical cellSpacing: 3);
 		padding: (BlInsets all: 5);
@@ -95,7 +107,7 @@ MRLegend >> originIn: aPlotArea margin: aNumber [
 	^ location originOf: self in: aPlotArea margin: aNumber
 ]
 
-{ #category : 'accessing' }
+{ #category : 'private' }
 MRLegend >> rowFor: aString swatch: anElement [
 
 	^ BlElement new
@@ -107,7 +119,10 @@ MRLegend >> rowFor: aString swatch: anElement [
 			  anElement.
 			  (BlTextElement new
 				   labelMeasurement;
-				   text: (aString asRopedText fontSize: 11);
+				   text: (aString asRopedText
+					    fontName: fontFamily;
+					    fontSize: fontSize;
+					    yourself);
 				   yourself) };
 		  yourself
 ]

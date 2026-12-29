@@ -60,6 +60,15 @@ MRChartTest >> click: aChart atData: aDataPoint [
 		aChart eventSimulator clickAt: aChart plotBounds origin + (aChart dataTransform pointFor: aDataPoint) ]
 ]
 
+{ #category : 'tests - fonts' }
+MRChartTest >> fontNamesOf: aTextElement [
+	"Answer the names of the font families of the first character of the text of aTextElement."
+
+	^ ((aTextElement text attributesAt: 1)
+		   select: [ :each | each isKindOf: BlFontFamilyAttribute ]
+		   thenCollect: [ :each | each name ]) asSet
+]
+
 { #category : 'helpers' }
 MRChartTest >> legendBoundsOf: aChart [
 
@@ -295,6 +304,37 @@ MRChartTest >> testFixedTicksWinOverTheBoxPlotTicks [
 	 yourself).
 	chart xTicks: #( 1 1.5 2 ).
 	self assert: ((chart ticks select: [ :each | each axis = #x ]) collect: [ :each | each location ] as: Array) equals: #( 1 1.5 2 )
+]
+
+{ #category : 'tests - fonts' }
+MRChartTest >> testFontFamilyReachesEveryText [
+
+	| chart |
+	chart := self newChart.
+	chart addPlotter: ((MRScatterPlot xValues: #( 1 2 ) yValues: #( 1 2 ))
+		 label: 'points';
+		 yourself).
+	chart
+		title: 'Title';
+		xLabel: 'x';
+		legend.
+	chart fontFamily: 'Inria Serif'.
+	self assert: (self fontNamesOf: chart titleElement) equals: (Set with: 'Inria Serif').
+	self assert: (self fontNamesOf: chart xLabelElement) equals: (Set with: 'Inria Serif').
+	self assert: (self fontNamesOf: chart ticks first label) equals: (Set with: 'Inria Serif').
+	self assert: (self fontNamesOf: chart legendElement children first children second) equals: (Set with: 'Inria Serif')
+]
+
+{ #category : 'tests - fonts' }
+MRChartTest >> testFontScaleGrowsEveryText [
+
+	| chart |
+	chart := self newChart.
+	chart fontScale: 2.
+	self assert: chart titleFontSize equals: 28.
+	self assert: chart axisLabelFontSize equals: 24.
+	self assert: chart tickLabelFontSize equals: 22.
+	self assert: chart legendFontSize equals: 22
 ]
 
 { #category : 'tests - plot area' }
@@ -610,6 +650,24 @@ MRChartTest >> testLogTicksArePowersOfTen [
 	self
 		assert: ((chart ticks select: [ :each | each axis = #y ] thenCollect: [ :each | each location ]) as: Array)
 		equals: #( 10 100 1000 )
+]
+
+{ #category : 'tests - fonts' }
+MRChartTest >> testNegativeFontScaleRaisesError [
+
+	self
+		should: [ self newChart fontScale: -1 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A font scale is a positive number' ]
+]
+
+{ #category : 'tests - fonts' }
+MRChartTest >> testNegativeFontSizeRaisesError [
+
+	self
+		should: [ self newChart legendFontSize: 0 ]
+		raise: Error
+		withExceptionDo: [ :error | self assert: error messageText equals: 'A font size is a positive number' ]
 ]
 
 { #category : 'tests - errors' }
@@ -1002,6 +1060,17 @@ MRChartTest >> testTitle [
 	chart := self newChart.
 	chart title: 'stepfilled'.
 	self assert: chart title equals: 'stepfilled'
+]
+
+{ #category : 'tests - fonts' }
+MRChartTest >> testTitleFontSizeKeepsTheTitle [
+
+	| chart |
+	chart := self newChart.
+	chart title: 'Sales'.
+	chart titleFontSize: 20.
+	self assert: chart title equals: 'Sales'.
+	self assert: chart titleFontSize equals: 20
 ]
 
 { #category : 'tests - tick label angle' }

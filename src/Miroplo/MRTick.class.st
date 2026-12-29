@@ -107,13 +107,15 @@ MRTick >> labelExtent [
 	^ size x * radians cos + (size y * radians sin) @ (size x * radians sin + (size y * radians cos))
 ]
 
-{ #category : 'accessing' }
-MRTick >> labelFontSize: aNumber color: aColor [
-	"Write my label in aNumber points and aColor."
+{ #category : 'initialization' }
+MRTick >> labelFont: aFamilyName size: aNumber color: aColor [
+	"Write my label in the font family named aFamilyName, aNumber points, and aColor."
 
 	label text: (label text asString asRopedText
+		 fontName: aFamilyName;
 		 fontSize: aNumber;
-		 foreground: aColor)
+		 foreground: aColor;
+		 yourself)
 ]
 
 { #category : 'accessing' }
