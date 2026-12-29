@@ -13,6 +13,7 @@ MRHeatmapPlotSeabornExamples exampleFlightsSquare
 
 ## Design Rationale
 
+- A clustered heatmap is not a plot of its own: `clusterRows` and `clusterColumns` order the rows and columns by their hierarchical clustering (`MRHierarchicalClustering`, average linkage, Euclidean distance, as seaborn), `keepRowOrder` and `keepColumnOrder` come back to the order given; the matrix keeps the order given (`matrix`, `rowOrder`, `columnOrder`). `MRClusterMap` adds the dendrograms.
 - The cell of a row and a column is centered on its numbers, counted from 1: other plotters can be added over it with these coordinates.
 - My first row is at the top, as a matrix is written: I ask my chart to turn its y axis around (`MRPlotter>>invertedAxes`).
 - Without names, only some rows and columns are numbered, about ten, so that the numbers of a large matrix do not overlap.
@@ -200,12 +201,14 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 
 ### accessing
 
-- `amountAtRow: aRow column: aColumn`: Answer the number of a cell, nil when it is missing.
+- `amountAtRow: aRow column: aColumn`: Answer the number of the cell shown at aRow and aColumn, nil when it is missing.
 - `amountFormatter`
 - `center: aNumber`: Map aNumber to the middle of the color map, the ends being as far from it on both sides, for diverging color maps.
 - `columnCount`: Answer the number of columns of my matrix.
-- `columnNameAt: anInteger`: Answer the name of a column, or its number without names.
+- `columnNameAt: anInteger`: Answer the name of the column shown at anInteger, or its number as given without names.
 - `columnNames`
+- `columnOrder`: Answer the indexes of my columns as given, in the order they are shown.
+- `columns`: Answer my columns of numbers, as given.
 - `edgeColor`
 - `edgeColor: aColor`: Outline the cells in aColor; `Color transparent` leaves gaps of lineWidth between them.
 - `hasSquareCells`
@@ -214,8 +217,9 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `lineWidth: aNumber`: Set the width of the edges in points (1 by default).
 - `matrix`: Answer my rows of numbers.
 - `rowCount`: Answer the number of rows of my matrix.
-- `rowNameAt: anInteger`: Answer the name of a row, or its number without names.
+- `rowNameAt: anInteger`: Answer the name of the row shown at anInteger, or its number as given without names.
 - `rowNames`
+- `rowOrder`: Answer the indexes of my rows as given, in the order they are shown.
 - `showsAmounts`
 
 ### accessing - options
@@ -235,10 +239,19 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `countOn: anAxis`: Answer the number of my columns along #x, of my rows along #y.
 - `invertedAxes`: My first row is at the top, as a matrix is written.
 - `managedTicksOn: anAxis`: Answer the ticks of my columns or rows: their names, or the numbers of some of them.
-- `namesOn: anAxis`: Answer the names of my columns along #x, of my rows along #y, or nil.
+- `namesOn: anAxis`: Answer the names of my columns along #x, of my rows along #y, in the order they are shown, or nil.
 - `showsNumbersByColors`: Answer true: my colors tell numbers, which a color bar can show.
 - `stickyValuesOn: anAxis`: Answer the sides of my first and last cells: I fill the plot area.
 - `tickIndexesOn: anAxis`: Answer at most about ten columns or rows, far enough from each other to be labeled.
+
+### clustering
+
+- `clusterColumns`: Order my columns so that similar ones are side by side, as clusterRows does for rows.
+- `clusterRows`: Order my rows so that similar ones are side by side: by the leaves of their hierarchical clustering (average linkage, Euclidean distance, as seaborn's clustermap).
+- `columnClustering`: Answer the hierarchical clustering of my columns (see clusterColumns).
+- `keepColumnOrder`: Show my columns in the order given, the default.
+- `keepRowOrder`: Show my rows in the order given, the default.
+- `rowClustering`: Answer the hierarchical clustering of my rows (see clusterRows).
 
 ### options
 
@@ -253,6 +266,11 @@ Set the opacity of my patches, between 0 (transparent) and 1 (opaque, the defaul
 - `numberedRows`: Show the numbers of the rows along the y axis, the default.
 - `showAmounts`: Write the number of each cell in it. A cell too small for its number does not show it.
 - `squareCells`: Make my cells square: my chart narrows its plot area to my columns and rows.
+
+### testing
+
+- `clustersColumns`
+- `clustersRows`
 
 ## API inherited from MRPlotter
 

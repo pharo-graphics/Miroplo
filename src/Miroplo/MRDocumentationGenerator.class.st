@@ -184,6 +184,7 @@ MRDocumentationGenerator >> initialize [
 		                    MRTreeMapPlot.
 		                    MRJointPlot.
 		                    MRPairPlot.
+		                    MRClusterMap.
 		                    MRChart }
 ]
 

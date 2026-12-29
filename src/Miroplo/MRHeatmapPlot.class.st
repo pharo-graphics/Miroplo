@@ -12,6 +12,7 @@ MRHeatmapPlotSeabornExamples exampleFlightsSquare
 
 ## Design Rationale
 
+- A clustered heatmap is not a plot of its own: `clusterRows` and `clusterColumns` order the rows and columns by their hierarchical clustering (`MRHierarchicalClustering`, average linkage, Euclidean distance, as seaborn), `keepRowOrder` and `keepColumnOrder` come back to the order given; the matrix keeps the order given (`matrix`, `rowOrder`, `columnOrder`). `MRClusterMap` adds the dendrograms.
 - The cell of a row and a column is centered on its numbers, counted from 1: other plotters can be added over it with these coordinates.
 - My first row is at the top, as a matrix is written: I ask my chart to turn its y axis around (`MRPlotter>>invertedAxes`).
 - Without names, only some rows and columns are numbered, about ten, so that the numbers of a large matrix do not overlap.
@@ -46,7 +47,13 @@ Class {
 		'hasSquareCells',
 		'edgeColor',
 		'lineWidth',
-		'showsAmounts'
+		'showsAmounts',
+		'rowOrder',
+		'columnOrder',
+		'clustersRows',
+		'clustersColumns',
+		'rowClustering',
+		'columnClustering'
 	],
 	#category : 'Miroplo-Heatmap',
 	#package : 'Miroplo',
@@ -279,9 +286,9 @@ MRHeatmapPlot class >> waves [
 
 { #category : 'accessing' }
 MRHeatmapPlot >> amountAtRow: aRow column: aColumn [
-	"Answer the number of a cell, nil when it is missing."
+	"Answer the number of the cell shown at aRow and aColumn, nil when it is missing."
 
-	^ (rows at: aRow) at: aColumn
+	^ (rows at: (rowOrder at: aRow)) at: (columnOrder at: aColumn)
 ]
 
 { #category : 'accessing' }
@@ -334,6 +341,34 @@ MRHeatmapPlot >> center: aNumber [
 	self refresh
 ]
 
+{ #category : 'clustering' }
+MRHeatmapPlot >> clusterColumns [
+	"Order my columns so that similar ones are side by side, as clusterRows does for rows."
+
+	clustersColumns := true.
+	self updateOrders
+]
+
+{ #category : 'clustering' }
+MRHeatmapPlot >> clusterRows [
+	"Order my rows so that similar ones are side by side: by the leaves of their hierarchical clustering (average linkage, Euclidean distance, as seaborn's clustermap)."
+
+	clustersRows := true.
+	self updateOrders
+]
+
+{ #category : 'testing' }
+MRHeatmapPlot >> clustersColumns [
+
+	^ clustersColumns
+]
+
+{ #category : 'testing' }
+MRHeatmapPlot >> clustersRows [
+
+	^ clustersRows
+]
+
 { #category : 'axes' }
 MRHeatmapPlot >> colorCount [
 	"My colors come from my color map."
@@ -356,6 +391,13 @@ MRHeatmapPlot >> colorScale [
 	^ colorScale
 ]
 
+{ #category : 'clustering' }
+MRHeatmapPlot >> columnClustering [
+	"Answer the hierarchical clustering of my columns (see clusterColumns)."
+
+	^ columnClustering
+]
+
 { #category : 'accessing' }
 MRHeatmapPlot >> columnCount [
 	"Answer the number of columns of my matrix."
@@ -365,9 +407,11 @@ MRHeatmapPlot >> columnCount [
 
 { #category : 'accessing' }
 MRHeatmapPlot >> columnNameAt: anInteger [
-	"Answer the name of a column, or its number without names."
+	"Answer the name of the column shown at anInteger, or its number as given without names."
 
-	^ columnNames ifNil: [ anInteger printString ] ifNotNil: [ columnNames at: anInteger ]
+	| index |
+	index := columnOrder at: anInteger.
+	^ columnNames ifNil: [ index printString ] ifNotNil: [ columnNames at: index ]
 ]
 
 { #category : 'accessing' }
@@ -383,6 +427,20 @@ MRHeatmapPlot >> columnNames: aCollectionOfStrings [
 	aCollectionOfStrings size = self columnCount ifFalse: [ ^ self error: 'One name per column is needed' ].
 	columnNames := aCollectionOfStrings.
 	self refresh
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> columnOrder [
+	"Answer the indexes of my columns as given, in the order they are shown."
+
+	^ columnOrder
+]
+
+{ #category : 'accessing' }
+MRHeatmapPlot >> columns [
+	"Answer my columns of numbers, as given."
+
+	^ (1 to: self columnCount) collect: [ :column | rows collect: [ :each | each at: column ] ]
 ]
 
 { #category : 'private - computing' }
@@ -452,7 +510,11 @@ MRHeatmapPlot >> initialize [
 	showsAmounts := false.
 	hasSquareCells := false.
 	colorScale := MRColorScale new.
-	lineWidth := 1
+	lineWidth := 1.
+	rowOrder := #(  ).
+	columnOrder := #(  ).
+	clustersRows := false.
+	clustersColumns := false
 ]
 
 { #category : 'axes' }
@@ -467,6 +529,22 @@ MRHeatmapPlot >> isLogarithmic [
 	"Answer whether my numbers are mapped to colors by their orders of magnitude."
 
 	^ colorScale isLogarithmic
+]
+
+{ #category : 'clustering' }
+MRHeatmapPlot >> keepColumnOrder [
+	"Show my columns in the order given, the default."
+
+	clustersColumns := false.
+	self updateOrders
+]
+
+{ #category : 'clustering' }
+MRHeatmapPlot >> keepRowOrder [
+	"Show my rows in the order given, the default."
+
+	clustersRows := false.
+	self updateOrders
 ]
 
 { #category : 'accessing' }
@@ -518,11 +596,10 @@ MRHeatmapPlot >> matrix [
 
 { #category : 'axes' }
 MRHeatmapPlot >> namesOn: anAxis [
-	"Answer the names of my columns along #x, of my rows along #y, or nil."
+	"Answer the names of my columns along #x, of my rows along #y, in the order they are shown, or nil."
 
-	^ anAxis = #x
-		  ifTrue: [ columnNames ]
-		  ifFalse: [ rowNames ]
+	anAxis = #x ifTrue: [ ^ columnNames ifNotNil: [ :names | columnOrder collect: [ :each | names at: each ] ] ].
+	^ rowNames ifNotNil: [ :names | rowOrder collect: [ :each | names at: each ] ]
 ]
 
 { #category : 'private - computing' }
@@ -546,14 +623,14 @@ MRHeatmapPlot >> newCellAtRow: aRow column: aColumn formatter: aBlock [
 
 { #category : 'private - computing' }
 MRHeatmapPlot >> newPatches [
-	"Answer one cell per number, row by row."
+	"Answer one cell per number, row by row, in the order they are shown."
 
 	| formatter cells |
 	formatter := self cellFormatter.
 	cells := OrderedCollection new.
-	rows withIndexDo: [ :numbers :row |
-		numbers withIndexDo: [ :amount :column |
-			amount ifNotNil: [ cells add: (self newCellAtRow: row column: column formatter: formatter) ] ] ].
+	1 to: self rowCount do: [ :row |
+		1 to: self columnCount do: [ :column |
+			(self amountAtRow: row column: column) ifNotNil: [ cells add: (self newCellAtRow: row column: column formatter: formatter) ] ] ].
 	^ cells asArray
 ]
 
@@ -598,6 +675,13 @@ MRHeatmapPlot >> paint: aCell with: aColor [
 		border: (BlBorder paint: (self colorOf: (edgeColor ifNil: [ aColor ])) width: lineWidth * self class pixelsPerPoint)
 ]
 
+{ #category : 'clustering' }
+MRHeatmapPlot >> rowClustering [
+	"Answer the hierarchical clustering of my rows (see clusterRows)."
+
+	^ rowClustering
+]
+
 { #category : 'accessing' }
 MRHeatmapPlot >> rowCount [
 	"Answer the number of rows of my matrix."
@@ -607,9 +691,11 @@ MRHeatmapPlot >> rowCount [
 
 { #category : 'accessing' }
 MRHeatmapPlot >> rowNameAt: anInteger [
-	"Answer the name of a row, or its number without names."
+	"Answer the name of the row shown at anInteger, or its number as given without names."
 
-	^ rowNames ifNil: [ anInteger printString ] ifNotNil: [ rowNames at: anInteger ]
+	| index |
+	index := rowOrder at: anInteger.
+	^ rowNames ifNil: [ index printString ] ifNotNil: [ rowNames at: index ]
 ]
 
 { #category : 'accessing' }
@@ -627,6 +713,13 @@ MRHeatmapPlot >> rowNames: aCollectionOfStrings [
 	self refresh
 ]
 
+{ #category : 'accessing' }
+MRHeatmapPlot >> rowOrder [
+	"Answer the indexes of my rows as given, in the order they are shown."
+
+	^ rowOrder
+]
+
 { #category : 'initialization' }
 MRHeatmapPlot >> setMatrix: aCollectionOfRows [
 
@@ -634,7 +727,7 @@ MRHeatmapPlot >> setMatrix: aCollectionOfRows [
 	(aCollectionOfRows allSatisfy: [ :each | each size = aCollectionOfRows first size ]) ifFalse: [
 		^ self error: 'The rows must have the same size' ].
 	rows := aCollectionOfRows collect: [ :each | each asArray ] as: Array.
-	self refresh
+	self updateOrders
 ]
 
 { #category : 'options' }
@@ -683,6 +776,21 @@ MRHeatmapPlot >> tickIndexesOn: anAxis [
 	count := self countOn: anAxis.
 	count = 1 ifTrue: [ ^ #( 1 ) ].
 	^ (MRTickLocator linearTicksFrom: 1 to: count count: 10) select: [ :each | each isInteger ]
+]
+
+{ #category : 'private' }
+MRHeatmapPlot >> updateOrders [
+	"Order my rows and columns as given, or by their hierarchical clustering when I cluster them, then draw again."
+
+	rowClustering := clustersRows ifTrue: [ MRHierarchicalClustering of: rows ].
+	columnClustering := clustersColumns ifTrue: [ MRHierarchicalClustering of: self columns ].
+	rowOrder := clustersRows
+		            ifTrue: [ rowClustering leafOrder ]
+		            ifFalse: [ (1 to: self rowCount) asArray ].
+	columnOrder := clustersColumns
+		               ifTrue: [ columnClustering leafOrder ]
+		               ifFalse: [ (1 to: self columnCount) asArray ].
+	self refresh
 ]
 
 { #category : 'accessing - options' }
